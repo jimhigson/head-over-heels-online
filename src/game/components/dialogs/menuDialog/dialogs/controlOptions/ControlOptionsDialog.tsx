@@ -5,6 +5,7 @@ import {
   selectIsAssigningKeys,
   useInputDirectionMode,
   useIsAssigningKeys,
+  useShouldRenderOnScreenControls,
 } from "../../../../../../store/slices/gameMenus/gameMenusSelectors";
 import {
   doneAssigningInput,
@@ -16,7 +17,6 @@ import { Border } from "../../../../../../ui/Border";
 import { Button } from "../../../../../../ui/Button";
 import { Dialog } from "../../../../../../ui/Dialog";
 import { DialogPortal } from "../../../../../../ui/DialogPortal";
-import { isTouchDevice } from "../../../../../../utils/detectEnv/detectDeviceType";
 import {
   optionsDialogClasses,
   optionsMenuScrollClasses,
@@ -65,9 +65,7 @@ const useKeyAssignmentInput = () => {
 const ExpandToShowAll = ({ showAll }: { showAll: () => void }) => {
   return (
     <div class="text-metallicBlueHalfbrite zx:text-zxBlue toppy:text-toppyCool3">
-      <span class="block mb-1 text-multi-line">
-        Detected that you are on a phone or tablet
-      </span>
+      <span class="block mb-1 text-multi-line">Touch controls are on</span>
       <span class="block mb-1 text-multi-line">
         Additional settings for keys and gamepad buttons are designed for
         desktop/laptops, but you can use them on phones/tablets if you have a
@@ -93,7 +91,10 @@ const controlOptionsMenuItemsClass =
 const ControlOptionsDialog = () => {
   useKeyAssignmentInput();
 
-  const [showAll, setShowAll] = useState<boolean>(!isTouchDevice());
+  const [expanded, setExpanded] = useState<boolean>(false);
+  const shouldRenderOnScreenControls = useShouldRenderOnScreenControls();
+  // with touch controls showing, key and button settings start hidden
+  const showAll = expanded || !shouldRenderOnScreenControls;
   const inputDirectionMode = useInputDirectionMode();
 
   return (
@@ -138,7 +139,7 @@ const ControlOptionsDialog = () => {
               </MenuItems>
             </>
           : <>
-              <ExpandToShowAll showAll={() => setShowAll(true)} />
+              <ExpandToShowAll showAll={() => setExpanded(true)} />
             </>
           }
         </div>
