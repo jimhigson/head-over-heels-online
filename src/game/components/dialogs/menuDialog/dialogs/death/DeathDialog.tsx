@@ -1,11 +1,11 @@
 import { livesAfterLosingLife } from "../../../../../../game/gameState/mutators/livesAfterLosingLife";
 import { pokeableToNumber } from "../../../../../../model/itemInPlay/ItemStateMap";
 import { closeMenuThunk } from "../../../../../../store/slices/gameMenus/closeMenuThunk";
+import { useShouldRenderOnScreenControls } from "../../../../../../store/slices/gameMenus/gameMenusSelectors";
 import type { DeathMenuParam } from "../../../../../../store/slices/gameMenus/gameMenusSlice";
 import { useDispatchActionCallback } from "../../../../../../store/useDispatchActionCallback";
 import { Dialog } from "../../../../../../ui/Dialog";
 import { DialogPortal } from "../../../../../../ui/DialogPortal";
-import { detectDeviceType } from "../../../../../../utils/detectEnv/detectDeviceType";
 import { useActionTap } from "../../../useActionTap";
 import { CurrentKeyAssignments } from "../../CurrentKeyAssignments";
 
@@ -227,7 +227,7 @@ const DeathDialog = (props: DeathDialogProps) => {
         <span class="zx">
           <LostLifeMessage dyingCharacterName={props.dyingCharacterName} />
           <OutcomeMessage outcome={outcome} />
-          {detectDeviceType() === "desktop" ?
+          {!useShouldRenderOnScreenControls() ?
             <div class="text-multi-line px-1 bg-zxBlack py-oneScaledPix">
               <div class="text-single-line">
                 Press <span class={highlightClass}>JUMP</span> to{" "}

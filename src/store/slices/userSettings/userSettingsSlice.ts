@@ -55,6 +55,22 @@ export type DisplaySettings = {
 export const inputDirectionModes = ["4-way", "8-way", "analogue"] as const;
 export type InputDirectionMode = (typeof inputDirectionModes)[number];
 
+/**
+ * "auto" picks a mode to suit whether on-screen controls are showing
+ */
+export const inputDirectionModeSettings = [
+  "auto",
+  ...inputDirectionModes,
+] as const;
+export type InputDirectionModeSetting =
+  (typeof inputDirectionModeSettings)[number];
+
+/**
+ * "auto" shows on-screen controls on touch devices with no gamepad connected
+ */
+export const onScreenControlsSettings = ["auto", "on", "off"] as const;
+export type OnScreenControlsSetting = (typeof onScreenControlsSettings)[number];
+
 export const roomEntryTunesSettings = ["always", "sparse", "never"] as const;
 export type RoomEntryTunesSetting = (typeof roomEntryTunesSettings)[number];
 
@@ -74,9 +90,9 @@ export type UserSettings = {
   displaySettings: DisplaySettings;
   showFps?: boolean;
   pokesEnabled: PokesEnabled;
-  inputDirectionMode?: InputDirectionMode;
+  inputDirectionMode?: InputDirectionModeSetting;
   directionsRelativeTo?: DirectionsRelativeToMode;
-  onScreenControls?: boolean;
+  onScreenControls?: OnScreenControlsSetting;
   gameSpeed?: SelectableGameSpeeds;
 
   // sound options
@@ -154,9 +170,19 @@ export const userSettingsSlice = createSlice({
         state.userSettings.inputDirectionMode ??
         defaultUserSettings.inputDirectionMode;
       state.userSettings.inputDirectionMode = nextInCycle(
-        inputDirectionModes,
+        inputDirectionModeSettings,
         current,
       );
+    },
+    setOnScreenControls(
+      state,
+      { payload }: PayloadAction<OnScreenControlsSetting | undefined>,
+    ) {
+      const current =
+        state.userSettings.onScreenControls ??
+        defaultUserSettings.onScreenControls;
+      state.userSettings.onScreenControls =
+        payload ?? nextInCycle(onScreenControlsSettings, current);
     },
     nextRoomEntryTunes(state) {
       const current =
@@ -336,6 +362,7 @@ export const {
   nextSpritesheetName,
   setEmulatedResolution,
   setGameSpeed,
+  setOnScreenControls,
   setShowBoundingBoxType,
   setShowShadowMasks,
   setSpritesheetName,

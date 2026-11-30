@@ -29,8 +29,8 @@ const buttonContentLabel = {
  */
 export const enableOnScreenControls = (page: Page) =>
   dispatchToStore(page, {
-    type: "userSettings/toggleUserSetting",
-    payload: { path: "onScreenControls", value: true },
+    type: "userSettings/setOnScreenControls",
+    payload: "on",
   });
 
 /**

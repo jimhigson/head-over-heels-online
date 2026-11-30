@@ -43,8 +43,8 @@ export const defaultUserSettings: DefaultUserSettings = {
 
   gameSpeed: 1.2,
   showFps: false,
-  onScreenControls: deviceType === "mobile" || deviceType === "tablet",
-  inputDirectionMode: "8-way",
+  onScreenControls: "auto",
+  inputDirectionMode: "auto",
   directionsRelativeTo: "mixed",
 
   soundSettings: {

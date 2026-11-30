@@ -15,6 +15,7 @@ import {
   spritesheetArtName,
   spritesheetMetas,
 } from "../../../sprites/spritesheet/spritesheetData/spritesheetMetaData";
+import { isTouchDevice } from "../../../utils/detectEnv/detectDeviceType";
 import { emptyObject } from "../../../utils/empty";
 import { objectEntriesIter, valuesIter } from "../../../utils/entries";
 import { getAtPath } from "../../../utils/getAtPath";
@@ -27,10 +28,13 @@ import type {
   PickupsCollected,
   RoomPickupsCollected,
 } from "../gameInPlay/gameInPlaySlice";
+import { selectIsGamepadConnected } from "../gamepads/gamepadsSlice";
 import { selectIsSmoothingFailedMoreThanAllowed } from "../smoothing/smoothingSlice";
 import { defaultUserSettings } from "../userSettings/defaultUserSettings";
 import type {
   InputDirectionMode,
+  InputDirectionModeSetting,
+  OnScreenControlsSetting,
   UserSettings,
   UserSettingsBooleanPaths,
   UserSettingsState,
@@ -194,7 +198,27 @@ export const selectDirectionsRelativeTo = selectUserSetting(
 export const useDirectionsRelativeTo = () =>
   useAppSelector(selectDirectionsRelativeTo);
 
-export const selectInputDirectionMode = selectUserSetting("inputDirectionMode");
+const selectInputDirectionModeSetting = selectUserSetting("inputDirectionMode");
+
+/**
+ * the setting as the user chose it, which may be "auto"
+ */
+export const useInputDirectionModeSetting = (): InputDirectionModeSetting =>
+  useAppSelector(selectInputDirectionModeSetting);
+
+/**
+ * the mode in effect, with "auto" resolved
+ */
+export const selectInputDirectionMode = (
+  state: GameRootState,
+): InputDirectionMode => {
+  const inputDirectionModeSetting = selectInputDirectionModeSetting(state);
+  if (inputDirectionModeSetting !== "auto") {
+    return inputDirectionModeSetting;
+  }
+  // a d-pad still gives diagonals in analogue, so analogue only differs for sticks
+  return selectShouldRenderOnScreenControls(state) ? "8-way" : "analogue";
+};
 
 export const useInputDirectionMode = (): InputDirectionMode =>
   useAppSelector(selectInputDirectionMode);
@@ -243,8 +267,7 @@ export const useShowSubrooms = (): boolean => {
   return useAppSelector(selectShowSubrooms);
 };
 
-const selectUserPreferenceOnScreenControls =
-  selectUserSetting("onScreenControls");
+const selectOnScreenControlsSetting = selectUserSetting("onScreenControls");
 
 export const selectIsSoundMuted = selectUserSetting("soundSettings.mute");
 export const selectIsNoFootstepSounds = selectUserSetting(
@@ -254,15 +277,31 @@ export const selectRoomEntryTunes = selectUserSetting(
   "soundSettings.roomEntryTunes",
 );
 
-export const selectShouldRenderOnScreenControls = ({
-  userSettings,
-}: GameRootState): boolean =>
-  userSettings.userSettings.onScreenControls ??
-  defaultUserSettings.onScreenControls;
-
-export const useIsUserPreferenceOnScreenControls = () => {
-  return useAppSelector(selectUserPreferenceOnScreenControls);
+export const selectShouldRenderOnScreenControls = (
+  state: GameRootState,
+): boolean => {
+  const onScreenControlsSetting = selectOnScreenControlsSetting(state);
+  switch (onScreenControlsSetting) {
+    case "on":
+      return true;
+    case "off":
+      return false;
+    case "auto":
+      return isTouchDevice() && !selectIsGamepadConnected(state);
+    default:
+      return onScreenControlsSetting satisfies never;
+  }
 };
+
+export const useShouldRenderOnScreenControls = selectorHook(
+  selectShouldRenderOnScreenControls,
+);
+
+/**
+ * the setting as the user chose it, which may be "auto"
+ */
+export const useOnScreenControlsSetting = (): OnScreenControlsSetting =>
+  useAppSelector(selectOnScreenControlsSetting);
 
 export const selectBooleanUserSetting = (
   state: UserSettingsState | WritableDraft<UserSettingsState>,

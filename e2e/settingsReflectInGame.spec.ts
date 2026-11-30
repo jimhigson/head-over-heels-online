@@ -186,9 +186,8 @@ test.describe("Settings reflect in game", () => {
       // let the HUD rebuild over a few render frames after the on-screen-controls
       // toggle (the game renders every frame even while frozen at zero speed, so
       // this settles deterministically rather than on a fixed wall-clock delay).
-      // The toggle flips whatever the platform default is - controls default on
-      // for mobile, off for desktop - so this captures the post-toggle state
-      // either way; the screenshots below are soft:
+      // One press moves the setting from its default "auto" to "on", so
+      // controls show on every platform; the screenshots below are soft:
       await paintFrame(page);
     });
 
