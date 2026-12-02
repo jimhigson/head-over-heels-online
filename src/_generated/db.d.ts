@@ -49,6 +49,7 @@ export type Database = {
           published: boolean;
           version: number;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by?: string;
@@ -74,6 +75,7 @@ export type Database = {
           userId: string;
           username: string;
         };
+        ComputedFields: never;
         Insert: {
           userId: string;
           username: string;
@@ -97,13 +99,14 @@ export type Database = {
           username: null | string;
           version: null | number;
         };
+        ComputedFields: never;
         Relationships: [];
       };
     };
     Functions: {
       get_all_users_latest_campaigns:
         | { Args: { p_published_only?: boolean }; Returns: Json }
-        | { Args: never; Returns: Json };
+        | { Args: Record<PropertyKey, never>; Returns: Json };
       get_latest_campaign: {
         Args: {
           p_campaign_name: string;
