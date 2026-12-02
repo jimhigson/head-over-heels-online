@@ -4,7 +4,11 @@ import { setUpBasicGame } from "../../../_testUtils/basicRoom";
 import { headState, itemState } from "../../../_testUtils/characterState";
 import { describedForAllFrameRates } from "../../../_testUtils/describedForAllFrameRates";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
-import { playGameThrough } from "../../../_testUtils/playGameThrough";
+import {
+  playGameThrough,
+  type UntilFunction,
+} from "../../../_testUtils/playGameThrough";
+import { hasCollided } from "../../../_testUtils/playThroughUntilHelpers";
 import type { CharacterName } from "../../../model/modelTypes";
 import { xyzEqual } from "../../../utils/vectors/vectors";
 import { selectCurrentPlayableItem } from "../../gameState/gameStateSelectors/selectPlayableItem";
@@ -226,6 +230,244 @@ test.for([
       activated: itemState<"monster">(gameState, "monster").activated,
       toasterDisabled: itemState<"deadlyBlock">(gameState, "toaster").disabled,
     }).toEqual({ activated: wakes, toasterDisabled: wakes });
+  },
+);
+
+test.for([
+  // default radius, 3 blocks:
+  { activated: "after-player-near", passAt: 2, wakes: true },
+  // exactly on the edge of the square:
+  { activated: "after-player-near", passAt: 3, wakes: true },
+  { activated: "after-player-near", passAt: 4, wakes: false },
+  {
+    activated: { type: "after-player-near", wakeIfNearRadius: 5 },
+    passAt: 4,
+    wakes: true,
+  },
+  {
+    activated: { type: "after-player-near", wakeIfNearRadius: 5 },
+    passAt: 6,
+    wakes: false,
+  },
+] as const)(
+  "a cyberman set to activate $activated, walked past $passAt blocks away, wakes: $wakes",
+  ({ activated, passAt, wakes }) => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        heels: {
+          type: "player",
+          position: { x: 0, y: passAt, z: 0 },
+          config: { which: "heels" },
+        },
+        monster: {
+          type: "monster",
+          position: { x: 4, y: 0, z: 0 },
+          config: {
+            which: "cyberman",
+            activated,
+            movement: "towards-on-shortest-axis-xy4",
+            startDirection: "left",
+          },
+        },
+        // the far end of the walk, past the cyberman:
+        end: {
+          type: "block",
+          position: { x: 7, y: passAt, z: 0 },
+          config: { style: "artificial" },
+        },
+      },
+    });
+
+    const hasWoken: UntilFunction = (gameState) =>
+      itemState<"monster">(gameState, "monster").activated;
+    const hasWalkedPast = hasCollided("heels", "end");
+
+    playGameThrough(gameState, {
+      setupInitialInput(mockInputStateTracker) {
+        mockInputStateTracker.mockDirectionPressed = "left";
+      },
+      until: wakes ? hasWoken : hasWalkedPast,
+      failAfter: wakes ? hasWalkedPast : hasWoken,
+    });
+  },
+);
+
+test.for([
+  // closest approach is half a block inside the square's corner - a circle or
+  // diamond of the same radius would not reach this far:
+  {
+    across: "inside",
+    heelsStart: { x: 0, y: 5 },
+    end: { x: 5, y: 0 },
+    wakes: true,
+  },
+  // closest approach is half a block outside the square's corner:
+  {
+    across: "outside",
+    heelsStart: { x: 0, y: 3 },
+    end: { x: 3, y: 0 },
+    wakes: false,
+  },
+] as const)(
+  "a cyberman set to activate after-player-near, walked past diagonally just $across the corner of its square, wakes: $wakes",
+  ({ heelsStart, end, wakes }) => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        heels: {
+          type: "player",
+          position: { ...heelsStart, z: 0 },
+          config: { which: "heels" },
+        },
+        monster: {
+          type: "monster",
+          position: { x: 5, y: 5, z: 0 },
+          config: {
+            which: "cyberman",
+            activated: "after-player-near",
+            movement: "towards-on-shortest-axis-xy4",
+            startDirection: "left",
+          },
+        },
+        // the far end of the walk, past the cyberman:
+        end: {
+          type: "block",
+          position: { ...end, z: 0 },
+          config: { style: "artificial" },
+        },
+      },
+    });
+
+    const hasWoken: UntilFunction = (gameState) =>
+      itemState<"monster">(gameState, "monster").activated;
+    const hasWalkedPast = hasCollided("heels", "end");
+
+    playGameThrough(gameState, {
+      setupInitialInput(mockInputStateTracker) {
+        mockInputStateTracker.mockDirectionPressed = "towardsLeft";
+      },
+      until: wakes ? hasWoken : hasWalkedPast,
+      failAfter: wakes ? hasWalkedPast : hasWoken,
+    });
+  },
+);
+
+test.for([
+  // default radius, 3 blocks:
+  { movement: "towards-analogue", passAt: 2, moves: true },
+  // exactly on the edge of the square:
+  { movement: "towards-analogue", passAt: 3, moves: true },
+  { movement: "towards-analogue", passAt: 4, moves: false },
+  {
+    movement: { type: "towards-analogue", walkTowardsRadius: 5 },
+    passAt: 4,
+    moves: true,
+  },
+  {
+    movement: { type: "towards-analogue", walkTowardsRadius: 5 },
+    passAt: 6,
+    moves: false,
+  },
+] as const)(
+  "a helicopter bug moving $movement, walked past $passAt blocks away, moves: $moves",
+  ({ movement, passAt, moves }) => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        heels: {
+          type: "player",
+          position: { x: 0, y: passAt, z: 0 },
+          config: { which: "heels" },
+        },
+        monster: {
+          type: "monster",
+          position: { x: 4, y: 0, z: 0 },
+          config: {
+            which: "helicopterBug",
+            activated: "on",
+            movement,
+          },
+        },
+        // the far end of the walk, past the bug:
+        end: {
+          type: "block",
+          position: { x: 7, y: passAt, z: 0 },
+          config: { style: "artificial" },
+        },
+      },
+    });
+
+    const bugStart = { ...itemState<"monster">(gameState, "monster").box };
+
+    const hasMoved: UntilFunction = (gameState) =>
+      !xyzEqual(itemState<"monster">(gameState, "monster").box, bugStart);
+    const hasWalkedPast = hasCollided("heels", "end");
+
+    playGameThrough(gameState, {
+      setupInitialInput(mockInputStateTracker) {
+        mockInputStateTracker.mockDirectionPressed = "left";
+      },
+      until: moves ? hasMoved : hasWalkedPast,
+      failAfter: moves ? hasWalkedPast : hasMoved,
+    });
+  },
+);
+
+test.for([
+  // closest approach is half a block inside the square's corner - a circle or
+  // diamond of the same radius would not reach this far:
+  {
+    across: "inside",
+    heelsStart: { x: 0, y: 5 },
+    end: { x: 5, y: 0 },
+    moves: true,
+  },
+  // closest approach is half a block outside the square's corner:
+  {
+    across: "outside",
+    heelsStart: { x: 0, y: 3 },
+    end: { x: 3, y: 0 },
+    moves: false,
+  },
+] as const)(
+  "a helicopter bug moving towards-analogue, walked past diagonally just $across the corner of its square, moves: $moves",
+  ({ heelsStart, end, moves }) => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        heels: {
+          type: "player",
+          position: { ...heelsStart, z: 0 },
+          config: { which: "heels" },
+        },
+        monster: {
+          type: "monster",
+          position: { x: 5, y: 5, z: 0 },
+          config: {
+            which: "helicopterBug",
+            activated: "on",
+            movement: "towards-analogue",
+          },
+        },
+        // the far end of the walk, past the bug:
+        end: {
+          type: "block",
+          position: { ...end, z: 0 },
+          config: { style: "artificial" },
+        },
+      },
+    });
+
+    const bugStart = { ...itemState<"monster">(gameState, "monster").box };
+
+    const hasMoved: UntilFunction = (gameState) =>
+      !xyzEqual(itemState<"monster">(gameState, "monster").box, bugStart);
+    const hasWalkedPast = hasCollided("heels", "end");
+
+    playGameThrough(gameState, {
+      setupInitialInput(mockInputStateTracker) {
+        mockInputStateTracker.mockDirectionPressed = "towardsLeft";
+      },
+      until: moves ? hasMoved : hasWalkedPast,
+      failAfter: moves ? hasWalkedPast : hasMoved,
+    });
   },
 );
 

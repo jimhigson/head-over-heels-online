@@ -5,10 +5,7 @@ import { blockSizePx } from "../game/physics/mechanicsConstants";
 import { itemInPlayCentre } from "../model/itemInPlay/itemInPlayCentre";
 import type { PlayableItem } from "../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { JsonItemUnion } from "../model/json/JsonItem";
-import {
-  type ConsolidatableConfig,
-  timesNotMultiplied,
-} from "../model/json/utilityJsonConfigTypes";
+import type { ConsolidatableConfig } from "../model/json/utilityJsonConfigTypes";
 import type { IndividualCharacterName } from "../model/modelTypes";
 import { isWholeRoomSubRooms, type RoomJson } from "../model/RoomJson";
 import { roomJsonFloorsExtent } from "../model/roomJsonFloorsExtent";
@@ -20,6 +17,7 @@ import {
   elementWiseProductXyz,
   scaleXy,
   scaleXyz,
+  unitXyz,
   type Xy,
 } from "../utils/vectors/vectors";
 import { roomGridSizeXY } from "./mapConstants";
@@ -106,8 +104,8 @@ export const notableItemSlotPositions = <
 ): Record<RoomItemId, Xy> => {
   const jsonItemNormalisedPosition = (item: JsonItemUnion): Xy => {
     const times = {
+      ...unitXyz,
       ...((item.config as ConsolidatableConfig).times ?? emptyObject),
-      ...timesNotMultiplied,
     };
     const itemCentreXy = addXy(item.position, scaleXyz(times, 0.5));
     const subRoomStartAndEnd = selectSubRoomStartAndEnd(subRoomId, roomJson);

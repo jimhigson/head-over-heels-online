@@ -402,7 +402,9 @@ export type ItemConfigMap<
   };
   movingPlatform: {
     // in the source, called its locomotion - see JsonMovement:
-    movement: MovementsSubset<"back-forth" | "clockwise" | "towards-analogue">;
+    movement:
+      | { type: "towards-analogue"; walkTowardsRadius: number }
+      | MovementsSubset<"back-forth" | "clockwise" | "towards-analogue">;
     /* if this item starts initially activated */
     activated: ActivatedWhenSubset<
       // off : needs to be turned on by a switch

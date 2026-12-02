@@ -368,7 +368,9 @@ const someFunc = (obj: ComplexObject) => {}
 const someFunc = (obj: Pick<ComplexObject, 'properties' | 'we' | 'use') => {}
 ```
 
-* Do NOT make run-time code edits merely to keep typescript from erroring, in ways that do not actually enhance the type safety of the program. The type system forcing us to write less efficient code is an issue, it is a very clear sign that we got the typings wrong; discuss with the user in this case.
+* Do NOT make run-time code edits merely to keep typescript from erroring, if they provide no extra protection. Typescript is here to describe and protect our js source; it should not make the js slower, or more complex than it would otherwise be. Needing such an edit is a clear sign that we got the typings wrong: fix the types, or discuss with the user. Whenever editing to clear a type error, first check whether the edit changes what the program does at run-time - if it does not, the fix belongs in the types.
+
+* The task is never 'make typecheck pass' while ignoring other rules. Making typecheck pass while also breaking the rules in this file is a REGRESSION on top of an already broken state. If in doubt, ask the user.
 
 * Maps or WeakMaps at module level to associate data with other data are considered generally an anti-pattern. Usually this means that something 'extra' is being added onto a data model, and it makes the overall model very
 hard to reason about because it ends up being spread over very many modules each holding a Map with a small
@@ -376,8 +378,6 @@ part of the model. If making these, warn the user and discuss other alternatives
 to keep non-serialisable data in a store key'd by something in the store, but this is to be used only where
 necessary, not to avoid updating our data model elsewhere or to avoid code churn that would put us at the
 better model.
-
-* Do not do extra work at run-time to work around issues at typecheck time, if the work provides no extra protection. Typescript is here to describe and protect our js source, it should not be making the js slower, or more complex than it would otherwise be. If we need to, this is a sign that our ts types are wrong.
 
 ### Empty values
 

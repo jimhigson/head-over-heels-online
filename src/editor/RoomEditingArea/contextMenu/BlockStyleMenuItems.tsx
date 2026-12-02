@@ -85,8 +85,11 @@ const StyleSettingMenuItem = <T extends RestylableItemType>({
         type: "setting",
         label: "Style",
         values: styles,
-        // a mixed selection shows the first style, in list order, any of them has:
-        value: styles.find((style) => currentStyles.has(style)) ?? styles[0],
+        // undefined (shown as mixed) unless every selected item has the same style:
+        value:
+          currentStyles.size === 1 ?
+            styles.find((style) => currentStyles.has(style))
+          : undefined,
         action: restyling.restyle,
       }}
     />

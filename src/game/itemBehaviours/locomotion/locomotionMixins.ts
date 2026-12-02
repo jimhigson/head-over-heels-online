@@ -1,4 +1,5 @@
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
+import type { TypeOrString } from "../../../model/json/typeOrString";
 import { characterNames } from "../../../model/modelTypes";
 import type { RoomState } from "../../../model/RoomState";
 import { selectHasAllPlanetCrowns } from "../../../store/slices/gameMenus/gameMenusSelectors";
@@ -23,6 +24,7 @@ import {
   originXyz,
   perpendicularAxisXy,
   scaleXyz,
+  squareDistanceXyBetweenBoxCentres,
   subXy,
   unitVector,
   xyEqual,
@@ -37,6 +39,7 @@ import {
 import { speedForItem } from "../../physics/mechanics/speedForItem";
 import {
   blockSizePx,
+  defaultWalkTowardsRadiusBlocks,
   moveSpeedPixPerMs,
 } from "../../physics/mechanicsConstants";
 import { mtv } from "../../physics/mtv";
@@ -59,7 +62,9 @@ const rushTripThreshold = blockSizePx.x / 2;
 /**
  * the item's locomotion, as named by its config's `movement`
  */
-export type Locomotion = LocomotiveItem<string, string>["config"]["movement"];
+export type Locomotion = TypeOrString<
+  LocomotiveItem<string, string>["config"]["movement"]
+>;
 
 const walkTowardAnalogueIfInSquare = <
   RoomId extends string,
@@ -71,6 +76,7 @@ const walkTowardAnalogueIfInSquare = <
   opposite: boolean,
 ): MechanicResult<LocomotiveItemType, RoomId, RoomItemId> => {
   const {
+    config: { movement },
     state: { box: moverBox, standingOnItemId },
   } = locomotiveItem;
 
@@ -85,24 +91,31 @@ const walkTowardAnalogueIfInSquare = <
     return notWalking;
   }
 
-  const playableBox = closestPlayable.state.box;
-
-  const moverCentreX = moverBox.x + moverBox.xd / 2;
-  const moverCentreY = moverBox.y + moverBox.yd / 2;
-  const playerCentreX = playableBox.x + playableBox.xd / 2;
-  const playerCentreY = playableBox.y + playableBox.yd / 2;
-
-  const maxDistance = blockSizePx.x * 3;
   const minDistance = 2;
   const rampWidth = blockSizePx.x * 0.5;
 
-  const manhattanXy =
-    Math.abs(moverCentreX - playerCentreX) +
-    Math.abs(moverCentreY - playerCentreY);
+  const walkTowardsRadius =
+    typeof movement === "string" ?
+      defaultWalkTowardsRadiusBlocks
+    : movement.walkTowardsRadius;
 
-  const rangeFactor =
-    smoothstep(minDistance, minDistance + rampWidth, manhattanXy) *
-    smoothstep(maxDistance, maxDistance - rampWidth, manhattanXy);
+  // walks while the player's centre is inside an axis-aligned square around
+  // the mover's centre, reaching out walkTowardsRadius blocks:
+  const distance = squareDistanceXyBetweenBoxCentres(
+    moverBox,
+    closestPlayable.state.box,
+  );
+
+  if (distance > blockSizePx.x * walkTowardsRadius) {
+    return notWalking;
+  }
+
+  // slows to a stop as it reaches the player:
+  const rangeFactor = smoothstep(
+    minDistance,
+    minDistance + rampWidth,
+    distance,
+  );
 
   if (rangeFactor === 0) {
     return notWalking;

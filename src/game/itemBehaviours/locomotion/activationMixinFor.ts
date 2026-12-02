@@ -1,11 +1,16 @@
+import type { TypeOrString } from "../../../model/json/typeOrString";
 import type { RoomState } from "../../../model/RoomState";
 import { isStoodOnByPlayable } from "../../../model/stoodOnItemsLookup";
+import { squareDistanceXyBetweenBoxCentres } from "../../../utils/vectors/vectors";
 import type { GameState } from "../../gameState/GameState";
 import {
   type MechanicResult,
   unitMechanicalResult,
 } from "../../physics/MechanicResult";
-import { blockSizePx } from "../../physics/mechanicsConstants";
+import {
+  blockSizePx,
+  defaultWakeIfNearRadiusBlocks,
+} from "../../physics/mechanicsConstants";
 import { findClosestPlayable } from "./findClosestPlayable";
 import type {
   LocomotiveBehaviourClass,
@@ -17,7 +22,9 @@ import type {
 /**
  * what activates the item, as named by its config's `activated`
  */
-export type Activation = LocomotiveItem<string, string>["config"]["activated"];
+export type Activation = TypeOrString<
+  LocomotiveItem<string, string>["config"]["activated"]
+>;
 
 const activateResult = Object.freeze({
   movementType: "steady",
@@ -35,8 +42,6 @@ const deactivateResult = Object.freeze({
   string,
   string
 > satisfies MechanicResult<"movingPlatform", string, string>);
-
-const nearnessThreshold = blockSizePx.x * 3;
 
 const ActivatesAfterPlayerNearMixin = <B extends LocomotiveBehaviourClass>(
   Base: B,
@@ -73,17 +78,20 @@ const ActivatesAfterPlayerNearMixin = <B extends LocomotiveBehaviourClass>(
       }
 
       const {
-        state: { box: itemPosition },
+        config: { activated },
+        state: { box: itemBox },
       } = locomotiveItem;
-      const {
-        state: { box: playablePosition },
-      } = closestPlayable;
 
+      const wakeIfNearRadius =
+        typeof activated === "string" ?
+          defaultWakeIfNearRadiusBlocks
+        : activated.wakeIfNearRadius;
+
+      // near = the player's centre is inside an axis-aligned square around
+      // the item's centre, reaching out wakeIfNearRadius blocks:
       const isNear =
-        itemPosition.x > playablePosition.x - nearnessThreshold &&
-        itemPosition.x < playablePosition.x + nearnessThreshold &&
-        itemPosition.y > playablePosition.y - nearnessThreshold &&
-        itemPosition.y < playablePosition.y + nearnessThreshold;
+        squareDistanceXyBetweenBoxCentres(itemBox, closestPlayable.state.box) <=
+        blockSizePx.x * wakeIfNearRadius;
 
       return isNear ? activateResult : deactivateResult;
     }
