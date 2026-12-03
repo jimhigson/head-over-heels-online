@@ -2,7 +2,10 @@ import { expect, type Page } from "@playwright/test";
 import chalk from "chalk";
 
 import type { SpritesheetName } from "../src/sprites/spritesheet/spritesheetData/spritesheetMetaData";
-import type { toggleUserSetting } from "../src/store/slices/userSettings/userSettingsSlice";
+import type {
+  OnScreenControlsSetting,
+  toggleUserSetting,
+} from "../src/store/slices/userSettings/userSettingsSlice";
 import type { ScreenshotTestOptions } from "./ScreenshotTestOptions";
 import { paintFrame } from "./testUtils/advanceGameTime";
 import { dispatchKeyPress } from "./testUtils/gameInteractions";
@@ -166,18 +169,39 @@ test.describe("Settings reflect in game", () => {
       );
     });
 
-    // open menus and navigate to controls to enable on-screen controls
-    await test.step("Enable on-screen controls", async () => {
+    // the opposite of what the default ("auto") shows: on-screen controls
+    // show by default on mobile, but not on desktop
+    const onScreenControlsTarget: OnScreenControlsSetting =
+      projectName.startsWith("mobile-") ? "off" : "on";
+
+    // open menus and navigate to controls to switch on-screen controls
+    await test.step(`Turn on-screen controls ${onScreenControlsTarget}`, async () => {
       await openInGameMainMenu(page, formattedName);
       await navigateToSubmenu(page, "options", formattedName);
       await waitForDialog(page, "modernisationOptions");
       await navigateToSubmenu(page, "controlOptions", formattedName);
       await waitForDialog(page, "controlOptions");
 
-      console.log(
-        `${formattedName} ${elapsed()}: toggling on-screen controls ON`,
-      );
-      await page.click('[data-menuitem_id="onScreenControls"]');
+      // each press moves the setting one step round its cycle of three values:
+      for (let presses = 0; ; presses++) {
+        const onScreenControls = await page.evaluate(
+          () =>
+            window._e2e_store?.getState().userSettings.userSettings
+              .onScreenControls,
+        );
+        if (onScreenControls === onScreenControlsTarget) {
+          break;
+        }
+        if (presses === 3) {
+          throw new Error(
+            `on-screen controls setting never reached "${onScreenControlsTarget}", left at "${onScreenControls}"`,
+          );
+        }
+        console.log(
+          `${formattedName} ${elapsed()}: pressing on-screen controls (is ${onScreenControls}, want ${onScreenControlsTarget})`,
+        );
+        await page.click('[data-menuitem_id="onScreenControls"]');
+      }
 
       await backToMainMenu(page, projectName);
       await dispatchKeyPress(page, "Escape", "Escape");
@@ -186,18 +210,18 @@ test.describe("Settings reflect in game", () => {
       // let the HUD rebuild over a few render frames after the on-screen-controls
       // toggle (the game renders every frame even while frozen at zero speed, so
       // this settles deterministically rather than on a fixed wall-clock delay).
-      // The toggle flips whatever the platform default is - controls default on
-      // for mobile, off for desktop - so this captures the post-toggle state
-      // either way; the screenshots below are soft:
+      // The screenshots below are soft:
       await paintFrame(page);
     });
 
-    // second set of screenshots: on-screen controls visible
-    await test.step("Screenshots: on-screen controls", async () => {
+    // second set of screenshots: on-screen controls switched from their default
+    await test.step(`Screenshots: on-screen controls ${onScreenControlsTarget}`, async () => {
       await takeGameScreenshots(
         page,
         effectiveModes,
-        "settings-onScreenControls",
+        onScreenControlsTarget === "on" ?
+          "settings-onScreenControlsOn"
+        : "settings-onScreenControlsOff",
         formattedName,
         projectName,
       );

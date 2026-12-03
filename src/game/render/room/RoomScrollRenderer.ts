@@ -264,9 +264,7 @@ export class RoomScrollRenderer<
     const cameraQuarterAngle = nearestQuarterAngle(cameraAngle);
     this.#geometryQuarterAngle = cameraQuarterAngle;
 
-    const onScreenControls =
-      renderContext.general.onScreenControls ??
-      defaultUserSettings.onScreenControls;
+    const { onScreenControls } = renderContext.general;
 
     this.#geometry = computeRoomScrollGeometry(
       room,
@@ -498,8 +496,6 @@ export class RoomScrollRenderer<
         onScreenControls,
       },
     } = this.renderContext;
-    const resolvedOnScreenControls =
-      onScreenControls ?? defaultUserSettings.onScreenControls;
 
     const rebuilt = {
       fromAngle,
@@ -508,14 +504,14 @@ export class RoomScrollRenderer<
         room,
         fromAngle,
         effectiveScreenSize,
-        resolvedOnScreenControls,
+        onScreenControls,
         this.renderContext.general.spritesheetMeta,
       ),
       to: computeRoomScrollGeometry(
         room,
         toAngle,
         effectiveScreenSize,
-        resolvedOnScreenControls,
+        onScreenControls,
         this.renderContext.general.spritesheetMeta,
       ),
     };
@@ -584,7 +580,7 @@ export class RoomScrollRenderer<
           room,
           cameraQuarterAngle,
           general.upscale.gameEngineScreenSize,
-          general.onScreenControls ?? defaultUserSettings.onScreenControls,
+          general.onScreenControls,
           general.spritesheetMeta,
         );
         this.#geometryQuarterAngle = cameraQuarterAngle;

@@ -1,7 +1,11 @@
 import type { TextureTailwindClass } from "../../../../../../sprites/spritesheet/spritesheetData/TextureTailwindClass";
-import { useInputDirectionMode } from "../../../../../../store/slices/gameMenus/gameMenusSelectors";
 import {
-  inputDirectionModes,
+  useInputDirectionMode,
+  useInputDirectionModeSetting,
+} from "../../../../../../store/slices/gameMenus/gameMenusSelectors";
+import {
+  type InputDirectionMode,
+  inputDirectionModeSettings,
   nextInputDirectionMode,
 } from "../../../../../../store/slices/userSettings/userSettingsSlice";
 import { useDispatchActionCallback } from "../../../../../../store/useDispatchActionCallback";
@@ -19,8 +23,11 @@ const directions8HintMarkdown =
   "**8-way**: New for the remake - *diagonal* movement";
 const analogueDirectionsHintMarkdown =
   "**Analogue**: Move in *any* direction with analogue stick";
+const autoDirectionsHintMarkdown = (inputDirectionMode: InputDirectionMode) =>
+  `**Auto**: 8-way for touch controls, otherwise analogue - *currently ${inputDirectionMode}*`;
 
 export const InputDirectionModeMenuItem = () => {
+  const inputDirectionModeSetting = useInputDirectionModeSetting();
   const inputDirectionMode = useInputDirectionMode();
   return (
     <MenuItem
@@ -34,9 +41,9 @@ export const InputDirectionModeMenuItem = () => {
       valueElement={
         <SwitchN
           class="ml-auto"
-          values={inputDirectionModes}
-          valueLabels={["4-way", "8-way", "anlg"]}
-          value={inputDirectionMode}
+          values={inputDirectionModeSettings}
+          valueLabels={["auto", "4-way", "8-way", "anlg"]}
+          value={inputDirectionModeSetting}
         />
       }
       onSelect={useDispatchActionCallback(nextInputDirectionMode)}
@@ -46,8 +53,11 @@ export const InputDirectionModeMenuItem = () => {
         <BlockyMarkdown
           class={optionsHintMarkdownClassname}
           markdown={
-            inputDirectionMode === "analogue" ? analogueDirectionsHintMarkdown
-            : inputDirectionMode === "8-way" ?
+            inputDirectionModeSetting === "auto" ?
+              autoDirectionsHintMarkdown(inputDirectionMode)
+            : inputDirectionModeSetting === "analogue" ?
+              analogueDirectionsHintMarkdown
+            : inputDirectionModeSetting === "8-way" ?
               directions8HintMarkdown
             : directions4HintMarkdown
           }

@@ -1,31 +1,50 @@
-import { useIsUserPreferenceOnScreenControls } from "../../../../../../store/slices/gameMenus/gameMenusSelectors";
-import { toggleUserSetting } from "../../../../../../store/slices/userSettings/userSettingsSlice";
+import {
+  useOnScreenControlsSetting,
+  useShouldRenderOnScreenControls,
+} from "../../../../../../store/slices/gameMenus/gameMenusSelectors";
+import {
+  onScreenControlsSettings,
+  setOnScreenControls,
+} from "../../../../../../store/slices/userSettings/userSettingsSlice";
 import { useDispatchActionCallback } from "../../../../../../store/useDispatchActionCallback";
-import { Switch } from "../../../../../../ui/Switch";
+import { SwitchN } from "../../../../../../ui/Switch";
 import { BlockyMarkdown } from "../../../../BlockyMarkdown";
 import { optionsHintMarkdownClassname } from "../../../dialogClasses";
 import { MenuItem } from "../../MenuItem";
 
-export const OnScreenControlsMenuItem = () => {
-  const hintMarkdown = `Enables on-screen controls: for mobile, tablet, or any device with a touch-screen.
+const autoHintMarkdown = (shown: boolean) =>
+  `**Auto**: on for phones and tablets, off when a gamepad is connected - *currently ${shown ? "on" : "off"}*`;
+const onHintMarkdown =
+  "**On**: on-screen controls for mobile, tablet, or any device with a touch-screen";
+const offHintMarkdown = "**Off**: for phones paired with gamepads or keyboards";
 
-You can turn this off for phones paired with joypads/keyboards`;
+export const OnScreenControlsMenuItem = () => {
+  const onScreenControlsSetting = useOnScreenControlsSetting();
+  const shouldRenderOnScreenControls = useShouldRenderOnScreenControls();
   return (
     <MenuItem
       doubleHeight
       id="onScreenControls"
       label={<span class="text-multi-line mobile:w-max">Touch controls</span>}
       valueElement={
-        <Switch class="ml-auto" value={useIsUserPreferenceOnScreenControls()} />
+        <SwitchN
+          class="ml-auto"
+          values={onScreenControlsSettings}
+          value={onScreenControlsSetting}
+        />
       }
-      onSelect={useDispatchActionCallback(toggleUserSetting, {
-        path: "onScreenControls",
-      })}
+      onSelect={useDispatchActionCallback(setOnScreenControls, undefined)}
       verticalAlignItemsCentre
       hint={
         <BlockyMarkdown
           class={optionsHintMarkdownClassname}
-          markdown={hintMarkdown}
+          markdown={
+            onScreenControlsSetting === "auto" ?
+              autoHintMarkdown(shouldRenderOnScreenControls)
+            : onScreenControlsSetting === "on" ?
+              onHintMarkdown
+            : offHintMarkdown
+          }
         />
       }
     />

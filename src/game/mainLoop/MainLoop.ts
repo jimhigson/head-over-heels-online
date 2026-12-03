@@ -622,6 +622,7 @@ export class MainLoop<RoomId extends string> {
       tickDisplaySettings,
       tickSoundSettings,
       looksPaused,
+      tickOnScreenControls,
       this.#webGlContextRestored,
       this.#spritesheetRebuilt,
     );

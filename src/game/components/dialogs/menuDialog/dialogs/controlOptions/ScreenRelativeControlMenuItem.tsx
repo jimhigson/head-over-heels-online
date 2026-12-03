@@ -3,8 +3,8 @@ import { useDirectionsRelativeTo } from "../../../../../../store/slices/gameMenu
 import {
   type DirectionsRelativeToMode,
   directionsRelativeToModes,
-} from "../../../../../../store/slices/userSettings/directionsRelativeToModes";
-import { nextDirectionRelativeTo } from "../../../../../../store/slices/userSettings/userSettingsSlice";
+  nextDirectionRelativeTo,
+} from "../../../../../../store/slices/userSettings/userSettingsSlice";
 import { useDispatchActionCallback } from "../../../../../../store/useDispatchActionCallback";
 import { SwitchN } from "../../../../../../ui/Switch";
 import { twClass } from "../../../../../../utils/twClass.tsx";

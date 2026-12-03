@@ -1,8 +1,8 @@
 import { closeMenuThunk } from "../../../../../../store/slices/gameMenus/closeMenuThunk";
+import { useShouldRenderOnScreenControls } from "../../../../../../store/slices/gameMenus/gameMenusSelectors";
 import { useDispatchActionCallback } from "../../../../../../store/useDispatchActionCallback";
 import { Dialog } from "../../../../../../ui/Dialog";
 import { DialogPortal } from "../../../../../../ui/DialogPortal";
-import { detectDeviceType } from "../../../../../../utils/detectEnv/detectDeviceType";
 import { CurrentKeyAssignments } from "../../CurrentKeyAssignments";
 
 const HoldDialog = () => {
@@ -21,7 +21,7 @@ const HoldDialog = () => {
           <span class="text-double-height">PAUSED</span>
         </div>
         <span class="zx">
-          {detectDeviceType() === "desktop" ?
+          {!useShouldRenderOnScreenControls() ?
             <div class="flex flex-col gap-1">
               <div class="text-multi-line px-1 bg-zxBlack py-oneScaledPix">
                 <div class="text-single-line">
