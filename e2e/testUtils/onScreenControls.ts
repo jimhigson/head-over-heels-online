@@ -29,9 +29,30 @@ const buttonContentLabel = {
  */
 export const enableOnScreenControls = (page: Page) =>
   dispatchToStore(page, {
-    type: "userSettings/toggleUserSetting",
-    payload: { path: "onScreenControls", value: true },
+    type: "userSettings/setOnScreenControls",
+    payload: "on",
   });
+
+/**
+ * whether the hud holds the given on-screen button at all - unlike
+ * {@link onScreenButtonClientCentre}, which waits for it to be ready to press.
+ * The hud is rebuilt by a tick, so paint a frame after any change first
+ */
+export const isOnScreenButtonInHud = (page: Page, which: ButtonId) =>
+  page.evaluate((label) => {
+    type PixiNode = { label?: null | string; children?: PixiNode[] };
+    const holdsLabel = (node: PixiNode): boolean =>
+      node.label === label || (node.children ?? []).some(holdsLabel);
+
+    const app = window._e2e_pixiApplication as unknown as
+      { stage: PixiNode } | undefined;
+    if (app === undefined) {
+      throw new Error(
+        "no pixi application on the window - is this a visual-regression build?",
+      );
+    }
+    return holdsLabel(app.stage);
+  }, buttonContentLabel[which]);
 
 /**
  * The page (client) coordinates at which a real pointer is guaranteed to land

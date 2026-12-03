@@ -12,11 +12,25 @@ export const getAtPath = <O extends object, P extends Paths<O> & string>(
    * `~1`/`~0`) to read at a runtime pointer whose keys may contain slashes.
    */
   split: (path: string) => string[] = splitDotPath,
-): Get<O, P> =>
-  split(path).reduce<unknown>(
-    (node, key) => (node == null ? undefined : (node as UnknownRecord)[key]),
-    obj,
-  ) as Get<O, P>;
+): Get<O, P> => getAtSegments(obj, split(path)) as Get<O, P>;
+
+/**
+ * the value at a path already broken into its segments - for reading the same
+ * path repeatedly without splitting it (and allocating) on every read
+ */
+export const getAtSegments = (
+  obj: object,
+  segments: readonly string[],
+): unknown => {
+  let node: unknown = obj;
+  for (let i = 0; i < segments.length; i++) {
+    if (node == null) {
+      return undefined;
+    }
+    node = (node as UnknownRecord)[segments[i]];
+  }
+  return node;
+};
 
 export const setAtPath = <O extends object, P extends Paths<O> & string>(
   obj: O,

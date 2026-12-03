@@ -3,7 +3,7 @@ import {
   selectInputAssignment,
   selectInputDirectionMode,
 } from "../../store/slices/gameMenus/gameMenusSelectors";
-import type { DirectionsRelativeToMode } from "../../store/slices/userSettings/directionsRelativeToModes";
+import type { DirectionsRelativeToMode } from "../../store/slices/userSettings/userSettingsSlice";
 import { store } from "../../store/store";
 import { emptyArray } from "../../utils/empty";
 import { updatePriority } from "../../utils/ticker/AppTicker";

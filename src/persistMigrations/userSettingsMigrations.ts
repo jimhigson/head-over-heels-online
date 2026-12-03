@@ -1,7 +1,10 @@
 import { createMigrate } from "redux-persist";
 import type { UnknownRecord } from "type-fest";
 
-import type { PokesEnabled } from "../store/slices/userSettings/userSettingsSlice";
+import type {
+  OnScreenControlsSetting,
+  PokesEnabled,
+} from "../store/slices/userSettings/userSettingsSlice";
 
 /**
  * the userSettings slice's schema migrations, by the persist version that
@@ -32,15 +35,23 @@ export const userSettingsMigrations = createMigrate({
       },
     } as unknown as typeof state;
   },
-  // v28: the sprites option became a spritesheet name - drop the old object
   28(state) {
-    const { displaySettings } = (
-      state as unknown as {
-        userSettings: { displaySettings: { sprites?: unknown } };
-      }
-    ).userSettings;
-    if (typeof displaySettings.sprites !== "string") {
-      delete displaySettings.sprites;
+    const { userSettings } = state as unknown as {
+      userSettings: {
+        displaySettings: { sprites?: unknown };
+        onScreenControls?: unknown;
+      };
+    };
+    // the sprites option became a spritesheet name - drop the old object
+    if (typeof userSettings.displaySettings.sprites !== "string") {
+      delete userSettings.displaySettings.sprites;
+    }
+    // onScreenControls went from a boolean to a three-way setting
+    if (typeof userSettings.onScreenControls === "boolean") {
+      userSettings.onScreenControls = (
+        userSettings.onScreenControls ? "on" : (
+          "off"
+        )) satisfies OnScreenControlsSetting;
     }
     return state;
   },

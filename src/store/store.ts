@@ -57,6 +57,7 @@ import { gameInPlaySlice } from "./slices/gameInPlay/gameInPlaySlice";
 import { registerGameMenusListeners } from "./slices/gameMenus/gameMenusListeners";
 import { gameMenusSlice } from "./slices/gameMenus/gameMenusSlice";
 import { playMenuSoundsOnStoreChanges } from "./slices/gameMenus/playMenuSoundsOnStoreChanges";
+import { gamepadsSlice } from "./slices/gamepads/gamepadsSlice";
 import { githubApiSlice } from "./slices/githubApiSlice";
 import { registerRtkQueryClearAllDataListeners } from "./slices/registerRtkQueryClearAllDataListeners";
 import { registerSavedGamesListeners } from "./slices/savedGames/savedGamesListeners";
@@ -98,6 +99,7 @@ const appReducer = combineSlices({
       [smoothingSlice.reducerPath]: smoothingPersistedReducer,
       [gameCampaignsApiSlice.reducerPath]: gameCampaignsApiSlice.reducer,
       [debugSlice.reducerPath]: debugSlice.reducer,
+      [gamepadsSlice.reducerPath]: gamepadsSlice.reducer,
     }),
 });
 
