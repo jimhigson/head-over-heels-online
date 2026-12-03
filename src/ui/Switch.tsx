@@ -137,7 +137,10 @@ export const Switch = ({
 };
 
 export type SwitchNProps<TValue extends number | string> = {
-  value: TValue;
+  /**
+   * undefined for no value, shown as a '-'
+   */
+  value: TValue | undefined;
   class?: string;
   onChange?: (newValue: TValue, e?: MouseEvent) => void;
   values: readonly TValue[];
@@ -159,6 +162,9 @@ const switchNColours = twClass([
 const switchNErrorColours = twClass(
   "bg-white text-midRed zx:bg-zxWhite zx:text-zxRed toppy:bg-toppyGrey1 toppy:text-toppyPink2",
 );
+const switchNNoValueColours = twClass(
+  "bg-midGrey text-lightGrey zx:bg-zxBlack zx:text-zxWhite toppy:bg-toppyGrey3 toppy:text-toppyGrey1",
+);
 
 const settingSoundIds = [
   "setting0",
@@ -179,9 +185,11 @@ export const SwitchN = <TValue extends number | string>({
   ariaLabel,
 }: SwitchNProps<TValue>) => {
   const switchId = useUniqueId();
-  const valueIndex = values.indexOf(value);
+  const hasNoValue = value === undefined;
+  // -1 for no value, so the next value is the first:
+  const valueIndex = (values as readonly (TValue | undefined)[]).indexOf(value);
 
-  const notFound = valueIndex === -1;
+  const notFound = !hasNoValue && valueIndex === -1;
   if (notFound) {
     console.error(
       `SwitchN: value ${JSON.stringify(value)} is not in values ${JSON.stringify(values)}`,
@@ -211,6 +219,12 @@ export const SwitchN = <TValue extends number | string>({
 
   // Get all padded labels
   const paddedLabels = getSwitchPaddedLabels(valueLabels);
+  const [{ length: labelWidth }] = paddedLabels;
+  // as wide as the value labels, so the switch keeps its size:
+  const noValueLabel = paddingChar
+    .repeat((labelWidth - 1) >> 1)
+    .concat("-")
+    .padEnd(labelWidth, paddingChar);
 
   // Cycle through colors for 4+ options
   const colorIndex = numValues > 4 ? valueIndex % 4 : valueIndex;
@@ -228,7 +242,7 @@ export const SwitchN = <TValue extends number | string>({
       onClick={goToNextValue}
       class={cn("inline-flex justify-between leading-none", className)}
     >
-      {hasChanged && !notFound && (
+      {hasChanged && valueIndex !== -1 && (
         <PlayAudio
           soundId={settingSoundIds[valueIndex % settingSoundIds.length]}
           volume={uiSoundVolume}
@@ -248,18 +262,26 @@ export const SwitchN = <TValue extends number | string>({
         role="switch"
         aria-label={
           ariaLabel === undefined ? undefined : (
-            `${ariaLabel}: ${notFound ? value : valueLabels[valueIndex]}`
+            `${ariaLabel}: ${
+              hasNoValue ? "no value"
+              : notFound ? value
+              : valueLabels[valueIndex]
+            }`
           )
         }
         interestfor={interestfor}
         class={clsx(
           "inline-block w-min h-min py-half px-half uppercase whitespace-pre text-single-line",
-          notFound ? switchNErrorColours : (
-            (switchNColours[colorIndex] ?? switchNColours[0])
-          ),
+          hasNoValue ? switchNNoValueColours
+          : notFound ? switchNErrorColours
+          : (switchNColours[colorIndex] ?? switchNColours[0]),
         )}
       >
-        {notFound ? `${value}` : paddedLabels[valueIndex]}
+        {hasNoValue ?
+          noValueLabel
+        : notFound ?
+          `${value}`
+        : paddedLabels[valueIndex]}
       </button>
       {tip}
     </span>

@@ -1,15 +1,17 @@
-import { monsterMovements } from "../../../model/json/MonsterJsonConfig";
+import { monsterMovementNames } from "../../../model/json/MonsterJsonConfig";
+import {
+  typeOrString,
+  type TypeOrString,
+} from "../../../model/json/typeOrString";
 import type { JsonMovement } from "../../../model/json/utilityJsonConfigTypes";
 import { useEditorAppSelector } from "../../../store/store";
+import { kebabToSpaced } from "../../../utils/casing";
 import { CommandContextMenuItem } from "../../commands/CommandContextMenuItem";
 import {
   selectCurrentCommittedRoomJson,
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
   setSelectedMonstersMovement,
 } from "../../slice/levelEditorSlice";
-
-const movementLabel = (movement: JsonMovement): string =>
-  movement.replaceAll("-", " ");
 
 /**
  * Movement switch for a selection of monsters, between the movements valid for
@@ -26,31 +28,35 @@ export const MonsterMovementMenuItems = () => {
     .map((id) => roomJson.items[id])
     .filter((item) => item !== undefined);
 
-  const supportedPerMonster: (readonly JsonMovement[])[] = [];
-  const currents = new Set<JsonMovement>();
+  // one list of allowed movements per selected monster, in selection order:
+  const supportedPerSelectedMonster: (readonly TypeOrString<JsonMovement>[])[] =
+    [];
+  const currents = new Set<TypeOrString<JsonMovement>>();
   for (const item of items) {
     if (item.type !== "monster") {
       // not an all-monsters selection:
       return null;
     }
-    supportedPerMonster.push(monsterMovements[item.config.which]);
-    currents.add(item.config.movement);
+    supportedPerSelectedMonster.push(monsterMovementNames[item.config.which]);
+    currents.add(typeOrString(item.config.movement));
   }
 
-  if (supportedPerMonster.length === 0) {
+  if (supportedPerSelectedMonster.length === 0) {
     return null;
   }
 
   // movements valid for every selected monster:
-  const intersection = supportedPerMonster.reduce((acc, supported) =>
-    acc.filter((movement) => supported.includes(movement)),
+  const movementsIntersection = supportedPerSelectedMonster.reduce(
+    (acc, supported) => acc.filter((movement) => supported.includes(movement)),
   );
 
-  // a mixed selection shows the first of their movements:
-  const shownMovement =
-    intersection.find((movement) => currents.has(movement)) ?? intersection[0];
+  // undefined (shown as mixed) unless every selected monster has the same movement:
+  const movementToShowAsCurrent =
+    currents.size === 1 ?
+      movementsIntersection.find((movement) => currents.has(movement))
+    : undefined;
 
-  if (intersection.length < 2) {
+  if (movementsIntersection.length < 2) {
     return null;
   }
 
@@ -59,9 +65,9 @@ export const MonsterMovementMenuItems = () => {
       command={{
         type: "setting",
         label: "Movement",
-        values: intersection,
-        valueLabels: intersection.map(movementLabel),
-        value: shownMovement,
+        values: movementsIntersection,
+        valueLabels: movementsIntersection.map(kebabToSpaced),
+        value: movementToShowAsCurrent,
         action: (movement) =>
           setSelectedMonstersMovement({ movement, timestamp: Date.now() }),
       }}

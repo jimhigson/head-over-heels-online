@@ -38,9 +38,10 @@ type PlayGameThroughForTimeOptions = PlayGameThroughBaseOptions & {
 type PlayGameThroughUntilOptions = PlayGameThroughBaseOptions & {
   until?: number | UntilFunction;
   /**
-   * backstop to give up if until isn't matched after this time
+   * fails the play-through if until hasn't held: after this time, or as soon as
+   * this condition holds
    */
-  failAfter?: number;
+  failAfter?: number | UntilFunction;
 };
 
 type PlayGameThroughCommonOptions =
@@ -127,16 +128,19 @@ export function playGameThrough(
     : until;
 
   const failAfter = "failAfter" in options ? options.failAfter : undefined;
-  const failAtGameTime =
-    failAfter === undefined ?
-      Number.POSITIVE_INFINITY
-    : startGameTime + failAfter;
+  const hasFailed: UntilFunction =
+    failAfter === undefined ? () => false
+    : typeof failAfter === "number" ?
+      (gameStateNow) => gameStateNow.gameTime >= startGameTime + failAfter
+    : failAfter;
 
   let frameNumber = 0;
   while (!isFinished(gameState)) {
-    if (gameState.gameTime >= failAtGameTime) {
+    if (hasFailed(gameState)) {
       throw new Error(
-        `play-through's until did not hold within ${failAfter}ms`,
+        typeof failAfter === "number" ?
+          `play-through's until did not hold within ${failAfter}ms`
+        : `play-through's failAfter condition held before its until`,
       );
     }
     const fpsThisFrame = frameRateIter.next().value;

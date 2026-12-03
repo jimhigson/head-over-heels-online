@@ -4,7 +4,7 @@ import type { SceneryName } from "../../../sprites/planets";
 import { itemGlyph, textureForItem } from "../../../sprites/textureForItem";
 import { useEditorAppSelector } from "../../../store/store";
 import { Timeago } from "../../../ui/Timeago";
-import { camelToSpaced } from "../../../utils/camelToSpaced";
+import { camelToSpaced } from "../../../utils/casing";
 import { twClass } from "../../../utils/twClass.tsx";
 import type { EditorJsonItemUnion, EditorRoomId } from "../../editorTypes";
 import { selectCursorRoomId } from "../../slice/levelEditorSlice";

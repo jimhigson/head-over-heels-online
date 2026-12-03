@@ -61,7 +61,10 @@ export type SettingCommand<TValue extends string> = {
   /** in the order the switch cycles them */
   values: readonly TValue[];
   valueLabels?: readonly string[];
-  value: TValue;
+  /**
+   * undefined when the items it applies to have a mix of values
+   */
+  value: TValue | undefined;
   action: (value: TValue) => EditorCommandDispatchable;
 };
 

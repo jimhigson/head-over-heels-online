@@ -23,7 +23,7 @@
 import sharp from "sharp";
 
 import { debugSpritesheetMeta } from "../gfx/spritesheetMeta/debugSpritesheetMeta";
-import { monsterMovements } from "../src/model/json/MonsterJsonConfig";
+import { monsterMovementNames } from "../src/model/json/MonsterJsonConfig";
 import {
   zxSpectrumHexColours,
   zxSpectrumHexColoursDimmed,
@@ -148,7 +148,7 @@ const fullRectPrefixes = new Set<string>([
   "charles",
   "headlessBase",
   // monsters
-  ...Object.keys(monsterMovements),
+  ...Object.keys(monsterMovementNames),
   "spikyBall",
   "fish",
   // pickups

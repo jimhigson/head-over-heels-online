@@ -774,6 +774,20 @@ export const manhattanDistanceXy = (
   return Math.abs(x2 - x1) + Math.abs(y2 - y1);
 };
 
+/**
+ * how far apart two boxes' centres are, measured as the larger of the x and y
+ * distances - ie, the half-width of the smallest axis-aligned square, centred
+ * on one box, that reaches the other's centre
+ */
+export const squareDistanceXyBetweenBoxCentres = (
+  a: Readonly<XyzBox>,
+  b: Readonly<XyzBox>,
+) =>
+  Math.max(
+    Math.abs(a.x + a.xd / 2 - (b.x + b.xd / 2)),
+    Math.abs(a.y + a.yd / 2 - (b.y + b.yd / 2)),
+  );
+
 export const manhattanDistanceXyz = (
   { x: x1, y: y1, z: z1 }: Xyz,
   { x: x2, y: y2, z: z2 }: Xyz,

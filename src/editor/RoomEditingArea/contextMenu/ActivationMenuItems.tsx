@@ -53,11 +53,12 @@ export const ActivationMenuItems = () => {
     return null;
   }
 
-  // a mixed selection shows the first of their states:
+  const currentActivations = new Set(activations.map((a) => a.current));
+  // undefined (shown as mixed) unless every selected item has the same state:
   const shownActivation =
-    options.find((activation) =>
-      activations.some((a) => a.current === activation),
-    ) ?? options[0];
+    currentActivations.size === 1 ?
+      options.find((activation) => currentActivations.has(activation))
+    : undefined;
 
   return (
     <CommandContextMenuItem
