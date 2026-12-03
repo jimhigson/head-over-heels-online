@@ -1,7 +1,8 @@
-import { useCallback, useState } from "preact/hooks";
+import { useCallback, useEffect, useState } from "preact/hooks";
 
 import { closeMenuThunk } from "../../../../../../store/slices/gameMenus/closeMenuThunk";
 import {
+  selectInputAssignment,
   selectIsAssigningKeys,
   useInputDirectionMode,
   useIsAssigningKeys,
@@ -17,6 +18,7 @@ import { Border } from "../../../../../../ui/Border";
 import { Button } from "../../../../../../ui/Button";
 import { Dialog } from "../../../../../../ui/Dialog";
 import { DialogPortal } from "../../../../../../ui/DialogPortal";
+import { appTicker } from "../../../../../../utils/ticker/appTickerInstance";
 import {
   optionsDialogClasses,
   optionsMenuScrollClasses,
@@ -32,30 +34,95 @@ import { ScreenRelativeControlMenuItem } from "./ScreenRelativeControlMenuItem";
 import { SelectKeysMenuFooter } from "./SelectKeysMenuFooter";
 import { SelectTheKeysMenuItems } from "./SelectTheKeysMenuItems";
 
+const describeGamepads = () =>
+  JSON.stringify(
+    navigator
+      .getGamepads()
+      .filter((gamepad) => gamepad !== null)
+      .map((gamepad) => ({
+        index: gamepad.index,
+        id: gamepad.id,
+        mapping: gamepad.mapping,
+        pressedButtons: gamepad.buttons
+          .entries()
+          .filter(([, button]) => button.pressed)
+          .map(([buttonNumber, button]) => `${buttonNumber}=${button.value}`)
+          .toArray(),
+        activeAxes: gamepad.axes
+          .entries()
+          .filter(([, axisValue]) => Math.abs(axisValue) > 0.2)
+          .map(([axisNumber, axisValue]) => `${axisNumber}=${axisValue}`)
+          .toArray(),
+      })),
+  );
+
+// DEBUG: logs raw gamepad state whenever it changes while assigning
+const useLogGamepadsWhileAssigning = (disabled: boolean) => {
+  useEffect(() => {
+    if (disabled) {
+      return;
+    }
+    let lastDescription = "";
+    const logGamepadsIfChanged = () => {
+      const description = describeGamepads();
+      if (description !== lastDescription) {
+        console.log(`[key-assign] t=${appTicker.time} gamepads ${description}`);
+        lastDescription = description;
+      }
+    };
+    appTicker.add(logGamepadsIfChanged);
+    return () => {
+      appTicker.remove(logGamepadsIfChanged);
+    };
+  }, [disabled]);
+};
+
 const useKeyAssignmentInput = () => {
   const disabled = !useIsAssigningKeys();
+
+  useEffect(() => {
+    console.log(
+      `[key-assign] t=${appTicker.time} ${disabled ? "stopped" : "started"} assigning`,
+      JSON.stringify(store.getState().userSettings.assigningInput),
+    );
+  }, [disabled]);
+  useLogGamepadsWhileAssigning(disabled);
 
   useActionTap({
     action: "menu_openOrExit",
 
     handler: useCallback(() => {
+      console.log(
+        `[key-assign] t=${appTicker.time} menu_openOrExit tapped - finishing`,
+      );
       store.dispatch(doneAssigningInput());
     }, []),
     disabled,
   });
   useInputTap({
     handler: useCallback((inputPress, inputStateTracker) => {
+      console.log(
+        `[key-assign] t=${appTicker.time} input tap ${JSON.stringify(inputPress)}`,
+        `menu_openOrExit=${inputStateTracker.currentActionPress("menu_openOrExit")}`,
+        `(incl handled=${inputStateTracker.currentActionPress("menu_openOrExit", true)})`,
+        `assigning=${selectIsAssigningKeys(store.getState())}`,
+        `menu_openOrExit assignment=${JSON.stringify(selectInputAssignment(store.getState()).presses.menu_openOrExit)}`,
+        `gamepads=${describeGamepads()}`,
+      );
       if (
         inputStateTracker.currentActionPress("menu_openOrExit") !== "released"
       ) {
         // the only key that can't be assigned is one that maps to the action to stop assigning
+        console.log("[key-assign] -> ignored: is the finish action");
         return;
       }
       if (!selectIsAssigningKeys(store.getState())) {
         // it isn't guaranteed we will be disabled in time for a second press
+        console.log("[key-assign] -> ignored: no longer assigning");
         return;
       }
 
+      console.log("[key-assign] -> assigned");
       store.dispatch(inputAddedDuringAssignment(inputPress));
     }, []),
     disabled,
