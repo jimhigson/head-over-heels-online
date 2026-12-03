@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import { shallowEqual } from "react-redux";
 
 import { AddAnalyticsToStore } from "../../analytics/AddAnalyticsToStore.tsx";
+import { RawInputOverlay } from "../../debug/RawInputOverlay.tsx";
 import { importCheats } from "../../game/components/cheats/Cheats.import.ts";
 import type Cheats from "../../game/components/cheats/Cheats.tsx";
 import { Dialogs } from "../../game/components/dialogs/menuDialog/Dialogs.tsx";
@@ -195,6 +196,8 @@ export const GamePage = () => {
         <DispatchingErrorBoundary>
           <AddAnalyticsToStore />
           <ConnectInputToStore />
+          {/* DEBUG (temporary): raw input display */}
+          <RawInputOverlay />
 
           {/*
           dialogs are html and therefore rotated using css, as opposed
