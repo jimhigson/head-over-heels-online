@@ -6,6 +6,7 @@
 
 import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
 import type { MonsterWhich } from "../../model/json/MonsterJsonConfig";
+import { typeOrString } from "../../model/json/typeOrString";
 import { emptyObject } from "../../utils/empty";
 import { entries } from "../../utils/entries";
 import {
@@ -238,7 +239,9 @@ const itemBehaviourCache = (
   ...[type, config]: ItemTypeAndConfigArgs
 ): ItemBehaviour => {
   if (type === "monster") {
-    const { which, movement, activated } = config;
+    const { which } = config;
+    const movement = typeOrString(config.movement);
+    const activated = typeOrString(config.activated);
     return behaviours.getOrInsertComputed(
       `monster/${which}/${movement}/${activated}`,
       () => {
@@ -250,7 +253,8 @@ const itemBehaviourCache = (
     );
   }
   if (type === "movingPlatform") {
-    const { movement, activated } = config;
+    const movement = typeOrString(config.movement);
+    const { activated } = config;
     return behaviours.getOrInsertComputed(
       `movingPlatform/${movement}/${activated}`,
       () =>

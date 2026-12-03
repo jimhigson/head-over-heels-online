@@ -74,8 +74,11 @@ export const FloorMenuItems = () => {
             label: "Scenery",
             values: sceneryNames,
             valueLabels: sceneryNames,
-            // a mixed selection shows the first floor's scenery:
-            value: standableSceneries[0],
+            // undefined (shown as mixed) unless every selected floor has the same scenery:
+            value:
+              new Set(standableSceneries).size === 1 ?
+                standableSceneries[0]
+              : undefined,
             action: (scenery) =>
               setSelectedFloorsScenery({ scenery, timestamp: Date.now() }),
           }}

@@ -1,4 +1,5 @@
 import type { DirectionXy4 } from "../../utils/vectors/vectors";
+import type { TypeOrString } from "./typeOrString";
 import type {
   ActivatedWhenSubset,
   JsonMovement,
@@ -9,7 +10,7 @@ import type {
  * the per-monster `movement` types below are derived (rather than duplicating the
  * lists in both the types and runtime code)
  */
-export const monsterMovements = {
+const monsterMovements = {
   bubbleRobot: ["patrol-randomly-xy8"],
   computerBot: [
     // moonbase16
@@ -19,11 +20,24 @@ export const monsterMovements = {
   dalek: ["patrol-randomly-diagonal"],
   elephant: ["patrol-randomly-xy4"],
   elephantHead: ["turn-to-player"],
-  emperor: ["towards-analogue"],
-  emperorsGuardian: ["towards-analogue-unless-planet-crowns"],
+  emperor: [
+    "towards-analogue" as
+      | "towards-analogue"
+      | { type: "towards-analogue"; walkTowardsRadius: number },
+  ],
+  emperorsGuardian: [
+    "towards-analogue-unless-planet-crowns" as
+      | "towards-analogue-unless-planet-crowns"
+      | {
+          type: "towards-analogue-unless-planet-crowns";
+          walkTowardsRadius: number;
+        },
+  ],
   helicopterBug: [
     // blacktooth53market
-    "towards-analogue",
+    "towards-analogue" as
+      | "towards-analogue"
+      | { type: "towards-analogue"; walkTowardsRadius: number },
     "patrol-randomly-xy8",
   ],
   homingBot: ["towards-tripped-on-axis-xy4"],
@@ -58,16 +72,26 @@ export type MonsterWhich = keyof typeof monsterMovements;
 export type MonsterMovement<W extends MonsterWhich> =
   (typeof monsterMovements)[W][number];
 
+/**
+ * `monsterMovements` typed as it is at run time: names only, never the
+ * object forms its type allows in configs
+ */
+export const monsterMovementNames = monsterMovements as {
+  [W in MonsterWhich]: readonly TypeOrString<MonsterMovement<W>>[];
+};
+
 export type CybermanConfig = {
   which: "cyberman";
-  activated: ActivatedWhenSubset<
-    // walking around normally
-    | "on"
-    // can wake up from charging:
-    | "after-player-near"
-    // charging and does not wake up when approached:
-    | "off"
-  >;
+  activated:
+    | { type: "after-player-near"; wakeIfNearRadius: number }
+    | ActivatedWhenSubset<
+        // walking around normally
+        | "on"
+        // can wake up from charging:
+        | "after-player-near"
+        // charging and does not wake up when approached:
+        | "off"
+      >;
   movement: MonsterMovement<"cyberman">;
   startDirection: DirectionXy4;
 };

@@ -251,7 +251,7 @@
                             "type": "boolean"
                           },
                           "modifies": {
-                            "$ref": "#/definitions/modifies_6448ca"
+                            "$ref": "#/definitions/modifies_23157a"
                           },
                           "type": {
                             "const": "in-room",
@@ -489,7 +489,7 @@
                             "$ref": "#/definitions/emits_charles_571a54"
                           },
                           {
-                            "$ref": "#/definitions/emits_cyclic_142e0a"
+                            "$ref": "#/definitions/emits_cyclic_acc7e6"
                           },
                           {
                             "$ref": "#/definitions/emits_firedDoughnut_baf194"
@@ -498,13 +498,13 @@
                             "$ref": "#/definitions/emits_floatingText_68f7f3"
                           },
                           {
-                            "$ref": "#/definitions/emits_monster_207758"
+                            "$ref": "#/definitions/emits_monster_452d3d"
                           },
                           {
                             "$ref": "#/definitions/emits_moveableDeadly_9dccde"
                           },
                           {
-                            "$ref": "#/definitions/emits_movingPlatform_8442f1"
+                            "$ref": "#/definitions/emits_movingPlatform_d5e252"
                           },
                           {
                             "$ref": "#/definitions/emits_pickup_14c56f"
@@ -588,13 +588,13 @@
                                           "type": "object"
                                         },
                                         {
-                                          "$ref": "#/definitions/emits_monster_207758"
+                                          "$ref": "#/definitions/emits_monster_452d3d"
                                         },
                                         {
                                           "$ref": "#/definitions/emits_moveableDeadly_9dccde"
                                         },
                                         {
-                                          "$ref": "#/definitions/emits_movingPlatform_8442f1"
+                                          "$ref": "#/definitions/emits_movingPlatform_d5e252"
                                         },
                                         {
                                           "$ref": "#/definitions/emits_pickup_14c56f"
@@ -1137,7 +1137,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "config": {
-                    "$ref": "#/definitions/monster_config_537d14"
+                    "$ref": "#/definitions/monster_config_17250c"
                   },
                   "position": {
                     "$ref": "#/definitions/position_89ff45"
@@ -1171,7 +1171,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "config": {
-                    "$ref": "#/definitions/movingPlatform_config_266f68"
+                    "$ref": "#/definitions/movingPlatform_config_5a74ec"
                   },
                   "position": {
                     "$ref": "#/definitions/position_89ff45"
@@ -1402,7 +1402,7 @@
                             "type": "string"
                           },
                           "modifies": {
-                            "$ref": "#/definitions/modifies_6448ca"
+                            "$ref": "#/definitions/modifies_23157a"
                           },
                           "type": {
                             "const": "in-room",
@@ -1487,7 +1487,7 @@
                         "type": "string"
                       },
                       "modifies": {
-                        "$ref": "#/definitions/modifies_6448ca"
+                        "$ref": "#/definitions/modifies_23157a"
                       },
                       "period": {
                         "type": "number"
@@ -2158,15 +2158,7 @@
       },
       "type": "array"
     },
-    "cyclic_cycle_2775dc": {
-      "description": "recipes emitted in order, starting again from the first after the last",
-      "items": {
-        "$ref": "#/definitions/cyclic_cycle_be5acf"
-      },
-      "minItems": 1,
-      "type": "array"
-    },
-    "cyclic_cycle_be5acf": {
+    "cyclic_cycle_c418bf": {
       "anyOf": [
         {
           "$ref": "#/definitions/emits_ball_f7f95f"
@@ -2181,13 +2173,13 @@
           "$ref": "#/definitions/emits_floatingText_68f7f3"
         },
         {
-          "$ref": "#/definitions/emits_monster_207758"
+          "$ref": "#/definitions/emits_monster_452d3d"
         },
         {
           "$ref": "#/definitions/emits_moveableDeadly_9dccde"
         },
         {
-          "$ref": "#/definitions/emits_movingPlatform_8442f1"
+          "$ref": "#/definitions/emits_movingPlatform_d5e252"
         },
         {
           "$ref": "#/definitions/emits_pickup_14c56f"
@@ -2217,6 +2209,14 @@
           "$ref": "#/definitions/emits_spring_6b26f3"
         }
       ]
+    },
+    "cyclic_cycle_cdaf4f": {
+      "description": "recipes emitted in order, starting again from the first after the last",
+      "items": {
+        "$ref": "#/definitions/cyclic_cycle_c418bf"
+      },
+      "minItems": 1,
+      "type": "array"
     },
     "disabled_91fa25": {
       "description": "disabled switches can't be toggled",
@@ -2279,7 +2279,7 @@
         }
       ]
     },
-    "emits_5c5933": {
+    "emits_0f2ef6": {
       "anyOf": [
         {
           "$ref": "#/definitions/emits_ball_f7f95f"
@@ -2288,7 +2288,7 @@
           "$ref": "#/definitions/emits_charles_571a54"
         },
         {
-          "$ref": "#/definitions/emits_cyclic_142e0a"
+          "$ref": "#/definitions/emits_cyclic_acc7e6"
         },
         {
           "$ref": "#/definitions/emits_firedDoughnut_baf194"
@@ -2297,13 +2297,13 @@
           "$ref": "#/definitions/emits_floatingText_68f7f3"
         },
         {
-          "$ref": "#/definitions/emits_monster_207758"
+          "$ref": "#/definitions/emits_monster_452d3d"
         },
         {
           "$ref": "#/definitions/emits_moveableDeadly_9dccde"
         },
         {
-          "$ref": "#/definitions/emits_movingPlatform_8442f1"
+          "$ref": "#/definitions/emits_movingPlatform_d5e252"
         },
         {
           "$ref": "#/definitions/emits_pickup_14c56f"
@@ -2315,7 +2315,7 @@
           "$ref": "#/definitions/emits_portableTeleporter_ad5672"
         },
         {
-          "$ref": "#/definitions/emits_probabilistic_d76e38"
+          "$ref": "#/definitions/emits_probabilistic_c76301"
         },
         {
           "$ref": "#/definitions/emits_pushableBlock_b4196a"
@@ -2366,11 +2366,11 @@
       "required": ["type", "config"],
       "type": "object"
     },
-    "emits_cyclic_142e0a": {
+    "emits_cyclic_acc7e6": {
       "additionalProperties": false,
       "properties": {
         "cycle": {
-          "$ref": "#/definitions/cyclic_cycle_2775dc"
+          "$ref": "#/definitions/cyclic_cycle_cdaf4f"
         },
         "type": {
           "const": "cyclic",
@@ -2408,11 +2408,11 @@
       "required": ["type", "config"],
       "type": "object"
     },
-    "emits_monster_207758": {
+    "emits_monster_452d3d": {
       "additionalProperties": false,
       "properties": {
         "config": {
-          "$ref": "#/definitions/monster_config_537d14"
+          "$ref": "#/definitions/monster_config_17250c"
         },
         "type": {
           "const": "monster",
@@ -2436,11 +2436,11 @@
       "required": ["type", "config"],
       "type": "object"
     },
-    "emits_movingPlatform_8442f1": {
+    "emits_movingPlatform_d5e252": {
       "additionalProperties": false,
       "properties": {
         "config": {
-          "$ref": "#/definitions/movingPlatform_config_266f68"
+          "$ref": "#/definitions/movingPlatform_config_5a74ec"
         },
         "type": {
           "const": "movingPlatform",
@@ -2492,11 +2492,11 @@
       "required": ["type", "config"],
       "type": "object"
     },
-    "emits_probabilistic_d76e38": {
+    "emits_probabilistic_c76301": {
       "additionalProperties": false,
       "properties": {
         "choices": {
-          "$ref": "#/definitions/probabilistic_choices_8b0e9a"
+          "$ref": "#/definitions/probabilistic_choices_4f3e93"
         },
         "type": {
           "const": "probabilistic",
@@ -2714,29 +2714,7 @@
       },
       "type": "object"
     },
-    "leftState_315e58": {
-      "additionalProperties": false,
-      "properties": {
-        "disappearing": {
-          "$ref": "#/definitions/disappearing_5e0571"
-        }
-      },
-      "type": "object"
-    },
-    "leftState_3e7d23": {
-      "additionalProperties": false,
-      "properties": {
-        "toItem": {
-          "type": "string"
-        },
-        "toRoom": {
-          "type": "string"
-        }
-      },
-      "required": ["toRoom", "toItem"],
-      "type": "object"
-    },
-    "leftState_62b2ac": {
+    "leftState_23a25b": {
       "additionalProperties": false,
       "properties": {
         "delay": {
@@ -2744,7 +2722,7 @@
           "type": "number"
         },
         "emits": {
-          "$ref": "#/definitions/emits_5c5933"
+          "$ref": "#/definitions/emits_0f2ef6"
         },
         "lastEmittedAtRoomTime": {
           "type": "number"
@@ -2767,6 +2745,28 @@
           "type": "number"
         }
       },
+      "type": "object"
+    },
+    "leftState_315e58": {
+      "additionalProperties": false,
+      "properties": {
+        "disappearing": {
+          "$ref": "#/definitions/disappearing_5e0571"
+        }
+      },
+      "type": "object"
+    },
+    "leftState_3e7d23": {
+      "additionalProperties": false,
+      "properties": {
+        "toItem": {
+          "type": "string"
+        },
+        "toRoom": {
+          "type": "string"
+        }
+      },
+      "required": ["toRoom", "toItem"],
       "type": "object"
     },
     "leftState_6946ed": {
@@ -2850,6 +2850,52 @@
       "description": "how many total should this emitter emit? Null for no limit",
       "type": ["null", "number"]
     },
+    "modifies_02e9c6": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/modifies_block_c09893"
+        },
+        {
+          "$ref": "#/definitions/modifies_block_00b8e2"
+        },
+        {
+          "$ref": "#/definitions/modifies_f17d8a"
+        },
+        {
+          "$ref": "#/definitions/modifies_charles_a1834c"
+        },
+        {
+          "$ref": "#/definitions/modifies_conveyor_8e59aa"
+        },
+        {
+          "$ref": "#/definitions/modifies_deadlyBlock_8397f4"
+        },
+        {
+          "$ref": "#/definitions/modifies_emitter_14ed4d"
+        },
+        {
+          "$ref": "#/definitions/modifies_joystick_76d28d"
+        },
+        {
+          "$ref": "#/definitions/modifies_lamp_003f22"
+        },
+        {
+          "$ref": "#/definitions/modifies_lift_9bff97"
+        },
+        {
+          "$ref": "#/definitions/modifies_mirror_0f31b3"
+        },
+        {
+          "$ref": "#/definitions/modifies_07a995"
+        },
+        {
+          "$ref": "#/definitions/modifies_switch_51e1a5"
+        },
+        {
+          "$ref": "#/definitions/modifies_teleporter_a99998"
+        }
+      ]
+    },
     "modifies_07a995": {
       "additionalProperties": false,
       "properties": {
@@ -2878,9 +2924,9 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_6448ca": {
+    "modifies_23157a": {
       "items": {
-        "$ref": "#/definitions/modifies_c34602"
+        "$ref": "#/definitions/modifies_02e9c6"
       },
       "type": "array"
     },
@@ -2927,52 +2973,6 @@
       },
       "required": ["expectType", "makesStable"],
       "type": "object"
-    },
-    "modifies_c34602": {
-      "anyOf": [
-        {
-          "$ref": "#/definitions/modifies_block_c09893"
-        },
-        {
-          "$ref": "#/definitions/modifies_block_00b8e2"
-        },
-        {
-          "$ref": "#/definitions/modifies_f17d8a"
-        },
-        {
-          "$ref": "#/definitions/modifies_charles_a1834c"
-        },
-        {
-          "$ref": "#/definitions/modifies_conveyor_8e59aa"
-        },
-        {
-          "$ref": "#/definitions/modifies_deadlyBlock_8397f4"
-        },
-        {
-          "$ref": "#/definitions/modifies_emitter_2251c4"
-        },
-        {
-          "$ref": "#/definitions/modifies_joystick_76d28d"
-        },
-        {
-          "$ref": "#/definitions/modifies_lamp_003f22"
-        },
-        {
-          "$ref": "#/definitions/modifies_lift_9bff97"
-        },
-        {
-          "$ref": "#/definitions/modifies_mirror_0f31b3"
-        },
-        {
-          "$ref": "#/definitions/modifies_07a995"
-        },
-        {
-          "$ref": "#/definitions/modifies_switch_51e1a5"
-        },
-        {
-          "$ref": "#/definitions/modifies_teleporter_a99998"
-        }
-      ]
     },
     "modifies_charles_a1834c": {
       "additionalProperties": false,
@@ -3055,7 +3055,7 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_emitter_2251c4": {
+    "modifies_emitter_14ed4d": {
       "additionalProperties": false,
       "properties": {
         "expectType": {
@@ -3063,10 +3063,10 @@
           "type": "string"
         },
         "leftState": {
-          "$ref": "#/definitions/leftState_62b2ac"
+          "$ref": "#/definitions/leftState_23a25b"
         },
         "rightState": {
-          "$ref": "#/definitions/leftState_62b2ac"
+          "$ref": "#/definitions/leftState_23a25b"
         },
         "targets": {
           "items": {
@@ -3240,9 +3240,81 @@
       "required": ["expectType", "leftState", "rightState"],
       "type": "object"
     },
-    "monster_activated_e96ea5": {
-      "enum": ["after-player-near", "off", "on"],
-      "type": "string"
+    "monster_activated_76ef71": {
+      "anyOf": [
+        {
+          "const": "after-player-near",
+          "type": "string"
+        },
+        {
+          "const": "off",
+          "type": "string"
+        },
+        {
+          "const": "on",
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/monster_activated_afterplayernear_87ab9b"
+        }
+      ]
+    },
+    "monster_activated_afterplayernear_87ab9b": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "after-player-near",
+          "type": "string"
+        },
+        "wakeIfNearRadius": {
+          "type": "number"
+        }
+      },
+      "required": ["type", "wakeIfNearRadius"],
+      "type": "object"
+    },
+    "monster_config_17250c": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/monster_config_6879dd"
+        },
+        {
+          "$ref": "#/definitions/monster_config_3c3485"
+        },
+        {
+          "$ref": "#/definitions/monster_config_da5cf0"
+        },
+        {
+          "$ref": "#/definitions/monster_config_a58c54"
+        },
+        {
+          "$ref": "#/definitions/monster_config_1f0970"
+        },
+        {
+          "$ref": "#/definitions/monster_config_baf730"
+        },
+        {
+          "$ref": "#/definitions/monster_config_c54e64"
+        },
+        {
+          "$ref": "#/definitions/monster_config_22c6ce"
+        },
+        {
+          "$ref": "#/definitions/monster_config_db49f7"
+        },
+        {
+          "$ref": "#/definitions/monster_config_2354d5"
+        },
+        {
+          "$ref": "#/definitions/monster_config_66e20b"
+        },
+        {
+          "$ref": "#/definitions/monster_config_bd9634"
+        },
+        {
+          "$ref": "#/definitions/monster_config_f3fb16"
+        }
+      ]
     },
     "monster_config_1f0970": {
       "additionalProperties": false,
@@ -3257,6 +3329,24 @@
         },
         "which": {
           "const": "elephant",
+          "type": "string"
+        }
+      },
+      "required": ["which", "movement", "activated"],
+      "type": "object"
+    },
+    "monster_config_22c6ce": {
+      "additionalProperties": false,
+      "properties": {
+        "activated": {
+          "enum": ["off", "on"],
+          "type": "string"
+        },
+        "movement": {
+          "$ref": "#/definitions/monster_movement_0a865b"
+        },
+        "which": {
+          "const": "emperorsGuardian",
           "type": "string"
         }
       },
@@ -3301,68 +3391,6 @@
         }
       },
       "required": ["which", "movement", "startDirection", "activated"],
-      "type": "object"
-    },
-    "monster_config_537d14": {
-      "anyOf": [
-        {
-          "$ref": "#/definitions/monster_config_6879dd"
-        },
-        {
-          "$ref": "#/definitions/monster_config_3c3485"
-        },
-        {
-          "$ref": "#/definitions/monster_config_b85199"
-        },
-        {
-          "$ref": "#/definitions/monster_config_a58c54"
-        },
-        {
-          "$ref": "#/definitions/monster_config_1f0970"
-        },
-        {
-          "$ref": "#/definitions/monster_config_baf730"
-        },
-        {
-          "$ref": "#/definitions/monster_config_586eed"
-        },
-        {
-          "$ref": "#/definitions/monster_config_f96fe3"
-        },
-        {
-          "$ref": "#/definitions/monster_config_df3a3e"
-        },
-        {
-          "$ref": "#/definitions/monster_config_2354d5"
-        },
-        {
-          "$ref": "#/definitions/monster_config_66e20b"
-        },
-        {
-          "$ref": "#/definitions/monster_config_bd9634"
-        },
-        {
-          "$ref": "#/definitions/monster_config_f3fb16"
-        }
-      ]
-    },
-    "monster_config_586eed": {
-      "additionalProperties": false,
-      "properties": {
-        "activated": {
-          "enum": ["off", "on"],
-          "type": "string"
-        },
-        "movement": {
-          "const": "towards-analogue",
-          "type": "string"
-        },
-        "which": {
-          "const": "emperor",
-          "type": "string"
-        }
-      },
-      "required": ["which", "movement", "activated"],
       "type": "object"
     },
     "monster_config_66e20b": {
@@ -3424,27 +3452,6 @@
       "required": ["which", "movement", "activated"],
       "type": "object"
     },
-    "monster_config_b85199": {
-      "additionalProperties": false,
-      "properties": {
-        "activated": {
-          "$ref": "#/definitions/monster_activated_e96ea5"
-        },
-        "movement": {
-          "const": "towards-on-shortest-axis-xy4",
-          "type": "string"
-        },
-        "startDirection": {
-          "$ref": "#/definitions/startDirection_3baae4"
-        },
-        "which": {
-          "const": "cyberman",
-          "type": "string"
-        }
-      },
-      "required": ["which", "activated", "movement", "startDirection"],
-      "type": "object"
-    },
     "monster_config_baf730": {
       "additionalProperties": false,
       "properties": {
@@ -3491,7 +3498,7 @@
       "required": ["which", "activated", "movement", "startDirection", "style"],
       "type": "object"
     },
-    "monster_config_df3a3e": {
+    "monster_config_c54e64": {
       "additionalProperties": false,
       "properties": {
         "activated": {
@@ -3499,7 +3506,46 @@
           "type": "string"
         },
         "movement": {
-          "$ref": "#/definitions/monster_movement_3dc08d"
+          "$ref": "#/definitions/monster_movement_8a1ec2"
+        },
+        "which": {
+          "const": "emperor",
+          "type": "string"
+        }
+      },
+      "required": ["which", "movement", "activated"],
+      "type": "object"
+    },
+    "monster_config_da5cf0": {
+      "additionalProperties": false,
+      "properties": {
+        "activated": {
+          "$ref": "#/definitions/monster_activated_76ef71"
+        },
+        "movement": {
+          "const": "towards-on-shortest-axis-xy4",
+          "type": "string"
+        },
+        "startDirection": {
+          "$ref": "#/definitions/startDirection_3baae4"
+        },
+        "which": {
+          "const": "cyberman",
+          "type": "string"
+        }
+      },
+      "required": ["which", "activated", "movement", "startDirection"],
+      "type": "object"
+    },
+    "monster_config_db49f7": {
+      "additionalProperties": false,
+      "properties": {
+        "activated": {
+          "enum": ["off", "on"],
+          "type": "string"
+        },
+        "movement": {
+          "$ref": "#/definitions/monster_movement_5370fc"
         },
         "which": {
           "const": "helicopterBug",
@@ -3530,28 +3576,31 @@
       "required": ["which", "movement", "startDirection", "activated"],
       "type": "object"
     },
-    "monster_config_f96fe3": {
-      "additionalProperties": false,
-      "properties": {
-        "activated": {
-          "enum": ["off", "on"],
-          "type": "string"
-        },
-        "movement": {
+    "monster_movement_0a865b": {
+      "anyOf": [
+        {
           "const": "towards-analogue-unless-planet-crowns",
           "type": "string"
         },
-        "which": {
-          "const": "emperorsGuardian",
-          "type": "string"
+        {
+          "$ref": "#/definitions/monster_movement_towardsanalogueunlessplanetcrowns_7f7e48"
         }
-      },
-      "required": ["which", "movement", "activated"],
-      "type": "object"
+      ]
     },
-    "monster_movement_3dc08d": {
-      "enum": ["patrol-randomly-xy8", "towards-analogue"],
-      "type": "string"
+    "monster_movement_5370fc": {
+      "anyOf": [
+        {
+          "const": "patrol-randomly-xy8",
+          "type": "string"
+        },
+        {
+          "const": "towards-analogue",
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/movement_towardsanalogue_3ba94d"
+        }
+      ]
     },
     "monster_movement_6fd430": {
       "enum": [
@@ -3559,6 +3608,17 @@
         "towards-on-shortest-axis-xy4"
       ],
       "type": "string"
+    },
+    "monster_movement_8a1ec2": {
+      "anyOf": [
+        {
+          "const": "towards-analogue",
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/movement_towardsanalogue_3ba94d"
+        }
+      ]
     },
     "monster_movement_91609f": {
       "enum": ["anticlockwise", "back-forth", "clockwise", "forwards"],
@@ -3571,6 +3631,20 @@
     "monster_movement_c9bb77": {
       "enum": ["back-forth", "clockwise", "forwards"],
       "type": "string"
+    },
+    "monster_movement_towardsanalogueunlessplanetcrowns_7f7e48": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "towards-analogue-unless-planet-crowns",
+          "type": "string"
+        },
+        "walkTowardsRadius": {
+          "type": "number"
+        }
+      },
+      "required": ["type", "walkTowardsRadius"],
+      "type": "object"
     },
     "monster_style_47a6c5": {
       "enum": ["greenAndPink", "starsAndStripes"],
@@ -3587,7 +3661,21 @@
       "required": ["style"],
       "type": "object"
     },
-    "movingPlatform_config_266f68": {
+    "movement_towardsanalogue_3ba94d": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "towards-analogue",
+          "type": "string"
+        },
+        "walkTowardsRadius": {
+          "type": "number"
+        }
+      },
+      "required": ["type", "walkTowardsRadius"],
+      "type": "object"
+    },
+    "movingPlatform_config_5a74ec": {
       "additionalProperties": false,
       "properties": {
         "activated": {
@@ -3595,7 +3683,7 @@
           "type": "string"
         },
         "movement": {
-          "$ref": "#/definitions/movingPlatform_movement_87a15d"
+          "$ref": "#/definitions/movingPlatform_movement_4f5170"
         },
         "startDirection": {
           "$ref": "#/definitions/startDirection_3baae4"
@@ -3604,9 +3692,24 @@
       "required": ["movement", "activated", "startDirection"],
       "type": "object"
     },
-    "movingPlatform_movement_87a15d": {
-      "enum": ["back-forth", "clockwise", "towards-analogue"],
-      "type": "string"
+    "movingPlatform_movement_4f5170": {
+      "anyOf": [
+        {
+          "const": "back-forth",
+          "type": "string"
+        },
+        {
+          "const": "clockwise",
+          "type": "string"
+        },
+        {
+          "const": "towards-analogue",
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/movement_towardsanalogue_3ba94d"
+        }
+      ]
     },
     "pickup_config_111c56": {
       "additionalProperties": false,
@@ -3786,11 +3889,19 @@
       "required": ["x", "y", "z"],
       "type": "object"
     },
-    "probabilistic_choices_39aeeb": {
+    "probabilistic_choices_4f3e93": {
+      "description": "one of these is chosen at random for each emission, pseudo-randomly from the emitter's hash and the room time, so the same emission at the same time in the same room always chooses the same recipe",
+      "items": {
+        "$ref": "#/definitions/probabilistic_choices_abef9e"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "probabilistic_choices_abef9e": {
       "additionalProperties": false,
       "properties": {
         "emits": {
-          "$ref": "#/definitions/cyclic_cycle_be5acf"
+          "$ref": "#/definitions/cyclic_cycle_c418bf"
         },
         "probabilityWeight": {
           "description": "relative chance of this recipe being chosen. Weights are relative to each other, so they need not add up to anything. 0 is allowed, but if every weight is 0 the recipes are chosen with equal probability. undefined is treated as 1",
@@ -3800,14 +3911,6 @@
       },
       "required": ["emits"],
       "type": "object"
-    },
-    "probabilistic_choices_8b0e9a": {
-      "description": "one of these is chosen at random for each emission, pseudo-randomly from the emitter's hash and the room time, so the same emission at the same time in the same room always chooses the same recipe",
-      "items": {
-        "$ref": "#/definitions/probabilistic_choices_39aeeb"
-      },
-      "minItems": 1,
-      "type": "array"
     },
     "reverses_206b07": {
       "description": "true means the left setting reverses the conveyor (opposite of config direction), false means the right setting reverses it. \"reverse\" = set direction to the opposite of the item's config.direction.",

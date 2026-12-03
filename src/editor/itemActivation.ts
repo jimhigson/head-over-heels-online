@@ -1,3 +1,4 @@
+import { typeOrString } from "../model/json/typeOrString";
 import type { EditorJsonItemUnion } from "./editorTypes";
 
 /**
@@ -41,7 +42,7 @@ export const activationForItem = (
           supported: ["enabled", "enabledOnPlayerNear", "disabled"],
           current:
             item.config.activated === "off" ? "disabled"
-            : item.config.activated === "after-player-near" ?
+            : typeOrString(item.config.activated) === "after-player-near" ?
               "enabledOnPlayerNear"
             : "enabled",
         };

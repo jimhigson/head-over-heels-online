@@ -45,10 +45,11 @@ export const MirrorOrientationMenuItems = () => {
     return null;
   }
 
-  // a mixed selection shows the first of their orientations:
+  // undefined (shown as mixed) unless every selected mirror has the same orientation:
   const shownOrientation =
-    mirrorOrientations.find((orientation) => currents.has(orientation)) ??
-    mirrorOrientations[0];
+    currents.size === 1 ?
+      mirrorOrientations.find((orientation) => currents.has(orientation))
+    : undefined;
 
   return (
     <CommandContextMenuItem

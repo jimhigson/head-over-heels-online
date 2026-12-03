@@ -19,12 +19,14 @@ export type JsonMovement =
   | "towards-on-shortest-axis-xy4"
   | "towards-tripped-on-axis-xy4"
   | "unmoving"
+  | { type: "towards-analogue"; walkTowardsRadius: number }
   // same as patrol-randomly-xy4 but sometimes walks backwards - kind of because
   // it is funny really to see the big head computer robots doing this
   | "patrol-randomly-xy4-and-reverse"
   | "patrol-randomly-xy8"
   // special case for emperor's guardian - runs away if you have the first 4 crowns
   | "towards-analogue-unless-planet-crowns"
+  | { type: "towards-analogue-unless-planet-crowns"; walkTowardsRadius: number }
   // turns towards the player while staying still (elephant heads in the remake)
   | "turn-to-player";
 
@@ -44,9 +46,3 @@ export type ActivatedWhenSubset<U extends MovementActivated> = U;
 export type ConsolidatableConfig = {
   times?: Partial<Xyz>;
 };
-
-/**
- * stand-in property for when times is undefined:
- * multiplied by 1 in every dimension - ie, no multiplication
- */
-export const timesNotMultiplied = { x: 1, y: 1, z: 1 };

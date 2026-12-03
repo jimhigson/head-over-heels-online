@@ -34,9 +34,13 @@ const SettingCommandMenuItem = <TValue extends string>({
       label={label}
       keepsMenuOpen
       // choosing the item moves the switch on to its next value:
-      onSelect={() =>
-        change(values[(values.indexOf(value) + 1) % values.length])
-      }
+      onSelect={() => {
+        // indexOf gives -1 for undefined, so from mixed the next value is the first:
+        const valueIndex = (values as readonly (TValue | undefined)[]).indexOf(
+          value,
+        );
+        change(values[(valueIndex + 1) % values.length]);
+      }}
       control={
         <SwitchN
           ariaLabel={label}

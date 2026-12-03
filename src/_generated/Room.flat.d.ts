@@ -361,7 +361,13 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "cyberman";
                                           activated:
-                                            "after-player-near" | "off" | "on";
+                                            | "after-player-near"
+                                            | "off"
+                                            | "on"
+                                            | {
+                                                type: "after-player-near";
+                                                wakeIfNearRadius: number;
+                                              };
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -391,19 +397,33 @@ export type RoomJsonSchema = {
                                         }
                                       | {
                                           which: "emperor";
-                                          movement: "towards-analogue";
+                                          movement:
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "emperorsGuardian";
-                                          movement: "towards-analogue-unless-planet-crowns";
+                                          movement:
+                                            | "towards-analogue-unless-planet-crowns"
+                                            | {
+                                                type: "towards-analogue-unless-planet-crowns";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "helicopterBug";
                                           movement:
                                             | "patrol-randomly-xy8"
-                                            | "towards-analogue";
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
@@ -465,7 +485,11 @@ export type RoomJsonSchema = {
                                       movement:
                                         | "back-forth"
                                         | "clockwise"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on-stand" | "on";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -689,7 +713,13 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "cyberman";
                                           activated:
-                                            "after-player-near" | "off" | "on";
+                                            | "after-player-near"
+                                            | "off"
+                                            | "on"
+                                            | {
+                                                type: "after-player-near";
+                                                wakeIfNearRadius: number;
+                                              };
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -719,19 +749,33 @@ export type RoomJsonSchema = {
                                         }
                                       | {
                                           which: "emperor";
-                                          movement: "towards-analogue";
+                                          movement:
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "emperorsGuardian";
-                                          movement: "towards-analogue-unless-planet-crowns";
+                                          movement:
+                                            | "towards-analogue-unless-planet-crowns"
+                                            | {
+                                                type: "towards-analogue-unless-planet-crowns";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "helicopterBug";
                                           movement:
                                             | "patrol-randomly-xy8"
-                                            | "towards-analogue";
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
@@ -793,7 +837,11 @@ export type RoomJsonSchema = {
                                       movement:
                                         | "back-forth"
                                         | "clockwise"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on-stand" | "on";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -1004,7 +1052,14 @@ export type RoomJsonSchema = {
                                 }
                               | {
                                   which: "cyberman";
-                                  activated: "after-player-near" | "off" | "on";
+                                  activated:
+                                    | "after-player-near"
+                                    | "off"
+                                    | "on"
+                                    | {
+                                        type: "after-player-near";
+                                        wakeIfNearRadius: number;
+                                      };
                                   movement: "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -1028,18 +1083,33 @@ export type RoomJsonSchema = {
                                 }
                               | {
                                   which: "emperor";
-                                  movement: "towards-analogue";
+                                  movement:
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
                                   which: "emperorsGuardian";
-                                  movement: "towards-analogue-unless-planet-crowns";
+                                  movement:
+                                    | "towards-analogue-unless-planet-crowns"
+                                    | {
+                                        type: "towards-analogue-unless-planet-crowns";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
                                   which: "helicopterBug";
                                   movement:
-                                    "patrol-randomly-xy8" | "towards-analogue";
+                                    | "patrol-randomly-xy8"
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
@@ -1087,7 +1157,13 @@ export type RoomJsonSchema = {
                             type: "movingPlatform";
                             config: {
                               movement:
-                                "back-forth" | "clockwise" | "towards-analogue";
+                                | "back-forth"
+                                | "clockwise"
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on-stand" | "on";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -1273,7 +1349,11 @@ export type RoomJsonSchema = {
                                             activated:
                                               | "after-player-near"
                                               | "off"
-                                              | "on";
+                                              | "on"
+                                              | {
+                                                  type: "after-player-near";
+                                                  wakeIfNearRadius: number;
+                                                };
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -1303,19 +1383,33 @@ export type RoomJsonSchema = {
                                           }
                                         | {
                                             which: "emperor";
-                                            movement: "towards-analogue";
+                                            movement:
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "emperorsGuardian";
-                                            movement: "towards-analogue-unless-planet-crowns";
+                                            movement:
+                                              | "towards-analogue-unless-planet-crowns"
+                                              | {
+                                                  type: "towards-analogue-unless-planet-crowns";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "helicopterBug";
                                             movement:
                                               | "patrol-randomly-xy8"
-                                              | "towards-analogue";
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
@@ -1378,7 +1472,11 @@ export type RoomJsonSchema = {
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on-stand" | "on";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -1613,7 +1711,11 @@ export type RoomJsonSchema = {
                                             activated:
                                               | "after-player-near"
                                               | "off"
-                                              | "on";
+                                              | "on"
+                                              | {
+                                                  type: "after-player-near";
+                                                  wakeIfNearRadius: number;
+                                                };
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -1643,19 +1745,33 @@ export type RoomJsonSchema = {
                                           }
                                         | {
                                             which: "emperor";
-                                            movement: "towards-analogue";
+                                            movement:
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "emperorsGuardian";
-                                            movement: "towards-analogue-unless-planet-crowns";
+                                            movement:
+                                              | "towards-analogue-unless-planet-crowns"
+                                              | {
+                                                  type: "towards-analogue-unless-planet-crowns";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "helicopterBug";
                                             movement:
                                               | "patrol-randomly-xy8"
-                                              | "towards-analogue";
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
@@ -1718,7 +1834,11 @@ export type RoomJsonSchema = {
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on-stand" | "on";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -2048,7 +2168,13 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "cyberman";
                                           activated:
-                                            "after-player-near" | "off" | "on";
+                                            | "after-player-near"
+                                            | "off"
+                                            | "on"
+                                            | {
+                                                type: "after-player-near";
+                                                wakeIfNearRadius: number;
+                                              };
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -2078,19 +2204,33 @@ export type RoomJsonSchema = {
                                         }
                                       | {
                                           which: "emperor";
-                                          movement: "towards-analogue";
+                                          movement:
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "emperorsGuardian";
-                                          movement: "towards-analogue-unless-planet-crowns";
+                                          movement:
+                                            | "towards-analogue-unless-planet-crowns"
+                                            | {
+                                                type: "towards-analogue-unless-planet-crowns";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "helicopterBug";
                                           movement:
                                             | "patrol-randomly-xy8"
-                                            | "towards-analogue";
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
@@ -2152,7 +2292,11 @@ export type RoomJsonSchema = {
                                       movement:
                                         | "back-forth"
                                         | "clockwise"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on-stand" | "on";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -2376,7 +2520,13 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "cyberman";
                                           activated:
-                                            "after-player-near" | "off" | "on";
+                                            | "after-player-near"
+                                            | "off"
+                                            | "on"
+                                            | {
+                                                type: "after-player-near";
+                                                wakeIfNearRadius: number;
+                                              };
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -2406,19 +2556,33 @@ export type RoomJsonSchema = {
                                         }
                                       | {
                                           which: "emperor";
-                                          movement: "towards-analogue";
+                                          movement:
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "emperorsGuardian";
-                                          movement: "towards-analogue-unless-planet-crowns";
+                                          movement:
+                                            | "towards-analogue-unless-planet-crowns"
+                                            | {
+                                                type: "towards-analogue-unless-planet-crowns";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "helicopterBug";
                                           movement:
                                             | "patrol-randomly-xy8"
-                                            | "towards-analogue";
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
@@ -2480,7 +2644,11 @@ export type RoomJsonSchema = {
                                       movement:
                                         | "back-forth"
                                         | "clockwise"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on-stand" | "on";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -2691,7 +2859,14 @@ export type RoomJsonSchema = {
                                 }
                               | {
                                   which: "cyberman";
-                                  activated: "after-player-near" | "off" | "on";
+                                  activated:
+                                    | "after-player-near"
+                                    | "off"
+                                    | "on"
+                                    | {
+                                        type: "after-player-near";
+                                        wakeIfNearRadius: number;
+                                      };
                                   movement: "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -2715,18 +2890,33 @@ export type RoomJsonSchema = {
                                 }
                               | {
                                   which: "emperor";
-                                  movement: "towards-analogue";
+                                  movement:
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
                                   which: "emperorsGuardian";
-                                  movement: "towards-analogue-unless-planet-crowns";
+                                  movement:
+                                    | "towards-analogue-unless-planet-crowns"
+                                    | {
+                                        type: "towards-analogue-unless-planet-crowns";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
                                   which: "helicopterBug";
                                   movement:
-                                    "patrol-randomly-xy8" | "towards-analogue";
+                                    | "patrol-randomly-xy8"
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
@@ -2774,7 +2964,13 @@ export type RoomJsonSchema = {
                             type: "movingPlatform";
                             config: {
                               movement:
-                                "back-forth" | "clockwise" | "towards-analogue";
+                                | "back-forth"
+                                | "clockwise"
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on-stand" | "on";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -2960,7 +3156,11 @@ export type RoomJsonSchema = {
                                             activated:
                                               | "after-player-near"
                                               | "off"
-                                              | "on";
+                                              | "on"
+                                              | {
+                                                  type: "after-player-near";
+                                                  wakeIfNearRadius: number;
+                                                };
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -2990,19 +3190,33 @@ export type RoomJsonSchema = {
                                           }
                                         | {
                                             which: "emperor";
-                                            movement: "towards-analogue";
+                                            movement:
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "emperorsGuardian";
-                                            movement: "towards-analogue-unless-planet-crowns";
+                                            movement:
+                                              | "towards-analogue-unless-planet-crowns"
+                                              | {
+                                                  type: "towards-analogue-unless-planet-crowns";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "helicopterBug";
                                             movement:
                                               | "patrol-randomly-xy8"
-                                              | "towards-analogue";
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
@@ -3065,7 +3279,11 @@ export type RoomJsonSchema = {
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on-stand" | "on";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -3300,7 +3518,11 @@ export type RoomJsonSchema = {
                                             activated:
                                               | "after-player-near"
                                               | "off"
-                                              | "on";
+                                              | "on"
+                                              | {
+                                                  type: "after-player-near";
+                                                  wakeIfNearRadius: number;
+                                                };
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -3330,19 +3552,33 @@ export type RoomJsonSchema = {
                                           }
                                         | {
                                             which: "emperor";
-                                            movement: "towards-analogue";
+                                            movement:
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "emperorsGuardian";
-                                            movement: "towards-analogue-unless-planet-crowns";
+                                            movement:
+                                              | "towards-analogue-unless-planet-crowns"
+                                              | {
+                                                  type: "towards-analogue-unless-planet-crowns";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "helicopterBug";
                                             movement:
                                               | "patrol-randomly-xy8"
-                                              | "towards-analogue";
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
@@ -3405,7 +3641,11 @@ export type RoomJsonSchema = {
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on-stand" | "on";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -4219,7 +4459,14 @@ export type RoomJsonSchema = {
                             }
                           | {
                               which: "cyberman";
-                              activated: "after-player-near" | "off" | "on";
+                              activated:
+                                | "after-player-near"
+                                | "off"
+                                | "on"
+                                | {
+                                    type: "after-player-near";
+                                    wakeIfNearRadius: number;
+                                  };
                               movement: "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -4243,18 +4490,33 @@ export type RoomJsonSchema = {
                             }
                           | {
                               which: "emperor";
-                              movement: "towards-analogue";
+                              movement:
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
                               which: "emperorsGuardian";
-                              movement: "towards-analogue-unless-planet-crowns";
+                              movement:
+                                | "towards-analogue-unless-planet-crowns"
+                                | {
+                                    type: "towards-analogue-unless-planet-crowns";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
                               which: "helicopterBug";
                               movement:
-                                "patrol-randomly-xy8" | "towards-analogue";
+                                | "patrol-randomly-xy8"
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
@@ -4301,7 +4563,13 @@ export type RoomJsonSchema = {
                         type: "movingPlatform";
                         config: {
                           movement:
-                            "back-forth" | "clockwise" | "towards-analogue";
+                            | "back-forth"
+                            | "clockwise"
+                            | "towards-analogue"
+                            | {
+                                type: "towards-analogue";
+                                walkTowardsRadius: number;
+                              };
                           activated: "off" | "on-stand" | "on";
                           startDirection: "away" | "left" | "right" | "towards";
                         };
@@ -4519,7 +4787,14 @@ export type RoomJsonSchema = {
                             }
                           | {
                               which: "cyberman";
-                              activated: "after-player-near" | "off" | "on";
+                              activated:
+                                | "after-player-near"
+                                | "off"
+                                | "on"
+                                | {
+                                    type: "after-player-near";
+                                    wakeIfNearRadius: number;
+                                  };
                               movement: "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -4543,18 +4818,33 @@ export type RoomJsonSchema = {
                             }
                           | {
                               which: "emperor";
-                              movement: "towards-analogue";
+                              movement:
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
                               which: "emperorsGuardian";
-                              movement: "towards-analogue-unless-planet-crowns";
+                              movement:
+                                | "towards-analogue-unless-planet-crowns"
+                                | {
+                                    type: "towards-analogue-unless-planet-crowns";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
                               which: "helicopterBug";
                               movement:
-                                "patrol-randomly-xy8" | "towards-analogue";
+                                | "patrol-randomly-xy8"
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
@@ -4601,7 +4891,13 @@ export type RoomJsonSchema = {
                         type: "movingPlatform";
                         config: {
                           movement:
-                            "back-forth" | "clockwise" | "towards-analogue";
+                            | "back-forth"
+                            | "clockwise"
+                            | "towards-analogue"
+                            | {
+                                type: "towards-analogue";
+                                walkTowardsRadius: number;
+                              };
                           activated: "off" | "on-stand" | "on";
                           startDirection: "away" | "left" | "right" | "towards";
                         };
@@ -4809,7 +5105,14 @@ export type RoomJsonSchema = {
                     }
                   | {
                       which: "cyberman";
-                      activated: "after-player-near" | "off" | "on";
+                      activated:
+                        | "after-player-near"
+                        | "off"
+                        | "on"
+                        | {
+                            type: "after-player-near";
+                            wakeIfNearRadius: number;
+                          };
                       movement: "towards-on-shortest-axis-xy4";
                       startDirection: "away" | "left" | "right" | "towards";
                     }
@@ -4831,17 +5134,33 @@ export type RoomJsonSchema = {
                     }
                   | {
                       which: "emperor";
-                      movement: "towards-analogue";
+                      movement:
+                        | "towards-analogue"
+                        | {
+                            type: "towards-analogue";
+                            walkTowardsRadius: number;
+                          };
                       activated: "off" | "on";
                     }
                   | {
                       which: "emperorsGuardian";
-                      movement: "towards-analogue-unless-planet-crowns";
+                      movement:
+                        | "towards-analogue-unless-planet-crowns"
+                        | {
+                            type: "towards-analogue-unless-planet-crowns";
+                            walkTowardsRadius: number;
+                          };
                       activated: "off" | "on";
                     }
                   | {
                       which: "helicopterBug";
-                      movement: "patrol-randomly-xy8" | "towards-analogue";
+                      movement:
+                        | "patrol-randomly-xy8"
+                        | "towards-analogue"
+                        | {
+                            type: "towards-analogue";
+                            walkTowardsRadius: number;
+                          };
                       activated: "off" | "on";
                     }
                   | {
@@ -4883,7 +5202,14 @@ export type RoomJsonSchema = {
             | {
                 type: "movingPlatform";
                 config: {
-                  movement: "back-forth" | "clockwise" | "towards-analogue";
+                  movement:
+                    | "back-forth"
+                    | "clockwise"
+                    | "towards-analogue"
+                    | {
+                        type: "towards-analogue";
+                        walkTowardsRadius: number;
+                      };
                   activated: "off" | "on-stand" | "on";
                   startDirection: "away" | "left" | "right" | "towards";
                 };
@@ -5055,7 +5381,14 @@ export type RoomJsonSchema = {
                               }
                             | {
                                 which: "cyberman";
-                                activated: "after-player-near" | "off" | "on";
+                                activated:
+                                  | "after-player-near"
+                                  | "off"
+                                  | "on"
+                                  | {
+                                      type: "after-player-near";
+                                      wakeIfNearRadius: number;
+                                    };
                                 movement: "towards-on-shortest-axis-xy4";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
@@ -5079,18 +5412,33 @@ export type RoomJsonSchema = {
                               }
                             | {
                                 which: "emperor";
-                                movement: "towards-analogue";
+                                movement:
+                                  | "towards-analogue"
+                                  | {
+                                      type: "towards-analogue";
+                                      walkTowardsRadius: number;
+                                    };
                                 activated: "off" | "on";
                               }
                             | {
                                 which: "emperorsGuardian";
-                                movement: "towards-analogue-unless-planet-crowns";
+                                movement:
+                                  | "towards-analogue-unless-planet-crowns"
+                                  | {
+                                      type: "towards-analogue-unless-planet-crowns";
+                                      walkTowardsRadius: number;
+                                    };
                                 activated: "off" | "on";
                               }
                             | {
                                 which: "helicopterBug";
                                 movement:
-                                  "patrol-randomly-xy8" | "towards-analogue";
+                                  | "patrol-randomly-xy8"
+                                  | "towards-analogue"
+                                  | {
+                                      type: "towards-analogue";
+                                      walkTowardsRadius: number;
+                                    };
                                 activated: "off" | "on";
                               }
                             | {
@@ -5138,7 +5486,13 @@ export type RoomJsonSchema = {
                           type: "movingPlatform";
                           config: {
                             movement:
-                              "back-forth" | "clockwise" | "towards-analogue";
+                              | "back-forth"
+                              | "clockwise"
+                              | "towards-analogue"
+                              | {
+                                  type: "towards-analogue";
+                                  walkTowardsRadius: number;
+                                };
                             activated: "off" | "on-stand" | "on";
                             startDirection:
                               "away" | "left" | "right" | "towards";
@@ -5358,7 +5712,14 @@ export type RoomJsonSchema = {
                               }
                             | {
                                 which: "cyberman";
-                                activated: "after-player-near" | "off" | "on";
+                                activated:
+                                  | "after-player-near"
+                                  | "off"
+                                  | "on"
+                                  | {
+                                      type: "after-player-near";
+                                      wakeIfNearRadius: number;
+                                    };
                                 movement: "towards-on-shortest-axis-xy4";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
@@ -5382,18 +5743,33 @@ export type RoomJsonSchema = {
                               }
                             | {
                                 which: "emperor";
-                                movement: "towards-analogue";
+                                movement:
+                                  | "towards-analogue"
+                                  | {
+                                      type: "towards-analogue";
+                                      walkTowardsRadius: number;
+                                    };
                                 activated: "off" | "on";
                               }
                             | {
                                 which: "emperorsGuardian";
-                                movement: "towards-analogue-unless-planet-crowns";
+                                movement:
+                                  | "towards-analogue-unless-planet-crowns"
+                                  | {
+                                      type: "towards-analogue-unless-planet-crowns";
+                                      walkTowardsRadius: number;
+                                    };
                                 activated: "off" | "on";
                               }
                             | {
                                 which: "helicopterBug";
                                 movement:
-                                  "patrol-randomly-xy8" | "towards-analogue";
+                                  | "patrol-randomly-xy8"
+                                  | "towards-analogue"
+                                  | {
+                                      type: "towards-analogue";
+                                      walkTowardsRadius: number;
+                                    };
                                 activated: "off" | "on";
                               }
                             | {
@@ -5441,7 +5817,13 @@ export type RoomJsonSchema = {
                           type: "movingPlatform";
                           config: {
                             movement:
-                              "back-forth" | "clockwise" | "towards-analogue";
+                              | "back-forth"
+                              | "clockwise"
+                              | "towards-analogue"
+                              | {
+                                  type: "towards-analogue";
+                                  walkTowardsRadius: number;
+                                };
                             activated: "off" | "on-stand" | "on";
                             startDirection:
                               "away" | "left" | "right" | "towards";
@@ -5984,7 +6366,14 @@ export type RoomJsonSchema = {
             }
           | {
               which: "cyberman";
-              activated: "after-player-near" | "off" | "on";
+              activated:
+                | "after-player-near"
+                | "off"
+                | "on"
+                | {
+                    type: "after-player-near";
+                    wakeIfNearRadius: number;
+                  };
               movement: "towards-on-shortest-axis-xy4";
               startDirection: "away" | "left" | "right" | "towards";
             }
@@ -6006,17 +6395,33 @@ export type RoomJsonSchema = {
             }
           | {
               which: "emperor";
-              movement: "towards-analogue";
+              movement:
+                | "towards-analogue"
+                | {
+                    type: "towards-analogue";
+                    walkTowardsRadius: number;
+                  };
               activated: "off" | "on";
             }
           | {
               which: "emperorsGuardian";
-              movement: "towards-analogue-unless-planet-crowns";
+              movement:
+                | "towards-analogue-unless-planet-crowns"
+                | {
+                    type: "towards-analogue-unless-planet-crowns";
+                    walkTowardsRadius: number;
+                  };
               activated: "off" | "on";
             }
           | {
               which: "helicopterBug";
-              movement: "patrol-randomly-xy8" | "towards-analogue";
+              movement:
+                | "patrol-randomly-xy8"
+                | "towards-analogue"
+                | {
+                    type: "towards-analogue";
+                    walkTowardsRadius: number;
+                  };
               activated: "off" | "on";
             }
           | {
@@ -6064,7 +6469,14 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement: "back-forth" | "clockwise" | "towards-analogue";
+          movement:
+            | "back-forth"
+            | "clockwise"
+            | "towards-analogue"
+            | {
+                type: "towards-analogue";
+                walkTowardsRadius: number;
+              };
           activated: "off" | "on-stand" | "on";
           startDirection: "away" | "left" | "right" | "towards";
         };
@@ -6506,7 +6918,13 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "cyberman";
                                           activated:
-                                            "after-player-near" | "off" | "on";
+                                            | "after-player-near"
+                                            | "off"
+                                            | "on"
+                                            | {
+                                                type: "after-player-near";
+                                                wakeIfNearRadius: number;
+                                              };
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -6536,19 +6954,33 @@ export type RoomJsonSchema = {
                                         }
                                       | {
                                           which: "emperor";
-                                          movement: "towards-analogue";
+                                          movement:
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "emperorsGuardian";
-                                          movement: "towards-analogue-unless-planet-crowns";
+                                          movement:
+                                            | "towards-analogue-unless-planet-crowns"
+                                            | {
+                                                type: "towards-analogue-unless-planet-crowns";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "helicopterBug";
                                           movement:
                                             | "patrol-randomly-xy8"
-                                            | "towards-analogue";
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
@@ -6610,7 +7042,11 @@ export type RoomJsonSchema = {
                                       movement:
                                         | "back-forth"
                                         | "clockwise"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on-stand" | "on";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -6834,7 +7270,13 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "cyberman";
                                           activated:
-                                            "after-player-near" | "off" | "on";
+                                            | "after-player-near"
+                                            | "off"
+                                            | "on"
+                                            | {
+                                                type: "after-player-near";
+                                                wakeIfNearRadius: number;
+                                              };
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -6864,19 +7306,33 @@ export type RoomJsonSchema = {
                                         }
                                       | {
                                           which: "emperor";
-                                          movement: "towards-analogue";
+                                          movement:
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "emperorsGuardian";
-                                          movement: "towards-analogue-unless-planet-crowns";
+                                          movement:
+                                            | "towards-analogue-unless-planet-crowns"
+                                            | {
+                                                type: "towards-analogue-unless-planet-crowns";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "helicopterBug";
                                           movement:
                                             | "patrol-randomly-xy8"
-                                            | "towards-analogue";
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
@@ -6938,7 +7394,11 @@ export type RoomJsonSchema = {
                                       movement:
                                         | "back-forth"
                                         | "clockwise"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on-stand" | "on";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -7149,7 +7609,14 @@ export type RoomJsonSchema = {
                                 }
                               | {
                                   which: "cyberman";
-                                  activated: "after-player-near" | "off" | "on";
+                                  activated:
+                                    | "after-player-near"
+                                    | "off"
+                                    | "on"
+                                    | {
+                                        type: "after-player-near";
+                                        wakeIfNearRadius: number;
+                                      };
                                   movement: "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -7173,18 +7640,33 @@ export type RoomJsonSchema = {
                                 }
                               | {
                                   which: "emperor";
-                                  movement: "towards-analogue";
+                                  movement:
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
                                   which: "emperorsGuardian";
-                                  movement: "towards-analogue-unless-planet-crowns";
+                                  movement:
+                                    | "towards-analogue-unless-planet-crowns"
+                                    | {
+                                        type: "towards-analogue-unless-planet-crowns";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
                                   which: "helicopterBug";
                                   movement:
-                                    "patrol-randomly-xy8" | "towards-analogue";
+                                    | "patrol-randomly-xy8"
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
@@ -7232,7 +7714,13 @@ export type RoomJsonSchema = {
                             type: "movingPlatform";
                             config: {
                               movement:
-                                "back-forth" | "clockwise" | "towards-analogue";
+                                | "back-forth"
+                                | "clockwise"
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on-stand" | "on";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -7418,7 +7906,11 @@ export type RoomJsonSchema = {
                                             activated:
                                               | "after-player-near"
                                               | "off"
-                                              | "on";
+                                              | "on"
+                                              | {
+                                                  type: "after-player-near";
+                                                  wakeIfNearRadius: number;
+                                                };
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -7448,19 +7940,33 @@ export type RoomJsonSchema = {
                                           }
                                         | {
                                             which: "emperor";
-                                            movement: "towards-analogue";
+                                            movement:
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "emperorsGuardian";
-                                            movement: "towards-analogue-unless-planet-crowns";
+                                            movement:
+                                              | "towards-analogue-unless-planet-crowns"
+                                              | {
+                                                  type: "towards-analogue-unless-planet-crowns";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "helicopterBug";
                                             movement:
                                               | "patrol-randomly-xy8"
-                                              | "towards-analogue";
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
@@ -7523,7 +8029,11 @@ export type RoomJsonSchema = {
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on-stand" | "on";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -7758,7 +8268,11 @@ export type RoomJsonSchema = {
                                             activated:
                                               | "after-player-near"
                                               | "off"
-                                              | "on";
+                                              | "on"
+                                              | {
+                                                  type: "after-player-near";
+                                                  wakeIfNearRadius: number;
+                                                };
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -7788,19 +8302,33 @@ export type RoomJsonSchema = {
                                           }
                                         | {
                                             which: "emperor";
-                                            movement: "towards-analogue";
+                                            movement:
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "emperorsGuardian";
-                                            movement: "towards-analogue-unless-planet-crowns";
+                                            movement:
+                                              | "towards-analogue-unless-planet-crowns"
+                                              | {
+                                                  type: "towards-analogue-unless-planet-crowns";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "helicopterBug";
                                             movement:
                                               | "patrol-randomly-xy8"
-                                              | "towards-analogue";
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
@@ -7863,7 +8391,11 @@ export type RoomJsonSchema = {
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on-stand" | "on";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -8193,7 +8725,13 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "cyberman";
                                           activated:
-                                            "after-player-near" | "off" | "on";
+                                            | "after-player-near"
+                                            | "off"
+                                            | "on"
+                                            | {
+                                                type: "after-player-near";
+                                                wakeIfNearRadius: number;
+                                              };
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -8223,19 +8761,33 @@ export type RoomJsonSchema = {
                                         }
                                       | {
                                           which: "emperor";
-                                          movement: "towards-analogue";
+                                          movement:
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "emperorsGuardian";
-                                          movement: "towards-analogue-unless-planet-crowns";
+                                          movement:
+                                            | "towards-analogue-unless-planet-crowns"
+                                            | {
+                                                type: "towards-analogue-unless-planet-crowns";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "helicopterBug";
                                           movement:
                                             | "patrol-randomly-xy8"
-                                            | "towards-analogue";
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
@@ -8297,7 +8849,11 @@ export type RoomJsonSchema = {
                                       movement:
                                         | "back-forth"
                                         | "clockwise"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on-stand" | "on";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -8521,7 +9077,13 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "cyberman";
                                           activated:
-                                            "after-player-near" | "off" | "on";
+                                            | "after-player-near"
+                                            | "off"
+                                            | "on"
+                                            | {
+                                                type: "after-player-near";
+                                                wakeIfNearRadius: number;
+                                              };
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -8551,19 +9113,33 @@ export type RoomJsonSchema = {
                                         }
                                       | {
                                           which: "emperor";
-                                          movement: "towards-analogue";
+                                          movement:
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "emperorsGuardian";
-                                          movement: "towards-analogue-unless-planet-crowns";
+                                          movement:
+                                            | "towards-analogue-unless-planet-crowns"
+                                            | {
+                                                type: "towards-analogue-unless-planet-crowns";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
                                           which: "helicopterBug";
                                           movement:
                                             | "patrol-randomly-xy8"
-                                            | "towards-analogue";
+                                            | "towards-analogue"
+                                            | {
+                                                type: "towards-analogue";
+                                                walkTowardsRadius: number;
+                                              };
                                           activated: "off" | "on";
                                         }
                                       | {
@@ -8625,7 +9201,11 @@ export type RoomJsonSchema = {
                                       movement:
                                         | "back-forth"
                                         | "clockwise"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on-stand" | "on";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -8836,7 +9416,14 @@ export type RoomJsonSchema = {
                                 }
                               | {
                                   which: "cyberman";
-                                  activated: "after-player-near" | "off" | "on";
+                                  activated:
+                                    | "after-player-near"
+                                    | "off"
+                                    | "on"
+                                    | {
+                                        type: "after-player-near";
+                                        wakeIfNearRadius: number;
+                                      };
                                   movement: "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -8860,18 +9447,33 @@ export type RoomJsonSchema = {
                                 }
                               | {
                                   which: "emperor";
-                                  movement: "towards-analogue";
+                                  movement:
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
                                   which: "emperorsGuardian";
-                                  movement: "towards-analogue-unless-planet-crowns";
+                                  movement:
+                                    | "towards-analogue-unless-planet-crowns"
+                                    | {
+                                        type: "towards-analogue-unless-planet-crowns";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
                                   which: "helicopterBug";
                                   movement:
-                                    "patrol-randomly-xy8" | "towards-analogue";
+                                    | "patrol-randomly-xy8"
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on";
                                 }
                               | {
@@ -8919,7 +9521,13 @@ export type RoomJsonSchema = {
                             type: "movingPlatform";
                             config: {
                               movement:
-                                "back-forth" | "clockwise" | "towards-analogue";
+                                | "back-forth"
+                                | "clockwise"
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on-stand" | "on";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -9105,7 +9713,11 @@ export type RoomJsonSchema = {
                                             activated:
                                               | "after-player-near"
                                               | "off"
-                                              | "on";
+                                              | "on"
+                                              | {
+                                                  type: "after-player-near";
+                                                  wakeIfNearRadius: number;
+                                                };
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -9135,19 +9747,33 @@ export type RoomJsonSchema = {
                                           }
                                         | {
                                             which: "emperor";
-                                            movement: "towards-analogue";
+                                            movement:
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "emperorsGuardian";
-                                            movement: "towards-analogue-unless-planet-crowns";
+                                            movement:
+                                              | "towards-analogue-unless-planet-crowns"
+                                              | {
+                                                  type: "towards-analogue-unless-planet-crowns";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "helicopterBug";
                                             movement:
                                               | "patrol-randomly-xy8"
-                                              | "towards-analogue";
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
@@ -9210,7 +9836,11 @@ export type RoomJsonSchema = {
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on-stand" | "on";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -9445,7 +10075,11 @@ export type RoomJsonSchema = {
                                             activated:
                                               | "after-player-near"
                                               | "off"
-                                              | "on";
+                                              | "on"
+                                              | {
+                                                  type: "after-player-near";
+                                                  wakeIfNearRadius: number;
+                                                };
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -9475,19 +10109,33 @@ export type RoomJsonSchema = {
                                           }
                                         | {
                                             which: "emperor";
-                                            movement: "towards-analogue";
+                                            movement:
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "emperorsGuardian";
-                                            movement: "towards-analogue-unless-planet-crowns";
+                                            movement:
+                                              | "towards-analogue-unless-planet-crowns"
+                                              | {
+                                                  type: "towards-analogue-unless-planet-crowns";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
                                             which: "helicopterBug";
                                             movement:
                                               | "patrol-randomly-xy8"
-                                              | "towards-analogue";
+                                              | "towards-analogue"
+                                              | {
+                                                  type: "towards-analogue";
+                                                  walkTowardsRadius: number;
+                                                };
                                             activated: "off" | "on";
                                           }
                                         | {
@@ -9550,7 +10198,11 @@ export type RoomJsonSchema = {
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on-stand" | "on";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -10443,7 +11095,13 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "cyberman";
                                       activated:
-                                        "after-player-near" | "off" | "on";
+                                        | "after-player-near"
+                                        | "off"
+                                        | "on"
+                                        | {
+                                            type: "after-player-near";
+                                            wakeIfNearRadius: number;
+                                          };
                                       movement: "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -10467,19 +11125,33 @@ export type RoomJsonSchema = {
                                     }
                                   | {
                                       which: "emperor";
-                                      movement: "towards-analogue";
+                                      movement:
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
                                       which: "emperorsGuardian";
-                                      movement: "towards-analogue-unless-planet-crowns";
+                                      movement:
+                                        | "towards-analogue-unless-planet-crowns"
+                                        | {
+                                            type: "towards-analogue-unless-planet-crowns";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
                                       which: "helicopterBug";
                                       movement:
                                         | "patrol-randomly-xy8"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
@@ -10529,7 +11201,11 @@ export type RoomJsonSchema = {
                                   movement:
                                     | "back-forth"
                                     | "clockwise"
-                                    | "towards-analogue";
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on-stand" | "on";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -10749,7 +11425,13 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "cyberman";
                                       activated:
-                                        "after-player-near" | "off" | "on";
+                                        | "after-player-near"
+                                        | "off"
+                                        | "on"
+                                        | {
+                                            type: "after-player-near";
+                                            wakeIfNearRadius: number;
+                                          };
                                       movement: "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -10773,19 +11455,33 @@ export type RoomJsonSchema = {
                                     }
                                   | {
                                       which: "emperor";
-                                      movement: "towards-analogue";
+                                      movement:
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
                                       which: "emperorsGuardian";
-                                      movement: "towards-analogue-unless-planet-crowns";
+                                      movement:
+                                        | "towards-analogue-unless-planet-crowns"
+                                        | {
+                                            type: "towards-analogue-unless-planet-crowns";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
                                       which: "helicopterBug";
                                       movement:
                                         | "patrol-randomly-xy8"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
@@ -10835,7 +11531,11 @@ export type RoomJsonSchema = {
                                   movement:
                                     | "back-forth"
                                     | "clockwise"
-                                    | "towards-analogue";
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on-stand" | "on";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -11045,7 +11745,14 @@ export type RoomJsonSchema = {
                             }
                           | {
                               which: "cyberman";
-                              activated: "after-player-near" | "off" | "on";
+                              activated:
+                                | "after-player-near"
+                                | "off"
+                                | "on"
+                                | {
+                                    type: "after-player-near";
+                                    wakeIfNearRadius: number;
+                                  };
                               movement: "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -11069,18 +11776,33 @@ export type RoomJsonSchema = {
                             }
                           | {
                               which: "emperor";
-                              movement: "towards-analogue";
+                              movement:
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
                               which: "emperorsGuardian";
-                              movement: "towards-analogue-unless-planet-crowns";
+                              movement:
+                                | "towards-analogue-unless-planet-crowns"
+                                | {
+                                    type: "towards-analogue-unless-planet-crowns";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
                               which: "helicopterBug";
                               movement:
-                                "patrol-randomly-xy8" | "towards-analogue";
+                                | "patrol-randomly-xy8"
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
@@ -11127,7 +11849,13 @@ export type RoomJsonSchema = {
                         type: "movingPlatform";
                         config: {
                           movement:
-                            "back-forth" | "clockwise" | "towards-analogue";
+                            | "back-forth"
+                            | "clockwise"
+                            | "towards-analogue"
+                            | {
+                                type: "towards-analogue";
+                                walkTowardsRadius: number;
+                              };
                           activated: "off" | "on-stand" | "on";
                           startDirection: "away" | "left" | "right" | "towards";
                         };
@@ -11307,7 +12035,13 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "cyberman";
                                         activated:
-                                          "after-player-near" | "off" | "on";
+                                          | "after-player-near"
+                                          | "off"
+                                          | "on"
+                                          | {
+                                              type: "after-player-near";
+                                              wakeIfNearRadius: number;
+                                            };
                                         movement: "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -11331,19 +12065,33 @@ export type RoomJsonSchema = {
                                       }
                                     | {
                                         which: "emperor";
-                                        movement: "towards-analogue";
+                                        movement:
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
                                         which: "emperorsGuardian";
-                                        movement: "towards-analogue-unless-planet-crowns";
+                                        movement:
+                                          | "towards-analogue-unless-planet-crowns"
+                                          | {
+                                              type: "towards-analogue-unless-planet-crowns";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
                                         which: "helicopterBug";
                                         movement:
                                           | "patrol-randomly-xy8"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
@@ -11396,7 +12144,11 @@ export type RoomJsonSchema = {
                                     movement:
                                       | "back-forth"
                                       | "clockwise"
-                                      | "towards-analogue";
+                                      | "towards-analogue"
+                                      | {
+                                          type: "towards-analogue";
+                                          walkTowardsRadius: number;
+                                        };
                                     activated: "off" | "on-stand" | "on";
                                     startDirection:
                                       "away" | "left" | "right" | "towards";
@@ -11625,7 +12377,13 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "cyberman";
                                         activated:
-                                          "after-player-near" | "off" | "on";
+                                          | "after-player-near"
+                                          | "off"
+                                          | "on"
+                                          | {
+                                              type: "after-player-near";
+                                              wakeIfNearRadius: number;
+                                            };
                                         movement: "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -11649,19 +12407,33 @@ export type RoomJsonSchema = {
                                       }
                                     | {
                                         which: "emperor";
-                                        movement: "towards-analogue";
+                                        movement:
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
                                         which: "emperorsGuardian";
-                                        movement: "towards-analogue-unless-planet-crowns";
+                                        movement:
+                                          | "towards-analogue-unless-planet-crowns"
+                                          | {
+                                              type: "towards-analogue-unless-planet-crowns";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
                                         which: "helicopterBug";
                                         movement:
                                           | "patrol-randomly-xy8"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
@@ -11714,7 +12486,11 @@ export type RoomJsonSchema = {
                                     movement:
                                       | "back-forth"
                                       | "clockwise"
-                                      | "towards-analogue";
+                                      | "towards-analogue"
+                                      | {
+                                          type: "towards-analogue";
+                                          walkTowardsRadius: number;
+                                        };
                                     activated: "off" | "on-stand" | "on";
                                     startDirection:
                                       "away" | "left" | "right" | "towards";
@@ -12040,7 +12816,13 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "cyberman";
                                       activated:
-                                        "after-player-near" | "off" | "on";
+                                        | "after-player-near"
+                                        | "off"
+                                        | "on"
+                                        | {
+                                            type: "after-player-near";
+                                            wakeIfNearRadius: number;
+                                          };
                                       movement: "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -12064,19 +12846,33 @@ export type RoomJsonSchema = {
                                     }
                                   | {
                                       which: "emperor";
-                                      movement: "towards-analogue";
+                                      movement:
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
                                       which: "emperorsGuardian";
-                                      movement: "towards-analogue-unless-planet-crowns";
+                                      movement:
+                                        | "towards-analogue-unless-planet-crowns"
+                                        | {
+                                            type: "towards-analogue-unless-planet-crowns";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
                                       which: "helicopterBug";
                                       movement:
                                         | "patrol-randomly-xy8"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
@@ -12126,7 +12922,11 @@ export type RoomJsonSchema = {
                                   movement:
                                     | "back-forth"
                                     | "clockwise"
-                                    | "towards-analogue";
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on-stand" | "on";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -12346,7 +13146,13 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "cyberman";
                                       activated:
-                                        "after-player-near" | "off" | "on";
+                                        | "after-player-near"
+                                        | "off"
+                                        | "on"
+                                        | {
+                                            type: "after-player-near";
+                                            wakeIfNearRadius: number;
+                                          };
                                       movement: "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -12370,19 +13176,33 @@ export type RoomJsonSchema = {
                                     }
                                   | {
                                       which: "emperor";
-                                      movement: "towards-analogue";
+                                      movement:
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
                                       which: "emperorsGuardian";
-                                      movement: "towards-analogue-unless-planet-crowns";
+                                      movement:
+                                        | "towards-analogue-unless-planet-crowns"
+                                        | {
+                                            type: "towards-analogue-unless-planet-crowns";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
                                       which: "helicopterBug";
                                       movement:
                                         | "patrol-randomly-xy8"
-                                        | "towards-analogue";
+                                        | "towards-analogue"
+                                        | {
+                                            type: "towards-analogue";
+                                            walkTowardsRadius: number;
+                                          };
                                       activated: "off" | "on";
                                     }
                                   | {
@@ -12432,7 +13252,11 @@ export type RoomJsonSchema = {
                                   movement:
                                     | "back-forth"
                                     | "clockwise"
-                                    | "towards-analogue";
+                                    | "towards-analogue"
+                                    | {
+                                        type: "towards-analogue";
+                                        walkTowardsRadius: number;
+                                      };
                                   activated: "off" | "on-stand" | "on";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -12642,7 +13466,14 @@ export type RoomJsonSchema = {
                             }
                           | {
                               which: "cyberman";
-                              activated: "after-player-near" | "off" | "on";
+                              activated:
+                                | "after-player-near"
+                                | "off"
+                                | "on"
+                                | {
+                                    type: "after-player-near";
+                                    wakeIfNearRadius: number;
+                                  };
                               movement: "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -12666,18 +13497,33 @@ export type RoomJsonSchema = {
                             }
                           | {
                               which: "emperor";
-                              movement: "towards-analogue";
+                              movement:
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
                               which: "emperorsGuardian";
-                              movement: "towards-analogue-unless-planet-crowns";
+                              movement:
+                                | "towards-analogue-unless-planet-crowns"
+                                | {
+                                    type: "towards-analogue-unless-planet-crowns";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
                               which: "helicopterBug";
                               movement:
-                                "patrol-randomly-xy8" | "towards-analogue";
+                                | "patrol-randomly-xy8"
+                                | "towards-analogue"
+                                | {
+                                    type: "towards-analogue";
+                                    walkTowardsRadius: number;
+                                  };
                               activated: "off" | "on";
                             }
                           | {
@@ -12724,7 +13570,13 @@ export type RoomJsonSchema = {
                         type: "movingPlatform";
                         config: {
                           movement:
-                            "back-forth" | "clockwise" | "towards-analogue";
+                            | "back-forth"
+                            | "clockwise"
+                            | "towards-analogue"
+                            | {
+                                type: "towards-analogue";
+                                walkTowardsRadius: number;
+                              };
                           activated: "off" | "on-stand" | "on";
                           startDirection: "away" | "left" | "right" | "towards";
                         };
@@ -12904,7 +13756,13 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "cyberman";
                                         activated:
-                                          "after-player-near" | "off" | "on";
+                                          | "after-player-near"
+                                          | "off"
+                                          | "on"
+                                          | {
+                                              type: "after-player-near";
+                                              wakeIfNearRadius: number;
+                                            };
                                         movement: "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -12928,19 +13786,33 @@ export type RoomJsonSchema = {
                                       }
                                     | {
                                         which: "emperor";
-                                        movement: "towards-analogue";
+                                        movement:
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
                                         which: "emperorsGuardian";
-                                        movement: "towards-analogue-unless-planet-crowns";
+                                        movement:
+                                          | "towards-analogue-unless-planet-crowns"
+                                          | {
+                                              type: "towards-analogue-unless-planet-crowns";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
                                         which: "helicopterBug";
                                         movement:
                                           | "patrol-randomly-xy8"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
@@ -12993,7 +13865,11 @@ export type RoomJsonSchema = {
                                     movement:
                                       | "back-forth"
                                       | "clockwise"
-                                      | "towards-analogue";
+                                      | "towards-analogue"
+                                      | {
+                                          type: "towards-analogue";
+                                          walkTowardsRadius: number;
+                                        };
                                     activated: "off" | "on-stand" | "on";
                                     startDirection:
                                       "away" | "left" | "right" | "towards";
@@ -13222,7 +14098,13 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "cyberman";
                                         activated:
-                                          "after-player-near" | "off" | "on";
+                                          | "after-player-near"
+                                          | "off"
+                                          | "on"
+                                          | {
+                                              type: "after-player-near";
+                                              wakeIfNearRadius: number;
+                                            };
                                         movement: "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -13246,19 +14128,33 @@ export type RoomJsonSchema = {
                                       }
                                     | {
                                         which: "emperor";
-                                        movement: "towards-analogue";
+                                        movement:
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
                                         which: "emperorsGuardian";
-                                        movement: "towards-analogue-unless-planet-crowns";
+                                        movement:
+                                          | "towards-analogue-unless-planet-crowns"
+                                          | {
+                                              type: "towards-analogue-unless-planet-crowns";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
                                         which: "helicopterBug";
                                         movement:
                                           | "patrol-randomly-xy8"
-                                          | "towards-analogue";
+                                          | "towards-analogue"
+                                          | {
+                                              type: "towards-analogue";
+                                              walkTowardsRadius: number;
+                                            };
                                         activated: "off" | "on";
                                       }
                                     | {
@@ -13311,7 +14207,11 @@ export type RoomJsonSchema = {
                                     movement:
                                       | "back-forth"
                                       | "clockwise"
-                                      | "towards-analogue";
+                                      | "towards-analogue"
+                                      | {
+                                          type: "towards-analogue";
+                                          walkTowardsRadius: number;
+                                        };
                                     activated: "off" | "on-stand" | "on";
                                     startDirection:
                                       "away" | "left" | "right" | "towards";

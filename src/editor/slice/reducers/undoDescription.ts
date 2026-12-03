@@ -1,6 +1,6 @@
 import nanoEqual from "nano-equal";
 
-import { camelToSpaced } from "../../../utils/camelToSpaced";
+import { camelToSpaced } from "../../../utils/casing";
 import { keys } from "../../../utils/entries";
 import { directionXyz4Glyphs } from "../../../utils/vectors/directionGlyphs";
 import type { DirectionXyz4, Xyz } from "../../../utils/vectors/vectors";

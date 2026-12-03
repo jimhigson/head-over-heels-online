@@ -249,3 +249,14 @@ export const lightBeamHeightPx = 8;
  * the beam, either way) and still reflect it
  */
 export const maxMirrorMisalignmentPx = 4;
+
+/**
+ * how near the player has to be (in blocks) to wake something, by default
+ */
+export const defaultWakeIfNearRadiusBlocks = 3;
+
+/**
+ * how near the player has to be (in blocks) for something to walk towards
+ * them, by default
+ */
+export const defaultWalkTowardsRadiusBlocks = 3;
