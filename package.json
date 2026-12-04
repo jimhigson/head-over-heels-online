@@ -171,7 +171,14 @@
     "xml-js": "^1.6.11"
   },
   "engines": {
-    "node": ">=26.5.0"
+    "node": ">=26.14.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.14.0",
+      "onFail": "download"
+    }
   },
   "packageManager": "pnpm@12.23.0"
 }

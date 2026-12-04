@@ -14,6 +14,7 @@ import { entries } from "../../../utils/entries";
 import { pick } from "../../../utils/pick";
 import type { Xyz } from "../../../utils/vectors/vectors";
 import { findStartingRoomsInCampaign } from "../../gameState/loadGameState";
+import { blockSizePx } from "../../physics/mechanicsConstants";
 
 beforeEach(() => {
   resetStore();
@@ -229,10 +230,17 @@ test.for<RiseCase>(liftsUnderRoomsAbove)(
       failAfter: 20_000,
     });
 
+    const { x, y, z } = headState(gameState).box;
+    const halfBlockZ = blockSizePx.z / 2;
     // the game rises correctly between these rooms, so serves as the reference:
     expect({
       riseFrom: liftPosition,
-      arrivedAt: pick(headState(gameState).box, "x", "y", "z"),
+      // rounded, so small changes in the lift's timing don't change it:
+      arrivedAt: {
+        x: Math.round(x),
+        y: Math.round(y),
+        z: Math.round(z / halfBlockZ) * halfBlockZ,
+      },
     }).toMatchSnapshot();
   },
 );

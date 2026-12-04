@@ -197,22 +197,3 @@ settles). Ignore `Audio decode failed` warnings (no headless audio codec).
 GitHub CI jobs — e2e and the native Tauri builds especially — sometimes fail
 randomly; re-run before assuming a real break.
 
-## Node version in the sandbox
-
-The sandbox's provisioned node is likely to be out of date vs `.node-version`
-(`engines`), and `fnm` is not installed. Tests (unit and e2e fixture helpers)
-use recent node APIs (eg `Uint8Array.prototype.toBase64`) - the failure
-signature on an outdated node is `bytes.toBase64 is not a function` in
-`compressObject.ts` across the saves/persistence/errorDialog specs. Do not
-classify these as flakes or "environmental" and move on: get the right node
-first via the SessionStart hook (resolves `.node-version` and installs it):
-
-```bash
-CLAUDE_CODE_REMOTE=true CLAUDE_ENV_FILE=/tmp/node-env CLAUDE_PROJECT_DIR=$PWD \
-  ./.claude/hooks/session-start.sh && source /tmp/node-env
-```
-
-(vite builds may happen to work on the outdated node, and the in-container
-act/TSS runs use `.node-version` via setup-node regardless - only host-side
-test runs are affected.)
-

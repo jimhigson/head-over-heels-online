@@ -126,6 +126,16 @@ export const isStandingOn =
     return stander.state.standingOnItemId === standingOnId;
   };
 
+export const itemIsOutOfBounds =
+  (
+    /** the item */
+    itemId: string,
+  ): UntilFunction =>
+  (gameState) => {
+    const maybeItem = selectCurrentRoomState(gameState)?.items[itemId];
+    return maybeItem === undefined || maybeItem.state.box.z < 0;
+  };
+
 /**
  * for playGameThrough's `until`: whether the current character is in the given room
  * call like until(currentRoomIs("someRoomId"))

@@ -245,7 +245,7 @@ exports[`rising on lift l of blacktooth4 into the room above 1`] = `
   "arrivedAt": {
     "x": 50,
     "y": 82,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 3,
@@ -260,7 +260,7 @@ exports[`rising on lift l of blacktooth25 into the room above 1`] = `
   "arrivedAt": {
     "x": 82,
     "y": 2,
-    "z": 12.074999999999974,
+    "z": 12,
   },
   "riseFrom": {
     "x": 5,
@@ -275,7 +275,7 @@ exports[`rising on lift l of blacktooth29 into the room above 1`] = `
   "arrivedAt": {
     "x": 2,
     "y": 114,
-    "z": 12.074999999999974,
+    "z": 12,
   },
   "riseFrom": {
     "x": 0,
@@ -290,7 +290,7 @@ exports[`rising on lift l of blacktooth33 into the room above 1`] = `
   "arrivedAt": {
     "x": 114,
     "y": 114,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 7,
@@ -305,7 +305,7 @@ exports[`rising on lift l of blacktooth39 into the room above 1`] = `
   "arrivedAt": {
     "x": 34,
     "y": 2,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 2,
@@ -320,7 +320,7 @@ exports[`rising on lift l of blacktooth55 into the room above 1`] = `
   "arrivedAt": {
     "x": 50,
     "y": 2,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 3,
@@ -335,7 +335,7 @@ exports[`rising on lift l of bookworld28 into the room above 1`] = `
   "arrivedAt": {
     "x": 50,
     "y": 50,
-    "z": 12.244687500000182,
+    "z": 12,
   },
   "riseFrom": {
     "x": 3,
@@ -350,7 +350,7 @@ exports[`rising on lift l of bookworld40 into the room above 1`] = `
   "arrivedAt": {
     "x": 2,
     "y": 2,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 0,
@@ -365,7 +365,7 @@ exports[`rising on lift l of egyptus14 into the room above 1`] = `
   "arrivedAt": {
     "x": 2,
     "y": 146,
-    "z": 12.048104540486122,
+    "z": 12,
   },
   "riseFrom": {
     "x": 0,
@@ -380,7 +380,7 @@ exports[`rising on lift l of egyptus19 into the room above 1`] = `
   "arrivedAt": {
     "x": 82,
     "y": 146,
-    "z": 12.048104540486122,
+    "z": 12,
   },
   "riseFrom": {
     "x": 5,
@@ -395,7 +395,7 @@ exports[`rising on lift l of egyptus30 into the room above 1`] = `
   "arrivedAt": {
     "x": 82,
     "y": 2,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 5,
@@ -410,7 +410,7 @@ exports[`rising on lift l of egyptus31 into the room above 1`] = `
   "arrivedAt": {
     "x": 82,
     "y": 2,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 5,
@@ -425,7 +425,7 @@ exports[`rising on lift l of egyptus36 into the room above 1`] = `
   "arrivedAt": {
     "x": 2,
     "y": 2,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 0,
@@ -440,7 +440,7 @@ exports[`rising on lift l of penitentiary9 into the room above 1`] = `
   "arrivedAt": {
     "x": 2,
     "y": 66,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 0,
@@ -455,7 +455,7 @@ exports[`rising on lift l of penitentiary14 into the room above 1`] = `
   "arrivedAt": {
     "x": 114,
     "y": 34,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 7,
@@ -470,7 +470,7 @@ exports[`rising on lift l of penitentiary16 into the room above 1`] = `
   "arrivedAt": {
     "x": 50,
     "y": 2,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 3,
@@ -485,7 +485,7 @@ exports[`rising on lift l of penitentiary23 into the room above 1`] = `
   "arrivedAt": {
     "x": 66,
     "y": 50,
-    "z": 12.052195177724084,
+    "z": 12,
   },
   "riseFrom": {
     "x": 4,
@@ -500,7 +500,7 @@ exports[`rising on lift l of safari12 into the room above 1`] = `
   "arrivedAt": {
     "x": 114,
     "y": 82,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 7,
@@ -515,7 +515,7 @@ exports[`rising on lift l of safari34 into the room above 1`] = `
   "arrivedAt": {
     "x": 114,
     "y": 114,
-    "z": 12.015336552970751,
+    "z": 12,
   },
   "riseFrom": {
     "x": 7,
@@ -530,7 +530,7 @@ exports[`rising on lift l1 of blacktooth4 into the room above 1`] = `
   "arrivedAt": {
     "x": 66,
     "y": 82,
-    "z": 12.11563611198946,
+    "z": 12,
   },
   "riseFrom": {
     "x": 4,

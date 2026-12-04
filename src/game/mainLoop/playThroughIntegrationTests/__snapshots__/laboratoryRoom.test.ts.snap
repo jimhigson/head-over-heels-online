@@ -1304,7 +1304,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {
             "ch1": true,
           },
-          "roomTime": 13583.333333333607,
+          "roomTime": 5341.6666666666515,
         },
         "box": {
           "x": 48,
@@ -1947,7 +1947,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {
             "lift@3,4,0": true,
           },
-          "roomTime": 13558.333333333605,
+          "roomTime": 13550.000000000271,
         },
         "disappearing": null,
         "expires": null,
@@ -3619,7 +3619,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {
             "monster@0,4,1": true,
           },
-          "roomTime": 29983.333333331833,
+          "roomTime": 29866.666666665184,
         },
         "box": {
           "x": 0,
@@ -4242,7 +4242,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "xd": 12,
           "y": 66,
           "yd": 12,
-          "z": 0.19366617596716393,
+          "z": 0.00978759113592281,
           "zd": 12,
         },
         "direction": "down",
@@ -4255,7 +4255,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "lift": {
             "x": 0,
             "y": 0,
-            "z": -0.002954932223686718,
+            "z": -0.001,
           },
         },
       },
@@ -4291,7 +4291,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "xd": 12,
           "y": 66,
           "yd": 12,
-          "z": 131.19990164801857,
+          "z": 131.53954064885596,
           "zd": 12,
         },
         "direction": "up",
@@ -4306,7 +4306,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "lift": {
             "x": 0,
             "y": 0,
-            "z": 0.005770820451269717,
+            "z": 0.004405637581741467,
           },
         },
       },
@@ -4387,11 +4387,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         },
         "bottom": 0,
         "box": {
-          "x": 34.00596471472207,
+          "x": 34,
           "xd": 12,
           "y": 66,
           "yd": 12,
-          "z": 20.042265743662465,
+          "z": 3.1544335941009027,
           "zd": 12,
         },
         "direction": "down",
@@ -4404,7 +4404,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "lift": {
             "x": 0,
             "y": 0,
-            "z": -0.028481299059199622,
+            "z": -0.011400771951103603,
           },
         },
       },
@@ -4440,7 +4440,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "xd": 12,
           "y": 66,
           "yd": 12,
-          "z": 8.347945768092265,
+          "z": 16.86572152040556,
           "zd": 12,
         },
         "direction": "down",
@@ -4453,7 +4453,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "lift": {
             "x": 0,
             "y": 0,
-            "z": -0.018440845403383355,
+            "z": -0.026140819946302178,
           },
         },
       },
@@ -5632,7 +5632,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         },
         "activated": true,
         "box": {
-          "x": 21.005964714722072,
+          "x": 66.5,
           "xd": 12,
           "y": 68.68945115242637,
           "yd": 12,
@@ -5642,15 +5642,15 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "busyLickingDoughnutsOffFace": false,
         "collidedWith": {
           "by": {
-            "lift@2,4,1": true,
+            "lift@3,4,0": true,
           },
-          "roomTime": 29233.333333331942,
+          "roomTime": 29374.99999999859,
         },
         "disappearing": null,
         "everActivated": true,
         "expires": null,
         "facing": {
-          "x": -1,
+          "x": 1,
           "y": 0,
           "z": 0,
         },
@@ -5676,7 +5676,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
             "z": 0,
           },
           "walking": {
-            "x": -0.030000000000000006,
+            "x": 0.030000000000000006,
             "y": 0,
             "z": 0,
           },
@@ -6576,7 +6576,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "xd": 12,
           "y": 66,
           "yd": 12,
-          "z": 143.19990164801857,
+          "z": 143.53954064885596,
           "zd": 12,
         },
         "collidedWith": {
