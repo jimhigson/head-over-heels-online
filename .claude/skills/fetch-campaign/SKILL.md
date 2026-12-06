@@ -6,7 +6,7 @@ description: Fetch a campaign from the Supabase DB and save as local JSON. Use w
 ## Usage
 
 ```sh
-eval "$(fnm env)" && fnm use && ./scripts/fetchCampaign.ts <campaignName> [userId]
+pnpm exec ./scripts/fetchCampaign.ts <campaignName> [userId]
 ```
 
 The default user ID is `2924c962-99f1-4dd2-9b9c-fef832dc991b` referenced in the codebase as `jimAtBlockstackingUserId` (Jim's account). Pass a different user ID as the second argument if needed.

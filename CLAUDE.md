@@ -566,15 +566,15 @@ const { thing } = await import("./thing");
 
 ## Running
 
-Before running any commands, ensure you have the correct node version by running `eval "$(fnm env)" && fnm use`.
+Run everything through pnpm: it runs on the node pinned by `devEngines.runtime` in package.json, whatever node the shell has.
+* package.json scripts: `pnpm <script>`
+* anything else needing node: `pnpm exec ./scripts/foo.ts`, `pnpm node …` - never bare `node`
 
 **Use the supported node version ONLY. DO NOT ATTEMPT TO RUN ANYTHING IN ANY OTHER NODE VERSION.**
 
-If `fnm` is not installed (eg the Claude web sandbox, which ships an older node), install the version given in `.node-version` before doing anything else. The SessionStart hook in `.claude/hooks/session-start.sh` does exactly this (resolves the `.node-version` major to its newest release on nodejs.org, installs it, and puts it first on PATH) - run it, or replicate its steps, rather than hardcoding a version.
-
 Maintain familiarity with the scripts in package.json. Call these with `pnpm` where possible, in preference to running scripts directly.
 
-Node scripts (`scripts/`) use native typescript type stripping and have a standard shebang: `#!/usr/bin/env -S node --import ./buildTools/registerNodeImportHooks.ts` registerNodeImportHooks lets node import the app's code the way vite does (extensionless imports, json, images, macros). Build-time node helpers the vite configs use live in `buildTools/`.
+Node scripts (`scripts/`) use native typescript type stripping and have a standard shebang: `#!/usr/bin/env -S node --import ./buildTools/registerNodeImportHooks.ts` registerNodeImportHooks lets node import the app's code the way vite does (extensionless imports, json, images, macros). Build-time node helpers the vite configs use live in `buildTools/`. Run them with `pnpm exec` so the shebang finds the pinned node.
 
 Use `pnpm fix` to auto-fix linting and formatting errors (runs both eslint --fix and prettier --write).
 

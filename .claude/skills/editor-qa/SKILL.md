@@ -6,7 +6,7 @@ description: QA the level editor via the chrome-devtools MCP — start the dev s
 ## Starting the editor
 
 ```sh
-eval "$(fnm env)" && fnm use && pnpm dev:editor
+pnpm dev:editor
 ```
 
 Run this in the background. The editor vite config is separate from the game's. Check the port with:

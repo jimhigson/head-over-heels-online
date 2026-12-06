@@ -12,8 +12,10 @@ import {
   heelsState,
   itemState,
 } from "../../../_testUtils/characterState";
+import { describedForAllFrameRates } from "../../../_testUtils/describedForAllFrameRates";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
+import { itemIsOutOfBounds } from "../../../_testUtils/playThroughUntilHelpers";
 import { itemBehaviourKey } from "../../../model/itemInPlay/ItemInPlay";
 import {
   isFreeItem,
@@ -878,5 +880,69 @@ describe("riding lifts", () => {
     expect(maxZWhileJumping - heelsState(gameState).jumpStartZ).toBeGreaterThan(
       playerJumpHeightPx.heels - 1,
     );
+  });
+});
+
+describedForAllFrameRates((frameRate) => {
+  // protects against a regression where lifts could build up enough speed after repeated
+  // jumping to push through the floor
+  test("holding jump on a lift in a corner, facing a wall, keeps the lift in the room", () => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        // faces towards by default - into the wall at y=0:
+        heels: {
+          type: "player",
+          config: { which: "heels" },
+          position: { x: 0, y: 0, z: 1 },
+        },
+        lift: {
+          type: "lift",
+          config: { bottom: 0, top: 3 },
+          position: { x: 0, y: 0, z: 0 },
+        },
+      },
+    });
+
+    playGameThrough(gameState, {
+      frameRate,
+      setupInitialInput(mockInputStateTracker) {
+        mockInputStateTracker.mockPressing("jump");
+      },
+      until: 30_000,
+      failAfter: itemIsOutOfBounds("lift"),
+    });
+  });
+
+  test("holding jump on a lift resting on a portable block, facing a wall, keeps the lift in the room", () => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        // faces towards by default - into the wall at y=0:
+        heels: {
+          type: "player",
+          config: { which: "heels" },
+          position: { x: 0, y: 0, z: 2 },
+        },
+        lift: {
+          type: "lift",
+          // bottoms out resting on the block, so turns to go up while on it:
+          config: { bottom: 1, top: 4 },
+          position: { x: 0, y: 0, z: 1 },
+        },
+        block: {
+          type: "portableBlock",
+          config: { style: "cube" },
+          position: { x: 0, y: 0, z: 0 },
+        },
+      },
+    });
+
+    playGameThrough(gameState, {
+      frameRate,
+      setupInitialInput(mockInputStateTracker) {
+        mockInputStateTracker.mockPressing("jump");
+      },
+      until: 30_000,
+      failAfter: itemIsOutOfBounds("lift"),
+    });
   });
 });

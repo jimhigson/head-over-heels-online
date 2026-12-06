@@ -1,9 +1,17 @@
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
-import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
+import {
+  itemBehaviourKey,
+  type ItemInPlayType,
+} from "../../model/itemInPlay/ItemInPlay";
 import type { RoomState } from "../../model/RoomState";
 import { veryClose } from "../../utils/epsilon";
-import { originXyz } from "../../utils/vectors/vectors";
+import {
+  dotProductXyz,
+  originXyz,
+  type Xyz,
+} from "../../utils/vectors/vectors";
 import type { GameState } from "../gameState/GameState";
+import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
 import type { MechanicResult } from "../physics/MechanicResult";
 import {
   blockSizePx,
@@ -11,12 +19,16 @@ import {
   maxLiftAcc,
   maxLiftSpeed,
 } from "../physics/mechanicsConstants";
+import { mtvWriteInto } from "../physics/mtv";
 import { shadowLift } from "../render/shadows/shadowCastTextures";
 import { ItemBehaviour } from "./ItemBehaviour";
 
 const blockHeight = blockSizePx.z;
 
 const epsilonVelocity = 0.001;
+
+// reused to avoid allocating on every touch:
+const backingOffBuffer: Xyz = { x: 0, y: 0, z: 0 };
 
 /** for when the lift isn't moving at all */
 const liftStationary = {
@@ -47,7 +59,7 @@ const targetSpeedFor = (
 /**
  * eases towards the target speed. Below the target (eg, after recoil from a
  * jump), it recovers at the lift's acceleration; above it, it snaps down so
- * never overshoots the end
+ * never overshoots the end. Never faster than the lift's top speed either way
  */
 const easedVelocity = (
   targetSpeed: number,
@@ -57,7 +69,11 @@ const easedVelocity = (
 ): number => {
   const sign = direction === "up" ? 1 : -1;
   return (
-    sign * Math.min(targetSpeed, currentVelocity * sign + maxLiftAcc * deltaMS)
+    sign *
+    Math.max(
+      -maxLiftSpeed,
+      Math.min(targetSpeed, currentVelocity * sign + maxLiftAcc * deltaMS),
+    )
   );
 };
 
@@ -71,6 +87,40 @@ export class LiftBehaviour extends ItemBehaviour {
 
   override mass(): number {
     return liftMass;
+  }
+
+  override onTouch<RoomId extends string, RoomItemId extends string>(
+    lift: ItemTypeUnion<"lift", RoomId, RoomItemId>,
+    e: ItemTouchEvent<RoomId, RoomItemId>,
+    isMover: boolean,
+  ): void {
+    if (isMover) {
+      this.#stopIfBlocked(lift, e);
+    }
+    super.onTouch(lift, e, isMover);
+  }
+
+  /**
+   * a lift moving into something solid that it can't push is stopped by it, so
+   * loses its speed - eg, recoil from a jump pushing it into the floor
+   */
+  #stopIfBlocked<RoomId extends string, RoomItemId extends string>(
+    lift: ItemTypeUnion<"lift", RoomId, RoomItemId>,
+    { touchedItem }: ItemTouchEvent<RoomId, RoomItemId>,
+  ): void {
+    const touchedBehaviour = touchedItem[itemBehaviourKey];
+    if (
+      touchedBehaviour.isNonSolid(touchedItem, lift) ||
+      touchedBehaviour.isPushableBy(touchedItem, lift, false)
+    ) {
+      return;
+    }
+
+    mtvWriteInto(lift.state.box, touchedItem.state.box, backingOffBuffer);
+    // backing off from it goes against the lift's movement:
+    if (dotProductXyz(backingOffBuffer, lift.state.vels.lift) < 0) {
+      lift.state.vels.lift = originXyz;
+    }
   }
 
   /**
