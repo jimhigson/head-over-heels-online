@@ -57,7 +57,7 @@ export class ButtonBehaviour extends ItemBehaviour {
     const release = !isStoodOn && roomTime > deactivateTime && pressed;
     if (release) {
       if (config.type !== "in-store") {
-        applyModifiesList(config.modifies, "right", button, room);
+        applyModifiesList(config.modifies, false, button, room);
       }
       into.push(
         releasedMechanicResult as MechanicResult<"button", RoomId, RoomItemId>,
@@ -76,7 +76,7 @@ export class ButtonBehaviour extends ItemBehaviour {
           store.dispatch(actionCreator());
         }
       } else {
-        applyModifiesList(config.modifies, "left", button, room);
+        applyModifiesList(config.modifies, true, button, room);
       }
       into.push(
         pressedMechanicResult as MechanicResult<"button", RoomId, RoomItemId>,

@@ -71,10 +71,10 @@ export type ParticleForCharacter = "crown" | IndividualCharacterName;
 export const itemBehaviourKey = Symbol("itemBehaviour");
 export type ItemBehaviourKey = typeof itemBehaviourKey;
 
-export type SwitchSetting = "left" | "right";
-
 type DoorFrameConfig<RoomId extends string> = {
-  /** the door's world direction as a cardinal unit vector */
+  /**
+   * the door's world direction as a cardinal unit vector
+   */
   direction: Xyz;
   /**
    * whether the door sits on a floor edge (a world-space fact). The door is in

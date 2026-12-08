@@ -87,11 +87,11 @@ test("a button can make an item appear when jumped on repeatedly", () => {
           modifies: [
             {
               expectType: "emitter",
-              leftState: {
+              trueState: {
                 quantityEmitted: 0,
                 maximum: 1,
               },
-              rightState: {},
+              falseState: {},
               targets: ["pickupEmtr"],
             },
           ],
