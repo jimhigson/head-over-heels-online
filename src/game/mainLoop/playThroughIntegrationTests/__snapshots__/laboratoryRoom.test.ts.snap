@@ -3914,12 +3914,12 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "z": 12,
           "zd": 12,
         },
+        "controllerTurnedOn": false,
         "disappearing": null,
         "expires": null,
         "firstBeam": "lb",
         "stoodOnBy": {},
         "switchedAtRoomTime": 17841.666666666933,
-        "switchedSetting": "right",
       },
       "type": "lamp",
     },
@@ -3962,12 +3962,12 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "z": 24,
           "zd": 24,
         },
+        "controllerTurnedOn": false,
         "disappearing": null,
         "expires": null,
         "firstBeam": "lb1",
         "stoodOnBy": {},
         "switchedAtRoomTime": 17841.666666666933,
-        "switchedSetting": "right",
       },
       "type": "lamp",
     },
@@ -4008,12 +4008,12 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "z": 132,
           "zd": 12,
         },
+        "controllerTurnedOn": false,
         "disappearing": null,
         "expires": null,
         "firstBeam": "lb3",
         "stoodOnBy": {},
         "switchedAtRoomTime": 17841.666666666933,
-        "switchedSetting": "right",
       },
       "type": "lamp",
     },
@@ -4500,6 +4500,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 10200.000000000027,
         },
+        "controllerTurnedOn": false,
         "disappearing": null,
         "everActivated": true,
         "expires": null,
@@ -4518,7 +4519,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "standingOnItemId": "floor@0,0,0",
         "stoodOnBy": {},
         "switchedAtRoomTime": 22016.666666666326,
-        "switchedSetting": "right",
         "vels": {
           "gravity": {
             "x": 0,
@@ -4580,6 +4580,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 15591.666666667086,
         },
+        "controllerTurnedOn": false,
         "disappearing": null,
         "everActivated": true,
         "expires": null,
@@ -4598,7 +4599,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "standingOnItemId": "floor@0,0,0",
         "stoodOnBy": {},
         "switchedAtRoomTime": 22016.666666666326,
-        "switchedSetting": "right",
         "vels": {
           "gravity": {
             "x": 0,
@@ -4911,6 +4911,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 27283.333333332226,
         },
+        "controllerTurnedOn": false,
         "disappearing": null,
         "everActivated": true,
         "expires": null,
@@ -4929,7 +4930,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "standingOnItemId": "co1",
         "stoodOnBy": {},
         "switchedAtRoomTime": 27283.333333332226,
-        "switchedSetting": "right",
         "vels": {
           "gravity": {
             "x": 0,
@@ -4991,6 +4991,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 17366.666666667003,
         },
+        "controllerTurnedOn": false,
         "disappearing": null,
         "everActivated": true,
         "expires": null,
@@ -5009,7 +5010,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "standingOnItemId": "b3",
         "stoodOnBy": {},
         "switchedAtRoomTime": 22016.666666666326,
-        "switchedSetting": "right",
         "vels": {
           "gravity": {
             "x": 0,
@@ -5071,6 +5071,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 19924.999999999964,
         },
+        "controllerTurnedOn": false,
         "disappearing": null,
         "everActivated": true,
         "expires": null,
@@ -5089,7 +5090,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "standingOnItemId": "b",
         "stoodOnBy": {},
         "switchedAtRoomTime": 22016.666666666326,
-        "switchedSetting": "right",
         "vels": {
           "gravity": {
             "x": 0,
@@ -9222,7 +9222,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "sw": {
       "config": {
-        "initialSetting": "left",
+        "initiallyOn": true,
         "modifies": [
           {
             "activates": true,
@@ -9266,8 +9266,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "disabled": false,
         "disappearing": null,
         "expires": null,
+        "isOn": false,
         "lastToggledAtRoomTime": 22016.666666666326,
-        "setting": "right",
         "stoodOnBy": {},
         "switchedAtRoomTime": -9007199254740991,
       },
@@ -9275,7 +9275,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "sw1": {
       "config": {
-        "initialSetting": "left",
+        "initiallyOn": true,
         "modifies": [
           {
             "expectType": "conveyor",
@@ -9313,8 +9313,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "disabled": false,
         "disappearing": null,
         "expires": null,
+        "isOn": true,
         "lastToggledAtRoomTime": -9007199254740991,
-        "setting": "left",
         "stoodOnBy": {},
         "switchedAtRoomTime": -9007199254740991,
       },
@@ -9322,7 +9322,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "sw2": {
       "config": {
-        "initialSetting": "left",
+        "initiallyOn": true,
         "modifies": [
           {
             "expectType": "monster",
@@ -9365,8 +9365,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "disabled": false,
         "disappearing": null,
         "expires": null,
+        "isOn": false,
         "lastToggledAtRoomTime": 23349.999999999465,
-        "setting": "right",
         "stoodOnBy": {},
         "switchedAtRoomTime": -9007199254740991,
       },
@@ -9374,7 +9374,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "sw3": {
       "config": {
-        "initialSetting": "left",
+        "initiallyOn": true,
         "modifies": [
           {
             "expectType": "monster",
@@ -9417,8 +9417,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "disabled": false,
         "disappearing": null,
         "expires": null,
+        "isOn": false,
         "lastToggledAtRoomTime": 27416.66666666554,
-        "setting": "right",
         "stoodOnBy": {},
         "switchedAtRoomTime": -9007199254740991,
       },
@@ -9426,20 +9426,20 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "switch@17,12,0": {
       "config": {
-        "initialSetting": "left",
+        "initiallyOn": true,
         "modifies": [
           {
             "expectType": "monster",
-            "leftState": {
-              "activated": false,
-            },
-            "rightState": {
+            "falseState": {
               "activated": true,
               "everActivated": true,
             },
             "targets": [
               "t1",
             ],
+            "trueState": {
+              "activated": false,
+            },
           },
         ],
         "times": {
@@ -9476,8 +9476,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "disabled": false,
         "disappearing": null,
         "expires": null,
+        "isOn": true,
         "lastToggledAtRoomTime": 26274.99999999904,
-        "setting": "left",
         "stoodOnBy": {},
         "switchedAtRoomTime": -9007199254740991,
       },
@@ -9529,6 +9529,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 26266.666666665707,
         },
+        "controllerTurnedOn": true,
         "disappearing": null,
         "everActivated": true,
         "expires": null,
@@ -9547,7 +9548,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "standingOnItemId": "floor@0,0,0",
         "stoodOnBy": {},
         "switchedAtRoomTime": 26274.99999999904,
-        "switchedSetting": "left",
         "vels": {
           "gravity": {
             "x": 0,
@@ -11860,7 +11860,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "sw": {
         "config": {
-          "initialSetting": "left",
+          "initiallyOn": true,
           "modifies": [
             {
               "activates": true,
@@ -11883,7 +11883,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "sw1": {
         "config": {
-          "initialSetting": "left",
+          "initiallyOn": true,
           "modifies": [
             {
               "expectType": "conveyor",
@@ -11900,7 +11900,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "sw2": {
         "config": {
-          "initialSetting": "left",
+          "initiallyOn": true,
           "modifies": [
             {
               "expectType": "monster",
@@ -11920,7 +11920,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "sw3": {
         "config": {
-          "initialSetting": "left",
+          "initiallyOn": true,
           "modifies": [
             {
               "expectType": "monster",
@@ -11940,20 +11940,20 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "switch@17,12,0": {
         "config": {
-          "initialSetting": "left",
+          "initiallyOn": true,
           "modifies": [
             {
               "expectType": "monster",
-              "leftState": {
-                "activated": false,
-              },
-              "rightState": {
+              "falseState": {
                 "activated": true,
                 "everActivated": true,
               },
               "targets": [
                 "t1",
               ],
+              "trueState": {
+                "activated": false,
+              },
             },
           ],
           "type": "in-room",

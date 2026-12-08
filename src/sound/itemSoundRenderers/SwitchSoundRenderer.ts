@@ -1,4 +1,3 @@
-import type { SwitchSetting } from "../../model/itemInPlay/ItemInPlay";
 import { selectBooleanUserSetting } from "../../store/slices/gameMenus/gameMenusSelectors";
 import { store } from "../../store/store";
 import { audioCtx } from "../audioCtx";
@@ -12,7 +11,7 @@ export class SwitchSoundRenderer implements ItemSoundRenderer<"switch"> {
   // add the walking buffer sources to here to play them
   #channelNode: GainNode = audioCtx.createGain();
 
-  #currentSetting: SwitchSetting | undefined = undefined;
+  #currentIsOn: boolean | undefined = undefined;
 
   readonly renderContext: ItemSoundRenderContext<"switch">;
 
@@ -25,35 +24,28 @@ export class SwitchSoundRenderer implements ItemSoundRenderer<"switch"> {
     const {
       renderContext: {
         item: {
-          state: { setting: stateSetting },
+          state: { isOn: stateIsOn },
           config: switchConfig,
         },
       },
     } = this;
 
-    const setting =
+    const isOn =
       switchConfig.type === "in-store" ?
-        (
-          selectBooleanUserSetting(
-            store.getState().userSettings,
-            switchConfig.path,
-          )
-        ) ?
-          "right"
-        : "left"
-      : stateSetting;
+        selectBooleanUserSetting(
+          store.getState().userSettings,
+          switchConfig.path,
+        )
+      : stateIsOn;
 
-    if (
-      this.#currentSetting !== undefined &&
-      this.#currentSetting !== setting
-    ) {
+    if (this.#currentIsOn !== undefined && this.#currentIsOn !== isOn) {
       createAudioNode({
         soundId: "switchClick",
-        playbackRate: setting === "right" ? 0.95 : 1.05,
+        playbackRate: isOn ? 1.05 : 0.95,
         connectTo: this.#channelNode,
       });
     }
-    this.#currentSetting = setting;
+    this.#currentIsOn = isOn;
   }
 
   destroy(): void {}

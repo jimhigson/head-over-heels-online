@@ -26,7 +26,7 @@ const maxAdvanceMs = 10_000;
 
 /** state fields that show what an item is doing, where the item has them */
 const summarisedStateFields = [
-  "setting",
+  "isOn",
   "pressed",
   "activated",
   "orientation",
@@ -50,7 +50,7 @@ const roomSummaries = (
       ]),
     );
 
-/** what changed between two frames' summaries, eg `sw1 (switch) {"setting":"right"}` */
+/** what changed between two frames' summaries, eg `sw1 (switch) {"isOn":false}` */
 const summaryChanges = (
   before: Map<string, string>,
   after: Map<string, string>,
@@ -207,7 +207,7 @@ export const createGameWebMcpTools = (
   {
     name: "getRoomItems",
     description:
-      "a compact snapshot of the current room's items: id, type, position in blocks (x, y across; z up), and the state fields that show what an item is doing (setting, pressed, activated, orientation, disabled, standingOnItemId). Optionally only some types or ids",
+      "a compact snapshot of the current room's items: id, type, position in blocks (x, y across; z up), and the state fields that show what an item is doing (isOn, pressed, activated, orientation, disabled, standingOnItemId). Optionally only some types or ids",
     inputSchema: {
       type: "object",
       properties: {
