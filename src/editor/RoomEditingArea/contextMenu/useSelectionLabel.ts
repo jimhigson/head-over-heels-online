@@ -1,31 +1,38 @@
 import { useEditorAppSelector } from "../../../store/store";
-import {
-  selectCurrentCommittedRoomJson,
-  selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
-} from "../../slice/levelEditorSlice";
+import { selectOpenRoomSelectedJsonItems } from "../../slice/levelEditorSlice";
+import type { OpenRoomId } from "../../slice/OpenRoom";
 
 /**
- * summarises the selection, eg "block ‘b’" for one item, "2 block" when all
- * the same type, or "3 items" when the types differ
+ * an item type as a plural noun, eg "switches" for "switch"
  */
-export const useSelectionLabel = (): string => {
-  const selectedJsonItemIds = useEditorAppSelector(
-    selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
-  );
-  const roomJson = useEditorAppSelector(selectCurrentCommittedRoomJson);
+const pluralItemType = (type: string): string =>
+  type.endsWith("s") ? type
+  : type.endsWith("ch") ? `${type}es`
+  : /[^aeiou]y$/.test(type) ? `${type.slice(0, -1)}ies`
+  : `${type}s`;
 
-  const selectedItems = selectedJsonItemIds
-    .map((id) => [id, roomJson.items[id]] as const)
-    .filter(([, item]) => item !== undefined);
+/**
+ * summarises an open room's selection, eg "block ‘b’" for one item, "2 blocks"
+ * when all the same type, or "3 items" when the types differ. Undefined when
+ * nothing is selected
+ */
+export const useSelectionLabel = (openRoomId: OpenRoomId): string | undefined =>
+  useEditorAppSelector((state) => {
+    const selectedJsonItems = selectOpenRoomSelectedJsonItems(
+      state,
+      openRoomId,
+    );
 
-  if (selectedItems.length === 1) {
-    const [[id, { type }]] = selectedItems;
-    return `${type} ‘${id}’`;
-  }
+    if (selectedJsonItems.length === 0) {
+      return undefined;
+    }
+    if (selectedJsonItems.length === 1) {
+      const [[id, { type }]] = selectedJsonItems;
+      return `${type} ‘${id}’`;
+    }
 
-  const selectedTypes = selectedItems.map(([, { type }]) => type);
-
-  return selectedTypes.every((type) => type === selectedTypes[0]) ?
-      `${selectedTypes.length} ${selectedTypes[0]}`
-    : `${selectedTypes.length} items`;
-};
+    const [[, { type: firstType }]] = selectedJsonItems;
+    return selectedJsonItems.every(([, { type }]) => type === firstType) ?
+        `${selectedJsonItems.length} ${pluralItemType(firstType)}`
+      : `${selectedJsonItems.length} items`;
+  });

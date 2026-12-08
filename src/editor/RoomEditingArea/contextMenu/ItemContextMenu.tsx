@@ -31,7 +31,7 @@ export const ItemContextMenu = ({ renderArea }: ItemContextMenuProps) => {
     selectOpenRoomContextMenuXy(state, openRoomId),
   );
   const viewport = useEditorViewport();
-  const selectionLabel = useSelectionLabel();
+  const selectionLabel = useSelectionLabel(openRoomId);
 
   const close = useCallback(() => dispatch(closeItemContextMenu()), [dispatch]);
 
@@ -53,7 +53,7 @@ export const ItemContextMenu = ({ renderArea }: ItemContextMenuProps) => {
 
   return (
     <ContextMenu open={open} onClose={close} anchor={anchor}>
-      <MenuHeader label={selectionLabel} />
+      {selectionLabel !== undefined && <MenuHeader label={selectionLabel} />}
       <ItemActionMenuItems />
     </ContextMenu>
   );
