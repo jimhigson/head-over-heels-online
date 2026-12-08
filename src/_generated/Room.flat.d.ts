@@ -158,27 +158,37 @@ export type RoomJsonSchema = {
               modifies: (
                 | {
                     expectType: "block";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * if true, equivalent to the on state not disappearing, the off state disappearing on stand
                      * if false, equivalent to the on state disappearing on stand, the off state not disappearing
                      */
-                    makesStable: boolean;
-                  }
-                | {
-                    expectType: "block";
-                    targets?: string[];
-                    trueState: {
+                    makesStable?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
                       disappearing?: {
                         on: "stand";
-                      };
+                      } | null;
                     };
-                    falseState: {
-                      disappearing?: null;
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
+                      disappearing?: {
+                        on: "stand";
+                      } | null;
                     };
                   }
                 | {
-                    expectType: "button" | "switch" | "timer";
+                    expectType: "button";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * true is a shorthand for disabling in the on setting:
@@ -187,21 +197,30 @@ export type RoomJsonSchema = {
                      *   {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disables?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       /**
-                       * disabled switches can't be toggled
+                       * disabled buttons can't be pressed
                        */
                       disabled?: false | true;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       /**
-                       * disabled switches can't be toggled
+                       * disabled buttons can't be pressed
                        */
                       disabled?: false | true;
                     };
                   }
                 | {
                     expectType: "charles";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * true is a shorthand for charles bots that are activated by default:
@@ -210,15 +229,24 @@ export type RoomJsonSchema = {
                      *   {trueState: {activated: false}, falseState: {activated: true}},
                      */
                     activates?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       activated?: false | true;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       activated?: false | true;
                     };
                   }
                 | {
                     expectType: "conveyor";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * true is a shorthand for conveyors that the switch enables
@@ -233,6 +261,9 @@ export type RoomJsonSchema = {
                      * "reverse" = set direction to the opposite of the item's config.direction.
                      */
                     reverses?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       disabled?: false | true;
                       direction?: "away" | "left" | "right" | "towards";
@@ -240,6 +271,9 @@ export type RoomJsonSchema = {
                         on: "stand";
                       } | null;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       disabled?: false | true;
                       direction?: "away" | "left" | "right" | "towards";
@@ -250,6 +284,9 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "deadlyBlock";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * true is a shorthand for deadly blocks that start disabled:
@@ -258,17 +295,29 @@ export type RoomJsonSchema = {
                      *   {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disables?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       disabled?: false | true;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       disabled?: false | true;
                     };
                   }
                 | {
                     expectType: "emitter";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
-                    trueState: {
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -581,6 +630,10 @@ export type RoomJsonSchema = {
                                         | "egyptus"
                                         | "penitentiary"
                                         | "safari";
+                                      /**
+                                       * disabled teleporters don't teleport until a controller enables them
+                                       */
+                                      disabled?: false | true;
                                       /**
                                        * an item in the destination room this teleporter should go to - the
                                        * player will be moved to atop this item
@@ -934,6 +987,10 @@ export type RoomJsonSchema = {
                                         | "penitentiary"
                                         | "safari";
                                       /**
+                                       * disabled teleporters don't teleport until a controller enables them
+                                       */
+                                      disabled?: false | true;
+                                      /**
                                        * an item in the destination room this teleporter should go to - the
                                        * player will be moved to atop this item
                                        *
@@ -1255,6 +1312,10 @@ export type RoomJsonSchema = {
                                 | "penitentiary"
                                 | "safari";
                               /**
+                               * disabled teleporters don't teleport until a controller enables them
+                               */
+                              disabled?: false | true;
+                              /**
                                * an item in the destination room this teleporter should go to - the
                                * player will be moved to atop this item
                                *
@@ -1568,6 +1629,10 @@ export type RoomJsonSchema = {
                                           | "egyptus"
                                           | "penitentiary"
                                           | "safari";
+                                        /**
+                                         * disabled teleporters don't teleport until a controller enables them
+                                         */
+                                        disabled?: false | true;
                                         /**
                                          * an item in the destination room this teleporter should go to - the
                                          * player will be moved to atop this item
@@ -1930,6 +1995,10 @@ export type RoomJsonSchema = {
                                           | "egyptus"
                                           | "penitentiary"
                                           | "safari";
+                                        /**
+                                         * disabled teleporters don't teleport until a controller enables them
+                                         */
+                                        disabled?: false | true;
                                         /**
                                          * an item in the destination room this teleporter should go to - the
                                          * player will be moved to atop this item
@@ -2075,7 +2144,10 @@ export type RoomJsonSchema = {
                        */
                       maximumAtOnce?: number;
                     };
-                    falseState: {
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -2388,6 +2460,10 @@ export type RoomJsonSchema = {
                                         | "egyptus"
                                         | "penitentiary"
                                         | "safari";
+                                      /**
+                                       * disabled teleporters don't teleport until a controller enables them
+                                       */
+                                      disabled?: false | true;
                                       /**
                                        * an item in the destination room this teleporter should go to - the
                                        * player will be moved to atop this item
@@ -2741,6 +2817,10 @@ export type RoomJsonSchema = {
                                         | "penitentiary"
                                         | "safari";
                                       /**
+                                       * disabled teleporters don't teleport until a controller enables them
+                                       */
+                                      disabled?: false | true;
+                                      /**
                                        * an item in the destination room this teleporter should go to - the
                                        * player will be moved to atop this item
                                        *
@@ -3062,6 +3142,10 @@ export type RoomJsonSchema = {
                                 | "penitentiary"
                                 | "safari";
                               /**
+                               * disabled teleporters don't teleport until a controller enables them
+                               */
+                              disabled?: false | true;
+                              /**
                                * an item in the destination room this teleporter should go to - the
                                * player will be moved to atop this item
                                *
@@ -3375,6 +3459,10 @@ export type RoomJsonSchema = {
                                           | "egyptus"
                                           | "penitentiary"
                                           | "safari";
+                                        /**
+                                         * disabled teleporters don't teleport until a controller enables them
+                                         */
+                                        disabled?: false | true;
                                         /**
                                          * an item in the destination room this teleporter should go to - the
                                          * player will be moved to atop this item
@@ -3737,6 +3825,10 @@ export type RoomJsonSchema = {
                                           | "egyptus"
                                           | "penitentiary"
                                           | "safari";
+                                        /**
+                                         * disabled teleporters don't teleport until a controller enables them
+                                         */
+                                        disabled?: false | true;
                                         /**
                                          * an item in the destination room this teleporter should go to - the
                                          * player will be moved to atop this item
@@ -3885,8 +3977,14 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "joystick";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
-                    trueState: {
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -3894,7 +3992,10 @@ export type RoomJsonSchema = {
                        */
                       controls?: string[];
                     };
-                    falseState: {
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -3905,6 +4006,9 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "lamp";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * true is a shorthand for lamps that start activated (shining):
@@ -3913,12 +4017,18 @@ export type RoomJsonSchema = {
                      *   {trueState: {activated: false}, falseState: {activated: true}},
                      */
                     activates?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       /**
                        * if true, the lamp is shining (emitting its light beam)
                        */
                       activated?: false | true;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       /**
                        * if true, the lamp is shining (emitting its light beam)
@@ -3928,8 +4038,14 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "lift";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
-                    trueState: {
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
                       direction?: "down" | "up";
                       vels?: {
                         lift: {
@@ -3941,7 +4057,10 @@ export type RoomJsonSchema = {
                       top?: number;
                       bottom?: number;
                     };
-                    falseState: {
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
                       direction?: "down" | "up";
                       vels?: {
                         lift: {
@@ -3956,6 +4075,9 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "mirror";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * the way the mirror turns (90°, to its other orientation) every time
@@ -3964,12 +4086,15 @@ export type RoomJsonSchema = {
                     rotates: "anticlockwise" | "clockwise";
                   }
                 | {
-                    expectType: "monster" | "movingPlatform";
+                    expectType: "monster";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
-                     * true is a shorthand for monsters/platforms that are activated by default:
+                     * true is a shorthand for monsters that are activated by default:
                      *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
-                     * false is shorthand for monsters/platforms that are deactivated by default:
+                     * false is shorthand for monsters that are deactivated by default:
                      *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
                      */
                     activates?: false | true;
@@ -3977,6 +4102,9 @@ export type RoomJsonSchema = {
                      * shortcut - gives this direction for the on state and the opposite direction for the off state
                      */
                     switchedDirection?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       /**
                        * if given, the item disappears after the specified interaction.
@@ -4112,6 +4240,299 @@ export type RoomJsonSchema = {
                        */
                       expires?: null | number;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
+                      /**
+                       * if given, the item disappears after the specified interaction.
+                       * This must be null (not undefined) so switches can tell the difference
+                       * between having no setting, and having a setting to change to null
+                       * when they make something not disappearing
+                       */
+                      disappearing?: {
+                        on: "stand" | "touch";
+                        /**
+                         * if given, the item will disappear only if stood/touched by items of this type.
+                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
+                         * or ['head'] eg for doughnuts that only head can collect
+                         */
+                        byType?: [
+                          (
+                            | "ball"
+                            | "barrier"
+                            | "block"
+                            | "blocker"
+                            | "bubbles"
+                            | "button"
+                            | "charles"
+                            | "conveyor"
+                            | "deadlyBlock"
+                            | "doorFrame"
+                            | "doorLegs"
+                            | "editorGhost"
+                            | "emitter"
+                            | "firedDoughnut"
+                            | "floatingText"
+                            | "floor"
+                            | "head"
+                            | "headOverHeels"
+                            | "heels"
+                            | "hushPuppy"
+                            | "joystick"
+                            | "lamp"
+                            | "lift"
+                            | "lightBeam"
+                            | "mirror"
+                            | "monster"
+                            | "moveableDeadly"
+                            | "movingPlatform"
+                            | "outOfBounds"
+                            | "particle"
+                            | "pickup"
+                            | "portableBlock"
+                            | "portableTeleporter"
+                            | "portal"
+                            | "pushableBlock"
+                            | "sceneryCrown"
+                            | "sceneryPlayer"
+                            | "slidingBlock"
+                            | "slidingDeadly"
+                            | "soundEffect"
+                            | "spikes"
+                            | "spring"
+                            | "stopAutowalk"
+                            | "switch"
+                            | "teleporter"
+                            | "timer"
+                            | "wall"
+                          ),
+                          ...(
+                            | "ball"
+                            | "barrier"
+                            | "block"
+                            | "blocker"
+                            | "bubbles"
+                            | "button"
+                            | "charles"
+                            | "conveyor"
+                            | "deadlyBlock"
+                            | "doorFrame"
+                            | "doorLegs"
+                            | "editorGhost"
+                            | "emitter"
+                            | "firedDoughnut"
+                            | "floatingText"
+                            | "floor"
+                            | "head"
+                            | "headOverHeels"
+                            | "heels"
+                            | "hushPuppy"
+                            | "joystick"
+                            | "lamp"
+                            | "lift"
+                            | "lightBeam"
+                            | "mirror"
+                            | "monster"
+                            | "moveableDeadly"
+                            | "movingPlatform"
+                            | "outOfBounds"
+                            | "particle"
+                            | "pickup"
+                            | "portableBlock"
+                            | "portableTeleporter"
+                            | "portal"
+                            | "pushableBlock"
+                            | "sceneryCrown"
+                            | "sceneryPlayer"
+                            | "slidingBlock"
+                            | "slidingDeadly"
+                            | "soundEffect"
+                            | "spikes"
+                            | "spring"
+                            | "stopAutowalk"
+                            | "switch"
+                            | "teleporter"
+                            | "timer"
+                            | "wall"
+                          )[],
+                        ];
+                      } | null;
+                      /**
+                       * activated for us is a boolean, not the many-states from the json config, ie it is stateful
+                       * on if the item is currently activated (so they can render differently)
+                       */
+                      activated?: false | true;
+                      /**
+                       * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                       * have this flag as false so long as they are charging
+                       */
+                      everActivated?: false | true;
+                      /**
+                       * The item will be removed from the room after the room it is in has more than this roomTime.
+                       * To guarantee removal on the next frame (effectively immediately)
+                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
+                       * that needs to play
+                       *
+                       * If null, the item is not scheduled for removal (the normal case)
+                       */
+                      expires?: null | number;
+                    };
+                  }
+                | {
+                    expectType: "movingPlatform";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
+                    targets?: string[];
+                    /**
+                     * true is a shorthand for platforms that are activated by default:
+                     *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
+                     * false is shorthand for platforms that are deactivated by default:
+                     *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
+                     */
+                    activates?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
+                      /**
+                       * if given, the item disappears after the specified interaction.
+                       * This must be null (not undefined) so switches can tell the difference
+                       * between having no setting, and having a setting to change to null
+                       * when they make something not disappearing
+                       */
+                      disappearing?: {
+                        on: "stand" | "touch";
+                        /**
+                         * if given, the item will disappear only if stood/touched by items of this type.
+                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
+                         * or ['head'] eg for doughnuts that only head can collect
+                         */
+                        byType?: [
+                          (
+                            | "ball"
+                            | "barrier"
+                            | "block"
+                            | "blocker"
+                            | "bubbles"
+                            | "button"
+                            | "charles"
+                            | "conveyor"
+                            | "deadlyBlock"
+                            | "doorFrame"
+                            | "doorLegs"
+                            | "editorGhost"
+                            | "emitter"
+                            | "firedDoughnut"
+                            | "floatingText"
+                            | "floor"
+                            | "head"
+                            | "headOverHeels"
+                            | "heels"
+                            | "hushPuppy"
+                            | "joystick"
+                            | "lamp"
+                            | "lift"
+                            | "lightBeam"
+                            | "mirror"
+                            | "monster"
+                            | "moveableDeadly"
+                            | "movingPlatform"
+                            | "outOfBounds"
+                            | "particle"
+                            | "pickup"
+                            | "portableBlock"
+                            | "portableTeleporter"
+                            | "portal"
+                            | "pushableBlock"
+                            | "sceneryCrown"
+                            | "sceneryPlayer"
+                            | "slidingBlock"
+                            | "slidingDeadly"
+                            | "soundEffect"
+                            | "spikes"
+                            | "spring"
+                            | "stopAutowalk"
+                            | "switch"
+                            | "teleporter"
+                            | "timer"
+                            | "wall"
+                          ),
+                          ...(
+                            | "ball"
+                            | "barrier"
+                            | "block"
+                            | "blocker"
+                            | "bubbles"
+                            | "button"
+                            | "charles"
+                            | "conveyor"
+                            | "deadlyBlock"
+                            | "doorFrame"
+                            | "doorLegs"
+                            | "editorGhost"
+                            | "emitter"
+                            | "firedDoughnut"
+                            | "floatingText"
+                            | "floor"
+                            | "head"
+                            | "headOverHeels"
+                            | "heels"
+                            | "hushPuppy"
+                            | "joystick"
+                            | "lamp"
+                            | "lift"
+                            | "lightBeam"
+                            | "mirror"
+                            | "monster"
+                            | "moveableDeadly"
+                            | "movingPlatform"
+                            | "outOfBounds"
+                            | "particle"
+                            | "pickup"
+                            | "portableBlock"
+                            | "portableTeleporter"
+                            | "portal"
+                            | "pushableBlock"
+                            | "sceneryCrown"
+                            | "sceneryPlayer"
+                            | "slidingBlock"
+                            | "slidingDeadly"
+                            | "soundEffect"
+                            | "spikes"
+                            | "spring"
+                            | "stopAutowalk"
+                            | "switch"
+                            | "teleporter"
+                            | "timer"
+                            | "wall"
+                          )[],
+                        ];
+                      } | null;
+                      /**
+                       * activated for us is a boolean, not the many-states from the json config, ie it is stateful
+                       * on if the item is currently activated (so they can render differently)
+                       */
+                      activated?: false | true;
+                      /**
+                       * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                       * have this flag as false so long as they are charging
+                       */
+                      everActivated?: false | true;
+                      /**
+                       * The item will be removed from the room after the room it is in has more than this roomTime.
+                       * To guarantee removal on the next frame (effectively immediately)
+                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
+                       * that needs to play
+                       *
+                       * If null, the item is not scheduled for removal (the normal case)
+                       */
+                      expires?: null | number;
+                    };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       /**
                        * if given, the item disappears after the specified interaction.
@@ -4250,22 +4671,124 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "switch";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * this switch will flip the other switch when it is flipped
                      */
-                    flip: true;
+                    flip?: true;
+                    /**
+                     * true is a shorthand for disabling in the on setting:
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                     * false is a shorthand for disabling in the off setting:
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disables?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
+                      /**
+                       * disabled switches can't be toggled
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
+                      /**
+                       * disabled switches can't be toggled
+                       */
+                      disabled?: false | true;
+                    };
                   }
                 | {
                     expectType: "teleporter";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
-                    trueState: {
-                      toRoom: string;
-                      toItem: string;
+                    /**
+                     * true is a shorthand for disabling in the on setting:
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                     * false is a shorthand for disabling in the off setting:
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disables?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
+                      /**
+                       * an item in the destination room this teleporter should go to - the
+                       * player will be moved to atop this item
+                       *
+                       * If not given, will find the (only teleporter) in the destination room
+                       *
+                       * note: not RoomItemId because that is the ids of items in *this* room, but this
+                       * is pointing to another room
+                       */
+                      toItemId?: string;
+                      /**
+                       * note that if the other room contains exactly one teleporter, we need not
+                       * give the position or the item.
+                       */
+                      toRoom?: "$$final" | string;
                     };
-                    falseState: {
-                      toRoom: string;
-                      toItem: string;
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
+                      /**
+                       * an item in the destination room this teleporter should go to - the
+                       * player will be moved to atop this item
+                       *
+                       * If not given, will find the (only teleporter) in the destination room
+                       *
+                       * note: not RoomItemId because that is the ids of items in *this* room, but this
+                       * is pointing to another room
+                       */
+                      toItemId?: string;
+                      /**
+                       * note that if the other room contains exactly one teleporter, we need not
+                       * give the position or the item.
+                       */
+                      toRoom?: "$$final" | string;
+                    };
+                  }
+                | {
+                    expectType: "timer";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
+                    targets?: string[];
+                    /**
+                     * true is a shorthand for disabling in the on setting:
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                     * false is a shorthand for disabling in the off setting:
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disables?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
+                      /**
+                       * disabled timers don't fire
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
+                      /**
+                       * disabled timers don't fire
+                       */
+                      disabled?: false | true;
                     };
                   }
               )[];
@@ -4660,6 +5183,10 @@ export type RoomJsonSchema = {
                             | "penitentiary"
                             | "safari";
                           /**
+                           * disabled teleporters don't teleport until a controller enables them
+                           */
+                          disabled?: false | true;
+                          /**
                            * an item in the destination room this teleporter should go to - the
                            * player will be moved to atop this item
                            *
@@ -4988,6 +5515,10 @@ export type RoomJsonSchema = {
                             | "penitentiary"
                             | "safari";
                           /**
+                           * disabled teleporters don't teleport until a controller enables them
+                           */
+                          disabled?: false | true;
+                          /**
                            * an item in the destination room this teleporter should go to - the
                            * player will be moved to atop this item
                            *
@@ -5300,6 +5831,10 @@ export type RoomJsonSchema = {
                     | "penitentiary"
                     | "safari";
                   /**
+                   * disabled teleporters don't teleport until a controller enables them
+                   */
+                  disabled?: false | true;
+                  /**
                    * an item in the destination room this teleporter should go to - the
                    * player will be moved to atop this item
                    *
@@ -5583,6 +6118,10 @@ export type RoomJsonSchema = {
                               | "egyptus"
                               | "penitentiary"
                               | "safari";
+                            /**
+                             * disabled teleporters don't teleport until a controller enables them
+                             */
+                            disabled?: false | true;
                             /**
                              * an item in the destination room this teleporter should go to - the
                              * player will be moved to atop this item
@@ -5914,6 +6453,10 @@ export type RoomJsonSchema = {
                               | "egyptus"
                               | "penitentiary"
                               | "safari";
+                            /**
+                             * disabled teleporters don't teleport until a controller enables them
+                             */
+                            disabled?: false | true;
                             /**
                              * an item in the destination room this teleporter should go to - the
                              * player will be moved to atop this item
@@ -6589,6 +7132,10 @@ export type RoomJsonSchema = {
           activatedIfPlanetLiberated?:
             "blacktooth" | "bookworld" | "egyptus" | "penitentiary" | "safari";
           /**
+           * disabled teleporters don't teleport until a controller enables them
+           */
+          disabled?: false | true;
+          /**
            * an item in the destination room this teleporter should go to - the
            * player will be moved to atop this item
            *
@@ -6715,27 +7262,37 @@ export type RoomJsonSchema = {
               modifies: (
                 | {
                     expectType: "block";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * if true, equivalent to the on state not disappearing, the off state disappearing on stand
                      * if false, equivalent to the on state disappearing on stand, the off state not disappearing
                      */
-                    makesStable: boolean;
-                  }
-                | {
-                    expectType: "block";
-                    targets?: string[];
-                    trueState: {
+                    makesStable?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
                       disappearing?: {
                         on: "stand";
-                      };
+                      } | null;
                     };
-                    falseState: {
-                      disappearing?: null;
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
+                      disappearing?: {
+                        on: "stand";
+                      } | null;
                     };
                   }
                 | {
-                    expectType: "button" | "switch" | "timer";
+                    expectType: "button";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * true is a shorthand for disabling in the on setting:
@@ -6744,21 +7301,30 @@ export type RoomJsonSchema = {
                      *   {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disables?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       /**
-                       * disabled switches can't be toggled
+                       * disabled buttons can't be pressed
                        */
                       disabled?: false | true;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       /**
-                       * disabled switches can't be toggled
+                       * disabled buttons can't be pressed
                        */
                       disabled?: false | true;
                     };
                   }
                 | {
                     expectType: "charles";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * true is a shorthand for charles bots that are activated by default:
@@ -6767,15 +7333,24 @@ export type RoomJsonSchema = {
                      *   {trueState: {activated: false}, falseState: {activated: true}},
                      */
                     activates?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       activated?: false | true;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       activated?: false | true;
                     };
                   }
                 | {
                     expectType: "conveyor";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * true is a shorthand for conveyors that the switch enables
@@ -6790,6 +7365,9 @@ export type RoomJsonSchema = {
                      * "reverse" = set direction to the opposite of the item's config.direction.
                      */
                     reverses?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       disabled?: false | true;
                       direction?: "away" | "left" | "right" | "towards";
@@ -6797,6 +7375,9 @@ export type RoomJsonSchema = {
                         on: "stand";
                       } | null;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       disabled?: false | true;
                       direction?: "away" | "left" | "right" | "towards";
@@ -6807,6 +7388,9 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "deadlyBlock";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * true is a shorthand for deadly blocks that start disabled:
@@ -6815,17 +7399,29 @@ export type RoomJsonSchema = {
                      *   {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disables?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       disabled?: false | true;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       disabled?: false | true;
                     };
                   }
                 | {
                     expectType: "emitter";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
-                    trueState: {
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -7138,6 +7734,10 @@ export type RoomJsonSchema = {
                                         | "egyptus"
                                         | "penitentiary"
                                         | "safari";
+                                      /**
+                                       * disabled teleporters don't teleport until a controller enables them
+                                       */
+                                      disabled?: false | true;
                                       /**
                                        * an item in the destination room this teleporter should go to - the
                                        * player will be moved to atop this item
@@ -7491,6 +8091,10 @@ export type RoomJsonSchema = {
                                         | "penitentiary"
                                         | "safari";
                                       /**
+                                       * disabled teleporters don't teleport until a controller enables them
+                                       */
+                                      disabled?: false | true;
+                                      /**
                                        * an item in the destination room this teleporter should go to - the
                                        * player will be moved to atop this item
                                        *
@@ -7812,6 +8416,10 @@ export type RoomJsonSchema = {
                                 | "penitentiary"
                                 | "safari";
                               /**
+                               * disabled teleporters don't teleport until a controller enables them
+                               */
+                              disabled?: false | true;
+                              /**
                                * an item in the destination room this teleporter should go to - the
                                * player will be moved to atop this item
                                *
@@ -8125,6 +8733,10 @@ export type RoomJsonSchema = {
                                           | "egyptus"
                                           | "penitentiary"
                                           | "safari";
+                                        /**
+                                         * disabled teleporters don't teleport until a controller enables them
+                                         */
+                                        disabled?: false | true;
                                         /**
                                          * an item in the destination room this teleporter should go to - the
                                          * player will be moved to atop this item
@@ -8487,6 +9099,10 @@ export type RoomJsonSchema = {
                                           | "egyptus"
                                           | "penitentiary"
                                           | "safari";
+                                        /**
+                                         * disabled teleporters don't teleport until a controller enables them
+                                         */
+                                        disabled?: false | true;
                                         /**
                                          * an item in the destination room this teleporter should go to - the
                                          * player will be moved to atop this item
@@ -8632,7 +9248,10 @@ export type RoomJsonSchema = {
                        */
                       maximumAtOnce?: number;
                     };
-                    falseState: {
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -8945,6 +9564,10 @@ export type RoomJsonSchema = {
                                         | "egyptus"
                                         | "penitentiary"
                                         | "safari";
+                                      /**
+                                       * disabled teleporters don't teleport until a controller enables them
+                                       */
+                                      disabled?: false | true;
                                       /**
                                        * an item in the destination room this teleporter should go to - the
                                        * player will be moved to atop this item
@@ -9298,6 +9921,10 @@ export type RoomJsonSchema = {
                                         | "penitentiary"
                                         | "safari";
                                       /**
+                                       * disabled teleporters don't teleport until a controller enables them
+                                       */
+                                      disabled?: false | true;
+                                      /**
                                        * an item in the destination room this teleporter should go to - the
                                        * player will be moved to atop this item
                                        *
@@ -9619,6 +10246,10 @@ export type RoomJsonSchema = {
                                 | "penitentiary"
                                 | "safari";
                               /**
+                               * disabled teleporters don't teleport until a controller enables them
+                               */
+                              disabled?: false | true;
+                              /**
                                * an item in the destination room this teleporter should go to - the
                                * player will be moved to atop this item
                                *
@@ -9932,6 +10563,10 @@ export type RoomJsonSchema = {
                                           | "egyptus"
                                           | "penitentiary"
                                           | "safari";
+                                        /**
+                                         * disabled teleporters don't teleport until a controller enables them
+                                         */
+                                        disabled?: false | true;
                                         /**
                                          * an item in the destination room this teleporter should go to - the
                                          * player will be moved to atop this item
@@ -10294,6 +10929,10 @@ export type RoomJsonSchema = {
                                           | "egyptus"
                                           | "penitentiary"
                                           | "safari";
+                                        /**
+                                         * disabled teleporters don't teleport until a controller enables them
+                                         */
+                                        disabled?: false | true;
                                         /**
                                          * an item in the destination room this teleporter should go to - the
                                          * player will be moved to atop this item
@@ -10442,8 +11081,14 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "joystick";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
-                    trueState: {
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -10451,7 +11096,10 @@ export type RoomJsonSchema = {
                        */
                       controls?: string[];
                     };
-                    falseState: {
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -10462,6 +11110,9 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "lamp";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * true is a shorthand for lamps that start activated (shining):
@@ -10470,12 +11121,18 @@ export type RoomJsonSchema = {
                      *   {trueState: {activated: false}, falseState: {activated: true}},
                      */
                     activates?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       /**
                        * if true, the lamp is shining (emitting its light beam)
                        */
                       activated?: false | true;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       /**
                        * if true, the lamp is shining (emitting its light beam)
@@ -10485,8 +11142,14 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "lift";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
-                    trueState: {
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
                       direction?: "down" | "up";
                       vels?: {
                         lift: {
@@ -10498,7 +11161,10 @@ export type RoomJsonSchema = {
                       top?: number;
                       bottom?: number;
                     };
-                    falseState: {
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
                       direction?: "down" | "up";
                       vels?: {
                         lift: {
@@ -10513,6 +11179,9 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "mirror";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * the way the mirror turns (90°, to its other orientation) every time
@@ -10521,12 +11190,15 @@ export type RoomJsonSchema = {
                     rotates: "anticlockwise" | "clockwise";
                   }
                 | {
-                    expectType: "monster" | "movingPlatform";
+                    expectType: "monster";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
-                     * true is a shorthand for monsters/platforms that are activated by default:
+                     * true is a shorthand for monsters that are activated by default:
                      *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
-                     * false is shorthand for monsters/platforms that are deactivated by default:
+                     * false is shorthand for monsters that are deactivated by default:
                      *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
                      */
                     activates?: false | true;
@@ -10534,6 +11206,9 @@ export type RoomJsonSchema = {
                      * shortcut - gives this direction for the on state and the opposite direction for the off state
                      */
                     switchedDirection?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the state the targets take when the controller is on
+                     */
                     trueState?: {
                       /**
                        * if given, the item disappears after the specified interaction.
@@ -10669,6 +11344,299 @@ export type RoomJsonSchema = {
                        */
                       expires?: null | number;
                     };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
+                      /**
+                       * if given, the item disappears after the specified interaction.
+                       * This must be null (not undefined) so switches can tell the difference
+                       * between having no setting, and having a setting to change to null
+                       * when they make something not disappearing
+                       */
+                      disappearing?: {
+                        on: "stand" | "touch";
+                        /**
+                         * if given, the item will disappear only if stood/touched by items of this type.
+                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
+                         * or ['head'] eg for doughnuts that only head can collect
+                         */
+                        byType?: [
+                          (
+                            | "ball"
+                            | "barrier"
+                            | "block"
+                            | "blocker"
+                            | "bubbles"
+                            | "button"
+                            | "charles"
+                            | "conveyor"
+                            | "deadlyBlock"
+                            | "doorFrame"
+                            | "doorLegs"
+                            | "editorGhost"
+                            | "emitter"
+                            | "firedDoughnut"
+                            | "floatingText"
+                            | "floor"
+                            | "head"
+                            | "headOverHeels"
+                            | "heels"
+                            | "hushPuppy"
+                            | "joystick"
+                            | "lamp"
+                            | "lift"
+                            | "lightBeam"
+                            | "mirror"
+                            | "monster"
+                            | "moveableDeadly"
+                            | "movingPlatform"
+                            | "outOfBounds"
+                            | "particle"
+                            | "pickup"
+                            | "portableBlock"
+                            | "portableTeleporter"
+                            | "portal"
+                            | "pushableBlock"
+                            | "sceneryCrown"
+                            | "sceneryPlayer"
+                            | "slidingBlock"
+                            | "slidingDeadly"
+                            | "soundEffect"
+                            | "spikes"
+                            | "spring"
+                            | "stopAutowalk"
+                            | "switch"
+                            | "teleporter"
+                            | "timer"
+                            | "wall"
+                          ),
+                          ...(
+                            | "ball"
+                            | "barrier"
+                            | "block"
+                            | "blocker"
+                            | "bubbles"
+                            | "button"
+                            | "charles"
+                            | "conveyor"
+                            | "deadlyBlock"
+                            | "doorFrame"
+                            | "doorLegs"
+                            | "editorGhost"
+                            | "emitter"
+                            | "firedDoughnut"
+                            | "floatingText"
+                            | "floor"
+                            | "head"
+                            | "headOverHeels"
+                            | "heels"
+                            | "hushPuppy"
+                            | "joystick"
+                            | "lamp"
+                            | "lift"
+                            | "lightBeam"
+                            | "mirror"
+                            | "monster"
+                            | "moveableDeadly"
+                            | "movingPlatform"
+                            | "outOfBounds"
+                            | "particle"
+                            | "pickup"
+                            | "portableBlock"
+                            | "portableTeleporter"
+                            | "portal"
+                            | "pushableBlock"
+                            | "sceneryCrown"
+                            | "sceneryPlayer"
+                            | "slidingBlock"
+                            | "slidingDeadly"
+                            | "soundEffect"
+                            | "spikes"
+                            | "spring"
+                            | "stopAutowalk"
+                            | "switch"
+                            | "teleporter"
+                            | "timer"
+                            | "wall"
+                          )[],
+                        ];
+                      } | null;
+                      /**
+                       * activated for us is a boolean, not the many-states from the json config, ie it is stateful
+                       * on if the item is currently activated (so they can render differently)
+                       */
+                      activated?: false | true;
+                      /**
+                       * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                       * have this flag as false so long as they are charging
+                       */
+                      everActivated?: false | true;
+                      /**
+                       * The item will be removed from the room after the room it is in has more than this roomTime.
+                       * To guarantee removal on the next frame (effectively immediately)
+                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
+                       * that needs to play
+                       *
+                       * If null, the item is not scheduled for removal (the normal case)
+                       */
+                      expires?: null | number;
+                    };
+                  }
+                | {
+                    expectType: "movingPlatform";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
+                    targets?: string[];
+                    /**
+                     * true is a shorthand for platforms that are activated by default:
+                     *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
+                     * false is shorthand for platforms that are deactivated by default:
+                     *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
+                     */
+                    activates?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
+                      /**
+                       * if given, the item disappears after the specified interaction.
+                       * This must be null (not undefined) so switches can tell the difference
+                       * between having no setting, and having a setting to change to null
+                       * when they make something not disappearing
+                       */
+                      disappearing?: {
+                        on: "stand" | "touch";
+                        /**
+                         * if given, the item will disappear only if stood/touched by items of this type.
+                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
+                         * or ['head'] eg for doughnuts that only head can collect
+                         */
+                        byType?: [
+                          (
+                            | "ball"
+                            | "barrier"
+                            | "block"
+                            | "blocker"
+                            | "bubbles"
+                            | "button"
+                            | "charles"
+                            | "conveyor"
+                            | "deadlyBlock"
+                            | "doorFrame"
+                            | "doorLegs"
+                            | "editorGhost"
+                            | "emitter"
+                            | "firedDoughnut"
+                            | "floatingText"
+                            | "floor"
+                            | "head"
+                            | "headOverHeels"
+                            | "heels"
+                            | "hushPuppy"
+                            | "joystick"
+                            | "lamp"
+                            | "lift"
+                            | "lightBeam"
+                            | "mirror"
+                            | "monster"
+                            | "moveableDeadly"
+                            | "movingPlatform"
+                            | "outOfBounds"
+                            | "particle"
+                            | "pickup"
+                            | "portableBlock"
+                            | "portableTeleporter"
+                            | "portal"
+                            | "pushableBlock"
+                            | "sceneryCrown"
+                            | "sceneryPlayer"
+                            | "slidingBlock"
+                            | "slidingDeadly"
+                            | "soundEffect"
+                            | "spikes"
+                            | "spring"
+                            | "stopAutowalk"
+                            | "switch"
+                            | "teleporter"
+                            | "timer"
+                            | "wall"
+                          ),
+                          ...(
+                            | "ball"
+                            | "barrier"
+                            | "block"
+                            | "blocker"
+                            | "bubbles"
+                            | "button"
+                            | "charles"
+                            | "conveyor"
+                            | "deadlyBlock"
+                            | "doorFrame"
+                            | "doorLegs"
+                            | "editorGhost"
+                            | "emitter"
+                            | "firedDoughnut"
+                            | "floatingText"
+                            | "floor"
+                            | "head"
+                            | "headOverHeels"
+                            | "heels"
+                            | "hushPuppy"
+                            | "joystick"
+                            | "lamp"
+                            | "lift"
+                            | "lightBeam"
+                            | "mirror"
+                            | "monster"
+                            | "moveableDeadly"
+                            | "movingPlatform"
+                            | "outOfBounds"
+                            | "particle"
+                            | "pickup"
+                            | "portableBlock"
+                            | "portableTeleporter"
+                            | "portal"
+                            | "pushableBlock"
+                            | "sceneryCrown"
+                            | "sceneryPlayer"
+                            | "slidingBlock"
+                            | "slidingDeadly"
+                            | "soundEffect"
+                            | "spikes"
+                            | "spring"
+                            | "stopAutowalk"
+                            | "switch"
+                            | "teleporter"
+                            | "timer"
+                            | "wall"
+                          )[],
+                        ];
+                      } | null;
+                      /**
+                       * activated for us is a boolean, not the many-states from the json config, ie it is stateful
+                       * on if the item is currently activated (so they can render differently)
+                       */
+                      activated?: false | true;
+                      /**
+                       * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                       * have this flag as false so long as they are charging
+                       */
+                      everActivated?: false | true;
+                      /**
+                       * The item will be removed from the room after the room it is in has more than this roomTime.
+                       * To guarantee removal on the next frame (effectively immediately)
+                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
+                       * that needs to play
+                       *
+                       * If null, the item is not scheduled for removal (the normal case)
+                       */
+                      expires?: null | number;
+                    };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
                     falseState?: {
                       /**
                        * if given, the item disappears after the specified interaction.
@@ -10807,22 +11775,124 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "switch";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
                     /**
                      * this switch will flip the other switch when it is flipped
                      */
-                    flip: true;
+                    flip?: true;
+                    /**
+                     * true is a shorthand for disabling in the on setting:
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                     * false is a shorthand for disabling in the off setting:
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disables?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
+                      /**
+                       * disabled switches can't be toggled
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
+                      /**
+                       * disabled switches can't be toggled
+                       */
+                      disabled?: false | true;
+                    };
                   }
                 | {
                     expectType: "teleporter";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
                     targets?: string[];
-                    trueState: {
-                      toRoom: string;
-                      toItem: string;
+                    /**
+                     * true is a shorthand for disabling in the on setting:
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                     * false is a shorthand for disabling in the off setting:
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disables?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
+                      /**
+                       * an item in the destination room this teleporter should go to - the
+                       * player will be moved to atop this item
+                       *
+                       * If not given, will find the (only teleporter) in the destination room
+                       *
+                       * note: not RoomItemId because that is the ids of items in *this* room, but this
+                       * is pointing to another room
+                       */
+                      toItemId?: string;
+                      /**
+                       * note that if the other room contains exactly one teleporter, we need not
+                       * give the position or the item.
+                       */
+                      toRoom?: "$$final" | string;
                     };
-                    falseState: {
-                      toRoom: string;
-                      toItem: string;
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
+                      /**
+                       * an item in the destination room this teleporter should go to - the
+                       * player will be moved to atop this item
+                       *
+                       * If not given, will find the (only teleporter) in the destination room
+                       *
+                       * note: not RoomItemId because that is the ids of items in *this* room, but this
+                       * is pointing to another room
+                       */
+                      toItemId?: string;
+                      /**
+                       * note that if the other room contains exactly one teleporter, we need not
+                       * give the position or the item.
+                       */
+                      toRoom?: "$$final" | string;
+                    };
+                  }
+                | {
+                    expectType: "timer";
+                    /**
+                     * the items modified - every item of the type in the room if not given
+                     */
+                    targets?: string[];
+                    /**
+                     * true is a shorthand for disabling in the on setting:
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                     * false is a shorthand for disabling in the off setting:
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disables?: false | true;
+                    /**
+                     * the state the targets take when the controller is on
+                     */
+                    trueState?: {
+                      /**
+                       * disabled timers don't fire
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the state the targets take when the controller is off
+                     */
+                    falseState?: {
+                      /**
+                       * disabled timers don't fire
+                       */
+                      disabled?: false | true;
                     };
                   }
               )[];
@@ -10860,6 +11930,10 @@ export type RoomJsonSchema = {
           activatedIfPlanetLiberated?:
             "blacktooth" | "bookworld" | "egyptus" | "penitentiary" | "safari";
           /**
+           * disabled teleporters don't teleport until a controller enables them
+           */
+          disabled?: false | true;
+          /**
            * an item in the destination room this teleporter should go to - the
            * player will be moved to atop this item
            *
@@ -10895,27 +11969,37 @@ export type RoomJsonSchema = {
           modifies: (
             | {
                 expectType: "block";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
                 /**
                  * if true, equivalent to the on state not disappearing, the off state disappearing on stand
                  * if false, equivalent to the on state disappearing on stand, the off state not disappearing
                  */
-                makesStable: boolean;
-              }
-            | {
-                expectType: "block";
-                targets?: string[];
-                trueState: {
+                makesStable?: false | true;
+                /**
+                 * the state the targets take when the controller is on
+                 */
+                trueState?: {
                   disappearing?: {
                     on: "stand";
-                  };
+                  } | null;
                 };
-                falseState: {
-                  disappearing?: null;
+                /**
+                 * the state the targets take when the controller is off
+                 */
+                falseState?: {
+                  disappearing?: {
+                    on: "stand";
+                  } | null;
                 };
               }
             | {
-                expectType: "button" | "switch" | "timer";
+                expectType: "button";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
                 /**
                  * true is a shorthand for disabling in the on setting:
@@ -10924,21 +12008,30 @@ export type RoomJsonSchema = {
                  *   {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
                 disables?: false | true;
+                /**
+                 * the state the targets take when the controller is on
+                 */
                 trueState?: {
                   /**
-                   * disabled switches can't be toggled
+                   * disabled buttons can't be pressed
                    */
                   disabled?: false | true;
                 };
+                /**
+                 * the state the targets take when the controller is off
+                 */
                 falseState?: {
                   /**
-                   * disabled switches can't be toggled
+                   * disabled buttons can't be pressed
                    */
                   disabled?: false | true;
                 };
               }
             | {
                 expectType: "charles";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
                 /**
                  * true is a shorthand for charles bots that are activated by default:
@@ -10947,15 +12040,24 @@ export type RoomJsonSchema = {
                  *   {trueState: {activated: false}, falseState: {activated: true}},
                  */
                 activates?: false | true;
+                /**
+                 * the state the targets take when the controller is on
+                 */
                 trueState?: {
                   activated?: false | true;
                 };
+                /**
+                 * the state the targets take when the controller is off
+                 */
                 falseState?: {
                   activated?: false | true;
                 };
               }
             | {
                 expectType: "conveyor";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
                 /**
                  * true is a shorthand for conveyors that the switch enables
@@ -10970,6 +12072,9 @@ export type RoomJsonSchema = {
                  * "reverse" = set direction to the opposite of the item's config.direction.
                  */
                 reverses?: false | true;
+                /**
+                 * the state the targets take when the controller is on
+                 */
                 trueState?: {
                   disabled?: false | true;
                   direction?: "away" | "left" | "right" | "towards";
@@ -10977,6 +12082,9 @@ export type RoomJsonSchema = {
                     on: "stand";
                   } | null;
                 };
+                /**
+                 * the state the targets take when the controller is off
+                 */
                 falseState?: {
                   disabled?: false | true;
                   direction?: "away" | "left" | "right" | "towards";
@@ -10987,6 +12095,9 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "deadlyBlock";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
                 /**
                  * true is a shorthand for deadly blocks that start disabled:
@@ -10995,17 +12106,29 @@ export type RoomJsonSchema = {
                  *   {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
                 disables?: false | true;
+                /**
+                 * the state the targets take when the controller is on
+                 */
                 trueState?: {
                   disabled?: false | true;
                 };
+                /**
+                 * the state the targets take when the controller is off
+                 */
                 falseState?: {
                   disabled?: false | true;
                 };
               }
             | {
                 expectType: "emitter";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
-                trueState: {
+                /**
+                 * the state the targets take when the controller is on
+                 */
+                trueState?: {
                   lastEmittedAtRoomTime?: number;
                   quantityEmitted?: number;
                   playerInsideAtRoomTime?: number;
@@ -11296,6 +12419,10 @@ export type RoomJsonSchema = {
                                     | "egyptus"
                                     | "penitentiary"
                                     | "safari";
+                                  /**
+                                   * disabled teleporters don't teleport until a controller enables them
+                                   */
+                                  disabled?: false | true;
                                   /**
                                    * an item in the destination room this teleporter should go to - the
                                    * player will be moved to atop this item
@@ -11626,6 +12753,10 @@ export type RoomJsonSchema = {
                                     | "egyptus"
                                     | "penitentiary"
                                     | "safari";
+                                  /**
+                                   * disabled teleporters don't teleport until a controller enables them
+                                   */
+                                  disabled?: false | true;
                                   /**
                                    * an item in the destination room this teleporter should go to - the
                                    * player will be moved to atop this item
@@ -11946,6 +13077,10 @@ export type RoomJsonSchema = {
                             | "penitentiary"
                             | "safari";
                           /**
+                           * disabled teleporters don't teleport until a controller enables them
+                           */
+                          disabled?: false | true;
+                          /**
                            * an item in the destination room this teleporter should go to - the
                            * player will be moved to atop this item
                            *
@@ -12240,6 +13375,10 @@ export type RoomJsonSchema = {
                                       | "egyptus"
                                       | "penitentiary"
                                       | "safari";
+                                    /**
+                                     * disabled teleporters don't teleport until a controller enables them
+                                     */
+                                    disabled?: false | true;
                                     /**
                                      * an item in the destination room this teleporter should go to - the
                                      * player will be moved to atop this item
@@ -12582,6 +13721,10 @@ export type RoomJsonSchema = {
                                       | "egyptus"
                                       | "penitentiary"
                                       | "safari";
+                                    /**
+                                     * disabled teleporters don't teleport until a controller enables them
+                                     */
+                                    disabled?: false | true;
                                     /**
                                      * an item in the destination room this teleporter should go to - the
                                      * player will be moved to atop this item
@@ -12726,7 +13869,10 @@ export type RoomJsonSchema = {
                    */
                   maximumAtOnce?: number;
                 };
-                falseState: {
+                /**
+                 * the state the targets take when the controller is off
+                 */
+                falseState?: {
                   lastEmittedAtRoomTime?: number;
                   quantityEmitted?: number;
                   playerInsideAtRoomTime?: number;
@@ -13017,6 +14163,10 @@ export type RoomJsonSchema = {
                                     | "egyptus"
                                     | "penitentiary"
                                     | "safari";
+                                  /**
+                                   * disabled teleporters don't teleport until a controller enables them
+                                   */
+                                  disabled?: false | true;
                                   /**
                                    * an item in the destination room this teleporter should go to - the
                                    * player will be moved to atop this item
@@ -13348,6 +14498,10 @@ export type RoomJsonSchema = {
                                     | "penitentiary"
                                     | "safari";
                                   /**
+                                   * disabled teleporters don't teleport until a controller enables them
+                                   */
+                                  disabled?: false | true;
+                                  /**
                                    * an item in the destination room this teleporter should go to - the
                                    * player will be moved to atop this item
                                    *
@@ -13667,6 +14821,10 @@ export type RoomJsonSchema = {
                             | "penitentiary"
                             | "safari";
                           /**
+                           * disabled teleporters don't teleport until a controller enables them
+                           */
+                          disabled?: false | true;
+                          /**
                            * an item in the destination room this teleporter should go to - the
                            * player will be moved to atop this item
                            *
@@ -13961,6 +15119,10 @@ export type RoomJsonSchema = {
                                       | "egyptus"
                                       | "penitentiary"
                                       | "safari";
+                                    /**
+                                     * disabled teleporters don't teleport until a controller enables them
+                                     */
+                                    disabled?: false | true;
                                     /**
                                      * an item in the destination room this teleporter should go to - the
                                      * player will be moved to atop this item
@@ -14303,6 +15465,10 @@ export type RoomJsonSchema = {
                                       | "egyptus"
                                       | "penitentiary"
                                       | "safari";
+                                    /**
+                                     * disabled teleporters don't teleport until a controller enables them
+                                     */
+                                    disabled?: false | true;
                                     /**
                                      * an item in the destination room this teleporter should go to - the
                                      * player will be moved to atop this item
@@ -14450,8 +15616,14 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "joystick";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
-                trueState: {
+                /**
+                 * the state the targets take when the controller is on
+                 */
+                trueState?: {
                   /**
                    * item ids of all the items (probably Charles) that this joystick controls.
                    * if omitted, the joystick controls every charles in its room — which is
@@ -14459,7 +15631,10 @@ export type RoomJsonSchema = {
                    */
                   controls?: string[];
                 };
-                falseState: {
+                /**
+                 * the state the targets take when the controller is off
+                 */
+                falseState?: {
                   /**
                    * item ids of all the items (probably Charles) that this joystick controls.
                    * if omitted, the joystick controls every charles in its room — which is
@@ -14470,6 +15645,9 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "lamp";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
                 /**
                  * true is a shorthand for lamps that start activated (shining):
@@ -14478,12 +15656,18 @@ export type RoomJsonSchema = {
                  *   {trueState: {activated: false}, falseState: {activated: true}},
                  */
                 activates?: false | true;
+                /**
+                 * the state the targets take when the controller is on
+                 */
                 trueState?: {
                   /**
                    * if true, the lamp is shining (emitting its light beam)
                    */
                   activated?: false | true;
                 };
+                /**
+                 * the state the targets take when the controller is off
+                 */
                 falseState?: {
                   /**
                    * if true, the lamp is shining (emitting its light beam)
@@ -14493,8 +15677,14 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "lift";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
-                trueState: {
+                /**
+                 * the state the targets take when the controller is on
+                 */
+                trueState?: {
                   direction?: "down" | "up";
                   vels?: {
                     lift: {
@@ -14506,7 +15696,10 @@ export type RoomJsonSchema = {
                   top?: number;
                   bottom?: number;
                 };
-                falseState: {
+                /**
+                 * the state the targets take when the controller is off
+                 */
+                falseState?: {
                   direction?: "down" | "up";
                   vels?: {
                     lift: {
@@ -14521,6 +15714,9 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "mirror";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
                 /**
                  * the way the mirror turns (90°, to its other orientation) every time
@@ -14529,12 +15725,15 @@ export type RoomJsonSchema = {
                 rotates: "anticlockwise" | "clockwise";
               }
             | {
-                expectType: "monster" | "movingPlatform";
+                expectType: "monster";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
                 /**
-                 * true is a shorthand for monsters/platforms that are activated by default:
+                 * true is a shorthand for monsters that are activated by default:
                  *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
-                 * false is shorthand for monsters/platforms that are deactivated by default:
+                 * false is shorthand for monsters that are deactivated by default:
                  *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
                  */
                 activates?: false | true;
@@ -14542,6 +15741,9 @@ export type RoomJsonSchema = {
                  * shortcut - gives this direction for the on state and the opposite direction for the off state
                  */
                 switchedDirection?: "away" | "left" | "right" | "towards";
+                /**
+                 * the state the targets take when the controller is on
+                 */
                 trueState?: {
                   /**
                    * if given, the item disappears after the specified interaction.
@@ -14677,6 +15879,299 @@ export type RoomJsonSchema = {
                    */
                   expires?: null | number;
                 };
+                /**
+                 * the state the targets take when the controller is off
+                 */
+                falseState?: {
+                  /**
+                   * if given, the item disappears after the specified interaction.
+                   * This must be null (not undefined) so switches can tell the difference
+                   * between having no setting, and having a setting to change to null
+                   * when they make something not disappearing
+                   */
+                  disappearing?: {
+                    on: "stand" | "touch";
+                    /**
+                     * if given, the item will disappear only if stood/touched by items of this type.
+                     * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
+                     * or ['head'] eg for doughnuts that only head can collect
+                     */
+                    byType?: [
+                      (
+                        | "ball"
+                        | "barrier"
+                        | "block"
+                        | "blocker"
+                        | "bubbles"
+                        | "button"
+                        | "charles"
+                        | "conveyor"
+                        | "deadlyBlock"
+                        | "doorFrame"
+                        | "doorLegs"
+                        | "editorGhost"
+                        | "emitter"
+                        | "firedDoughnut"
+                        | "floatingText"
+                        | "floor"
+                        | "head"
+                        | "headOverHeels"
+                        | "heels"
+                        | "hushPuppy"
+                        | "joystick"
+                        | "lamp"
+                        | "lift"
+                        | "lightBeam"
+                        | "mirror"
+                        | "monster"
+                        | "moveableDeadly"
+                        | "movingPlatform"
+                        | "outOfBounds"
+                        | "particle"
+                        | "pickup"
+                        | "portableBlock"
+                        | "portableTeleporter"
+                        | "portal"
+                        | "pushableBlock"
+                        | "sceneryCrown"
+                        | "sceneryPlayer"
+                        | "slidingBlock"
+                        | "slidingDeadly"
+                        | "soundEffect"
+                        | "spikes"
+                        | "spring"
+                        | "stopAutowalk"
+                        | "switch"
+                        | "teleporter"
+                        | "timer"
+                        | "wall"
+                      ),
+                      ...(
+                        | "ball"
+                        | "barrier"
+                        | "block"
+                        | "blocker"
+                        | "bubbles"
+                        | "button"
+                        | "charles"
+                        | "conveyor"
+                        | "deadlyBlock"
+                        | "doorFrame"
+                        | "doorLegs"
+                        | "editorGhost"
+                        | "emitter"
+                        | "firedDoughnut"
+                        | "floatingText"
+                        | "floor"
+                        | "head"
+                        | "headOverHeels"
+                        | "heels"
+                        | "hushPuppy"
+                        | "joystick"
+                        | "lamp"
+                        | "lift"
+                        | "lightBeam"
+                        | "mirror"
+                        | "monster"
+                        | "moveableDeadly"
+                        | "movingPlatform"
+                        | "outOfBounds"
+                        | "particle"
+                        | "pickup"
+                        | "portableBlock"
+                        | "portableTeleporter"
+                        | "portal"
+                        | "pushableBlock"
+                        | "sceneryCrown"
+                        | "sceneryPlayer"
+                        | "slidingBlock"
+                        | "slidingDeadly"
+                        | "soundEffect"
+                        | "spikes"
+                        | "spring"
+                        | "stopAutowalk"
+                        | "switch"
+                        | "teleporter"
+                        | "timer"
+                        | "wall"
+                      )[],
+                    ];
+                  } | null;
+                  /**
+                   * activated for us is a boolean, not the many-states from the json config, ie it is stateful
+                   * on if the item is currently activated (so they can render differently)
+                   */
+                  activated?: false | true;
+                  /**
+                   * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                   * have this flag as false so long as they are charging
+                   */
+                  everActivated?: false | true;
+                  /**
+                   * The item will be removed from the room after the room it is in has more than this roomTime.
+                   * To guarantee removal on the next frame (effectively immediately)
+                   * set to -1. Otherwise, can set to the current roomTime + duration of an animation
+                   * that needs to play
+                   *
+                   * If null, the item is not scheduled for removal (the normal case)
+                   */
+                  expires?: null | number;
+                };
+              }
+            | {
+                expectType: "movingPlatform";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
+                targets?: string[];
+                /**
+                 * true is a shorthand for platforms that are activated by default:
+                 *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
+                 * false is shorthand for platforms that are deactivated by default:
+                 *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
+                 */
+                activates?: false | true;
+                /**
+                 * the state the targets take when the controller is on
+                 */
+                trueState?: {
+                  /**
+                   * if given, the item disappears after the specified interaction.
+                   * This must be null (not undefined) so switches can tell the difference
+                   * between having no setting, and having a setting to change to null
+                   * when they make something not disappearing
+                   */
+                  disappearing?: {
+                    on: "stand" | "touch";
+                    /**
+                     * if given, the item will disappear only if stood/touched by items of this type.
+                     * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
+                     * or ['head'] eg for doughnuts that only head can collect
+                     */
+                    byType?: [
+                      (
+                        | "ball"
+                        | "barrier"
+                        | "block"
+                        | "blocker"
+                        | "bubbles"
+                        | "button"
+                        | "charles"
+                        | "conveyor"
+                        | "deadlyBlock"
+                        | "doorFrame"
+                        | "doorLegs"
+                        | "editorGhost"
+                        | "emitter"
+                        | "firedDoughnut"
+                        | "floatingText"
+                        | "floor"
+                        | "head"
+                        | "headOverHeels"
+                        | "heels"
+                        | "hushPuppy"
+                        | "joystick"
+                        | "lamp"
+                        | "lift"
+                        | "lightBeam"
+                        | "mirror"
+                        | "monster"
+                        | "moveableDeadly"
+                        | "movingPlatform"
+                        | "outOfBounds"
+                        | "particle"
+                        | "pickup"
+                        | "portableBlock"
+                        | "portableTeleporter"
+                        | "portal"
+                        | "pushableBlock"
+                        | "sceneryCrown"
+                        | "sceneryPlayer"
+                        | "slidingBlock"
+                        | "slidingDeadly"
+                        | "soundEffect"
+                        | "spikes"
+                        | "spring"
+                        | "stopAutowalk"
+                        | "switch"
+                        | "teleporter"
+                        | "timer"
+                        | "wall"
+                      ),
+                      ...(
+                        | "ball"
+                        | "barrier"
+                        | "block"
+                        | "blocker"
+                        | "bubbles"
+                        | "button"
+                        | "charles"
+                        | "conveyor"
+                        | "deadlyBlock"
+                        | "doorFrame"
+                        | "doorLegs"
+                        | "editorGhost"
+                        | "emitter"
+                        | "firedDoughnut"
+                        | "floatingText"
+                        | "floor"
+                        | "head"
+                        | "headOverHeels"
+                        | "heels"
+                        | "hushPuppy"
+                        | "joystick"
+                        | "lamp"
+                        | "lift"
+                        | "lightBeam"
+                        | "mirror"
+                        | "monster"
+                        | "moveableDeadly"
+                        | "movingPlatform"
+                        | "outOfBounds"
+                        | "particle"
+                        | "pickup"
+                        | "portableBlock"
+                        | "portableTeleporter"
+                        | "portal"
+                        | "pushableBlock"
+                        | "sceneryCrown"
+                        | "sceneryPlayer"
+                        | "slidingBlock"
+                        | "slidingDeadly"
+                        | "soundEffect"
+                        | "spikes"
+                        | "spring"
+                        | "stopAutowalk"
+                        | "switch"
+                        | "teleporter"
+                        | "timer"
+                        | "wall"
+                      )[],
+                    ];
+                  } | null;
+                  /**
+                   * activated for us is a boolean, not the many-states from the json config, ie it is stateful
+                   * on if the item is currently activated (so they can render differently)
+                   */
+                  activated?: false | true;
+                  /**
+                   * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                   * have this flag as false so long as they are charging
+                   */
+                  everActivated?: false | true;
+                  /**
+                   * The item will be removed from the room after the room it is in has more than this roomTime.
+                   * To guarantee removal on the next frame (effectively immediately)
+                   * set to -1. Otherwise, can set to the current roomTime + duration of an animation
+                   * that needs to play
+                   *
+                   * If null, the item is not scheduled for removal (the normal case)
+                   */
+                  expires?: null | number;
+                };
+                /**
+                 * the state the targets take when the controller is off
+                 */
                 falseState?: {
                   /**
                    * if given, the item disappears after the specified interaction.
@@ -14815,22 +16310,124 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "switch";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
                 /**
                  * this switch will flip the other switch when it is flipped
                  */
-                flip: true;
+                flip?: true;
+                /**
+                 * true is a shorthand for disabling in the on setting:
+                 *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                 * false is a shorthand for disabling in the off setting:
+                 *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disables?: false | true;
+                /**
+                 * the state the targets take when the controller is on
+                 */
+                trueState?: {
+                  /**
+                   * disabled switches can't be toggled
+                   */
+                  disabled?: false | true;
+                };
+                /**
+                 * the state the targets take when the controller is off
+                 */
+                falseState?: {
+                  /**
+                   * disabled switches can't be toggled
+                   */
+                  disabled?: false | true;
+                };
               }
             | {
                 expectType: "teleporter";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
                 targets?: string[];
-                trueState: {
-                  toRoom: string;
-                  toItem: string;
+                /**
+                 * true is a shorthand for disabling in the on setting:
+                 *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                 * false is a shorthand for disabling in the off setting:
+                 *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disables?: false | true;
+                /**
+                 * the state the targets take when the controller is on
+                 */
+                trueState?: {
+                  /**
+                   * an item in the destination room this teleporter should go to - the
+                   * player will be moved to atop this item
+                   *
+                   * If not given, will find the (only teleporter) in the destination room
+                   *
+                   * note: not RoomItemId because that is the ids of items in *this* room, but this
+                   * is pointing to another room
+                   */
+                  toItemId?: string;
+                  /**
+                   * note that if the other room contains exactly one teleporter, we need not
+                   * give the position or the item.
+                   */
+                  toRoom?: "$$final" | string;
                 };
-                falseState: {
-                  toRoom: string;
-                  toItem: string;
+                /**
+                 * the state the targets take when the controller is off
+                 */
+                falseState?: {
+                  /**
+                   * an item in the destination room this teleporter should go to - the
+                   * player will be moved to atop this item
+                   *
+                   * If not given, will find the (only teleporter) in the destination room
+                   *
+                   * note: not RoomItemId because that is the ids of items in *this* room, but this
+                   * is pointing to another room
+                   */
+                  toItemId?: string;
+                  /**
+                   * note that if the other room contains exactly one teleporter, we need not
+                   * give the position or the item.
+                   */
+                  toRoom?: "$$final" | string;
+                };
+              }
+            | {
+                expectType: "timer";
+                /**
+                 * the items modified - every item of the type in the room if not given
+                 */
+                targets?: string[];
+                /**
+                 * true is a shorthand for disabling in the on setting:
+                 *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                 * false is a shorthand for disabling in the off setting:
+                 *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disables?: false | true;
+                /**
+                 * the state the targets take when the controller is on
+                 */
+                trueState?: {
+                  /**
+                   * disabled timers don't fire
+                   */
+                  disabled?: false | true;
+                };
+                /**
+                 * the state the targets take when the controller is off
+                 */
+                falseState?: {
+                  /**
+                   * disabled timers don't fire
+                   */
+                  disabled?: false | true;
                 };
               }
           )[];

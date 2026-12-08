@@ -77,8 +77,7 @@ test("selects the exploded parts", () => {
 
 test("closes the context menu", () => {
   expect(
-    existingLayoutNode(state1ExplodedBlock.layout, testOpenRoomId)
-      .contextMenuXy,
+    existingLayoutNode(state1ExplodedBlock.layout, testOpenRoomId).contextMenu,
   ).toBeUndefined();
 });
 

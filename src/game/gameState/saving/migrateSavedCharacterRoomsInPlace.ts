@@ -234,6 +234,8 @@ const migrateHeelsAbilitiesInPlace = (
     }
     if (heelsAbilities.carrying.type === "portableTeleporter") {
       migrateTeleporterActivationConfigInPlace(heelsAbilities.carrying.config);
+      // saves from before teleporters could be disabled omit it:
+      heelsAbilities.carrying.state.disabled ??= false;
     }
   }
 };
@@ -397,6 +399,10 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
         case "portableTeleporter":
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateTeleporterActivationConfigInPlace(item.config);
+          // saves from before teleporters could be disabled omit it:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.state.disabled ??= false;
           break;
         case "head":
           migratePlayableStateInPlace(item.state);

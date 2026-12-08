@@ -2,7 +2,14 @@
 
 import { Command } from "commander";
 import * as path from "path";
-import { type JSDoc, Project, ts, type Type, type TypeChecker } from "ts-morph";
+import {
+  type Symbol as MorphSymbol,
+  Node,
+  Project,
+  ts,
+  type Type,
+  type TypeChecker,
+} from "ts-morph";
 import { fileURLToPath } from "url";
 
 import { normalizeTypeOutput } from "./normalizeTypeOutput";
@@ -34,6 +41,27 @@ export class TypeFlattener {
 
   public getTypeDefinitions(): string[] {
     return [...this.#typeDefinitions];
+  }
+
+  /**
+   * a property's jsdoc, as a comment to write before it - from its
+   * declaration, or failing that from its symbol, which also finds the docs
+   * of declarations with no jsdoc of their own in ts-morph, eg the object
+   * literal properties a mapped type is derived from
+   */
+  #jsDocCommentOf(prop: MorphSymbol, propDeclaration: Node): string {
+    const jsDocNodes =
+      Node.isJSDocable(propDeclaration) ? propDeclaration.getJsDocs() : [];
+    const commentText =
+      (jsDocNodes.length > 0 ? jsDocNodes[0].getCommentText() : undefined) ||
+      ts.displayPartsToString(
+        prop.compilerSymbol.getDocumentationComment(
+          this.#typeChecker.compilerObject,
+        ),
+      );
+    return commentText ?
+        `\n  /**\n   * ${commentText.replace(/\n/g, "\n   * ")}\n   */`
+      : "";
   }
 
   // Helper to ensure type names start with capital letter
@@ -224,28 +252,7 @@ export class TypeFlattener {
           );
         }
 
-        // Get JSDoc comments from the property
-        let jsDocComment = "";
-        if (propDeclaration) {
-          const jsDocNodes =
-            (
-              "getJsDocs" in propDeclaration &&
-              typeof (
-                propDeclaration as unknown as { getJsDocs?: () => unknown[] }
-              ).getJsDocs === "function"
-            ) ?
-              (
-                propDeclaration as unknown as { getJsDocs: () => unknown[] }
-              ).getJsDocs()
-            : [];
-          if (jsDocNodes.length > 0) {
-            const comment = (jsDocNodes[0] as JSDoc).getCommentText();
-            if (comment) {
-              const commentText = comment;
-              jsDocComment = `\n  /**\n   * ${commentText.replace(/\n/g, "\n   * ")}\n   */`;
-            }
-          }
-        }
+        const jsDocComment = this.#jsDocCommentOf(prop, propDeclaration);
 
         propertyDefinitions.push(
           `${jsDocComment}\n  ${propKey}${isOptional ? "?" : ""}: ${propTypeName};`,
@@ -1100,28 +1107,7 @@ export class TypeFlattener {
           isOptional && includesUndefined, // Pass flag to strip undefined
         );
 
-        // Get JSDoc comments from the property
-        let jsDocComment = "";
-        if (propDeclaration) {
-          const jsDocNodes =
-            (
-              "getJsDocs" in propDeclaration &&
-              typeof (
-                propDeclaration as unknown as { getJsDocs?: () => unknown[] }
-              ).getJsDocs === "function"
-            ) ?
-              (
-                propDeclaration as unknown as { getJsDocs: () => unknown[] }
-              ).getJsDocs()
-            : [];
-          if (jsDocNodes.length > 0) {
-            const comment = (jsDocNodes[0] as JSDoc).getCommentText();
-            if (comment) {
-              const commentText = comment;
-              jsDocComment = `\n  /**\n   * ${commentText.replace(/\n/g, "\n   * ")}\n   */`;
-            }
-          }
-        }
+        const jsDocComment = this.#jsDocCommentOf(prop, propDeclaration);
 
         propertyDefinitions.push(
           `${jsDocComment}\n  ${propKey}${isOptional ? "?" : ""}: ${propTypeName};`,

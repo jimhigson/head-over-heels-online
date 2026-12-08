@@ -1,11 +1,16 @@
+import type { UnknownRecord } from "type-fest";
+
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { ItemState } from "../../../model/itemInPlay/ItemState";
 import type { SwitchItemModificationUnion } from "../../../model/json/SwitchConfig";
 import { flippedMirrorOrientation } from "../../../model/MirrorOrientation";
-import { emptyObject } from "../../../utils/empty";
 import { unitVectors } from "../../../utils/vectors/unitVectors";
 import { scaleXyz } from "../../../utils/vectors/vectors";
 
+/**
+ * the state a `modifies` entry gives one of its targets for a setting: the
+ * entry's state for that setting, with every shorthand it gives applied on top
+ */
 export const getNewStateForControlledItem = <
   RoomId extends string,
   RoomItemId extends string,
@@ -17,156 +22,133 @@ export const getNewStateForControlledItem = <
   isOn: boolean,
   controlledItem: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
   roomTime: number,
-) => {
-  // controlling other switches has a shorthand syntax:
-  if (modifiesItem.expectType === "switch" && "flip" in modifiesItem) {
-    // don't flip it - it will flip itself when we descend to it in the recursion
-    return {};
-  }
+): UnknownRecord => {
+  const newState: UnknownRecord = {};
 
-  if (
-    (modifiesItem.expectType === "switch" ||
-      modifiesItem.expectType === "button" ||
-      modifiesItem.expectType === "timer") &&
-    "disables" in modifiesItem
-  ) {
-    const { disables } = modifiesItem;
-    return (
-      isOn === disables ?
-        { disabled: true }
-      : { disabled: false }) satisfies Partial<
-      ItemState<"button" | "switch" | "timer", RoomId, RoomItemId>
-    >;
-  }
+  switch (modifiesItem.expectType) {
+    case "monster":
+    case "movingPlatform": {
+      Object.assign(newState, modifiesItem[`${isOn}State`]);
+      if (modifiesItem.activates !== undefined) {
+        Object.assign(
+          newState,
+          (modifiesItem.activates === isOn ?
+            { activated: true, everActivated: true }
+          : { activated: false }) satisfies Partial<
+            ItemState<"monster" | "movingPlatform", RoomId, RoomItemId>
+          >,
+        );
+      }
+      if (
+        modifiesItem.expectType === "monster" &&
+        modifiesItem.switchedDirection !== undefined
+      ) {
+        const directionVector = unitVectors[modifiesItem.switchedDirection];
+        Object.assign(newState, {
+          facing: isOn ? directionVector : scaleXyz(directionVector, -1),
+        } satisfies Partial<ItemState<"monster", RoomId, RoomItemId>>);
+      }
+      break;
+    }
 
-  if (modifiesItem.expectType === "mirror") {
-    // mirrors have two orientations, so every change turns them to the other:
-    return controlledItem.type === "mirror" ?
-        ({
+    case "switch":
+    case "button":
+    case "timer":
+    case "deadlyBlock":
+    case "teleporter": {
+      // a flipped switch is left alone here - it flips itself when the
+      // modifying descends to it
+      Object.assign(newState, modifiesItem[`${isOn}State`]);
+      if (modifiesItem.disables !== undefined) {
+        Object.assign(newState, {
+          disabled: modifiesItem.disables === isOn,
+        } satisfies Partial<
+          ItemState<
+            "button" | "deadlyBlock" | "switch" | "teleporter" | "timer",
+            RoomId,
+            RoomItemId
+          >
+        >);
+      }
+      break;
+    }
+
+    case "block": {
+      Object.assign(newState, modifiesItem[`${isOn}State`]);
+      if (modifiesItem.makesStable !== undefined) {
+        Object.assign(newState, {
+          // stable (not disappearing) in the setting makesStable names:
+          disappearing:
+            modifiesItem.makesStable === isOn ? null : { on: "stand" },
+        } satisfies Partial<ItemState<"block", RoomId, RoomItemId>>);
+      }
+      break;
+    }
+
+    case "charles":
+    case "lamp": {
+      Object.assign(newState, modifiesItem[`${isOn}State`]);
+      if (modifiesItem.activates !== undefined) {
+        Object.assign(newState, {
+          activated: modifiesItem.activates === isOn,
+        } satisfies Partial<ItemState<"charles" | "lamp", RoomId, RoomItemId>>);
+      }
+      break;
+    }
+
+    case "conveyor": {
+      // the json patch names the direction; the in-play state holds a unit
+      // vector:
+      const { direction, ...rest } = modifiesItem[`${isOn}State`] ?? {};
+      Object.assign(newState, rest);
+      if (direction !== undefined) {
+        Object.assign(newState, {
+          direction: unitVectors[direction],
+        } satisfies Partial<ItemState<"conveyor", RoomId, RoomItemId>>);
+      }
+      if (modifiesItem.activates !== undefined) {
+        Object.assign(newState, {
+          disabled: modifiesItem.activates !== isOn,
+        } satisfies Partial<ItemState<"conveyor", RoomId, RoomItemId>>);
+      }
+      if (
+        modifiesItem.reverses !== undefined &&
+        controlledItem.type === "conveyor"
+      ) {
+        const configDirection = controlledItem.config.direction;
+        Object.assign(newState, {
+          direction:
+            modifiesItem.reverses === isOn ?
+              scaleXyz(configDirection, -1)
+            : configDirection,
+        } satisfies Partial<ItemState<"conveyor", RoomId, RoomItemId>>);
+      }
+      break;
+    }
+
+    case "mirror": {
+      // mirrors have two orientations, so every change turns them to the other:
+      if (controlledItem.type === "mirror") {
+        Object.assign(newState, {
           orientation: flippedMirrorOrientation(
             controlledItem.state.orientation,
           ),
           flipDirection: modifiesItem.rotates,
           flippedAtRoomTime: roomTime,
-        } satisfies Partial<ItemState<"mirror", RoomId, RoomItemId>>)
-      : emptyObject;
+        } satisfies Partial<ItemState<"mirror", RoomId, RoomItemId>>);
+      }
+      break;
+    }
+
+    case "emitter":
+    case "joystick":
+    case "lift":
+      Object.assign(newState, modifiesItem[`${isOn}State`]);
+      break;
+
+    default:
+      modifiesItem satisfies never;
   }
 
-  if (modifiesItem.expectType === "block" && "makesStable" in modifiesItem) {
-    const { makesStable } = modifiesItem;
-    return (
-      isOn === makesStable ?
-        {
-          // do not disappear =
-          // makesStable = true and switch on,
-          // or makesStable = false and switch off
-          disappearing: null,
-        }
-      : {
-          disappearing: {
-            on: "stand",
-          },
-        }) satisfies Partial<ItemState<"block", RoomId, RoomItemId>>;
-  }
-
-  if (
-    (modifiesItem.expectType === "monster" ||
-      modifiesItem.expectType === "movingPlatform") &&
-    "activates" in modifiesItem
-  ) {
-    const { activates } = modifiesItem;
-    return (
-      isOn === activates ?
-        {
-          activated: true,
-          everActivated: true,
-        }
-      : {
-          activated: false,
-        }) satisfies Partial<ItemState<"monster", RoomId, RoomItemId>>;
-  }
-
-  if (
-    modifiesItem.expectType === "monster" &&
-    "switchedDirection" in modifiesItem &&
-    modifiesItem.switchedDirection !== undefined
-  ) {
-    const { switchedDirection } = modifiesItem;
-    const directionVector = unitVectors[switchedDirection];
-    const facing = isOn ? directionVector : scaleXyz(directionVector, -1);
-    return { facing } satisfies Partial<
-      ItemState<"monster", RoomId, RoomItemId>
-    >;
-  }
-
-  if (modifiesItem.expectType === "conveyor" && "activates" in modifiesItem) {
-    const { activates } = modifiesItem;
-    return (
-      isOn === activates ?
-        { disabled: false }
-      : { disabled: true }) satisfies Partial<
-      ItemState<"conveyor", RoomId, RoomItemId>
-    >;
-  }
-
-  if (
-    modifiesItem.expectType === "conveyor" &&
-    "reverses" in modifiesItem &&
-    controlledItem.type === "conveyor"
-  ) {
-    const { reverses } = modifiesItem;
-    const configDirection = controlledItem.config.direction;
-    return (
-      isOn === reverses ?
-        { direction: scaleXyz(configDirection, -1) }
-      : { direction: configDirection }) satisfies Partial<
-      ItemState<"conveyor", RoomId, RoomItemId>
-    >;
-  }
-
-  if (modifiesItem.expectType === "conveyor") {
-    // the json patch names the direction; the in-play state holds a unit
-    // vector:
-    const { direction, ...rest } = modifiesItem[`${isOn}State`] ?? {};
-    return (
-      direction === undefined ? rest : (
-        { ...rest, direction: unitVectors[direction] }
-      )) satisfies Partial<ItemState<"conveyor", RoomId, RoomItemId>>;
-  }
-
-  if (modifiesItem.expectType === "deadlyBlock" && "disables" in modifiesItem) {
-    const { disables } = modifiesItem;
-    return (
-      isOn === disables ?
-        { disabled: true }
-      : { disabled: false }) satisfies Partial<
-      ItemState<"deadlyBlock", RoomId, RoomItemId>
-    >;
-  }
-
-  if (modifiesItem.expectType === "charles" && "activates" in modifiesItem) {
-    const { activates } = modifiesItem;
-    return (
-      isOn === activates ?
-        {
-          activated: true,
-        }
-      : {
-          activated: false,
-        }) satisfies Partial<ItemState<"charles", RoomId, RoomItemId>>;
-  }
-
-  if (modifiesItem.expectType === "lamp" && "activates" in modifiesItem) {
-    const { activates } = modifiesItem;
-    return (
-      isOn === activates ?
-        {
-          activated: true,
-        }
-      : {
-          activated: false,
-        }) satisfies Partial<ItemState<"lamp", RoomId, RoomItemId>>;
-  }
-
-  return modifiesItem[`${isOn}State`] ?? emptyObject;
+  return newState;
 };

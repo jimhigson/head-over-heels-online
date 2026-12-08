@@ -99,6 +99,11 @@ import {
 import { setToolReducers, setToolSelectors } from "./reducers/setToolReducers";
 import { snapToGridReducers } from "./reducers/snapToGridReducers";
 import { startDirectionReducers } from "./reducers/startDirectionReducers";
+import { switchInitialSettingReducers } from "./reducers/switchInitialSettingReducers";
+import {
+  targetsToolReducers,
+  targetsToolSelectors,
+} from "./reducers/targetsToolReducers";
 import { teleporterDestinationReducers } from "./reducers/teleporterDestinationReducers";
 import type { UndoDescription } from "./reducers/undoDescription";
 import {
@@ -280,9 +285,11 @@ export const levelEditorSlice = createSlice({
     ...multiplyItemsReducers,
     ...nudgeReducers,
     ...teleporterDestinationReducers,
+    ...targetsToolReducers,
     ...doorGameEndReducers,
     ...startDirectionReducers,
     ...mirrorOrientationReducers,
+    ...switchInitialSettingReducers,
     ...snapToGridReducers,
     ...rotateItemReducers,
     ...campaignManagementReducers,
@@ -326,6 +333,7 @@ export const levelEditorSlice = createSlice({
     ...openRoomsSelectors,
     ...selectionsSelectors,
     ...contextMenuSelectors,
+    ...targetsToolSelectors,
     ...dragToMoveSelectors,
   },
 });
@@ -377,6 +385,10 @@ export const {
   commitPendingNudge,
   newCampaign,
   openItemContextMenu,
+  openTargetsToolContextMenu,
+  editTargetsOfSelectedItems,
+  toggleTargetOfTargeters,
+  setTargetOptionsOfTargeters,
   redo,
   removeRoom,
   resetPreviewedEdits,
@@ -423,6 +435,7 @@ export const {
   selectAllOfTypeInCursorRoom,
   setSelectedItemsInRoom,
   setSelectedItemsMirrorOrientation,
+  flipSelectedSwitchesInitialSetting,
   snapSelectedItemsToGrid,
   setSelectedItemsStartDirection,
   setSelectedMonstersMovement,
@@ -440,7 +453,7 @@ export const {
   selectHistoryRoomsBackwards,
   selectPlaytestOptions,
   selectCmdKSearch,
-  selectOpenRoomContextMenuXy,
+  selectOpenRoomContextMenu,
   selectOpenRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
   selectOpenRoomSelection,
   selectOpenRoomSelectedJsonItems,
@@ -477,6 +490,7 @@ export const {
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
   selectCursorRoomSelectionJsonItemIdsIncludingEditorGhostOwners,
   selectCursorRoomSelection,
+  selectTargetsToolTargeting,
   selectTool,
   selectUndoHistory,
 } = levelEditorSlice.selectors;

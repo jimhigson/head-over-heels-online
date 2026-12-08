@@ -1,7 +1,7 @@
 import type { PayloadAction, SliceCaseReducers } from "@reduxjs/toolkit";
 
 import type { LevelEditorState } from "../levelEditorSlice";
-import { clearContextMenuXyInPlace } from "./contextMenuReducers";
+import { clearContextMenuInPlace } from "./contextMenuReducers";
 import { mutateSelectedItemsInPlace } from "./mutateSelectedItemsInPlace";
 
 export const disappearingReducers = {
@@ -25,6 +25,6 @@ export const disappearingReducers = {
         }
       },
     );
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
   },
 } satisfies SliceCaseReducers<LevelEditorState>;

@@ -7,7 +7,7 @@ import {
   selectCursorRoomSelectionFromLevelEditorState,
 } from "../levelEditorSelectors";
 import type { LevelEditorState } from "../levelEditorSlice";
-import { clearContextMenuXyInPlace } from "../reducers/contextMenuReducers";
+import { clearContextMenuInPlace } from "../reducers/contextMenuReducers";
 import { setSelectionOnCursorRoomInPlace } from "./setSelectionOnCursorRoomInPlace";
 
 export const consolidateCurrentRoomInPlace = (
@@ -45,5 +45,5 @@ export const consolidateCurrentRoomInPlace = (
     setSelectionOnCursorRoomInPlace(levelEditorSliceState, filtered);
   }
 
-  clearContextMenuXyInPlace(levelEditorSliceState);
+  clearContextMenuInPlace(levelEditorSliceState);
 };

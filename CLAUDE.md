@@ -286,6 +286,10 @@ const foo = maybeFoo!;
 union, called with an emitter's json): a production check would only satisfy the typechecker, so cast to the known
 member - optionally behind a dev-only throw, as above - never a run-time check that ships
 
+* campaign and room json is assumed valid at run time - the game never guards against invalid data (wrong item types
+in ids, missing fields). Validation belongs in the campaign verifier; game code casts to what valid data guarantees. ESPECIALLY, NEVER validate the campaign per-frame, it must be assumed to be correct, and needing
+to narrow ts types is no reason to add checks for campaign validity.
+
 * if a value's typescript type is not nullable, do not add checks for it being null/undefined, even explicit checks like using `?.`
 if unsure if the type is nullable, assume that it is not nullable (or undefinable) and let the typecheck inform you later
 

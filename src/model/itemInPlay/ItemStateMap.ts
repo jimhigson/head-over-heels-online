@@ -1,4 +1,10 @@
-import type { EmptyObject, Merge, SetProperty, Simplify } from "type-fest";
+import type {
+  EmptyObject,
+  Merge,
+  SetProperty,
+  SetRequired,
+  Simplify,
+} from "type-fest";
 
 import type { SceneryName } from "../../sprites/planets";
 import type { Xy, Xyz } from "../../utils/vectors/vectors";
@@ -315,6 +321,15 @@ export type LiftState<
   >
 >;
 
+// copying the config into the state means that these settings are mutable at run-time. eg, by switches
+type TeleporterState<
+  RoomId extends string,
+  RoomItemId extends string,
+> = SetRequired<
+  Omit<ItemConfigMap<RoomId, RoomItemId, SceneryName>["teleporter"], "times">,
+  "disabled"
+>;
+
 export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
   head: HeadState<RoomItemId>;
   heels: HeelsState<RoomItemId, RoomId>;
@@ -342,12 +357,9 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     // vector:
     lastPushDirection: undefined | Xyz;
   } & ItemConfigMap<RoomId, RoomItemId, SceneryName>["joystick"]; // copying the config into the state means that these settings are mutable at run-time. eg, changing what the joystick controls using switches
-  teleporter: Omit<
-    ItemConfigMap<RoomId, RoomItemId, SceneryName>["teleporter"],
-    "times"
-  >; // copying the config into the state means that these settings are mutable at run-time. eg, by switches
+  teleporter: TeleporterState<RoomId, RoomItemId>;
   portableTeleporter: FreeItemState<RoomItemId> &
-    Omit<ItemConfigMap<RoomId, RoomItemId, SceneryName>["teleporter"], "times">; // copying the config into the state means that these settings are mutable at run-time. eg, by switches
+    TeleporterState<RoomId, RoomItemId>;
 
   deadlyBlock: {
     disabled?: boolean;

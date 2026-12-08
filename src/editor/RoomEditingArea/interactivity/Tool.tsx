@@ -43,7 +43,25 @@ export type ItemToolItem<
  */
 export type ItemToolItems = WritableNonEmptyTuple<ItemToolItem>;
 
+/**
+ * chooses what some items (switches, buttons, timers or joysticks) target, by
+ * clicking the items in their room
+ */
+export type TargetsTool = {
+  type: "targets";
+  /**
+   * the room the targeters are in
+   */
+  roomId: EditorRoomId;
+  /**
+   * the items whose targets are being chosen - all configured the same, and
+   * all given the same targets
+   */
+  targeterIds: EditorRoomItemId[];
+};
+
 export type Tool =
   | { type: "eyeDropper" }
   | { type: "item"; items: ItemToolItems }
-  | { type: "pointer" };
+  | { type: "pointer" }
+  | TargetsTool;

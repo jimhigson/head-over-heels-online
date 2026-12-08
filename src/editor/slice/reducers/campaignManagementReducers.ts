@@ -3,6 +3,7 @@ import type { PayloadAction, SliceCaseReducers } from "@reduxjs/toolkit";
 import { pick } from "../../../utils/pick";
 import type { EditorCampaign } from "../../editorTypes";
 import { initialLevelEditorSliceState } from "../initialLevelEditorSliceState";
+import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { levelEditorSliceCampaignTransientFields } from "../levelEditorSliceTransientFields";
 import { closeRoomsNotInCampaignInPlace } from "../PaneLayout";
@@ -25,6 +26,7 @@ export const campaignManagementReducers = {
     const state = _state as LevelEditorState;
     state.campaignInProgress = campaign;
     closeRoomsNotInCampaignInPlace(state);
+    updateForInvalidToolSelectionInPlace(state);
   },
   newCampaign(_state) {
     // DO REMOVE CAST - for some reason, a severe typescript performance issue was narrowed
@@ -49,6 +51,7 @@ export const campaignManagementReducers = {
         "editingRoomIdHistory",
       ),
     );
+    updateForInvalidToolSelectionInPlace(state);
   },
   setCampaignName(state, { payload: name }: PayloadAction<string>) {
     // DO REMOVE CAST - for some reason, a severe typescript performance issue was narrowed

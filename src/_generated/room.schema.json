@@ -251,7 +251,7 @@
                             "type": "boolean"
                           },
                           "modifies": {
-                            "$ref": "#/definitions/modifies_549c58"
+                            "$ref": "#/definitions/modifies_56f158"
                           },
                           "type": {
                             "const": "in-room",
@@ -489,7 +489,7 @@
                             "$ref": "#/definitions/emits_charles_571a54"
                           },
                           {
-                            "$ref": "#/definitions/emits_cyclic_acc7e6"
+                            "$ref": "#/definitions/emits_cyclic_d215b4"
                           },
                           {
                             "$ref": "#/definitions/emits_firedDoughnut_baf194"
@@ -513,7 +513,7 @@
                             "$ref": "#/definitions/emits_portableBlock_67d198"
                           },
                           {
-                            "$ref": "#/definitions/emits_portableTeleporter_ad5672"
+                            "$ref": "#/definitions/emits_portableTeleporter_3882bd"
                           },
                           {
                             "additionalProperties": false,
@@ -603,7 +603,7 @@
                                           "$ref": "#/definitions/emits_portableBlock_67d198"
                                         },
                                         {
-                                          "$ref": "#/definitions/emits_portableTeleporter_ad5672"
+                                          "$ref": "#/definitions/emits_portableTeleporter_3882bd"
                                         },
                                         {
                                           "additionalProperties": false,
@@ -1003,7 +1003,13 @@
                 "additionalProperties": false,
                 "properties": {
                   "config": {
-                    "$ref": "#/definitions/falseState_934b86"
+                    "additionalProperties": false,
+                    "properties": {
+                      "controls": {
+                        "$ref": "#/definitions/controls_fba182"
+                      }
+                    },
+                    "type": "object"
                   },
                   "position": {
                     "$ref": "#/definitions/position_89ff45"
@@ -1246,7 +1252,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "config": {
-                    "$ref": "#/definitions/config_d5e5de"
+                    "$ref": "#/definitions/config_a7c3bf"
                   },
                   "position": {
                     "$ref": "#/definitions/position_89ff45"
@@ -1401,7 +1407,7 @@
                             "type": "boolean"
                           },
                           "modifies": {
-                            "$ref": "#/definitions/modifies_549c58"
+                            "$ref": "#/definitions/modifies_56f158"
                           },
                           "type": {
                             "const": "in-room",
@@ -1453,7 +1459,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "config": {
-                    "$ref": "#/definitions/config_d5e5de"
+                    "$ref": "#/definitions/config_a7c3bf"
                   },
                   "position": {
                     "$ref": "#/definitions/position_89ff45"
@@ -1484,7 +1490,7 @@
                         "type": "boolean"
                       },
                       "modifies": {
-                        "$ref": "#/definitions/modifies_549c58"
+                        "$ref": "#/definitions/modifies_56f158"
                       },
                       "period": {
                         "type": "number"
@@ -2037,13 +2043,18 @@
       "enum": [false, true],
       "type": "boolean"
     },
-    "activates_2719bf": {
-      "description": "true is a shorthand for monsters/platforms that are activated by default:   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}}, false is shorthand for monsters/platforms that are deactivated by default:   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},",
+    "activates_32f3de": {
+      "description": "true is a shorthand for platforms that are activated by default:   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}}, false is shorthand for platforms that are deactivated by default:   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},",
       "enum": [false, true],
       "type": "boolean"
     },
     "activates_ae1075": {
       "description": "true is a shorthand for lamps that start activated (shining):   {trueState: {activated: true}, falseState: {activated: false}}, false is shorthand for lamps that start deactivated:   {trueState: {activated: false}, falseState: {activated: true}},",
+      "enum": [false, true],
+      "type": "boolean"
+    },
+    "activates_e48df7": {
+      "description": "true is a shorthand for monsters that are activated by default:   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}}, false is shorthand for monsters that are deactivated by default:   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},",
       "enum": [false, true],
       "type": "boolean"
     },
@@ -2128,11 +2139,14 @@
       },
       "type": "object"
     },
-    "config_d5e5de": {
+    "config_a7c3bf": {
       "additionalProperties": false,
       "properties": {
         "activatedIfPlanetLiberated": {
           "$ref": "#/definitions/activatedIfPlanetLiberated_c7334d"
+        },
+        "disabled": {
+          "$ref": "#/definitions/disabled_f6f104"
         },
         "times": {
           "$ref": "#/definitions/times_84b25d"
@@ -2155,7 +2169,15 @@
       },
       "type": "array"
     },
-    "cyclic_cycle_c418bf": {
+    "cyclic_cycle_a027a4": {
+      "description": "recipes emitted in order, starting again from the first after the last",
+      "items": {
+        "$ref": "#/definitions/cyclic_cycle_defe12"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "cyclic_cycle_defe12": {
       "anyOf": [
         {
           "$ref": "#/definitions/emits_ball_f7f95f"
@@ -2185,7 +2207,7 @@
           "$ref": "#/definitions/emits_portableBlock_67d198"
         },
         {
-          "$ref": "#/definitions/emits_portableTeleporter_ad5672"
+          "$ref": "#/definitions/emits_portableTeleporter_3882bd"
         },
         {
           "$ref": "#/definitions/emits_pushableBlock_b4196a"
@@ -2207,16 +2229,23 @@
         }
       ]
     },
-    "cyclic_cycle_cdaf4f": {
-      "description": "recipes emitted in order, starting again from the first after the last",
-      "items": {
-        "$ref": "#/definitions/cyclic_cycle_c418bf"
-      },
-      "minItems": 1,
-      "type": "array"
+    "disabled_7ceebf": {
+      "description": "disabled timers don't fire",
+      "enum": [false, true],
+      "type": "boolean"
     },
     "disabled_91fa25": {
       "description": "disabled switches can't be toggled",
+      "enum": [false, true],
+      "type": "boolean"
+    },
+    "disabled_937ce8": {
+      "description": "disabled buttons can't be pressed",
+      "enum": [false, true],
+      "type": "boolean"
+    },
+    "disabled_f6f104": {
+      "description": "disabled teleporters don't teleport until a controller enables them",
       "enum": [false, true],
       "type": "boolean"
     },
@@ -2276,7 +2305,7 @@
         }
       ]
     },
-    "emits_0f2ef6": {
+    "emits_75a3e6": {
       "anyOf": [
         {
           "$ref": "#/definitions/emits_ball_f7f95f"
@@ -2285,7 +2314,7 @@
           "$ref": "#/definitions/emits_charles_571a54"
         },
         {
-          "$ref": "#/definitions/emits_cyclic_acc7e6"
+          "$ref": "#/definitions/emits_cyclic_d215b4"
         },
         {
           "$ref": "#/definitions/emits_firedDoughnut_baf194"
@@ -2309,10 +2338,10 @@
           "$ref": "#/definitions/emits_portableBlock_67d198"
         },
         {
-          "$ref": "#/definitions/emits_portableTeleporter_ad5672"
+          "$ref": "#/definitions/emits_portableTeleporter_3882bd"
         },
         {
-          "$ref": "#/definitions/emits_probabilistic_c76301"
+          "$ref": "#/definitions/emits_probabilistic_1ee6f9"
         },
         {
           "$ref": "#/definitions/emits_pushableBlock_b4196a"
@@ -2363,11 +2392,11 @@
       "required": ["type", "config"],
       "type": "object"
     },
-    "emits_cyclic_acc7e6": {
+    "emits_cyclic_d215b4": {
       "additionalProperties": false,
       "properties": {
         "cycle": {
-          "$ref": "#/definitions/cyclic_cycle_cdaf4f"
+          "$ref": "#/definitions/cyclic_cycle_a027a4"
         },
         "type": {
           "const": "cyclic",
@@ -2475,11 +2504,11 @@
       "required": ["type", "config"],
       "type": "object"
     },
-    "emits_portableTeleporter_ad5672": {
+    "emits_portableTeleporter_3882bd": {
       "additionalProperties": false,
       "properties": {
         "config": {
-          "$ref": "#/definitions/config_d5e5de"
+          "$ref": "#/definitions/config_a7c3bf"
         },
         "type": {
           "const": "portableTeleporter",
@@ -2489,11 +2518,11 @@
       "required": ["type", "config"],
       "type": "object"
     },
-    "emits_probabilistic_c76301": {
+    "emits_probabilistic_1ee6f9": {
       "additionalProperties": false,
       "properties": {
         "choices": {
-          "$ref": "#/definitions/probabilistic_choices_4f3e93"
+          "$ref": "#/definitions/probabilistic_choices_33acba"
         },
         "type": {
           "const": "probabilistic",
@@ -2592,56 +2621,50 @@
       "enum": [false, true],
       "type": "boolean"
     },
-    "expectType_860230": {
-      "enum": ["button", "switch", "timer"],
-      "type": "string"
-    },
-    "expectType_b858ac": {
-      "enum": ["monster", "movingPlatform"],
-      "type": "string"
-    },
     "expires_0ab20d": {
       "description": "The item will be removed from the room after the room it is in has more than this roomTime. To guarantee removal on the next frame (effectively immediately) set to -1. Otherwise, can set to the current roomTime + duration of an animation that needs to play\n\nIf null, the item is not scheduled for removal (the normal case)",
       "type": ["null", "number"]
     },
-    "falseState_1b41f8": {
+    "falseState_03e808": {
       "additionalProperties": false,
-      "properties": {
-        "bottom": {
-          "type": "number"
-        },
-        "direction": {
-          "enum": ["down", "up"],
-          "type": "string"
-        },
-        "top": {
-          "type": "number"
-        },
-        "vels": {
-          "$ref": "#/definitions/vels_d07af5"
-        }
-      },
-      "type": "object"
-    },
-    "falseState_1c4a37": {
-      "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
       "properties": {
         "disabled": {
-          "enum": [false, true],
-          "type": "boolean"
+          "$ref": "#/definitions/disabled_91fa25"
         }
       },
       "type": "object"
     },
-    "falseState_23a25b": {
+    "falseState_16a6a4": {
       "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
+      "properties": {
+        "disabled": {
+          "$ref": "#/definitions/disabled_7ceebf"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_214208": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
+      "properties": {
+        "activated": {
+          "$ref": "#/definitions/activated_dae397"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_34dd2a": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
       "properties": {
         "delay": {
           "description": "how long to delay until the first emitting? after this time the first emit will happen, then all others will continue at the period interval. undefined is treated the same as 0",
           "type": "number"
         },
         "emits": {
-          "$ref": "#/definitions/emits_0f2ef6"
+          "$ref": "#/definitions/emits_75a3e6"
         },
         "lastEmittedAtRoomTime": {
           "type": "number"
@@ -2666,55 +2689,29 @@
       },
       "type": "object"
     },
-    "falseState_3e7d23": {
+    "falseState_44d78e": {
       "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
       "properties": {
-        "toItem": {
-          "type": "string"
+        "bottom": {
+          "type": "number"
         },
-        "toRoom": {
-          "type": "string"
-        }
-      },
-      "required": ["toRoom", "toItem"],
-      "type": "object"
-    },
-    "falseState_48a29c": {
-      "additionalProperties": false,
-      "properties": {
-        "disappearing": {
-          "type": "null"
-        }
-      },
-      "type": "object"
-    },
-    "falseState_6946ed": {
-      "additionalProperties": false,
-      "properties": {
         "direction": {
-          "$ref": "#/definitions/startDirection_3baae4"
+          "enum": ["down", "up"],
+          "type": "string"
         },
-        "disabled": {
-          "enum": [false, true],
-          "type": "boolean"
+        "top": {
+          "type": "number"
         },
-        "disappearing": {
-          "$ref": "#/definitions/disappearing_eee660"
+        "vels": {
+          "$ref": "#/definitions/vels_d07af5"
         }
       },
       "type": "object"
     },
-    "falseState_77eb53": {
+    "falseState_5187bc": {
       "additionalProperties": false,
-      "properties": {
-        "disabled": {
-          "$ref": "#/definitions/disabled_91fa25"
-        }
-      },
-      "type": "object"
-    },
-    "falseState_934b86": {
-      "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
       "properties": {
         "controls": {
           "$ref": "#/definitions/controls_fba182"
@@ -2722,8 +2719,9 @@
       },
       "type": "object"
     },
-    "falseState_a0ee15": {
+    "falseState_a0515e": {
       "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
       "properties": {
         "activated": {
           "$ref": "#/definitions/activated_9d3983"
@@ -2740,11 +2738,76 @@
       },
       "type": "object"
     },
-    "falseState_ee25b2": {
+    "falseState_a2deb4": {
       "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
+      "properties": {
+        "disappearing": {
+          "$ref": "#/definitions/disappearing_eee660"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_a3bead": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
       "properties": {
         "activated": {
-          "$ref": "#/definitions/activated_dae397"
+          "enum": [false, true],
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_aa87e1": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
+      "properties": {
+        "disabled": {
+          "$ref": "#/definitions/disabled_937ce8"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_af5771": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
+      "properties": {
+        "direction": {
+          "$ref": "#/definitions/startDirection_3baae4"
+        },
+        "disabled": {
+          "enum": [false, true],
+          "type": "boolean"
+        },
+        "disappearing": {
+          "$ref": "#/definitions/disappearing_eee660"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_d3c99c": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
+      "properties": {
+        "toItemId": {
+          "description": "an item in the destination room this teleporter should go to - the player will be moved to atop this item\n\nIf not given, will find the (only teleporter) in the destination room\n\nnote: not RoomItemId because that is the ids of items in *this* room, but this is pointing to another room",
+          "type": "string"
+        },
+        "toRoom": {
+          "description": "note that if the other room contains exactly one teleporter, we need not give the position or the item.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_e4cfe2": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is off",
+      "properties": {
+        "disabled": {
+          "enum": [false, true],
+          "type": "boolean"
         }
       },
       "type": "object"
@@ -2843,160 +2906,117 @@
       "required": ["x", "y", "z"],
       "type": "object"
     },
+    "makesStable_71cc2f": {
+      "description": "if true, equivalent to the on state not disappearing, the off state disappearing on stand if false, equivalent to the on state disappearing on stand, the off state not disappearing",
+      "enum": [false, true],
+      "type": "boolean"
+    },
     "maximum_b7473b": {
       "description": "how many total should this emitter emit? Null for no limit",
       "type": ["null", "number"]
     },
-    "modifies_3c9dfb": {
-      "anyOf": [
-        {
-          "$ref": "#/definitions/modifies_block_d938fa"
-        },
-        {
-          "$ref": "#/definitions/modifies_block_ed0b86"
-        },
-        {
-          "$ref": "#/definitions/modifies_586cdd"
-        },
-        {
-          "$ref": "#/definitions/modifies_charles_9debd0"
-        },
-        {
-          "$ref": "#/definitions/modifies_conveyor_6d245d"
-        },
-        {
-          "$ref": "#/definitions/modifies_deadlyBlock_82bc61"
-        },
-        {
-          "$ref": "#/definitions/modifies_emitter_54b09b"
-        },
-        {
-          "$ref": "#/definitions/modifies_joystick_60c362"
-        },
-        {
-          "$ref": "#/definitions/modifies_lamp_fe7f52"
-        },
-        {
-          "$ref": "#/definitions/modifies_lift_0aee38"
-        },
-        {
-          "$ref": "#/definitions/modifies_mirror_0f31b3"
-        },
-        {
-          "$ref": "#/definitions/modifies_7fb86a"
-        },
-        {
-          "$ref": "#/definitions/modifies_switch_51e1a5"
-        },
-        {
-          "$ref": "#/definitions/modifies_teleporter_1b8cf1"
-        }
-      ]
-    },
-    "modifies_549c58": {
+    "modifies_56f158": {
       "items": {
-        "$ref": "#/definitions/modifies_3c9dfb"
+        "$ref": "#/definitions/modifies_81c165"
       },
       "type": "array"
     },
-    "modifies_586cdd": {
+    "modifies_81c165": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/modifies_block_a71d63"
+        },
+        {
+          "$ref": "#/definitions/modifies_button_bc6adc"
+        },
+        {
+          "$ref": "#/definitions/modifies_charles_2e0d67"
+        },
+        {
+          "$ref": "#/definitions/modifies_conveyor_43f399"
+        },
+        {
+          "$ref": "#/definitions/modifies_deadlyBlock_3edaf9"
+        },
+        {
+          "$ref": "#/definitions/modifies_emitter_698151"
+        },
+        {
+          "$ref": "#/definitions/modifies_joystick_b6267c"
+        },
+        {
+          "$ref": "#/definitions/modifies_lamp_9a2350"
+        },
+        {
+          "$ref": "#/definitions/modifies_lift_bd20da"
+        },
+        {
+          "$ref": "#/definitions/modifies_mirror_1e4544"
+        },
+        {
+          "$ref": "#/definitions/modifies_monster_dbce90"
+        },
+        {
+          "$ref": "#/definitions/modifies_movingPlatform_e2e4dc"
+        },
+        {
+          "$ref": "#/definitions/modifies_switch_3f99b5"
+        },
+        {
+          "$ref": "#/definitions/modifies_teleporter_45d22d"
+        },
+        {
+          "$ref": "#/definitions/modifies_timer_53e240"
+        }
+      ]
+    },
+    "modifies_block_a71d63": {
+      "additionalProperties": false,
+      "properties": {
+        "expectType": {
+          "const": "block",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_a2deb4"
+        },
+        "makesStable": {
+          "$ref": "#/definitions/makesStable_71cc2f"
+        },
+        "targets": {
+          "$ref": "#/definitions/targets_9cdfce"
+        },
+        "trueState": {
+          "$ref": "#/definitions/trueState_9d81b3"
+        }
+      },
+      "required": ["expectType"],
+      "type": "object"
+    },
+    "modifies_button_bc6adc": {
       "additionalProperties": false,
       "properties": {
         "disables": {
           "$ref": "#/definitions/disables_6988e1"
         },
         "expectType": {
-          "$ref": "#/definitions/expectType_860230"
+          "const": "button",
+          "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_77eb53"
+          "$ref": "#/definitions/falseState_aa87e1"
         },
         "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "$ref": "#/definitions/targets_9cdfce"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_77eb53"
+          "$ref": "#/definitions/trueState_a198a3"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_7fb86a": {
-      "additionalProperties": false,
-      "properties": {
-        "activates": {
-          "$ref": "#/definitions/activates_2719bf"
-        },
-        "expectType": {
-          "$ref": "#/definitions/expectType_b858ac"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_a0ee15"
-        },
-        "switchedDirection": {
-          "$ref": "#/definitions/switchedDirection_e0175c"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/falseState_a0ee15"
-        }
-      },
-      "required": ["expectType"],
-      "type": "object"
-    },
-    "modifies_block_d938fa": {
-      "additionalProperties": false,
-      "properties": {
-        "expectType": {
-          "const": "block",
-          "type": "string"
-        },
-        "makesStable": {
-          "description": "if true, equivalent to the on state not disappearing, the off state disappearing on stand if false, equivalent to the on state disappearing on stand, the off state not disappearing",
-          "type": "boolean"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "required": ["expectType", "makesStable"],
-      "type": "object"
-    },
-    "modifies_block_ed0b86": {
-      "additionalProperties": false,
-      "properties": {
-        "expectType": {
-          "const": "block",
-          "type": "string"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_48a29c"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/trueState_315e58"
-        }
-      },
-      "required": ["expectType", "trueState", "falseState"],
-      "type": "object"
-    },
-    "modifies_charles_9debd0": {
+    "modifies_charles_2e0d67": {
       "additionalProperties": false,
       "properties": {
         "activates": {
@@ -3007,22 +3027,19 @@
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/charles_config_0580b2"
+          "$ref": "#/definitions/falseState_a3bead"
         },
         "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "$ref": "#/definitions/targets_9cdfce"
         },
         "trueState": {
-          "$ref": "#/definitions/charles_config_0580b2"
+          "$ref": "#/definitions/trueState_fed1f6"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_conveyor_6d245d": {
+    "modifies_conveyor_43f399": {
       "additionalProperties": false,
       "properties": {
         "activates": {
@@ -3033,25 +3050,22 @@
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_6946ed"
+          "$ref": "#/definitions/falseState_af5771"
         },
         "reverses": {
           "$ref": "#/definitions/reverses_a748e7"
         },
         "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "$ref": "#/definitions/targets_9cdfce"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_6946ed"
+          "$ref": "#/definitions/trueState_da9bc8"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_deadlyBlock_82bc61": {
+    "modifies_deadlyBlock_3edaf9": {
       "additionalProperties": false,
       "properties": {
         "disables": {
@@ -3062,22 +3076,19 @@
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_1c4a37"
+          "$ref": "#/definitions/falseState_e4cfe2"
         },
         "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "$ref": "#/definitions/targets_9cdfce"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_1c4a37"
+          "$ref": "#/definitions/trueState_aa11ae"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_emitter_54b09b": {
+    "modifies_emitter_698151": {
       "additionalProperties": false,
       "properties": {
         "expectType": {
@@ -3085,22 +3096,19 @@
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_23a25b"
+          "$ref": "#/definitions/falseState_34dd2a"
         },
         "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "$ref": "#/definitions/targets_9cdfce"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_23a25b"
+          "$ref": "#/definitions/trueState_ef2824"
         }
       },
-      "required": ["expectType", "trueState", "falseState"],
+      "required": ["expectType"],
       "type": "object"
     },
-    "modifies_joystick_60c362": {
+    "modifies_joystick_b6267c": {
       "additionalProperties": false,
       "properties": {
         "expectType": {
@@ -3108,22 +3116,19 @@
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_934b86"
+          "$ref": "#/definitions/falseState_5187bc"
         },
         "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "$ref": "#/definitions/targets_9cdfce"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_934b86"
+          "$ref": "#/definitions/trueState_2cc58c"
         }
       },
-      "required": ["expectType", "trueState", "falseState"],
+      "required": ["expectType"],
       "type": "object"
     },
-    "modifies_lamp_fe7f52": {
+    "modifies_lamp_9a2350": {
       "additionalProperties": false,
       "properties": {
         "activates": {
@@ -3134,22 +3139,19 @@
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_ee25b2"
+          "$ref": "#/definitions/falseState_214208"
         },
         "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "$ref": "#/definitions/targets_9cdfce"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_ee25b2"
+          "$ref": "#/definitions/trueState_95edf9"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_lift_0aee38": {
+    "modifies_lift_bd20da": {
       "additionalProperties": false,
       "properties": {
         "expectType": {
@@ -3157,22 +3159,19 @@
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_1b41f8"
+          "$ref": "#/definitions/falseState_44d78e"
         },
         "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "$ref": "#/definitions/targets_9cdfce"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_1b41f8"
+          "$ref": "#/definitions/trueState_7a4963"
         }
       },
-      "required": ["expectType", "trueState", "falseState"],
+      "required": ["expectType"],
       "type": "object"
     },
-    "modifies_mirror_0f31b3": {
+    "modifies_mirror_1e4544": {
       "additionalProperties": false,
       "properties": {
         "expectType": {
@@ -3183,21 +3182,73 @@
           "$ref": "#/definitions/rotates_743480"
         },
         "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "$ref": "#/definitions/targets_9cdfce"
         }
       },
       "required": ["expectType", "rotates"],
       "type": "object"
     },
-    "modifies_switch_51e1a5": {
+    "modifies_monster_dbce90": {
       "additionalProperties": false,
       "properties": {
+        "activates": {
+          "$ref": "#/definitions/activates_e48df7"
+        },
+        "expectType": {
+          "const": "monster",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_a0515e"
+        },
+        "switchedDirection": {
+          "$ref": "#/definitions/switchedDirection_e0175c"
+        },
+        "targets": {
+          "$ref": "#/definitions/targets_9cdfce"
+        },
+        "trueState": {
+          "$ref": "#/definitions/trueState_cba97f"
+        }
+      },
+      "required": ["expectType"],
+      "type": "object"
+    },
+    "modifies_movingPlatform_e2e4dc": {
+      "additionalProperties": false,
+      "properties": {
+        "activates": {
+          "$ref": "#/definitions/activates_32f3de"
+        },
+        "expectType": {
+          "const": "movingPlatform",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_a0515e"
+        },
+        "targets": {
+          "$ref": "#/definitions/targets_9cdfce"
+        },
+        "trueState": {
+          "$ref": "#/definitions/trueState_cba97f"
+        }
+      },
+      "required": ["expectType"],
+      "type": "object"
+    },
+    "modifies_switch_3f99b5": {
+      "additionalProperties": false,
+      "properties": {
+        "disables": {
+          "$ref": "#/definitions/disables_6988e1"
+        },
         "expectType": {
           "const": "switch",
           "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_03e808"
         },
         "flip": {
           "const": true,
@@ -3205,36 +3256,59 @@
           "type": "boolean"
         },
         "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "$ref": "#/definitions/targets_9cdfce"
+        },
+        "trueState": {
+          "$ref": "#/definitions/trueState_2413fa"
         }
       },
-      "required": ["expectType", "flip"],
+      "required": ["expectType"],
       "type": "object"
     },
-    "modifies_teleporter_1b8cf1": {
+    "modifies_teleporter_45d22d": {
       "additionalProperties": false,
       "properties": {
+        "disables": {
+          "$ref": "#/definitions/disables_6988e1"
+        },
         "expectType": {
           "const": "teleporter",
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_3e7d23"
+          "$ref": "#/definitions/falseState_d3c99c"
         },
         "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+          "$ref": "#/definitions/targets_9cdfce"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_3e7d23"
+          "$ref": "#/definitions/trueState_464456"
         }
       },
-      "required": ["expectType", "trueState", "falseState"],
+      "required": ["expectType"],
+      "type": "object"
+    },
+    "modifies_timer_53e240": {
+      "additionalProperties": false,
+      "properties": {
+        "disables": {
+          "$ref": "#/definitions/disables_6988e1"
+        },
+        "expectType": {
+          "const": "timer",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_16a6a4"
+        },
+        "targets": {
+          "$ref": "#/definitions/targets_9cdfce"
+        },
+        "trueState": {
+          "$ref": "#/definitions/trueState_35ef25"
+        }
+      },
+      "required": ["expectType"],
       "type": "object"
     },
     "monster_activated_76ef71": {
@@ -3886,19 +3960,19 @@
       "required": ["x", "y", "z"],
       "type": "object"
     },
-    "probabilistic_choices_4f3e93": {
+    "probabilistic_choices_33acba": {
       "description": "one of these is chosen at random for each emission, pseudo-randomly from the emitter's hash and the room time, so the same emission at the same time in the same room always chooses the same recipe",
       "items": {
-        "$ref": "#/definitions/probabilistic_choices_abef9e"
+        "$ref": "#/definitions/probabilistic_choices_d3ab2a"
       },
       "minItems": 1,
       "type": "array"
     },
-    "probabilistic_choices_abef9e": {
+    "probabilistic_choices_d3ab2a": {
       "additionalProperties": false,
       "properties": {
         "emits": {
-          "$ref": "#/definitions/cyclic_cycle_c418bf"
+          "$ref": "#/definitions/cyclic_cycle_defe12"
         },
         "probabilityWeight": {
           "description": "relative chance of this recipe being chosen. Weights are relative to each other, so they need not add up to anything. 0 is allowed, but if every weight is 0 the recipes are chosen with equal probability. undefined is treated as 1",
@@ -3977,6 +4051,13 @@
       "enum": ["away", "left", "right", "towards"],
       "type": "string"
     },
+    "targets_9cdfce": {
+      "description": "the items modified - every item of the type in the room if not given",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "times_84b25d": {
       "additionalProperties": false,
       "properties": {
@@ -4001,11 +4082,189 @@
       },
       "type": "object"
     },
-    "trueState_315e58": {
+    "trueState_2413fa": {
       "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "disabled": {
+          "$ref": "#/definitions/disabled_91fa25"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_2cc58c": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "controls": {
+          "$ref": "#/definitions/controls_fba182"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_35ef25": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "disabled": {
+          "$ref": "#/definitions/disabled_7ceebf"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_464456": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "toItemId": {
+          "description": "an item in the destination room this teleporter should go to - the player will be moved to atop this item\n\nIf not given, will find the (only teleporter) in the destination room\n\nnote: not RoomItemId because that is the ids of items in *this* room, but this is pointing to another room",
+          "type": "string"
+        },
+        "toRoom": {
+          "description": "note that if the other room contains exactly one teleporter, we need not give the position or the item.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_7a4963": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "direction": {
+          "enum": ["down", "up"],
+          "type": "string"
+        },
+        "top": {
+          "type": "number"
+        },
+        "vels": {
+          "$ref": "#/definitions/vels_d07af5"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_95edf9": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "activated": {
+          "$ref": "#/definitions/activated_dae397"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_9d81b3": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
       "properties": {
         "disappearing": {
-          "$ref": "#/definitions/disappearing_5e0571"
+          "$ref": "#/definitions/disappearing_eee660"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_a198a3": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "disabled": {
+          "$ref": "#/definitions/disabled_937ce8"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_aa11ae": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "disabled": {
+          "enum": [false, true],
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_cba97f": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "activated": {
+          "$ref": "#/definitions/activated_9d3983"
+        },
+        "disappearing": {
+          "$ref": "#/definitions/disappearing_298fa6"
+        },
+        "everActivated": {
+          "$ref": "#/definitions/everActivated_a06ce0"
+        },
+        "expires": {
+          "$ref": "#/definitions/expires_0ab20d"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_da9bc8": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "direction": {
+          "$ref": "#/definitions/startDirection_3baae4"
+        },
+        "disabled": {
+          "enum": [false, true],
+          "type": "boolean"
+        },
+        "disappearing": {
+          "$ref": "#/definitions/disappearing_eee660"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_ef2824": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "delay": {
+          "description": "how long to delay until the first emitting? after this time the first emit will happen, then all others will continue at the period interval. undefined is treated the same as 0",
+          "type": "number"
+        },
+        "emits": {
+          "$ref": "#/definitions/emits_75a3e6"
+        },
+        "lastEmittedAtRoomTime": {
+          "type": "number"
+        },
+        "maximum": {
+          "$ref": "#/definitions/maximum_b7473b"
+        },
+        "maximumAtOnce": {
+          "description": "How many items emitted from this emitter can be in the room at once? If undefined, no limit. If already this many items in the room, the items will have to be removed from the room before more can be emitted (for example, collecting an emitted pickup)",
+          "type": "number"
+        },
+        "period": {
+          "description": "how long between emissions?",
+          "type": "number"
+        },
+        "playerInsideAtRoomTime": {
+          "type": "number"
+        },
+        "quantityEmitted": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "trueState_fed1f6": {
+      "additionalProperties": false,
+      "description": "the state the targets take when the controller is on",
+      "properties": {
+        "activated": {
+          "enum": [false, true],
+          "type": "boolean"
         }
       },
       "type": "object"

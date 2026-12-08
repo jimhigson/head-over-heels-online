@@ -7,11 +7,12 @@ import { MenuHeader } from "../../../ui/menuBar/MenuHeader";
 import type { Xy } from "../../../utils/vectors/vectors";
 import {
   closeItemContextMenu,
-  selectOpenRoomContextMenuXy,
+  selectOpenRoomContextMenu,
 } from "../../slice/levelEditorSlice";
 import { useOpenRoomPane } from "../useOpenRoomPane";
 import { useEditorViewport } from "../viewport/EditorViewportProvider";
 import { ItemActionMenuItems } from "./ItemActionMenuItems";
+import { TargetsToolMenuItems } from "./TargetsToolMenuItems";
 import { useSelectionLabel } from "./useSelectionLabel";
 
 export type ItemContextMenuProps = {
@@ -21,40 +22,50 @@ export type ItemContextMenuProps = {
 
 /**
  * Bridges the editor store to the generic `ContextMenu`: opens from the stored
- * open room's `contextMenuXy`, converts it to a viewport point, and shows the available
- * actions. Each action component decides for itself whether it should appear.
+ * open room's `contextMenu`, converts its position to a viewport point, and shows
+ * the available actions - for the selection, or for an item the targets tool
+ * was right-clicked on. Each action component decides for itself whether it
+ * should appear.
  */
 export const ItemContextMenu = ({ renderArea }: ItemContextMenuProps) => {
   const dispatch = useAppDispatch();
   const { openRoomId } = useOpenRoomPane();
-  const contextMenuXy = useEditorAppSelector((state) =>
-    selectOpenRoomContextMenuXy(state, openRoomId),
+  const contextMenu = useEditorAppSelector((state) =>
+    selectOpenRoomContextMenu(state, openRoomId),
   );
   const viewport = useEditorViewport();
   const selectionLabel = useSelectionLabel(openRoomId);
 
   const close = useCallback(() => dispatch(closeItemContextMenu()), [dispatch]);
 
-  // contextMenuXy is in engine (projection-space) coordinates - convert to a
-  // page point via the viewport's transform:
+  const contextMenuScrXy = contextMenu?.scrXy;
+  // the menu's position is in engine (projection-space) coordinates - convert
+  // to a page point via the viewport's transform:
   const anchor = useCallback((): Xy => {
-    if (contextMenuXy === undefined || renderArea === null) {
+    if (contextMenuScrXy === undefined || renderArea === null) {
       return { x: 0, y: 0 };
     }
     const rect = renderArea.getBoundingClientRect();
-    const panePoint = viewport.toScreen(contextMenuXy);
+    const panePoint = viewport.toScreen(contextMenuScrXy);
     return {
       x: panePoint.x + rect.left,
       y: panePoint.y + rect.top,
     };
-  }, [contextMenuXy, renderArea, viewport]);
+  }, [contextMenuScrXy, renderArea, viewport]);
 
-  const open = contextMenuXy !== undefined && renderArea !== null;
+  const open = contextMenu !== undefined && renderArea !== null;
 
   return (
     <ContextMenu open={open} onClose={close} anchor={anchor}>
-      {selectionLabel !== undefined && <MenuHeader label={selectionLabel} />}
-      <ItemActionMenuItems />
+      {contextMenu?.type === "targetsTool" ?
+        <TargetsToolMenuItems jsonItemId={contextMenu.jsonItemId} />
+      : <>
+          {selectionLabel !== undefined && (
+            <MenuHeader label={selectionLabel} />
+          )}
+          <ItemActionMenuItems />
+        </>
+      }
     </ContextMenu>
   );
 };

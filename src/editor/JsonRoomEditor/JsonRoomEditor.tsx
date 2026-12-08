@@ -7,8 +7,8 @@ import { selectCursorRoomIdFromLevelEditorState } from "../slice/levelEditorSele
 import { useMonacoSuggestions } from "./suggestions/useMonacoSuggestions";
 import { useItemIconDecorations } from "./useItemIconDecorations";
 import { useLoadMonaco } from "./useLoadMonaco";
+import { useSyncJsonEditorHighlightsToMonacoDecorations } from "./useSyncJsonEditorHighlightsToMonacoDecorations";
 import { useSyncMonacoCaretToStoreItemSelection } from "./useSyncMonacoCaretToStoreItemSelection";
-import { useSyncStoreItemSelectionToMonacoDecorations } from "./useSyncStoreItemSelectionToMonacoDecorations";
 import { useUpdateJsonTextWhenStoreChanges } from "./useUpdateJsonTextWhenStoreChanges";
 import { useUpdateStoreWhenJsonEdited } from "./useUpdateStoreWhenJsonEdited";
 
@@ -23,7 +23,7 @@ const JsonRoomEditor = () => {
   const monacoLoaded = !!useLoadMonaco();
   const updateStoreWhenJsonEdited = useUpdateStoreWhenJsonEdited(editor);
   useSyncMonacoCaretToStoreItemSelection(editor);
-  useSyncStoreItemSelectionToMonacoDecorations(editor);
+  useSyncJsonEditorHighlightsToMonacoDecorations(editor);
   useMonacoSuggestions();
   useUpdateJsonTextWhenStoreChanges(editor);
   useItemIconDecorations(editor);

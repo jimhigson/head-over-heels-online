@@ -54,6 +54,7 @@ import { changeRoomIdInPlace } from "../inPlaceMutators/changeRoomIdInPlace";
 import { consolidateCurrentRoomInPlace } from "../inPlaceMutators/consolidateCurrentRoomInPlace";
 import { deleteItemInPlace } from "../inPlaceMutators/deleteItemInPlace";
 import { setSelectionOnCursorRoomInPlace } from "../inPlaceMutators/setSelectionOnCursorRoomInPlace";
+import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import {
   selectCurrentCommittedRoomJsonFromLevelEditorState,
   selectCursorRoomIdFromLevelEditorState,
@@ -63,7 +64,7 @@ import {
   selectRoomFromLevelEditorState,
 } from "../levelEditorSelectors";
 import type { LevelEditorState } from "../levelEditorSlice";
-import { clearContextMenuXyInPlace } from "./contextMenuReducers";
+import { clearContextMenuInPlace } from "./contextMenuReducers";
 import {
   describeRoomJsonEdit,
   type UndoDescription,
@@ -499,8 +500,10 @@ export const editRoomReducers = {
       // some items were removed, so update the selection
       setSelectionOnCursorRoomInPlace(state, selectionThatStillExists);
     }
+    // the tool's items may have been removed or changed too:
+    updateForInvalidToolSelectionInPlace(state);
 
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
 
     iterateRoomJsonItemsWithIds(newRoomJson.items, "door")
       // was already a door in in the room before this edit:
@@ -649,7 +652,8 @@ export const editRoomReducers = {
     }
 
     setSelectionOnCursorRoomInPlace(state, []);
-    clearContextMenuXyInPlace(state);
+    updateForInvalidToolSelectionInPlace(state);
+    clearContextMenuInPlace(state);
 
     if (state.autoCoalesce) {
       consolidateCurrentRoomInPlace(state);
@@ -711,7 +715,7 @@ export const editRoomReducers = {
     setSelectionOnCursorRoomInPlace(state, [
       { jsonItemId: holeId, whichEditorGhost: undefined },
     ]);
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
   },
   clearRoom(
     _state,
@@ -744,7 +748,8 @@ export const editRoomReducers = {
       }
     }
 
-    clearContextMenuXyInPlace(state);
+    updateForInvalidToolSelectionInPlace(state);
+    clearContextMenuInPlace(state);
   },
 
   /** add or remove the room above the current room */

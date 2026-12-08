@@ -169,6 +169,10 @@ type TeleporterConfig<RoomId extends string> = ConsolidatableConfig & {
    */
   activatedIfPlanetLiberated?: PlanetName;
   /**
+   * disabled teleporters don't teleport until a controller enables them
+   */
+  disabled?: boolean;
+  /**
    * an item in the destination room this teleporter should go to - the
    * player will be moved to atop this item
    *
