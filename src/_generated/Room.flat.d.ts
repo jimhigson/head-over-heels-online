@@ -6555,7 +6555,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          which: "head" | "headOverHeels" | "heels";
+          which: "head" | "heels";
         };
       }
     | {

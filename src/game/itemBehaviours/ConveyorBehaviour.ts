@@ -49,7 +49,11 @@ export class ConveyorBehaviour extends ItemBehaviour {
 
     const heelsWalkingAgainst =
       speedMultiplier === 1 &&
-      stander.type === "heels" &&
+      // Heels is fast, but can't walk against the rollers because reasons
+      // - mostly because it gives some differential ability for room design
+      // if Head can, and Heels has more original campaign rooms where the
+      // dynamics are broken if they can. HoH is like Heels.
+      (stander.type === "heels" || stander.type === "headOverHeels") &&
       stander.state.action === "moving" &&
       // heels' facing rounds to the exact opposite of the belt's direction:
       roundsToCardinalXy4(

@@ -16,7 +16,7 @@ import type {
 import type { Disappear } from "../Disappear";
 import type { SwitchSetting } from "../itemInPlay/ItemInPlay";
 import type { MirrorOrientation } from "../MirrorOrientation";
-import type { CharacterName } from "../modelTypes";
+import type { CharacterName, IndividualCharacterName } from "../modelTypes";
 import type { JsonItemUnion } from "./JsonItem";
 import type { MonsterJsonConfig } from "./MonsterJsonConfig";
 import type {
@@ -282,7 +282,7 @@ export type ItemConfigMap<
   hushPuppy: ConsolidatableConfig;
   pickup: PickupConfig;
   player: {
-    which: CharacterName;
+    which: IndividualCharacterName;
   };
   /** non-playable but looks like the playable char - for the final room */
   sceneryPlayer: {

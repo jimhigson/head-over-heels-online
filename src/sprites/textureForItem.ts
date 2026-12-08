@@ -239,7 +239,6 @@ export const textureForItem = (
     case "player":
       switch (item.config.which) {
         case "head":
-        case "headOverHeels":
           return playableTailwindSpriteClassname({
             spritesheetName: "blockstack" as "blockstack",
             character: "head",
@@ -367,6 +366,7 @@ export const textureForItem = (
       return twClass(`texture-bubbles_white_1`);
     case "emitter":
     case "timer":
+    case "floatingText":
       // these have no sprite of their own - they are shown as a font-text glyph
       // (see itemGlyph) where the DOM context allows text, and blank otherwise:
       return twClass("texture-blank");
@@ -406,9 +406,6 @@ export const textureForItem = (
           item.config.orientation satisfies never;
       }
       break;
-    case "floatingText":
-      // shown as a font-text glyph (see itemGlyph) where text is allowed:
-      return twClass("texture-blank");
     default:
       item satisfies never;
       return twClass("texture-blank");

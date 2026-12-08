@@ -13,8 +13,7 @@ const doubleHeightCharacterAabb: Aabb = {
 
 // physical box for playable characters (their sprites overdraw this - see
 // the itemRenderExtents table in the spritesheet meta):
-export const headAabb = smallItemAabb;
-export const heelsAabb = smallItemAabb;
+export const headOrHeelsAabb = smallItemAabb;
 export const headOverHeelsAabb = doubleHeightCharacterAabb;
 
 const towerAabb: Aabb = { x: 11, y: 11, z: blockSizePx.z };
@@ -84,8 +83,6 @@ export const boundingBoxForItem = (
           return fullBlockAabb;
         case "tower":
           return towerAabb;
-        default:
-          throw new Error("unknown block style");
       }
     }
     case "monster":
@@ -106,26 +103,20 @@ export const boundingBoxForItem = (
         case "emperor":
         case "elephantHead":
           return smallItemAabb;
-        default:
-          item.config satisfies never;
-          throw new Error(`unknown monster type`);
       }
 
     case "barrier":
       return item.config.axis === "y" ? barrierYAabb : barrierXAabb;
 
     case "player":
+      return headOrHeelsAabb;
     case "sceneryPlayer":
       switch (item.config.which) {
         case "head":
-          return headAabb;
         case "heels":
-          return heelsAabb;
+          return headOrHeelsAabb;
         case "headOverHeels":
           return headOverHeelsAabb;
-        default:
-          item.config.which satisfies never;
-          throw new Error(`unknown ${item.type} character`);
       }
 
     case "floatingText":

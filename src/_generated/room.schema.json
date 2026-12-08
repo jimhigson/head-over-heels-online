@@ -1208,7 +1208,8 @@
                     "additionalProperties": false,
                     "properties": {
                       "which": {
-                        "$ref": "#/definitions/which_302bf0"
+                        "enum": ["head", "heels"],
+                        "type": "string"
                       }
                     },
                     "required": ["which"],
@@ -3948,11 +3949,15 @@
           "$ref": "#/definitions/firedDoughnut_direction_18ba2f"
         },
         "which": {
-          "$ref": "#/definitions/which_302bf0"
+          "$ref": "#/definitions/sceneryPlayer_which_302bf0"
         }
       },
       "required": ["which", "startDirection"],
       "type": "object"
+    },
+    "sceneryPlayer_which_302bf0": {
+      "enum": ["head", "headOverHeels", "heels"],
+      "type": "string"
     },
     "slidingBlock_config_563743": {
       "additionalProperties": false,
@@ -4022,10 +4027,6 @@
       },
       "required": ["lift"],
       "type": "object"
-    },
-    "which_302bf0": {
-      "enum": ["head", "headOverHeels", "heels"],
-      "type": "string"
     }
   }
 }
