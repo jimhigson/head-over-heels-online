@@ -1,7 +1,7 @@
 import type { XyzBox } from "../../utils/vectors/vectors";
 import type { Disappear } from "../Disappear";
 import type { Progression } from "../RoomState";
-import type { ItemInPlayType, SwitchSetting } from "./ItemInPlay";
+import type { ItemInPlayType } from "./ItemInPlay";
 import type { ItemStateMap } from "./ItemStateMap";
 import type { StoodOnBy } from "./StoodOnBy";
 import type { TimedRelationWithOtherItemOnAxis } from "./TimedRelationWithOtherItem";
@@ -56,10 +56,10 @@ export type BaseItemState<RoomItemId extends string = string> = {
    */
   switchedAtRoomTime: number;
   /**
-   * if has ever been changed by a switch, the setting the switch last
+   * if has ever been changed by a switch, the setting (true/false) the switch last
    * moved into to change this item
    */
-  switchedSetting?: SwitchSetting;
+  controllerTurnedOn?: boolean;
 
   /**
    * when this item last stopped being stood on. This is used to render items

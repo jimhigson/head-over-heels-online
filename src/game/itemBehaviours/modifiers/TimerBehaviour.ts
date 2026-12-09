@@ -45,10 +45,10 @@ export class TimerBehaviour extends ItemBehaviour {
         room.roomTime,
       )
     ) {
-      const newSetting = state.setting === "left" ? "right" : "left";
-      state.setting = newSetting;
+      const isOn = !state.isOn;
+      state.isOn = isOn;
 
-      applyModifiesList(state.modifies, newSetting, timer, room);
+      applyModifiesList(state.modifies, isOn, timer, room);
 
       // the timer may have modified itself, which replaces its state object:
       timer.state.lastFiredAtRoomTime = room.roomTime;

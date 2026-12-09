@@ -682,7 +682,7 @@ test("a switch turns the lamp on", () => {
         position: { x: 3, y: 3, z: 0 },
         config: {
           type: "in-room",
-          initialSetting: "right",
+          initiallyOn: false,
           modifies: [{ expectType: "lamp", activates: true }],
         },
       },

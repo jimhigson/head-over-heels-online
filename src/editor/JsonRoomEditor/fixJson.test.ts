@@ -100,7 +100,7 @@ test("complex real-world example", () => {
     // Room configuration
     type: "switch", /* switch type */
     config: {
-      initialSetting: "left", // default position
+      initiallyOn: true, // default position
       modifies: [
         {
           expectType: "block",
@@ -115,7 +115,7 @@ test("complex real-world example", () => {
     
     "type": "switch", 
     "config": {
-      "initialSetting": "left", 
+      "initiallyOn": true, 
       "modifies": [
         {
           "expectType": "block",
@@ -138,7 +138,7 @@ test("is a no-op for well-formed JSON", () => {
     "z": 0
   },
   "config": {
-    "initialSetting": "left",
+    "initiallyOn": true,
     "modifies": [
       {
         "expectType": "block",
@@ -148,10 +148,10 @@ test("is a no-op for well-formed JSON", () => {
       {
         "expectType": "monster",
         "targets": ["monster1"],
-        "leftState": {
+        "trueState": {
           "activated": false
         },
-        "rightState": {
+        "falseState": {
           "activated": true,
           "everActivated": true
         }

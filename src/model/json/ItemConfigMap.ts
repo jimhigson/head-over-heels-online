@@ -14,7 +14,6 @@ import type {
   Xyz,
 } from "../../utils/vectors/vectors";
 import type { Disappear } from "../Disappear";
-import type { SwitchSetting } from "../itemInPlay/ItemInPlay";
 import type { MirrorOrientation } from "../MirrorOrientation";
 import type { CharacterName } from "../modelTypes";
 import type { JsonItemUnion } from "./JsonItem";
@@ -447,7 +446,7 @@ export type ItemConfigMap<
   timer: {
     period: number;
     delay?: number;
-    initialSetting: SwitchSetting;
+    initiallyOn: boolean;
     /**
      * If true, the timer will start deactivated until a controller enables it.
      * Default is false (activated on load)

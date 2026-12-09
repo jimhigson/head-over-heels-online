@@ -41,8 +41,14 @@ type SpriteOverrides = Partial<
 >;
 
 type EffectColours<PaletteColourName extends string> = {
-  left: PaletteColourName;
-  right: PaletteColourName;
+  /**
+   * flashed on an item a controller changes, as it turns on
+   */
+  true: PaletteColourName;
+  /**
+   * flashed on an item a controller changes, as it turns off
+   */
+  false: PaletteColourName;
   head: PaletteColourName;
   heels: PaletteColourName;
   invulnerable: PaletteColourName;

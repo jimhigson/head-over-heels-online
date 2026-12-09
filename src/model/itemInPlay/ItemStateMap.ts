@@ -4,7 +4,7 @@ import type { SceneryName } from "../../sprites/planets";
 import type { Xy, Xyz } from "../../utils/vectors/vectors";
 import type { ItemConfigMap, LiftDirection } from "../json/ItemConfigMap";
 import type { MirrorOrientation } from "../MirrorOrientation";
-import type { ItemInPlayConfig, SwitchSetting } from "./ItemInPlay";
+import type { ItemInPlayConfig } from "./ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "./ItemInPlayNarrowedUnions";
 import type { TimedRelationWithOtherItem } from "./TimedRelationWithOtherItem";
 
@@ -430,7 +430,7 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
      * should be read with `?? neverTime`
      */
     lastToggledAtRoomTime?: number;
-    setting: SwitchSetting;
+    isOn: boolean;
     /** disabled switches can't be toggled */
     disabled: boolean;
   };
@@ -443,7 +443,7 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     ItemConfigMap<RoomId, RoomItemId, SceneryName>["timer"],
     {
       lastFiredAtRoomTime: number;
-      setting: SwitchSetting;
+      isOn: boolean;
       /** disabled timers don't fire */
       disabled: boolean;
     }

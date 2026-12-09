@@ -42,8 +42,8 @@ export const debugSpritesheetMeta: SpritesheetMetadata<
   effectColours: {
     head: "cyan",
     heels: "red",
-    left: "cyan",
-    right: "red",
+    true: "cyan",
+    false: "red",
     invulnerable: "cyan",
     dimText: "red",
     carry: "cyan",

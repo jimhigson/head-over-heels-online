@@ -181,8 +181,8 @@ export const blockStackSpritesheetMeta: SpritesheetMetadata<
   effectColours: {
     head: "pastelBlue",
     heels: "pink",
-    left: "moss",
-    right: "midRed",
+    true: "moss",
+    false: "midRed",
     invulnerable: "midRed",
     dimText: "midGrey",
     carry: "moss",
