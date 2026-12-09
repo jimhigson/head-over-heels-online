@@ -445,6 +445,8 @@ export const {
   selectOpenRoomContextMenuXy,
   selectOpenRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
   selectOpenRoomSelection,
+  selectOpenRoomSelectedJsonItems,
+  selectOpenRoomRoomJson,
   selectOpenRoomDragInProgress,
   selectActiveOpenRoomId,
   selectActiveOpenRoomDragInProgress,

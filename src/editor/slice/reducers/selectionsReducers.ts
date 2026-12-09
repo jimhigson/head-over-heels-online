@@ -17,6 +17,8 @@ import {
   selectCursorRoomSelectionFromLevelEditorState,
   selectCursorRoomSelectionJsonItemIdsIncludingEditorGhostOwnersFromLevelEditorState,
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState,
+  selectOpenRoomRoomJsonFromLevelEditorState,
+  selectOpenRoomSelectedJsonItemsFromLevelEditorState,
 } from "../levelEditorSelectors";
 import type { HoveredItem, LevelEditorState } from "../levelEditorSlice";
 import type { OpenRoomId } from "../OpenRoom";
@@ -206,6 +208,9 @@ export const selectionsSelectors = {
   selectOpenRoomSelectionJsonItemIdsWithoutEditorGhostSelections:
     selectOpenRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState,
   selectOpenRoomSelection: selectOpenRoomSelectionFromLevelEditorState,
+  selectOpenRoomSelectedJsonItems:
+    selectOpenRoomSelectedJsonItemsFromLevelEditorState,
+  selectOpenRoomRoomJson: selectOpenRoomRoomJsonFromLevelEditorState,
   selectOpenRoomHoveredItem(state: LevelEditorState, openRoomId: OpenRoomId) {
     return maybeLayoutNode(state.layout, openRoomId)?.hoveredItem;
   },
