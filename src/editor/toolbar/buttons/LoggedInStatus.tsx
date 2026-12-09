@@ -29,7 +29,7 @@ export const LoggedInStatus = ({ class: className }: { class?: string }) => {
   const isAuthServerUnreachable = useIsAuthServerUnreachable();
   const retryReachingAuthServer = useRetryReachingAuthServer();
 
-  if (isAuthServerUnreachable) {
+  if (isAuthServerUnreachable || (user === null && authProvidersFailed)) {
     return (
       <div class={cn("px-1 pb-1 bg-midRed select-text", className)}>
         <BlockyMarkdown class="text-highlightBeige [&_h2]:text-white">{`## Can’t log in
@@ -89,11 +89,7 @@ You can’t save now. Sorry about that.`}</BlockyMarkdown>
             You will not be able to save
           </span>
           <div class="pt-1 flex flex-col gap-half">
-            <span class="text-single-line">
-              {authProvidersFailed ?
-                "Can’t reach the login server"
-              : "Log in with:"}
-            </span>
+            <span class="text-single-line">Log in with:</span>
             {authProviders.map((authProvider) => {
               return (
                 <Button
