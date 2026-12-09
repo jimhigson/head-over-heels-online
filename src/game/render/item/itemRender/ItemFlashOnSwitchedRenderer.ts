@@ -28,8 +28,7 @@ class ItemFlashOnSwitchedRenderer<
     label: "ItemFlashOnSwitchedRenderer",
   });
 
-  #leftColourFilter: Filter;
-  #rightColourFilter: Filter;
+  #colourFilters: Record<`${boolean}`, Filter>;
   #outlineFilter: Filter;
 
   readonly renderContext: ItemRenderContext<T>;
@@ -48,29 +47,31 @@ class ItemFlashOnSwitchedRenderer<
 
     const useDim = roomColor.shade === "dimmed";
 
-    let leftColour: Color;
-    let rightColour: Color;
+    let onColour: Color;
+    let offColour: Color;
     if (spritesheetMeta.isUncolourisedOf !== undefined) {
       // Speccy is two-tone - either room colour or black:
-      leftColour = zxSpectrumPixiColor(roomColor);
-      rightColour = zxSpectrumPixiColors.black;
+      onColour = zxSpectrumPixiColor(roomColor);
+      offColour = zxSpectrumPixiColors.black;
     } else {
-      leftColour = effectPixiColour(spritesheetMeta, useDim, "left");
-      rightColour = effectPixiColour(spritesheetMeta, useDim, "right");
+      onColour = effectPixiColour(spritesheetMeta, useDim, "true");
+      offColour = effectPixiColour(spritesheetMeta, useDim, "false");
     }
 
     // shared via the room renderer's filter cache (one of each per colour
     // serves every switch-modified item in the room), so flashing is applied
     // by attaching/detaching them, never by mutating the filters:
     const { filterCache } = renderContext;
-    this.#leftColourFilter = filterCache.getOrInsertComputed(
-      `oneColour(${leftColour.toHex()})`,
-      () => new OneColourFilter(leftColour),
-    );
-    this.#rightColourFilter = filterCache.getOrInsertComputed(
-      `oneColour(${rightColour.toHex()})`,
-      () => new OneColourFilter(rightColour),
-    );
+    this.#colourFilters = {
+      true: filterCache.getOrInsertComputed(
+        `oneColour(${onColour.toHex()})`,
+        () => new OneColourFilter(onColour),
+      ),
+      false: filterCache.getOrInsertComputed(
+        `oneColour(${offColour.toHex()})`,
+        () => new OneColourFilter(offColour),
+      ),
+    };
 
     const outlineColour =
       spritesheetMeta.isUncolourisedOf !== undefined ?
@@ -86,32 +87,31 @@ class ItemFlashOnSwitchedRenderer<
     );
   }
 
-  #appliedFlash: "left" | "none" | "right" = "none";
+  /**
+   * the flash shown: for the controller turning on ("true") or off ("false"),
+   * or none
+   */
+  #appliedFlash: "none" | `${boolean}` = "none";
 
   tick(tickContext: ItemTickContext) {
     const {
       renderContext: {
         item: {
-          state: { switchedAtRoomTime, switchedSetting },
+          state: { switchedAtRoomTime, controllerTurnedOn },
         },
         room: { roomTime },
       },
     } = this;
 
     const isFlashing = roomTime - switchedAtRoomTime < flashDurationMs;
-    const flash =
-      !isFlashing ? "none"
-      : switchedSetting === "left" ? "left"
-      : "right";
+    const flash: "none" | `${boolean}` =
+      !isFlashing ? "none" : `${controllerTurnedOn ?? false}`;
 
     if (flash !== this.#appliedFlash) {
       this.output.filters =
         flash === "none" ?
           []
-        : [
-            flash === "left" ? this.#leftColourFilter : this.#rightColourFilter,
-            this.#outlineFilter,
-          ];
+        : [this.#colourFilters[flash], this.#outlineFilter];
       this.#appliedFlash = flash;
     }
 

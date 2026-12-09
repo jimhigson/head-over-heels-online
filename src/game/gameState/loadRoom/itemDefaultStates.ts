@@ -286,7 +286,7 @@ const stateBuilders: {
   }),
   switch: (jsonItem, aabb) => ({
     ...baseState(jsonItem, aabb),
-    setting: jsonItem.config.initialSetting,
+    isOn: jsonItem.config.initiallyOn,
     lastToggledAtRoomTime: neverTime,
     disabled: jsonItem.config.disabled ?? false,
   }),
@@ -302,7 +302,7 @@ const stateBuilders: {
     lastFiredAtRoomTime:
       (jsonItem.config.delay ?? jsonItem.config.period) -
       jsonItem.config.period,
-    setting: jsonItem.config.initialSetting,
+    isOn: jsonItem.config.initiallyOn,
     disabled: jsonItem.config.disabled ?? false,
   }),
 };

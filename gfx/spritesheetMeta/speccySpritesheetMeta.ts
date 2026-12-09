@@ -40,8 +40,8 @@ export const speccySpritesheetMeta: SpritesheetMetadata<
   effectColours: {
     head: "whiteBasic",
     heels: "whiteBasic",
-    left: "whiteBasic",
-    right: "blackBasic",
+    true: "whiteBasic",
+    false: "blackBasic",
     invulnerable: "whiteBasic",
     dimText: "whiteBasic",
     carry: "whiteBasic",

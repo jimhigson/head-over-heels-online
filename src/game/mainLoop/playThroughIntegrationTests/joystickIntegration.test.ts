@@ -64,7 +64,7 @@ test("pushing joystick can move a charles bot", () => {
       switch: {
         type: "switch",
         config: {
-          initialSetting: "left",
+          initiallyOn: true,
           modifies: [],
           type: "in-room",
         },
@@ -77,7 +77,7 @@ test("pushing joystick can move a charles bot", () => {
     until(gameState) {
       const switchState = itemState<"switch">(gameState, "switch");
       // stop when charles has flipped the switch's setting
-      return switchState.setting === "right";
+      return !switchState.isOn;
     },
     setupInitialInput(mockInputStateTracker) {
       // heels runs into the joystick
@@ -112,7 +112,7 @@ test("joystick with no controls config moves every charles in the room", () => {
       switch: {
         type: "switch",
         config: {
-          initialSetting: "left",
+          initiallyOn: true,
           modifies: [],
           type: "in-room",
         },
@@ -121,7 +121,7 @@ test("joystick with no controls config moves every charles in the room", () => {
       switch2: {
         type: "switch",
         config: {
-          initialSetting: "left",
+          initiallyOn: true,
           modifies: [],
           type: "in-room",
         },
@@ -133,8 +133,8 @@ test("joystick with no controls config moves every charles in the room", () => {
   playGameThrough(gameState, {
     until(gameState) {
       return (
-        itemState<"switch">(gameState, "switch").setting === "right" &&
-        itemState<"switch">(gameState, "switch2").setting === "right"
+        !itemState<"switch">(gameState, "switch").isOn &&
+        !itemState<"switch">(gameState, "switch2").isOn
       );
     },
     setupInitialInput(mockInputStateTracker) {
@@ -169,7 +169,7 @@ test("joystick with an explicit controls list only moves the listed charles", ()
       switch: {
         type: "switch",
         config: {
-          initialSetting: "left",
+          initiallyOn: true,
           modifies: [],
           type: "in-room",
         },
@@ -180,7 +180,7 @@ test("joystick with an explicit controls list only moves the listed charles", ()
       switch2: {
         type: "switch",
         config: {
-          initialSetting: "left",
+          initiallyOn: true,
           modifies: [],
           type: "in-room",
         },
@@ -191,7 +191,7 @@ test("joystick with an explicit controls list only moves the listed charles", ()
 
   playGameThrough(gameState, {
     until(gameState) {
-      return itemState<"switch">(gameState, "switch").setting === "right";
+      return !itemState<"switch">(gameState, "switch").isOn;
     },
     setupInitialInput(mockInputStateTracker) {
       mockInputStateTracker.mockDirectionPressed = "left";
@@ -200,7 +200,7 @@ test("joystick with an explicit controls list only moves the listed charles", ()
 
   // charles2 is not in the controls list, so it should never have moved —
   // its switch should still be on the initial setting
-  expect(itemState<"switch">(gameState, "switch2").setting).toBe("left");
+  expect(itemState<"switch">(gameState, "switch2").isOn).toBe(true);
 });
 
 describedForAllFrameRates((frameRate) => {

@@ -1,4 +1,3 @@
-import type { SwitchSetting } from "../../../model/itemInPlay/ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { ItemState } from "../../../model/itemInPlay/ItemState";
 import type { SwitchItemModificationUnion } from "../../../model/json/SwitchConfig";
@@ -12,7 +11,10 @@ export const getNewStateForControlledItem = <
   RoomItemId extends string,
 >(
   modifiesItem: SwitchItemModificationUnion<RoomId, RoomItemId>,
-  setting: SwitchSetting,
+  /**
+   * whether the controller is turning on
+   */
+  isOn: boolean,
   controlledItem: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
   roomTime: number,
 ) => {
@@ -30,7 +32,7 @@ export const getNewStateForControlledItem = <
   ) {
     const { disables } = modifiesItem;
     return (
-      setting === (disables ? "left" : "right") ?
+      isOn === disables ?
         { disabled: true }
       : { disabled: false }) satisfies Partial<
       ItemState<"button" | "switch" | "timer", RoomId, RoomItemId>
@@ -53,11 +55,11 @@ export const getNewStateForControlledItem = <
   if (modifiesItem.expectType === "block" && "makesStable" in modifiesItem) {
     const { makesStable } = modifiesItem;
     return (
-      setting === (makesStable ? "left" : "right") ?
+      isOn === makesStable ?
         {
           // do not disappear =
-          // makesStable = true and switch left,
-          // or makesStable = false and switch right
+          // makesStable = true and switch on,
+          // or makesStable = false and switch off
           disappearing: null,
         }
       : {
@@ -74,7 +76,7 @@ export const getNewStateForControlledItem = <
   ) {
     const { activates } = modifiesItem;
     return (
-      setting === (activates ? "left" : "right") ?
+      isOn === activates ?
         {
           activated: true,
           everActivated: true,
@@ -91,8 +93,7 @@ export const getNewStateForControlledItem = <
   ) {
     const { switchedDirection } = modifiesItem;
     const directionVector = unitVectors[switchedDirection];
-    const facing =
-      setting === "left" ? directionVector : scaleXyz(directionVector, -1);
+    const facing = isOn ? directionVector : scaleXyz(directionVector, -1);
     return { facing } satisfies Partial<
       ItemState<"monster", RoomId, RoomItemId>
     >;
@@ -101,7 +102,7 @@ export const getNewStateForControlledItem = <
   if (modifiesItem.expectType === "conveyor" && "activates" in modifiesItem) {
     const { activates } = modifiesItem;
     return (
-      setting === (activates ? "left" : "right") ?
+      isOn === activates ?
         { disabled: false }
       : { disabled: true }) satisfies Partial<
       ItemState<"conveyor", RoomId, RoomItemId>
@@ -116,7 +117,7 @@ export const getNewStateForControlledItem = <
     const { reverses } = modifiesItem;
     const configDirection = controlledItem.config.direction;
     return (
-      setting === (reverses ? "left" : "right") ?
+      isOn === reverses ?
         { direction: scaleXyz(configDirection, -1) }
       : { direction: configDirection }) satisfies Partial<
       ItemState<"conveyor", RoomId, RoomItemId>
@@ -126,7 +127,7 @@ export const getNewStateForControlledItem = <
   if (modifiesItem.expectType === "conveyor") {
     // the json patch names the direction; the in-play state holds a unit
     // vector:
-    const { direction, ...rest } = modifiesItem[`${setting}State`] ?? {};
+    const { direction, ...rest } = modifiesItem[`${isOn}State`] ?? {};
     return (
       direction === undefined ? rest : (
         { ...rest, direction: unitVectors[direction] }
@@ -136,7 +137,7 @@ export const getNewStateForControlledItem = <
   if (modifiesItem.expectType === "deadlyBlock" && "disables" in modifiesItem) {
     const { disables } = modifiesItem;
     return (
-      setting === (disables ? "left" : "right") ?
+      isOn === disables ?
         { disabled: true }
       : { disabled: false }) satisfies Partial<
       ItemState<"deadlyBlock", RoomId, RoomItemId>
@@ -146,7 +147,7 @@ export const getNewStateForControlledItem = <
   if (modifiesItem.expectType === "charles" && "activates" in modifiesItem) {
     const { activates } = modifiesItem;
     return (
-      setting === (activates ? "left" : "right") ?
+      isOn === activates ?
         {
           activated: true,
         }
@@ -158,7 +159,7 @@ export const getNewStateForControlledItem = <
   if (modifiesItem.expectType === "lamp" && "activates" in modifiesItem) {
     const { activates } = modifiesItem;
     return (
-      setting === (activates ? "left" : "right") ?
+      isOn === activates ?
         {
           activated: true,
         }
@@ -167,5 +168,5 @@ export const getNewStateForControlledItem = <
         }) satisfies Partial<ItemState<"lamp", RoomId, RoomItemId>>;
   }
 
-  return modifiesItem[`${setting}State`] ?? emptyObject;
+  return modifiesItem[`${isOn}State`] ?? emptyObject;
 };

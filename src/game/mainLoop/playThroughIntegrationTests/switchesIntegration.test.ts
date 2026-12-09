@@ -56,7 +56,7 @@ test("two switches can be ganged", () => {
   const gameState = setupWithSwitches(
     {
       type: "in-room",
-      initialSetting: "left",
+      initiallyOn: true,
       modifies: [
         {
           expectType: "switch",
@@ -67,7 +67,7 @@ test("two switches can be ganged", () => {
     },
     {
       type: "in-room",
-      initialSetting: "left",
+      initiallyOn: true,
       modifies: [
         {
           expectType: "switch",
@@ -86,29 +86,29 @@ test("two switches can be ganged", () => {
       const switch1State = itemState<"switch">(gameState, "switch1");
       const switch2State = itemState<"switch">(gameState, "switch2");
       // check initial state:
-      expect(switch1State.setting).toBe("left");
-      expect(switch2State.setting).toBe("left");
+      expect(switch1State.isOn).toBe(true);
+      expect(switch2State.isOn).toBe(true);
     },
     until(gameState) {
       const switch2State = itemState<"switch">(gameState, "switch2");
 
       // stop when charles has flipped the switch's setting, or we waited too long:
-      return switch2State.setting === "right" || gameState.gameTime > 1_000;
+      return !switch2State.isOn || gameState.gameTime > 1_000;
     },
     frameRate: { fps: [20] },
   });
 
   const switch1State = itemState<"switch">(gameState, "switch1");
   const switch2State = itemState<"switch">(gameState, "switch2");
-  expect(switch1State.setting).toBe("right");
-  expect(switch2State.setting).toBe("right");
+  expect(switch1State.isOn).toBe(false);
+  expect(switch2State.isOn).toBe(false);
 });
 
 test("two switches can be ganged but opposite", () => {
   const gameState = setupWithSwitches(
     {
       type: "in-room",
-      initialSetting: "left",
+      initiallyOn: true,
       modifies: [
         {
           expectType: "switch",
@@ -119,7 +119,7 @@ test("two switches can be ganged but opposite", () => {
     },
     {
       type: "in-room",
-      initialSetting: "right",
+      initiallyOn: false,
       modifies: [
         {
           expectType: "switch",
@@ -137,26 +137,26 @@ test("two switches can be ganged but opposite", () => {
 
       const switch2State = itemState<"switch">(gameState, "switch2");
       // check initial state:
-      expect(switch2State.setting).toBe("right");
+      expect(switch2State.isOn).toBe(false);
     },
     until(gameState) {
       const switch2State = itemState<"switch">(gameState, "switch2");
       // stop when charles has flipped the switch's setting
-      return switch2State.setting === "left";
+      return switch2State.isOn;
     },
   });
 
   const switch1State = itemState<"switch">(gameState, "switch1");
   const switch2State = itemState<"switch">(gameState, "switch2");
-  expect(switch1State.setting).toBe("right");
-  expect(switch2State.setting).toBe("left");
+  expect(switch1State.isOn).toBe(false);
+  expect(switch2State.isOn).toBe(true);
 });
 
 test("ganged switches fire their knock-on effects in a chain", () => {
   const gameState = setupWithSwitches(
     {
       type: "in-room",
-      initialSetting: "left",
+      initiallyOn: true,
       modifies: [
         {
           expectType: "switch",
@@ -167,7 +167,7 @@ test("ganged switches fire their knock-on effects in a chain", () => {
     },
     {
       type: "in-room",
-      initialSetting: "right",
+      initiallyOn: false,
       modifies: [
         {
           expectType: "switch",
@@ -176,10 +176,10 @@ test("ganged switches fire their knock-on effects in a chain", () => {
         },
         {
           expectType: "block",
-          leftState: {
+          trueState: {
             disappearing: { on: "stand" },
           },
-          rightState: {
+          falseState: {
             disappearing: null,
           },
           targets: ["block"],
@@ -252,7 +252,7 @@ describe("switching conveyors", () => {
             position: { x: 6, y: 6, z: 0 },
             config: {
               type: "in-room",
-              initialSetting: "right",
+              initiallyOn: false,
               modifies: [{ expectType: "conveyor", reverses }],
             },
           },
@@ -318,7 +318,7 @@ describe("switching conveyors", () => {
             position: { x: 6, y: 6, z: 0 },
             config: {
               type: "in-room",
-              initialSetting: "right",
+              initiallyOn: false,
               modifies: [{ expectType: "conveyor", activates }],
             },
           },
@@ -332,11 +332,11 @@ describe("switching conveyors", () => {
 
       playGameThrough(gameState, {
         until(gameState) {
-          return switchState().setting === "left" || gameState.gameTime > 3_000;
+          return switchState().isOn || gameState.gameTime > 3_000;
         },
       });
 
-      expect(switchState().setting).toBe("left");
+      expect(switchState().isOn).toBe(true);
       expect(conveyorState().disabled).toBe(expectedDisabledAfter);
     },
   );
@@ -385,7 +385,7 @@ test.for([
           position: { x: 6, y: 6, z: 0 },
           config: {
             type: "in-room",
-            initialSetting: "right",
+            initiallyOn: false,
             modifies: modifiesBySwitch.switch1,
           },
         },
@@ -394,7 +394,7 @@ test.for([
           position: { x: 2, y: 2, z: 0 },
           config: {
             type: "in-room",
-            initialSetting: "right",
+            initiallyOn: false,
             modifies: modifiesBySwitch.switch2,
           },
         },
@@ -403,7 +403,7 @@ test.for([
           position: { x: 2, y: 5, z: 0 },
           config: {
             type: "in-room",
-            initialSetting: "right",
+            initiallyOn: false,
             modifies: modifiesBySwitch.switch3,
           },
         },
@@ -412,14 +412,14 @@ test.for([
 
     playGameThrough(gameState, {
       until: (gameState) =>
-        itemState<"switch">(gameState, "switch1").setting === "left" ||
+        itemState<"switch">(gameState, "switch1").isOn ||
         gameState.gameTime > 3_000,
     });
 
     expect([
-      itemState<"switch">(gameState, "switch1").setting,
-      itemState<"switch">(gameState, "switch2").setting,
-      itemState<"switch">(gameState, "switch3").setting,
-    ]).toEqual(["left", "left", "left"]);
+      itemState<"switch">(gameState, "switch1").isOn,
+      itemState<"switch">(gameState, "switch2").isOn,
+      itemState<"switch">(gameState, "switch3").isOn,
+    ]).toEqual([true, true, true]);
   },
 );

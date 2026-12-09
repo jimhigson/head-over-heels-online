@@ -609,13 +609,13 @@ const frames = {
     },
   },
 
-  "switch.left": {
+  "switch.true": {
     frame: {
       ...smallItemGridLocation({ x: ++x, y }),
       ...smallItemTextureSize,
     },
   },
-  "switch.right": {
+  "switch.false": {
     frame: {
       ...smallItemGridLocation({ x: ++x, y }),
       ...smallItemTextureSize,
@@ -1197,7 +1197,7 @@ export const itemsSpritesheetData = {
       0.5,
     ),
     // never actually used in the game(!) - for the manual only
-    switch: withSpeed(["switch.left", "switch.right"] as const, 0.02),
+    switch: withSpeed(["switch.true", "switch.false"] as const, 0.02),
     "particle.head.fade": withSpeed(
       seriesOfAnimationFrameTextureIds("particle.head", 4),
       0.5,
