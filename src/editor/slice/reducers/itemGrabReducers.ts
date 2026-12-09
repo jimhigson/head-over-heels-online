@@ -8,6 +8,7 @@ import {
   commitPendingEditsInPlace,
   commitPendingNudgeInPlace,
 } from "../inPlaceMutators/commitPendingNudgeInPlace";
+import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import type { LevelEditorState, PendingEdits } from "../levelEditorSlice";
 import type { OpenRoomId } from "../OpenRoom";
 import { maybeLayoutNode, tabGroupsIter, tabGroupTabs } from "../PaneLayout";
@@ -278,6 +279,8 @@ export const itemGrabReducers = {
     const { sourceOpenRoomId, dropInto, grabbedItems } = itemGrab;
     commitPendingEditsInPlace(state);
     state.itemGrab = undefined;
+    // the drop may have moved what the tool works on to another room:
+    updateForInvalidToolSelectionInPlace(state);
 
     // either open room may have closed during the drag:
     const sourceOpenRoom = maybeLayoutNode(state.layout, sourceOpenRoomId);

@@ -3,11 +3,11 @@ import { produce } from "immer";
 import type { UnknownRecord } from "type-fest";
 
 import roomSchema from "../../../../_generated/room.schema.json";
-import { entries } from "../../../../utils/entries";
+import { entries, keys } from "../../../../utils/entries";
 import { getAtPath, setAtPath } from "../../../../utils/getAtPath";
 import { escapeMarkdown } from "../../../../utils/markdown/escapeMarkdown";
 import { type CampaignVerifier, notAutoFixable } from "../CampaignVerification";
-import { valueMd } from "../helpers/messageMarkdown";
+import { itemIdMd, valueMd, withArticle } from "../helpers/messageMarkdown";
 import type {
   VerificationRoomId,
   VerificationRoomItemId,
@@ -55,37 +55,75 @@ const isObjectData = (data: unknown): data is Record<string, unknown> =>
   typeof data === "object" && data !== null && !Array.isArray(data);
 
 /**
- * true when every `const`-pinned property of `branch` (eg an item's `type` or a
- * monster's `which`) equals the data's value - ie the discriminators say this is
- * the branch the author intended. Branches with no `const` never match, so an
- * unkeyed `anyOf` is left alone
+ * how well the data fits an `anyOf` branch by the branch's `const`-pinned
+ * properties (eg an item's `type` or a monster's `which`):
+ *  * matched - the data gives at least one, and every one it gives is equal
+ *  * excluded - one differs, or a required one is missing
+ *  * possible - the data gives none, and none is required
+ *  * unkeyed - the branch pins nothing
  */
-const branchMatches = (branch: SchemaNode, data: unknown): boolean => {
-  if (!isObjectData(data)) {
-    return false;
-  }
-  const properties = deref(branch).properties as
-    Record<string, SchemaNode> | undefined;
-  if (properties === undefined) {
-    return false;
-  }
+const branchFit = (
+  branch: SchemaNode,
+  data: unknown,
+): "excluded" | "matched" | "possible" | "unkeyed" => {
+  const resolvedBranch = deref(branch);
+  const properties =
+    (resolvedBranch.properties as Record<string, SchemaNode> | undefined) ?? {};
+  const required = (resolvedBranch.required as string[] | undefined) ?? [];
   let sawConst = false;
+  let dataGaveConst = false;
   for (const [key, property] of entries(properties)) {
     const constValue = deref(property).const;
     if (constValue === undefined) {
       continue;
     }
     sawConst = true;
-    if (data[key] !== constValue) {
-      return false;
+    if (!isObjectData(data) || !(key in data)) {
+      if (required.includes(key)) {
+        return "excluded";
+      }
+      continue;
     }
+    if (data[key] !== constValue) {
+      return "excluded";
+    }
+    dataGaveConst = true;
   }
-  return sawConst;
+  return (
+    dataGaveConst ? "matched"
+    : sawConst ? "possible"
+    : "unkeyed"
+  );
+};
+
+/**
+ * the `anyOf` branch the data is meant to be: the first its discriminators
+ * match, or else - when every branch has discriminators - the only one they
+ * don't rule out (eg one whose discriminator is optional, and left out).
+ * Undefined when the data doesn't say, so an unkeyed `anyOf` is left alone
+ */
+const branchForData = (
+  anyOf: SchemaNode[],
+  data: unknown,
+): SchemaNode | undefined => {
+  const fits = anyOf.map((branch) => ({
+    branch,
+    fit: branchFit(branch, data),
+  }));
+  const matched = fits.find(({ fit }) => fit === "matched");
+  if (matched !== undefined) {
+    return matched.branch;
+  }
+  if (fits.some(({ fit }) => fit === "unkeyed")) {
+    return undefined;
+  }
+  const possible = fits.filter(({ fit }) => fit === "possible");
+  return possible.length === 1 ? possible[0].branch : undefined;
 };
 
 /**
  * resolve the schema's `anyOf` unions down to the single branch the data's
- * discriminator `const`s select, recursing into properties and the items map. The
+ * discriminator `const`s select, recursing into properties, maps and arrays. The
  * result validates against exactly the branch the author meant, so Ajv reports its
  * real failures (including a missing `required` property) rather than the union of
  * every sibling branch's complaints.
@@ -95,8 +133,21 @@ const narrowToData = (node: SchemaNode, data: unknown): SchemaNode => {
 
   const anyOf = resolved.anyOf as SchemaNode[] | undefined;
   if (anyOf !== undefined) {
-    const branch = anyOf.find((candidate) => branchMatches(candidate, data));
+    const branch = branchForData(anyOf, data);
     return branch === undefined ? resolved : narrowToData(branch, data);
+  }
+
+  if (Array.isArray(data)) {
+    return isObjectData(resolved.items) && data.length > 0 ?
+        {
+          ...resolved,
+          // one schema per element, so each is narrowed to its own branch
+          items: data.map((element) =>
+            narrowToData(resolved.items as SchemaNode, element),
+          ),
+          additionalItems: false,
+        }
+      : resolved;
   }
 
   if (!isObjectData(data)) {
@@ -151,6 +202,14 @@ const enumAt = (
 ): undefined | unknown[] => {
   let node = deref(schemaRoot);
   for (const segment of segments) {
+    if (Array.isArray(node.items)) {
+      const elementSchema = (node.items as SchemaNode[])[Number(segment)];
+      if (elementSchema === undefined) {
+        return undefined;
+      }
+      node = deref(elementSchema);
+      continue;
+    }
     const properties = node.properties as
       Record<string, SchemaNode> | undefined;
     if (properties === undefined || !(segment in properties)) {
@@ -189,8 +248,6 @@ type ErrorFix = {
   path: string;
   /** the value `fix` should write, or `undefined` when there's no safe substitution */
   enumValue: unknown;
-  /** how the message describes the problem */
-  verb: "Disallowed value" | "Missing value";
 };
 
 /**
@@ -205,7 +262,6 @@ const errorFix = (error: ErrorObject, narrowed: SchemaNode): ErrorFix => {
     return {
       path: error.instancePath,
       enumValue: pickEnumValue(segments.at(-1) ?? "", allowedValues),
-      verb: "Disallowed value",
     };
   }
   if (error.keyword === "required") {
@@ -220,14 +276,9 @@ const errorFix = (error: ErrorObject, narrowed: SchemaNode): ErrorFix => {
           error.instancePath
         : `${error.instancePath}/${missingProperty}`,
       enumValue: pickEnumValue(missingProperty, allowed),
-      verb: "Missing value",
     };
   }
-  return {
-    path: error.instancePath,
-    enumValue: undefined,
-    verb: "Disallowed value",
-  };
+  return { path: error.instancePath, enumValue: undefined };
 };
 
 /**
@@ -251,14 +302,13 @@ const displayValue = (value: unknown): string =>
   typeof value === "string" ? value : JSON.stringify(value);
 
 /**
- * render a JSON Pointer as a JS-style accessor path, eg `items.w3.config.tiles[0]`,
- * escaped for markdown so eg `[0]` isn't read as (broken) link syntax. A segment
- * that isn't a plain identifier (eg an item id containing a slash) is written as
- * `[‘…’]`
+ * path segments as a JS-style accessor path, eg `config.tiles[0]`, escaped for
+ * markdown so eg `[0]` isn't read as (broken) link syntax. A segment that isn't
+ * a plain identifier (eg an item id containing a slash) is written as `[‘…’]`
  */
-const displayPath = (pointer: string): string =>
+const accessorPathMd = (segments: readonly string[]): string =>
   escapeMarkdown(
-    pathSegments(pointer).reduce(
+    segments.reduce(
       (acc, segment, index) =>
         /^\d+$/.test(segment) ? `${acc}[${segment}]`
         : !isPlainIdentifier(segment) ? `${acc}[‘${segment}’]`
@@ -269,10 +319,188 @@ const displayPath = (pointer: string): string =>
   );
 
 /**
+ * what a JSON Pointer into a room points at, as a message starts with it: an
+ * item and the path inside it, or else the path inside the room
+ */
+const subjectMd = (pointer: string): string => {
+  const segments = pathSegments(pointer);
+  const [firstSegment, itemId, ...insideItem] = segments;
+  if (firstSegment === "items" && itemId !== undefined) {
+    const itemMd = `Item ‘${itemIdMd(itemId)}’`;
+    return insideItem.length === 0 ?
+        itemMd
+      : `${itemMd} *${accessorPathMd(insideItem)}*`;
+  }
+  return segments.length === 0 ? "Room" : `Room *${accessorPathMd(segments)}*`;
+};
+
+/**
+ * the JSON type of a value, as the schema's `type` keyword names it
+ */
+const jsonTypeOf = (value: unknown): string =>
+  value === null ? "null"
+  : Array.isArray(value) ? "array"
+  : typeof value;
+
+/**
+ * a value from a room's json, quoted as a message shows it
+ */
+const quotedValueMd = (value: unknown): string =>
+  `‘${valueMd(displayValue(value))}’`;
+
+/**
+ * how many values a message lists before saying how many more there are
+ */
+const maxListedValues = 8;
+
+/**
+ * values as a message lists them, as alternatives: eg ‘off’ or ‘on’
+ */
+const valuesMd = (values: readonly unknown[]): string => {
+  const listed = values.slice(0, maxListedValues).map(quotedValueMd);
+  const unlistedCount = values.length - listed.length;
+  if (unlistedCount > 0) {
+    return `${listed.join(", ")} or ${unlistedCount} more`;
+  }
+  return listed.length === 1 ?
+      listed[0]
+    : `${listed.slice(0, -1).join(", ")} or ${listed.at(-1)}`;
+};
+
+/**
+ * the properties that every branch of an `anyOf` pins with a `const`, with the
+ * values the branches pin each to
+ */
+const discriminatorsOf = (
+  anyOf: readonly SchemaNode[],
+): Array<{ key: string; values: unknown[] }> => {
+  const branchesProperties = anyOf.map(
+    (branch) =>
+      (deref(branch).properties as Record<string, SchemaNode> | undefined) ??
+      {},
+  );
+  const [firstBranchProperties = {}] = branchesProperties;
+  return keys(firstBranchProperties)
+    .map((key) => ({
+      key,
+      values: branchesProperties.map((properties) =>
+        key in properties ? deref(properties[key]).const : undefined,
+      ),
+    }))
+    .filter(({ values }) => values.every((value) => value !== undefined))
+    .map(({ key, values }) => ({
+      key,
+      values: new Set(values).values().toArray(),
+    }));
+};
+
+/**
+ * an `anyOf` none of whose branches the data is, described by the
+ * discriminator that rules them all out, if there is one
+ */
+const anyOfMessage = (
+  instancePath: string,
+  anyOf: readonly SchemaNode[],
+  data: unknown,
+): string => {
+  for (const { key, values } of discriminatorsOf(anyOf)) {
+    if (!isObjectData(data) || !(key in data)) {
+      return `${subjectMd(instancePath)} missing ${quotedValueMd(key)} - expected ${valuesMd(values)}`;
+    }
+    if (!values.includes(data[key])) {
+      return `${subjectMd(`${instancePath}/${key}`)} expected ${valuesMd(values)} but got ${quotedValueMd(data[key])}`;
+    }
+  }
+  return `${subjectMd(instancePath)} doesn’t match any form it can take`;
+};
+
+/**
+ * one schema error as a message: what it is about, what was expected and what
+ * the room has instead
+ */
+const errorMessage = (error: ErrorObject, room: UnknownRecord): string => {
+  const subject = subjectMd(error.instancePath);
+  const value = getAtPath(room, error.instancePath, pathSegments);
+  const butGot = value === undefined ? "" : ` but got ${quotedValueMd(value)}`;
+  switch (error.keyword) {
+    case "enum": {
+      const { allowedValues } = error.params as { allowedValues: unknown[] };
+      return `${subject} expected ${valuesMd(allowedValues)}${butGot}`;
+    }
+    case "const": {
+      const { allowedValue } = error.params as { allowedValue: unknown };
+      return `${subject} expected ${quotedValueMd(allowedValue)}${butGot}`;
+    }
+    case "required": {
+      const { missingProperty } = error.params as { missingProperty: string };
+      return `${subject} missing ${quotedValueMd(missingProperty)}`;
+    }
+    case "not": {
+      // a property no value is allowed for:
+      if (isObjectData(error.schema) && keys(error.schema).length === 0) {
+        const separatorIndex = error.instancePath.lastIndexOf("/");
+        const objectPointer = error.instancePath.slice(0, separatorIndex);
+        const property = pathSegments(error.instancePath).at(-1);
+        return `${subjectMd(objectPointer)} has unexpected ${quotedValueMd(property)}`;
+      }
+      return `${subject} ${error.message ?? `fails ${valueMd(error.keyword)}`}`;
+    }
+    case "additionalProperties": {
+      const { additionalProperty } = error.params as {
+        additionalProperty: string;
+      };
+      const allowedProperties = keys(
+        ((error.parentSchema as SchemaNode).properties as
+          Record<string, SchemaNode> | undefined) ?? {},
+      ).toSorted();
+      const expected =
+        allowedProperties.length === 0 ?
+          ""
+        : ` - expected ${valuesMd(allowedProperties)}`;
+      return `${subject} has unexpected ${quotedValueMd(additionalProperty)}${expected}`;
+    }
+    case "type": {
+      const { type } = error.params as { type: string };
+      return `${subject} expected ${type.split(",").map(withArticle).join(" or ")} but got ${withArticle(jsonTypeOf(value))} ${quotedValueMd(value)}`;
+    }
+    case "anyOf":
+      return anyOfMessage(
+        error.instancePath,
+        error.schema as SchemaNode[],
+        value,
+      );
+    default:
+      return `${subject} ${error.message ?? `fails ${valueMd(error.keyword)}`}`;
+  }
+};
+
+/**
+ * whether a JSON Pointer is the same as, or points inside, another
+ */
+const isAtOrInside = (pointer: string, outerPointer: string): boolean =>
+  pointer === outerPointer || pointer.startsWith(`${outerPointer}/`);
+
+/**
+ * the errors worth reporting: the outermost failed `anyOf`'s own error, but
+ * not the complaints of its branches (at or beneath its data) that led to it.
+ * Ajv lists a branch's errors before the `anyOf` they belong to
+ */
+const reportedErrors = (errors: readonly ErrorObject[]): ErrorObject[] =>
+  errors.filter((error, index) =>
+    errors.every(
+      (laterError, laterIndex) =>
+        laterIndex <= index ||
+        laterError.keyword !== "anyOf" ||
+        !isAtOrInside(error.instancePath, laterError.instancePath),
+    ),
+  );
+
+/**
  * a room that doesn't match the generated room JSON schema - the same validation
  * the JSON editor applies. Resolves the schema's `anyOf` unions down to the branch
  * the data's `type`/`which` discriminators select, then yields one issue per real
- * failure: a wrong or missing enum value is auto-fixable (substitute the first
+ * failure, saying which item (if any) it is in, what was expected and what was
+ * found: a wrong or missing enum value is auto-fixable (substitute the first
  * allowed value), the rest need hand-editing. In practice this only fires for JSON
  * saved by an older build.
  */
@@ -290,38 +518,26 @@ export const schemaComplianceVerifier: CampaignVerifier<SchemaNonCompliant> = {
       const validateNarrowed = new Ajv({
         allErrors: true,
         strict: false,
+        // errors carry their schema, to say what was allowed:
+        verbose: true,
       }).compile({ ...narrowed, definitions: schemaDefinitions });
       validateNarrowed(room);
 
       const seen = new Set<string>();
-      for (const error of validateNarrowed.errors ?? []) {
-        const { path, enumValue, verb } = errorFix(error, narrowed);
-        const dedupeKey = `${error.keyword}:${path}`;
+      for (const error of reportedErrors(validateNarrowed.errors ?? [])) {
+        const { path, enumValue } = errorFix(error, narrowed);
+        const dedupeKey = `${error.keyword}:${path}:${JSON.stringify(error.params)}`;
         if (seen.has(dedupeKey)) {
           continue;
         }
         seen.add(dedupeKey);
 
-        const where = displayPath(path);
-        const currentValue = getAtPath(
-          room as UnknownRecord,
-          path,
-          pathSegments,
-        );
-        const valueSuffix =
-          currentValue === undefined ? "" : (
-            ` = ‘${valueMd(displayValue(currentValue))}’`
-          );
         const fixable = enumValue !== undefined;
-        const at = where === "" ? "" : ` at: *${where}*`;
         yield {
           severity: "error",
           itemIds: itemIdsAt(path),
           roomId,
-          msg:
-            fixable ?
-              `${verb}: *${where}*${valueSuffix}`
-            : `JSON schema violated${at} (${valueMd(error.keyword)})`,
+          msg: errorMessage(error, room as UnknownRecord),
           fixable,
           fixText: fixable ? `Set to ‘${enumValue}’` : `Needs hand-editing`,
           issueData: { roomId, instancePath: path, enumValue },

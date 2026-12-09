@@ -2,9 +2,11 @@ import type { ComponentChildren } from "preact";
 
 import type { EditorRootState, EditorThunk } from "../../../../store/store";
 import type { EditorRoomState } from "../../../editorTypes";
+import type { JsonEditorHighlight } from "../../../JsonRoomEditor/JsonEditorHighlight";
 import type { OpenRoomId } from "../../../slice/OpenRoom";
 import type { MaybePointingAtSomething } from "../../cursor/PointingAt";
 import type { EditorViewport } from "../../viewport/EditorViewport";
+import { selectSelectionJsonEditorHighlights } from "./selectSelectionJsonEditorHighlights";
 
 /**
  * what a tool does with the pointer in an open room - each handler can return a
@@ -31,6 +33,16 @@ export abstract class ToolHandler {
    */
   toolInlineControls(): ComponentChildren {
     return undefined;
+  }
+  /**
+   * the items the json editor marks while this is the tool - the same array
+   * for as long as they are unchanged. The selection, unless the tool
+   * overrides this
+   */
+  selectJsonEditorHighlights(
+    storeState: EditorRootState,
+  ): readonly JsonEditorHighlight[] {
+    return selectSelectionJsonEditorHighlights(storeState);
   }
 }
 

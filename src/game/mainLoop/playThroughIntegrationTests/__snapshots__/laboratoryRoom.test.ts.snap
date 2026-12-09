@@ -9683,6 +9683,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "z": 0,
           "zd": 12,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},

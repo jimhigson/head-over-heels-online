@@ -5,9 +5,18 @@ import { useEffect, useRef, useState } from "preact/hooks";
 
 import { useEditorAppSelector } from "../../store/store";
 import { twClass } from "../../utils/twClass.tsx" with { type: "macro" };
-import type { EditorRoomItemId } from "../editorTypes";
-import { selectCursorRoomSelectionJsonItemIdsIncludingEditorGhostOwners } from "../slice/levelEditorSlice";
+import { selectToolHandler } from "../RoomEditingArea/interactivity/selectOpenRoomToolHandler";
+import type {
+  JsonEditorHighlight,
+  JsonEditorHighlightType,
+} from "./JsonEditorHighlight";
 import { useLoadMonaco } from "./useLoadMonaco";
+
+const highlightBlockClassNames = {
+  selected: twClass("editor-selected"),
+  targeter: twClass("editor-targeter"),
+  targeted: twClass("editor-targeted"),
+} as const satisfies Record<JsonEditorHighlightType, string>;
 
 const useMonacoEditorText = (
   editor: editor.IStandaloneCodeEditor | null,
@@ -39,35 +48,32 @@ const useMonacoEditorText = (
   return text;
 };
 
-export const useSyncStoreItemSelectionToMonacoDecorations = (
+/**
+ * marks the json of the items the tool highlights (eg the selection) in the
+ * gutter, revealing the last of them
+ */
+export const useSyncJsonEditorHighlightsToMonacoDecorations = (
   editor: editor.IStandaloneCodeEditor | null,
 ) => {
-  // select matching text in monaco whenever the item selection in the store changes
   const monaco = useLoadMonaco();
 
   const collectionRef = useRef<editor.IEditorDecorationsCollection | null>(
     null,
   );
 
-  function* generateDecorationsForSelectedItems({
+  function* generateDecorationsForHighlights({
     rootNode,
     editorModel,
-    selectedJsonItemIds,
+    jsonEditorHighlights,
     monaco,
   }: {
     rootNode: Node;
     editorModel: editor.ITextModel;
-    selectedJsonItemIds: EditorRoomItemId[];
+    jsonEditorHighlights: readonly JsonEditorHighlight[];
     monaco: typeof Monaco;
   }) {
-    const decorationsOptions: editor.IModelDecorationOptions = {
-      stickiness:
-        monaco.editor.TrackedRangeStickiness.AlwaysGrowsWhenTypingAtEdges,
-      blockClassName: twClass("editor-selected"),
-    };
-
-    for (const selectedJsonItemId of selectedJsonItemIds) {
-      const node = findNodeAtLocation(rootNode, ["items", selectedJsonItemId]);
+    for (const { jsonItemId, type } of jsonEditorHighlights) {
+      const node = findNodeAtLocation(rootNode, ["items", jsonItemId]);
 
       if (node === undefined) {
         continue;
@@ -85,13 +91,17 @@ export const useSyncStoreItemSelectionToMonacoDecorations = (
           endLineNumber,
           endColumn,
         ),
-        options: decorationsOptions,
+        options: {
+          stickiness:
+            monaco.editor.TrackedRangeStickiness.AlwaysGrowsWhenTypingAtEdges,
+          blockClassName: highlightBlockClassNames[type],
+        },
       };
     }
   }
 
-  const selectedJsonItemIds = useEditorAppSelector(
-    selectCursorRoomSelectionJsonItemIdsIncludingEditorGhostOwners,
+  const jsonEditorHighlights = useEditorAppSelector((state) =>
+    selectToolHandler(state).selectJsonEditorHighlights(state),
   );
 
   // we also want to update decorations whe the text changes
@@ -101,8 +111,8 @@ export const useSyncStoreItemSelectionToMonacoDecorations = (
   // replacement of the json)
   const editorText = useMonacoEditorText(editor);
 
-  // sync store item selection -> monaco caret/decorations
-  // (blue bar on left, not the little icons)
+  // sync the tool's highlights -> monaco decorations
+  // (bars in the gutter, not the little icons)
   useEffect(() => {
     if (editor === null || monaco === null) {
       return;
@@ -125,10 +135,10 @@ export const useSyncStoreItemSelectionToMonacoDecorations = (
     }
 
     const decorations = [
-      ...generateDecorationsForSelectedItems({
+      ...generateDecorationsForHighlights({
         rootNode,
         editorModel,
-        selectedJsonItemIds,
+        jsonEditorHighlights,
         monaco,
       }),
     ];
@@ -144,12 +154,12 @@ export const useSyncStoreItemSelectionToMonacoDecorations = (
       // only change position while not editing - this can be quite annoying!
       !editor.hasTextFocus()
     ) {
-      // go to the end of the array for the most recently selected (probably)
+      // go to the end of the array for the most recently highlighted (probably)
       const rangeToReveal = decorations.at(-1)!.range;
       editor.revealRangeInCenterIfOutsideViewport(
         rangeToReveal,
         monaco.editor.ScrollType.Smooth,
       );
     }
-  }, [editor, editorText, monaco, selectedJsonItemIds]);
+  }, [editor, editorText, monaco, jsonEditorHighlights]);
 };

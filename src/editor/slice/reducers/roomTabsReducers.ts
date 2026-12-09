@@ -8,6 +8,7 @@ import { emptyArray } from "../../../utils/empty";
 import type { EditorRoomId } from "../../editorTypes";
 import { focusTabInPlace } from "../inPlaceMutators/changeCurrentRoomInPlace";
 import { commitPendingNudgeInPlace } from "../inPlaceMutators/commitPendingNudgeInPlace";
+import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import type { LevelEditorState } from "../levelEditorSlice";
 import {
   closeTabInPlace,
@@ -124,6 +125,7 @@ export const roomTabsReducers = {
     }
 
     closeTabInPlace(state, tabGroupId, tabId);
+    updateForInvalidToolSelectionInPlace(state);
   },
 
   /**
@@ -146,6 +148,7 @@ export const roomTabsReducers = {
     ).children.filter((id) => id !== tabId)) {
       closeTabInPlace(state, tabGroupId, otherTabId);
     }
+    updateForInvalidToolSelectionInPlace(state);
   },
 
   /**

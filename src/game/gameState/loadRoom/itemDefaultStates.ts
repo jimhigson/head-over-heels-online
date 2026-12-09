@@ -257,6 +257,7 @@ const stateBuilders: {
     ...defaultFreeItemState(),
     // config copied into state, so switches can change it at run-time:
     ...structuredClone(omit(jsonItem.config, "times")),
+    disabled: jsonItem.config.disabled ?? false,
   }),
   pushableBlock: (jsonItem, aabb) => ({
     ...baseState(jsonItem, aabb),
@@ -294,6 +295,7 @@ const stateBuilders: {
     ...baseState(jsonItem, aabb),
     // config copied into state, so switches can change it at run-time:
     ...structuredClone(omit(jsonItem.config, "times")),
+    disabled: jsonItem.config.disabled ?? false,
   }),
   timer: (jsonItem, aabb) => ({
     ...baseState(jsonItem, aabb),

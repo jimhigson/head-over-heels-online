@@ -1,17 +1,26 @@
-import { useEditorAppSelector } from "../../../../store/store";
+import { store, useEditorAppSelector } from "../../../../store/store";
 import {
+  editTargetsOfSelectedItems,
+  selectActiveOpenRoomId,
   selectOpenRoomRoomJson,
   selectOpenRoomSelectedJsonItems,
 } from "../../../slice/levelEditorSlice";
+import { targetersOf } from "../../../targetsTool/targetersOf";
+import { ToolbarButton } from "../../../toolbar/buttons/ToolbarButton";
+import { useSelectedJsonItems } from "../../contextMenu/useSelectedJsonItems";
 import { useSelectionLabel } from "../../contextMenu/useSelectionLabel";
 import { useOpenRoomPane } from "../../useOpenRoomPane";
 import { ItemTypeIcons } from "./ItemTypeIcons";
 
 /**
- * what is selected in this open room
+ * what is selected in this open room. In the active one, also a button to
+ * choose what the selected controllers target, when they can all have them
+ * chosen together
  */
 export const PointerToolButtons = () => {
   const { openRoomId } = useOpenRoomPane();
+  const isActiveOpenRoom =
+    useEditorAppSelector(selectActiveOpenRoomId) === openRoomId;
   const scenery = useEditorAppSelector(
     (state) => selectOpenRoomRoomJson(state, openRoomId)?.planet,
   );
@@ -19,6 +28,7 @@ export const PointerToolButtons = () => {
     selectOpenRoomSelectedJsonItems(state, openRoomId),
   );
   const selectionLabel = useSelectionLabel(openRoomId);
+  const targeters = targetersOf(useSelectedJsonItems());
 
   // nothing selected, or the open room was closed:
   if (selectionLabel === undefined || scenery === undefined) {
@@ -26,12 +36,24 @@ export const PointerToolButtons = () => {
   }
 
   return (
-    <span class="inline-flex items-center gap-x-1 self-center text-lightGrey">
-      <ItemTypeIcons
-        jsonItems={openRoomSelectedJsonItems.map(([, jsonItem]) => jsonItem)}
-        scenery={scenery}
-      />
-      <span class="text-single-line">{selectionLabel} selected</span>
-    </span>
+    <>
+      <span class="inline-flex items-center gap-x-1 self-center text-lightGrey">
+        <ItemTypeIcons
+          jsonItems={openRoomSelectedJsonItems.map(([, jsonItem]) => jsonItem)}
+          scenery={scenery}
+        />
+        <span class="text-single-line">{selectionLabel} selected</span>
+      </span>
+      {isActiveOpenRoom && targeters !== undefined && (
+        <ToolbarButton
+          small
+          class="w-auto px-1"
+          tooltipContent="Choose what the selected items target, by clicking items in the room"
+          onClick={() => store.dispatch(editTargetsOfSelectedItems())}
+        >
+          <span class="text-single-line">Modify targets</span>
+        </ToolbarButton>
+      )}
+    </>
   );
 };

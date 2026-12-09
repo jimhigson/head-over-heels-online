@@ -13,8 +13,10 @@ import type {
 } from "../../editorTypes";
 import type { GridResolution } from "../../slice/levelEditorSlice";
 import { snapGridResolution } from "../../snapGridResolution";
+import { isTargetableInTargetsTool } from "../../targetsTool/isTargetableInTargetsTool";
+import { targetersOf } from "../../targetsTool/targetersOf";
 import { isDoorToolItems } from "../interactivity/isDoorToolItems";
-import type { Tool } from "../interactivity/Tool";
+import type { TargetsTool, Tool } from "../interactivity/Tool";
 import { frontItemFromPointerIntersections } from "./frontItemFromPointerIntersections";
 import { pointerIntersectionCorner } from "./pointerIntersectionCorner";
 import { pointerIntersectionEdge } from "./pointerIntersectionEdge";
@@ -112,37 +114,72 @@ const worldPositionOnFaceForScreenPosition = (
 
   return rounded;
 };
+/**
+ * the targets tool points only at its targeters, and what they can target, in
+ * its own room - the pointer goes through everything else
+ */
+const isPointableItemForTargetsTool = (
+  { roomId, targeterIds }: TargetsTool,
+  room: EditorRoomState,
+): ((item: EditorUnionOfAllItemInPlayTypes) => boolean) => {
+  if (room.id !== roomId) {
+    return isNotPointable;
+  }
+  const maybeTargeters = targetersOf(
+    targeterIds.map((targeterId) => room.roomJson.items[targeterId]),
+  );
+  if (import.meta.env.DEV && maybeTargeters === undefined) {
+    throw new Error(
+      `the targets tool's targeters ${targeterIds.join(", ")} can't have their targets chosen together`,
+    );
+  }
+  const { type: targetersType } = maybeTargeters!;
+  const targeterIdSet = new Set(targeterIds);
+  return (item) =>
+    item.type !== "editorGhost" &&
+    item.jsonItemId !== undefined &&
+    (targeterIdSet.has(item.jsonItemId) ||
+      isTargetableInTargetsTool(item, targetersType, targeterIdSet));
+};
+
+const isNotPointable = () => false;
+
 /** get what is considered a pointable item for the given tool. Ie, what
  * can be pointed at and interacted with by the tool */
-const isPointableItemForTool =
-  (tool: Tool, previewOnlyJsonItemIds: ReadonlySet<EditorRoomItemId>) =>
-  (item: EditorUnionOfAllItemInPlayTypes) => {
-    if (
-      item.jsonItemId !== undefined &&
-      previewOnlyJsonItemIds.has(item.jsonItemId)
-    ) {
-      // the tool's own preview is not a surface in the room - the pointer goes
-      // through it, onto whatever it is being previewed against
-      return false;
-    }
+const isPointableItemForTool = (
+  tool: Tool,
+  previewOnlyJsonItemIds: ReadonlySet<EditorRoomItemId>,
+  room: EditorRoomState,
+): ((item: EditorUnionOfAllItemInPlayTypes) => boolean) =>
+  tool.type === "targets" ?
+    isPointableItemForTargetsTool(tool, room)
+  : (item: EditorUnionOfAllItemInPlayTypes) => {
+      if (
+        item.jsonItemId !== undefined &&
+        previewOnlyJsonItemIds.has(item.jsonItemId)
+      ) {
+        // the tool's own preview is not a surface in the room - the pointer goes
+        // through it, onto whatever it is being previewed against
+        return false;
+      }
 
-    if (item.type === "editorGhost") {
-      // editor ghosts are not solid, but the pointer selects them, and can modify
-      // the item they belong to by dragging the ghost
-      return tool.type === "pointer" && item.jsonItemId !== undefined;
-    }
+      if (item.type === "editorGhost") {
+        // editor ghosts are not solid, but the pointer selects them, and can modify
+        // the item they belong to by dragging the ghost
+        return tool.type === "pointer" && item.jsonItemId !== undefined;
+      }
 
-    const itemIsSolid = !item[itemBehaviourKey].isNonSolid(item);
+      const itemIsSolid = !item[itemBehaviourKey].isNonSolid(item);
 
-    if (tool.type === "item" && isDoorToolItems(tool.items)) {
-      // when placing a door, we can only place it on (so only point at) walls
-      return itemIsSolid && item.type === "wall";
-    }
+      if (tool.type === "item" && isDoorToolItems(tool.items)) {
+        // when placing a door, we can only place it on (so only point at) walls
+        return itemIsSolid && item.type === "wall";
+      }
 
-    // 'none' are not solid in-game, but the user still needs to be able to point at them to put items
-    // into the room, so treat like they are for the sake of pointing
-    return itemIsSolid || item.type === "floor";
-  };
+      // 'none' are not solid in-game, but the user still needs to be able to point at them to put items
+      // into the room, so treat like they are for the sake of pointing
+      return itemIsSolid || item.type === "floor";
+    };
 export type FindPointerPointingAtOptions = {
   scrXy: Xy;
   room: EditorRoomState;
@@ -181,7 +218,11 @@ export const findPointerPointingAt = ({
     [EditorUnionOfAllItemInPlayTypes, PointerItemIntersection]
   >;
 
-  const isPointable = isPointableItemForTool(tool, previewOnlyJsonItemIds);
+  const isPointable = isPointableItemForTool(
+    tool,
+    previewOnlyJsonItemIds,
+    room,
+  );
   const intersectionOf = (item: EditorUnionOfAllItemInPlayTypes) =>
     pointIntersectsItemAABB(scrXy, tool, item, cameraAngle, renderBoxes);
 

@@ -37,15 +37,56 @@ import { editorUiScale } from "../editorUiScale";
 import type { EditorViewport } from "../RoomEditingArea/viewport/EditorViewport";
 import {
   selectOpenRoomSelection,
+  selectTargetsToolTargeting,
   selectTool,
   setClickableAnnotationHovered,
 } from "../slice/levelEditorSlice";
 import type { OpenRoomId } from "../slice/OpenRoom";
 import { maybeLayoutNode } from "../slice/PaneLayout";
+import type { SelectionEntry } from "../slice/SelectionEntry";
+import { isTargetableInTargetsTool } from "../targetsTool/isTargetableInTargetsTool";
+import type { TargetsToolTargeting } from "../targetsTool/TargetsToolTargeting";
 
 const selectionColour = blockstackPixiPalettes.basic.pastelBlue;
 const monsterWakesColour = blockstackPixiPalettes.basic.lightBeige;
 const selectedFilter = new RevertColouriseFilter(selectionColour);
+
+// while choosing targets, items in the targets tool's room are coloured by
+// what they are to its targeters:
+const targetsToolFilters = {
+  untargetable: new RevertColouriseFilter(blockstackPixiPalettes.basic.shadow),
+  targetable: new RevertColouriseFilter(
+    blockstackPixiPalettes.basic.metallicBlue,
+  ),
+  targeted: new RevertColouriseFilter(
+    blockstackPixiPalettes.basic.highlightBeige,
+  ),
+  targeter: new RevertColouriseFilter(blockstackPixiPalettes.basic.white),
+};
+
+const targetsToolFilter = (
+  item: EditorUnionOfAllItemInPlayTypes,
+  /**
+   * which of its item's editor ghosts this is, if it is one - ghosts can't be
+   * targeted
+   */
+  whichEditorGhost: SelectionEntry["whichEditorGhost"],
+  { targeterIds, targetersType, targetedIds }: TargetsToolTargeting,
+): RevertColouriseFilter => {
+  const { jsonItemId } = item;
+  if (jsonItemId === undefined || whichEditorGhost !== undefined) {
+    return targetsToolFilters.untargetable;
+  }
+  if (targeterIds.has(jsonItemId)) {
+    return targetsToolFilters.targeter;
+  }
+  if (!isTargetableInTargetsTool(item, targetersType, targeterIds)) {
+    return targetsToolFilters.untargetable;
+  }
+  return targetedIds.has(jsonItemId) ?
+      targetsToolFilters.targeted
+    : targetsToolFilters.targetable;
+};
 
 /**
  * outline filters owned by the editor, whose width tracks the viewport zoom so
@@ -623,6 +664,19 @@ class EditorAnnotationsRenderer<
       controlHighlight: controlHighlightFilter,
       monsterWakes: monsterWakesFilter,
     } = this.#outlineFilters;
+
+    const targetsToolTargeting =
+      this.#editable ? selectTargetsToolTargeting(state) : undefined;
+    if (targetsToolTargeting?.roomId === openRoom.roomId) {
+      const colourFilter = targetsToolFilter(
+        item,
+        whichEditorGhost,
+        targetsToolTargeting,
+      );
+      this.output.filters =
+        isHovered ? [colourFilter, pointerHoverFilter] : colourFilter;
+      return;
+    }
 
     // clicking part of the selection with the eye dropper takes all of it
     // (but doors, which it leaves out), so all of it is outlined as the hovered item is:

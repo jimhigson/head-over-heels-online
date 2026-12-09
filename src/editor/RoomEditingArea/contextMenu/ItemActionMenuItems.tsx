@@ -6,7 +6,9 @@ import { DeleteMenuItem } from "./DeleteMenuItem";
 import { DisappearingMenuItems } from "./DisappearingMenuItems";
 import { DoorGameEndMenuItem } from "./DoorGameEndMenuItem";
 import { DuplicateMenuItem } from "./DuplicateMenuItem";
+import { EditTargetsMenuItem } from "./EditTargetsMenuItem";
 import { ExplodeMenuItem } from "./ExplodeMenuItem";
+import { FlipSwitchMenuItem } from "./FlipSwitchMenuItem";
 import { FloorMenuItems } from "./FloorMenuItems";
 import { MakeHoleMenuItem } from "./MakeHoleMenuItem";
 import { MirrorOrientationMenuItems } from "./MirrorOrientationMenuItems";
@@ -34,6 +36,8 @@ export const ItemActionMenuItems = () => (
     <DisappearingMenuItems />
     <MonsterMovementMenuItems />
     <TeleporterDestinationMenuItem />
+    <EditTargetsMenuItem />
+    <FlipSwitchMenuItem />
     <DoorGameEndMenuItem />
     <StartDirectionMenuItems />
     <MirrorOrientationMenuItems />

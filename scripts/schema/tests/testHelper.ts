@@ -85,12 +85,25 @@ export async function flattenFixture(
     // For complex multi-line types, we need to find the matching closing brace/bracket
     let depth = 0;
     let inString = false;
+    let inComment = false;
     let stringChar = "";
     let result = "";
 
     for (let i = 0; i < afterTypeStart.length; i++) {
       const char = afterTypeStart[i];
       const prevChar = i > 0 ? afterTypeStart[i - 1] : "";
+
+      // doc comments hold prose, whose quotes (eg "don't") and brackets aren't code:
+      if (!inString && !inComment && afterTypeStart.startsWith("/*", i)) {
+        inComment = true;
+      }
+      if (inComment) {
+        result += char;
+        if (char === "/" && prevChar === "*") {
+          inComment = false;
+        }
+        continue;
+      }
 
       // Handle string literals
       if ((char === '"' || char === "'") && prevChar !== "\\") {

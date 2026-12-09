@@ -4,6 +4,7 @@ import type { Tool } from "./Tool";
 import { EyeDropperToolHandler } from "./toolHandlers/EyeDropperToolHandler";
 import { ItemToolHandler } from "./toolHandlers/ItemToolHandler";
 import { PointerToolHandler } from "./toolHandlers/PointerToolHandler";
+import { TargetsToolHandler } from "./toolHandlers/TargetsToolHandler";
 import type { ToolHandler } from "./toolHandlers/ToolHandler";
 
 const pointerTool: Tool = { type: "pointer" };
@@ -12,6 +13,7 @@ const toolHandlers: Record<Tool["type"], ToolHandler> = {
   item: new ItemToolHandler(),
   pointer: new PointerToolHandler(),
   eyeDropper: new EyeDropperToolHandler(),
+  targets: new TargetsToolHandler(),
 };
 
 /**

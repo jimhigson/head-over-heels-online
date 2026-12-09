@@ -37,6 +37,16 @@ body,
   border-left-width: calc(2 * var(--vscode-editorCodeLens-fontSize));
 }
 
+.editor-targeter {
+  @apply border-white;
+  border-left-width: calc(2 * var(--vscode-editorCodeLens-fontSize));
+}
+
+.editor-targeted {
+  @apply border-highlightBeige;
+  border-left-width: calc(2 * var(--vscode-editorCodeLens-fontSize));
+}
+
 :focus-visible {
   /* @apply outline-midRed outline-1; */
   outline: calc(var(--scale) * 1px) solid;
