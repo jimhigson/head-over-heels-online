@@ -37,7 +37,6 @@ export type UndoDescription =
 export const describeItem = (item: EditorJsonItemUnion): string => {
   switch (item.type) {
     case "monster":
-      return item.config.which;
     case "player":
     case "sceneryPlayer":
       return item.config.which;
@@ -45,7 +44,6 @@ export const describeItem = (item: EditorJsonItemUnion): string => {
     case "moveableDeadly":
     case "slidingDeadly":
     case "slidingBlock":
-      return item.config.style;
     case "portableBlock":
       return item.config.style;
     default:

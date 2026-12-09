@@ -1,6 +1,5 @@
 import { entries } from "../../../../utils/entries";
 import {
-  type CharacterName,
   type IndividualCharacterName,
   individualCharacterNames,
 } from "../../../modelTypes";
@@ -13,14 +12,14 @@ type MissingPlayerStart = {
 };
 
 /**
- * there's no starting room for one of the two characters. A `headOverHeels`
- * player counts as a start for both. Campaign-level, so no `roomId`.
+ * there's no starting room for one of the two characters. Campaign-level, so no
+ * `roomId`.
  */
 export const missingPlayerStartVerifier: CampaignVerifier<MissingPlayerStart> =
   {
     name: "Missing player start",
     *check(campaign) {
-      const present = new Set<CharacterName>();
+      const present = new Set<IndividualCharacterName>();
       for (const [, room] of entries(campaign.rooms)) {
         for (const [, player] of iterateRoomJsonItemsWithIds(
           room.items,
@@ -30,7 +29,7 @@ export const missingPlayerStartVerifier: CampaignVerifier<MissingPlayerStart> =
         }
       }
       for (const character of individualCharacterNames) {
-        if (present.has(character) || present.has("headOverHeels")) {
+        if (present.has(character)) {
           continue;
         }
         yield {

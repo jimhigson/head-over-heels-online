@@ -2,7 +2,7 @@ import type { PlanetName } from "../../../sprites/planets";
 import type { DirectionXy4, Xy, Xyz } from "../../../utils/vectors/vectors";
 import { addDoorToRoom } from "../../inPlaceMutators/addDoorToRoom";
 import { createNewRoom } from "../../inPlaceMutators/createNewRoom";
-import type { CharacterName } from "../../modelTypes";
+import type { IndividualCharacterName } from "../../modelTypes";
 import {
   type AllRoomSubRoom,
   isWholeRoomSubRooms,
@@ -71,7 +71,7 @@ export const addItem = (
 /** add a player start for a character, returning its generated id */
 export const addPlayer = (
   room: VerificationRoomJson,
-  which: CharacterName,
+  which: IndividualCharacterName,
   position: Xyz = { x: 1, y: 1, z: 0 },
 ): VerificationRoomItemId =>
   addItem(room, `player_${which}`, {

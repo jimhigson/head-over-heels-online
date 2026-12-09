@@ -9,7 +9,7 @@ import {
   type UntilFunction,
 } from "../../../_testUtils/playGameThrough";
 import { hasCollided } from "../../../_testUtils/playThroughUntilHelpers";
-import type { CharacterName } from "../../../model/modelTypes";
+import type { IndividualCharacterName } from "../../../model/modelTypes";
 import { xyzEqual } from "../../../utils/vectors/vectors";
 import { selectCurrentPlayableItem } from "../../gameState/gameStateSelectors/selectPlayableItem";
 
@@ -21,7 +21,7 @@ beforeEach(() => {
 // starting in symbiosis
 test.each(["head", "heels"] as const)(
   "homing bot rushes towards %s",
-  (playableName: CharacterName) => {
+  (playableName: IndividualCharacterName) => {
     const gameState = setUpBasicGame({
       firstRoomItems: {
         [playableName]: {

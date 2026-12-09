@@ -7,6 +7,8 @@ import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
 import { hasCollided } from "../../../_testUtils/playThroughUntilHelpers";
 import type { ItemInPlay } from "../../../model/itemInPlay/ItemInPlay";
+import type { CharacterName } from "../../../model/modelTypes";
+import type { Xy } from "../../../utils/vectors/vectors";
 import { selectCurrentRoomState } from "../../gameState/gameStateSelectors/selectCurrentRoomState";
 import { blockSizePx } from "../../physics/mechanicsConstants";
 
@@ -227,4 +229,80 @@ describedForAllFrameRates((frameRate) => {
       },
     });
   });
+});
+
+test.for([
+  { which: "head", walk: true, expandLandOn: "floor" },
+  // heels can't overcome the conveyor:
+  { which: "heels", walk: true, expandLandOn: "conveyor" },
+  { which: "headOverHeels", walk: true, expandLandOn: "conveyor" },
+  { which: "head", walk: false, expandLandOn: "floor" },
+  { which: "heels", walk: false, expandLandOn: "floor" },
+  { which: "headOverHeels", walk: false, expandLandOn: "floor" },
+] as const)("%s walking against conveyors", ({ which, expandLandOn, walk }) => {
+  // in the middle of the floor somewhere where walls don't get in the way:
+  const xyPosition: Xy = { x: 3, y: 3 };
+
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      ...(which === "headOverHeels" ?
+        {
+          head: {
+            type: "player",
+            // on top of heels:
+            position: { ...xyPosition, z: 2 },
+            config: { which: "head" },
+          },
+          heels: {
+            type: "player",
+            // on the conveyor:
+            position: { ...xyPosition, z: 1 },
+            config: { which: "heels" },
+          },
+        }
+      : {
+          [which]: {
+            type: "player",
+            // on the conveyor:
+            position: { ...xyPosition, z: 1 },
+            config: { which },
+          },
+        }),
+      conveyor: {
+        type: "conveyor",
+        position: { ...xyPosition, z: 0 },
+        config: { direction: "left" },
+      },
+    },
+  });
+
+  if (which === "headOverHeels") {
+    // switch to be in symbiosis:
+    playGameThrough(gameState, {
+      setupInitialInput(mockInputStateTracker) {
+        mockInputStateTracker.setMockPressing("swop", true);
+      },
+      tearDownInput(mockInputStateTracker) {
+        mockInputStateTracker.setMockPressing("swop", false);
+      },
+      until: (gameState) => gameState.currentCharacterName === "headOverHeels",
+    });
+  }
+
+  playGameThrough(gameState, {
+    setupInitialInput(mockInputStateTracker) {
+      if (walk) {
+        mockInputStateTracker.mockDirectionPressed = "right";
+      }
+    },
+    forTime: 5_000,
+    frameRate: { fps: [60] },
+  });
+
+  const playableStandingOn = itemState<CharacterName>(
+    gameState,
+    which,
+  ).standingOnItemId;
+
+  expect(playableStandingOn).toEqual(expandLandOn);
 });
