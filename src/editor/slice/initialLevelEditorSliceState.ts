@@ -96,6 +96,7 @@ export const initialLevelEditorSliceState: LevelEditorState = {
   doorAutoAddsRoom: true,
   playtestOptions: {
     baseUrl: import.meta.env.VITE_GAME_URL,
+    customBaseUrl: undefined,
     fromStart: false,
     playAsHeels: false,
   },
