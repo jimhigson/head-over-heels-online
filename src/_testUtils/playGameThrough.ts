@@ -29,6 +29,7 @@ type PlayGameThroughBaseOptions = {
   frameCallbacks?: Arrayable<FrameCallback>;
 
   setupInitialInput?: (mockInputStateTracker: MockInputStateTracker) => void;
+  tearDownInput?: (mockInputStateTracker: MockInputStateTracker) => void;
 };
 
 type PlayGameThroughForTimeOptions = PlayGameThroughBaseOptions & {
@@ -106,6 +107,7 @@ export function playGameThrough(
     frameRate = defaultFps,
     frameCallbacks = [],
     setupInitialInput = () => {},
+    tearDownInput = () => {},
   } = options;
 
   const frameRateIter = cycle(frameRate.fps);
@@ -190,6 +192,8 @@ export function playGameThrough(
       throw new Error(`test didn't exit after 5M frames ${fpsThisFrame}`);
     }
   }
+
+  tearDownInput(gameState.inputStateTracker);
 }
 
 export const stopJumpingAMomentAfterStartingPlay = (

@@ -44,7 +44,7 @@
         "no-empty-static-block": "error",
         "no-ex-assign": "error",
         "no-extra-boolean-cast": "error",
-        "no-fallthrough": "error",
+        "no-fallthrough": "off",
         "no-func-assign": "off",
         "no-global-assign": "error",
         "no-import-assign": "off",

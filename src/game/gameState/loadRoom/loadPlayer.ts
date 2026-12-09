@@ -18,7 +18,7 @@ import { emptyObject } from "../../../utils/empty";
 import { neverTime } from "../../../utils/neverTime";
 import { unitVectors } from "../../../utils/vectors/unitVectors";
 import { boxWithSize, originXyz } from "../../../utils/vectors/vectors";
-import { headAabb, heelsAabb } from "../../collision/boundingBoxes";
+import { headOrHeelsAabb } from "../../collision/boundingBoxes";
 import { getBehaviourForItemTypeAndConfig } from "../../itemBehaviours/attachBehaviourToItem";
 import { originalGameStartingLives } from "../../physics/mechanicsConstants";
 import { defaultBaseState, defaultFreeItemState } from "./itemDefaultStates";
@@ -98,7 +98,7 @@ export const loadPlayer = <RoomId extends string, RoomItemId extends string>(
         fastStepsStartedAtDistance: neverTime,
         shieldCollectedAt: neverTime,
         doughnuts: infiniteDoughnuts ? "infinite" : 0,
-        box: boxWithSize(positionCentredInBlock(jsonItem), headAabb),
+        box: boxWithSize(positionCentredInBlock(jsonItem), headOrHeelsAabb),
         stoodOnUntilRoomTime: neverTime,
       },
     };
@@ -126,7 +126,7 @@ export const loadPlayer = <RoomId extends string, RoomItemId extends string>(
       bigJumps: 0,
       isBigJump: false,
       shieldCollectedAt: neverTime,
-      box: boxWithSize(positionCentredInBlock(jsonItem), heelsAabb),
+      box: boxWithSize(positionCentredInBlock(jsonItem), headOrHeelsAabb),
       stoodOnUntilRoomTime: neverTime,
     },
   };

@@ -43,6 +43,7 @@ export const isConsolidatable = (
 export const getConsolidatableVector = (jsonItem: JsonItemUnion): Xyz => {
   switch (jsonItem.type) {
     case "deadlyBlock":
+    case "hushPuppy":
       return unitXyz;
 
     case "conveyor":
@@ -61,9 +62,6 @@ export const getConsolidatableVector = (jsonItem: JsonItemUnion): Xyz => {
           throw new Error();
       }
 
-    case "hushPuppy":
-      return unitXyz;
-
     case "lamp":
     case "mirror":
       // stack vertically only - same-direction lamps / same-orientation mirrors
@@ -71,8 +69,6 @@ export const getConsolidatableVector = (jsonItem: JsonItemUnion): Xyz => {
       return unitXyz_z;
 
     case "teleporter":
-      return unitXyz_xy;
-
     case "floor":
     case "spikes":
       return unitXyz_xy;

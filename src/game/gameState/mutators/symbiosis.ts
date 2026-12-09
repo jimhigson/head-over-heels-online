@@ -9,9 +9,8 @@ import { neverTime } from "../../../utils/neverTime";
 import { pick } from "../../../utils/pick";
 import { addXyz, boxWithSize } from "../../../utils/vectors/vectors";
 import {
-  headAabb,
+  headOrHeelsAabb,
   headOverHeelsAabb,
-  heelsAabb,
 } from "../../collision/boundingBoxes";
 import { getBehaviourForItemTypeAndConfig } from "../../itemBehaviours/attachBehaviourToItem";
 import { blockSizePx } from "../../physics/mechanicsConstants";
@@ -58,7 +57,7 @@ export const uncombinePlayablesFromSymbiosis = <
       ),
       box: boxWithSize(
         addXyz(headOverHeels.state.box, { z: blockSizePx.z }),
-        headAabb,
+        headOrHeelsAabb,
       ),
       switchedToAt: neverTime,
     },
@@ -89,7 +88,7 @@ export const uncombinePlayablesFromSymbiosis = <
         "autoWalk",
         "teleporting",
       ),
-      box: boxWithSize(headOverHeels.state.box, heelsAabb),
+      box: boxWithSize(headOverHeels.state.box, headOrHeelsAabb),
       switchedToAt: neverTime,
       isBigJump: false,
     },

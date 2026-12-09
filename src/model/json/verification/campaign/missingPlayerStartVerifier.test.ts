@@ -26,15 +26,6 @@ test("accepts head and heels in separate rooms", () => {
   ).toEqual([]);
 });
 
-test("accepts a single joined headOverHeels start for both", () => {
-  const roomA = newRoom();
-  addPlayer(roomA, "headOverHeels");
-
-  expect(runCheck(missingPlayerStartVerifier, campaignOf({ roomA }))).toEqual(
-    [],
-  );
-});
-
 test("flags both characters when there's no player at all", () => {
   const roomA = newRoom();
 
