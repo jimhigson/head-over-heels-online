@@ -16,9 +16,12 @@ import type {
   LevelEditorState,
   PreviewedRoomItemEdits,
 } from "./levelEditorSlice";
+import type { OpenRoomId } from "./OpenRoom";
 import {
+  maybeLayoutNode,
   selectActiveCursorRoomEditingOpenRoomFromLevelEditorState,
   selectFrontOpenRoomFromLevelEditorState,
+  selectOpenRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState,
 } from "./PaneLayout";
 import type { SelectionEntry } from "./SelectionEntry";
 
@@ -64,6 +67,42 @@ export const selectRoomFromLevelEditorState = (
   state: LevelEditorState,
   roomId: EditorRoomId,
 ) => state.campaignInProgress.rooms[roomId] as EditorRoomJson | undefined;
+
+/**
+ * the room an open room shows - undefined once the open room is closed
+ */
+export const selectOpenRoomRoomJsonFromLevelEditorState = (
+  state: LevelEditorState,
+  openRoomId: OpenRoomId,
+): EditorRoomJson | undefined => {
+  const openRoom = maybeLayoutNode(state.layout, openRoomId);
+  return openRoom === undefined ? undefined : (
+      selectRoomFromLevelEditorState(state, openRoom.roomId)
+    );
+};
+
+/**
+ * the json items selected themselves in an open room, with their ids, leaving
+ * out selected editor ghosts
+ */
+export const selectOpenRoomSelectedJsonItemsFromLevelEditorState =
+  createSelector(
+    [
+      selectOpenRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState,
+      selectOpenRoomRoomJsonFromLevelEditorState,
+    ],
+    (
+      jsonItemIds,
+      roomJson,
+    ): Array<readonly [EditorRoomItemId, EditorJsonItemUnion]> =>
+      roomJson === undefined ? emptyArray : (
+        jsonItemIds
+          .map(
+            (jsonItemId) => [jsonItemId, roomJson.items[jsonItemId]] as const,
+          )
+          .filter(([, jsonItem]) => jsonItem !== undefined)
+      ),
+  );
 
 /**
  * whether the room differs from its last saved version (or has never been
