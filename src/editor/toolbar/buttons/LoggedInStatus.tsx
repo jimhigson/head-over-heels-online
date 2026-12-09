@@ -15,6 +15,7 @@ import { logOut } from "../../auth/logOut";
 import { ProviderIcon } from "../../auth/ProviderIcon";
 import {
   useIsAuthServerUnreachable,
+  useRetryReachingAuthServer,
   useSupabaseUser,
 } from "../useSupabaseUser";
 
@@ -26,15 +27,23 @@ export const LoggedInStatus = ({ class: className }: { class?: string }) => {
     useGetAuthProvidersQuery();
   const { interestfor, tip } = useTip(user?.email);
   const isAuthServerUnreachable = useIsAuthServerUnreachable();
+  const retryReachingAuthServer = useRetryReachingAuthServer();
 
   if (isAuthServerUnreachable) {
     return (
-      <div class={cn("px-1 pb-1 bg-midRed", className)}>
+      <div class={cn("px-1 pb-1 bg-midRed select-text", className)}>
         <BlockyMarkdown class="text-highlightBeige [&_h2]:text-white">{`## Can’t log in
 
 ![](texture-dalek_1) Can’t reach the login server.
 
-You can’t save now, but edit and can save when the network comes back`}</BlockyMarkdown>
+You can’t save now. Sorry about that.`}</BlockyMarkdown>
+        <Button
+          aria-label="Retry logging in"
+          class="px-1 w-full bg-redShadow"
+          onClick={retryReachingAuthServer}
+        >
+          <span class="text-single-line">RETRY</span>
+        </Button>
       </div>
     );
   }
@@ -72,7 +81,7 @@ You can’t save now, but edit and can save when the network comes back`}</Block
             <span class="text-single-line">LOGOUT</span>
           </Button>
         </div>
-      : <div class="px-1 bg-midRed">
+      : <div class="px-1 bg-midRed select-text">
           <div class="block w-full pb-1">
             <span class="text-double-height">Not logged in</span>
           </div>
