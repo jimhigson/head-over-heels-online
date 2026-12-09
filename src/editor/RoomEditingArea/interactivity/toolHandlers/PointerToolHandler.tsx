@@ -95,12 +95,13 @@ import {
   slideCandidates,
 } from "../nearestCandidatesFirst";
 import { setHoveredItemIfChangedThunk } from "../setHoveredItemIfChangedThunk";
+import { PointerToolButtons } from "../toolButtons/PointerToolButtons";
 import { findItemInPlayForPicking } from "./ItemToolHandler";
-import type {
-  MouseDownParams,
-  MouseLeaveParams,
-  MouseMoveParams,
-  MouseUpParams,
+import {
+  type MouseDownParams,
+  type MouseLeaveParams,
+  type MouseMoveParams,
+  type MouseUpParams,
   ToolHandler,
 } from "./ToolHandler";
 
@@ -556,8 +557,8 @@ const dragPreviewInOtherRoom = ({
   };
 };
 
-export class PointerToolHandler implements ToolHandler {
-  handleMouseMove({
+export class PointerToolHandler extends ToolHandler {
+  override handleMouseMove({
     openRoomId,
     roomState,
     pointingAt,
@@ -736,7 +737,7 @@ export class PointerToolHandler implements ToolHandler {
     };
   }
 
-  handleMouseUp({
+  override handleMouseUp({
     openRoomId,
     roomState,
     pointingAt,
@@ -830,7 +831,7 @@ export class PointerToolHandler implements ToolHandler {
     };
   }
 
-  handleMouseDown(params: MouseDownParams): EditorThunk {
+  override handleMouseDown(params: MouseDownParams): EditorThunk {
     return (dispatch, getState) => {
       const { openRoomId, roomState, pointingAt, mouseEvent } = params;
       if (mouseEvent.button !== 0 || pointingAt.world === undefined) {
@@ -856,7 +857,7 @@ export class PointerToolHandler implements ToolHandler {
     };
   }
 
-  claimsDrag(
+  override claimsDrag(
     { openRoomId, pointingAt, roomState }: MouseDownParams,
     storeState: EditorRootState,
   ): boolean {
@@ -879,7 +880,11 @@ export class PointerToolHandler implements ToolHandler {
     return !itemsAreLocked(storeState, ...jsonItems);
   }
 
-  handleMouseLeave({ openRoomId }: MouseLeaveParams): EditorThunk {
+  override toolInlineControls() {
+    return <PointerToolButtons />;
+  }
+
+  override handleMouseLeave({ openRoomId }: MouseLeaveParams): EditorThunk {
     return (dispatch) => {
       dispatch(setHoveredItemInRoom({ openRoomId, hoveredItem: undefined }));
     };
