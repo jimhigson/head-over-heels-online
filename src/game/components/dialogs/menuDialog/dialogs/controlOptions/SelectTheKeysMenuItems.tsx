@@ -349,7 +349,7 @@ export const SelectTheKeysMenuItems = () => {
         onSelect={useDispatchActionCallback(assignInputStart, "cycleSprites")}
         leader={
           <span
-            class={`${spriteLeaderClasses} ${"texture-switch_left" satisfies TextureTailwindClass} sprites-normal-height`}
+            class={`${spriteLeaderClasses} ${"texture-switch_true" satisfies TextureTailwindClass} sprites-normal-height`}
           />
         }
       />
@@ -369,7 +369,7 @@ export const SelectTheKeysMenuItems = () => {
         )}
         leader={
           <span
-            class={`${spriteLeaderClasses} ${"texture-switch_left" satisfies TextureTailwindClass} sprites-normal-height`}
+            class={`${spriteLeaderClasses} ${"texture-switch_true" satisfies TextureTailwindClass} sprites-normal-height`}
           />
         }
       />
@@ -389,7 +389,7 @@ export const SelectTheKeysMenuItems = () => {
         )}
         leader={
           <span
-            class={`${spriteLeaderClasses} ${"texture-switch_left" satisfies TextureTailwindClass} sprites-normal-height`}
+            class={`${spriteLeaderClasses} ${"texture-switch_true" satisfies TextureTailwindClass} sprites-normal-height`}
           />
         }
       />
@@ -409,7 +409,7 @@ export const SelectTheKeysMenuItems = () => {
         )}
         leader={
           <span
-            class={`${spriteLeaderClasses} ${"texture-switch_left" satisfies TextureTailwindClass} sprites-normal-height`}
+            class={`${spriteLeaderClasses} ${"texture-switch_true" satisfies TextureTailwindClass} sprites-normal-height`}
           />
         }
       />

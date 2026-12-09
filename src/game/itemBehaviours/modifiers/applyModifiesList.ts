@@ -1,10 +1,7 @@
 import type { OverrideProperties, UnknownRecord } from "type-fest";
 
 import type { ItemTypeUnion } from "../../../_generated/types/ItemInPlayUnion";
-import {
-  itemBehaviourKey,
-  type SwitchSetting,
-} from "../../../model/itemInPlay/ItemInPlay";
+import { itemBehaviourKey } from "../../../model/itemInPlay/ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { SwitchItemModificationUnion } from "../../../model/json/SwitchConfig";
 import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
@@ -16,7 +13,10 @@ export const applyModifiesList = <
   RoomItemId extends string,
 >(
   modifiesList: SwitchItemModificationUnion<RoomId, RoomItemId>[],
-  newSetting: SwitchSetting,
+  /**
+   * whether the instigator is turning on
+   */
+  isOn: boolean,
   instigator: ItemTypeUnion<"button" | "switch" | "timer", RoomId, RoomItemId>,
   room: Pick<RoomState<RoomId, RoomItemId>, "items" | "roomTime">,
   visited: Set<UnionOfAllItemInPlayTypes<RoomId, RoomItemId>> = new Set(),
@@ -61,7 +61,7 @@ export const applyModifiesList = <
 
       const newState = getNewStateForControlledItem(
         modifiesItem,
-        newSetting,
+        isOn,
         roomItem,
         room.roomTime,
       );
@@ -71,7 +71,7 @@ export const applyModifiesList = <
         ...roomItem.state,
         ...newState,
         switchedAtRoomTime: room.roomTime,
-        switchedSetting: newSetting,
+        controllerTurnedOn: isOn,
       };
 
       if ("activated" in newState && newState.activated === true) {

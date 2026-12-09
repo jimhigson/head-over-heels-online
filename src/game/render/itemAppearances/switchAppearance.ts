@@ -1,4 +1,3 @@
-import type { SwitchSetting } from "../../../model/itemInPlay/ItemInPlay";
 import type { SwitchConfig } from "../../../model/json/SwitchConfig";
 import { variantTextureId } from "../../../sprites/spritesheet/variantTextureId";
 import { selectBooleanUserSetting } from "../../../store/slices/gameMenus/gameMenusSelectors";
@@ -7,18 +6,17 @@ import { createSprite } from "../createSprite";
 import type { ItemAppearance } from "./ItemAppearance";
 
 type SwitchRenderProps = {
-  setting: SwitchSetting;
+  isOn: boolean;
   disabled: boolean;
 };
 
-const settingFromStore = (
+const isOnFromStore = (
   switchConfig: Extract<SwitchConfig<string, string>, { type: "in-store" }>,
-): SwitchSetting => {
+): boolean => {
   const { userSettings } = store.getState();
 
   try {
-    const boolValue = selectBooleanUserSetting(userSettings, switchConfig.path);
-    return boolValue ? "right" : "left";
+    return selectBooleanUserSetting(userSettings, switchConfig.path);
   } catch (e) {
     throw new Error(
       `Error getting switch setting from store for switch with path "${switchConfig.path}"\n
@@ -32,7 +30,7 @@ export const switchAppearance: ItemAppearance<"switch", SwitchRenderProps> = ({
   renderContext: {
     isReflection,
     item: {
-      state: { setting: stateSetting, disabled },
+      state: { isOn: stateIsOn, disabled },
       config: switchConfig,
     },
     general: { spritesheets },
@@ -42,14 +40,12 @@ export const switchAppearance: ItemAppearance<"switch", SwitchRenderProps> = ({
   const currentlyRenderedProps = currentRendering?.renderProps;
 
   // for store switches, ignore the switch's own state and read from the store:
-  const setting =
-    switchConfig.type === "in-store" ?
-      settingFromStore(switchConfig)
-    : stateSetting;
+  const isOn =
+    switchConfig.type === "in-store" ? isOnFromStore(switchConfig) : stateIsOn;
 
   const render =
     currentlyRenderedProps === undefined ||
-    setting !== currentlyRenderedProps.setting ||
+    isOn !== currentlyRenderedProps.isOn ||
     disabled !== currentlyRenderedProps.disabled;
 
   if (!render) {
@@ -59,7 +55,7 @@ export const switchAppearance: ItemAppearance<"switch", SwitchRenderProps> = ({
   return {
     output: createSprite({
       textureId: variantTextureId(
-        `switch.${setting}`,
+        `switch.${isOn}`,
         isReflection,
         false,
         disabled,
@@ -67,6 +63,6 @@ export const switchAppearance: ItemAppearance<"switch", SwitchRenderProps> = ({
       ),
       spritesheet: spritesheets.spritesheetForCurrentRoom,
     }),
-    renderProps: { setting, disabled },
+    renderProps: { isOn, disabled },
   };
 };

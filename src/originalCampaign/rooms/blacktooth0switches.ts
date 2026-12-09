@@ -57,7 +57,7 @@ export const room = inferRoomJson({
     },
     sw: {
       config: {
-        initialSetting: "left",
+        initiallyOn: true,
         path: "displaySettings.crtFilter",
         type: "in-store",
       },
