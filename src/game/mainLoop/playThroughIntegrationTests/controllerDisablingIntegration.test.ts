@@ -47,7 +47,7 @@ test("a switch can disable another switch", () => {
   const gameState = setUpBallDroppedOntoController(
     {
       type: "in-room",
-      initialSetting: "right",
+      initiallyOn: false,
       modifies: [
         { expectType: "switch", disables: true, targets: ["targetSwitch"] },
       ],
@@ -56,14 +56,14 @@ test("a switch can disable another switch", () => {
       targetSwitch: {
         type: "switch",
         position: { x: 2, y: 2, z: 0 },
-        config: { type: "in-room", initialSetting: "left", modifies: [] },
+        config: { type: "in-room", initiallyOn: true, modifies: [] },
       },
     },
   );
 
   playGameThrough(gameState, {
     until: (gameState) =>
-      itemState<"switch">(gameState, "controller").setting === "left" ||
+      itemState<"switch">(gameState, "controller").isOn ||
       gameState.gameTime > 3_000,
   });
 
@@ -74,7 +74,7 @@ test("a switch can enable a switch that starts disabled", () => {
   const gameState = setUpBallDroppedOntoController(
     {
       type: "in-room",
-      initialSetting: "right",
+      initiallyOn: false,
       modifies: [
         { expectType: "switch", disables: false, targets: ["targetSwitch"] },
       ],
@@ -85,7 +85,7 @@ test("a switch can enable a switch that starts disabled", () => {
         position: { x: 2, y: 2, z: 0 },
         config: {
           type: "in-room",
-          initialSetting: "left",
+          initiallyOn: true,
           disabled: true,
           modifies: [],
         },
@@ -95,7 +95,7 @@ test("a switch can enable a switch that starts disabled", () => {
 
   playGameThrough(gameState, {
     until: (gameState) =>
-      itemState<"switch">(gameState, "controller").setting === "left" ||
+      itemState<"switch">(gameState, "controller").isOn ||
       gameState.gameTime > 3_000,
   });
 
@@ -106,7 +106,7 @@ test("a disabled switch can't be toggled", () => {
   const gameState = setUpBallDroppedOntoController(
     {
       type: "in-room",
-      initialSetting: "right",
+      initiallyOn: false,
       disabled: true,
       modifies: [],
     },
@@ -115,14 +115,14 @@ test("a disabled switch can't be toggled", () => {
 
   playGameThrough(gameState, { until: 3_000 });
 
-  expect(itemState<"switch">(gameState, "controller").setting).toBe("right");
+  expect(itemState<"switch">(gameState, "controller").isOn).toBe(false);
 });
 
 test("a disabled switch isn't flipped by a ganged switch", () => {
   const gameState = setUpBallDroppedOntoController(
     {
       type: "in-room",
-      initialSetting: "right",
+      initiallyOn: false,
       modifies: [{ expectType: "switch", flip: true, targets: ["ganged"] }],
     },
     {
@@ -131,7 +131,7 @@ test("a disabled switch isn't flipped by a ganged switch", () => {
         position: { x: 2, y: 2, z: 0 },
         config: {
           type: "in-room",
-          initialSetting: "right",
+          initiallyOn: false,
           disabled: true,
           modifies: [],
         },
@@ -141,18 +141,18 @@ test("a disabled switch isn't flipped by a ganged switch", () => {
 
   playGameThrough(gameState, {
     until: (gameState) =>
-      itemState<"switch">(gameState, "controller").setting === "left" ||
+      itemState<"switch">(gameState, "controller").isOn ||
       gameState.gameTime > 3_000,
   });
 
-  expect(itemState<"switch">(gameState, "ganged").setting).toBe("right");
+  expect(itemState<"switch">(gameState, "ganged").isOn).toBe(false);
 });
 
 test("a switch can disable a button", () => {
   const gameState = setUpBallDroppedOntoController(
     {
       type: "in-room",
-      initialSetting: "right",
+      initiallyOn: false,
       modifies: [
         { expectType: "button", disables: true, targets: ["targetButton"] },
       ],
@@ -168,7 +168,7 @@ test("a switch can disable a button", () => {
 
   playGameThrough(gameState, {
     until: (gameState) =>
-      itemState<"switch">(gameState, "controller").setting === "left" ||
+      itemState<"switch">(gameState, "controller").isOn ||
       gameState.gameTime > 3_000,
   });
 
@@ -214,7 +214,7 @@ test.for([
     const gameState = setUpBallDroppedOntoController(
       {
         type: "in-room",
-        initialSetting: "right",
+        initiallyOn: false,
         modifies: [{ expectType: "mirror", rotates, targets: ["mirror"] }],
       },
       {
@@ -228,7 +228,7 @@ test.for([
 
     playGameThrough(gameState, {
       until: (gameState) =>
-        itemState<"switch">(gameState, "controller").setting === "left" ||
+        itemState<"switch">(gameState, "controller").isOn ||
         gameState.gameTime > 3_000,
     });
 
@@ -243,7 +243,7 @@ test("a switch can disable itself", () => {
   const gameState = setUpBallDroppedOntoController(
     {
       type: "in-room",
-      initialSetting: "right",
+      initiallyOn: false,
       modifies: [
         { expectType: "switch", disables: true, targets: ["controller"] },
       ],
@@ -253,7 +253,7 @@ test("a switch can disable itself", () => {
 
   playGameThrough(gameState, {
     until: (gameState) =>
-      itemState<"switch">(gameState, "controller").setting === "left" ||
+      itemState<"switch">(gameState, "controller").isOn ||
       gameState.gameTime > 3_000,
   });
 
@@ -264,7 +264,7 @@ test("a switch flipped by a ganged switch can disable the switch that flipped it
   const gameState = setUpBallDroppedOntoController(
     {
       type: "in-room",
-      initialSetting: "right",
+      initiallyOn: false,
       modifies: [{ expectType: "switch", flip: true, targets: ["ganged"] }],
     },
     {
@@ -273,7 +273,7 @@ test("a switch flipped by a ganged switch can disable the switch that flipped it
         position: { x: 2, y: 2, z: 0 },
         config: {
           type: "in-room",
-          initialSetting: "right",
+          initiallyOn: false,
           modifies: [
             { expectType: "switch", disables: true, targets: ["controller"] },
           ],
@@ -284,7 +284,7 @@ test("a switch flipped by a ganged switch can disable the switch that flipped it
 
   playGameThrough(gameState, {
     until: (gameState) =>
-      itemState<"switch">(gameState, "controller").setting === "left" ||
+      itemState<"switch">(gameState, "controller").isOn ||
       gameState.gameTime > 3_000,
   });
 

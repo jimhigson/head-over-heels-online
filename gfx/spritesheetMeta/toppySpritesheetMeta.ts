@@ -521,8 +521,8 @@ export const toppySpritesheetMeta: SpritesheetMetadata<
   effectColours: {
     head: "cool2",
     heels: "pink2",
-    left: "warm1",
-    right: "cool3",
+    true: "warm1",
+    false: "cool3",
     invulnerable: "warm2",
     dimText: "grey2",
     carry: "pink1",

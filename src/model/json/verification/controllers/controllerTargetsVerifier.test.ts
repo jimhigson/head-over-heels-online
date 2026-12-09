@@ -13,7 +13,7 @@ const block = () => ({
 const monsterSwitch = (targets?: string[]) => ({
   type: "switch" as const,
   config: {
-    initialSetting: "left" as const,
+    initiallyOn: true,
     modifies: [
       {
         expectType: "monster" as const,
@@ -29,7 +29,7 @@ const monsterSwitch = (targets?: string[]) => ({
 const blockSwitch = (targets: string[]) => ({
   type: "switch" as const,
   config: {
-    initialSetting: "left" as const,
+    initiallyOn: true,
     modifies: [
       {
         expectType: "block" as const,

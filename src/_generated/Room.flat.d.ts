@@ -160,20 +160,20 @@ export type RoomJsonSchema = {
                     expectType: "block";
                     targets?: string[];
                     /**
-                     * if true, equivalent to leftState disappearing on stand, right state not disappearing
-                     * if false, equivalent to leftState not disappearing, right state disappearing on stand
+                     * if true, equivalent to the on state not disappearing, the off state disappearing on stand
+                     * if false, equivalent to the on state disappearing on stand, the off state not disappearing
                      */
                     makesStable: boolean;
                   }
                 | {
                     expectType: "block";
                     targets?: string[];
-                    leftState: {
+                    trueState: {
                       disappearing?: {
                         on: "stand";
                       };
                     };
-                    rightState: {
+                    falseState: {
                       disappearing?: null;
                     };
                   }
@@ -181,19 +181,19 @@ export type RoomJsonSchema = {
                     expectType: "button" | "switch" | "timer";
                     targets?: string[];
                     /**
-                     * true is a shorthand for disabling in the left setting:
-                     *   {leftState: {disabled: true}, rightState: {disabled: false}},
-                     * false is a shorthand for disabling in the right setting:
-                     *   {leftState: {disabled: false}, rightState: {disabled: true}},
+                     * true is a shorthand for disabling in the on setting:
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                     * false is a shorthand for disabling in the off setting:
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disables?: false | true;
-                    leftState?: {
+                    trueState?: {
                       /**
                        * disabled switches can't be toggled
                        */
                       disabled?: false | true;
                     };
-                    rightState?: {
+                    falseState?: {
                       /**
                        * disabled switches can't be toggled
                        */
@@ -205,15 +205,15 @@ export type RoomJsonSchema = {
                     targets?: string[];
                     /**
                      * true is a shorthand for charles bots that are activated by default:
-                     *   {leftState: {activated: true}, rightState: {activated: false}},
+                     *   {trueState: {activated: true}, falseState: {activated: false}},
                      * false is shorthand for charles bots that are deactivated by default:
-                     *   {leftState: {activated: false}, rightState: {activated: true}},
+                     *   {trueState: {activated: false}, falseState: {activated: true}},
                      */
                     activates?: false | true;
-                    leftState?: {
+                    trueState?: {
                       activated?: false | true;
                     };
-                    rightState?: {
+                    falseState?: {
                       activated?: false | true;
                     };
                   }
@@ -222,25 +222,25 @@ export type RoomJsonSchema = {
                     targets?: string[];
                     /**
                      * true is a shorthand for conveyors that the switch enables
-                     *   {leftState: {disabled: false}, rightState: {disabled: true}},
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
                      * false is a shorthand for conveyors that the switch disables
-                     *   {leftState: {disabled: true}, rightState: {disabled: false}},
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
                      */
                     activates?: false | true;
                     /**
-                     * true means the left setting reverses the conveyor (opposite of config direction),
-                     * false means the right setting reverses it.
+                     * true means the on setting reverses the conveyor (opposite of config direction),
+                     * false means the off setting reverses it.
                      * "reverse" = set direction to the opposite of the item's config.direction.
                      */
                     reverses?: false | true;
-                    leftState?: {
+                    trueState?: {
                       disabled?: false | true;
                       direction?: "away" | "left" | "right" | "towards";
                       disappearing?: {
                         on: "stand";
                       } | null;
                     };
-                    rightState?: {
+                    falseState?: {
                       disabled?: false | true;
                       direction?: "away" | "left" | "right" | "towards";
                       disappearing?: {
@@ -253,22 +253,22 @@ export type RoomJsonSchema = {
                     targets?: string[];
                     /**
                      * true is a shorthand for deadly blocks that start disabled:
-                     *   {leftState: {disabled: true}, rightState: {disabled: false}},
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
                      * false is a shorthand for deadly blocks that start enabled:
-                     *   {leftState: {disabled: false}, rightState: {disabled: true}},
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disables?: false | true;
-                    leftState?: {
+                    trueState?: {
                       disabled?: false | true;
                     };
-                    rightState?: {
+                    falseState?: {
                       disabled?: false | true;
                     };
                   }
                 | {
                     expectType: "emitter";
                     targets?: string[];
-                    leftState: {
+                    trueState: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -2075,7 +2075,7 @@ export type RoomJsonSchema = {
                        */
                       maximumAtOnce?: number;
                     };
-                    rightState: {
+                    falseState: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -3886,7 +3886,7 @@ export type RoomJsonSchema = {
                 | {
                     expectType: "joystick";
                     targets?: string[];
-                    leftState: {
+                    trueState: {
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -3894,7 +3894,7 @@ export type RoomJsonSchema = {
                        */
                       controls?: string[];
                     };
-                    rightState: {
+                    falseState: {
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -3908,18 +3908,18 @@ export type RoomJsonSchema = {
                     targets?: string[];
                     /**
                      * true is a shorthand for lamps that start activated (shining):
-                     *   {leftState: {activated: true}, rightState: {activated: false}},
+                     *   {trueState: {activated: true}, falseState: {activated: false}},
                      * false is shorthand for lamps that start deactivated:
-                     *   {leftState: {activated: false}, rightState: {activated: true}},
+                     *   {trueState: {activated: false}, falseState: {activated: true}},
                      */
                     activates?: false | true;
-                    leftState?: {
+                    trueState?: {
                       /**
                        * if true, the lamp is shining (emitting its light beam)
                        */
                       activated?: false | true;
                     };
-                    rightState?: {
+                    falseState?: {
                       /**
                        * if true, the lamp is shining (emitting its light beam)
                        */
@@ -3929,7 +3929,7 @@ export type RoomJsonSchema = {
                 | {
                     expectType: "lift";
                     targets?: string[];
-                    leftState: {
+                    trueState: {
                       direction?: "down" | "up";
                       vels?: {
                         lift: {
@@ -3941,7 +3941,7 @@ export type RoomJsonSchema = {
                       top?: number;
                       bottom?: number;
                     };
-                    rightState: {
+                    falseState: {
                       direction?: "down" | "up";
                       vels?: {
                         lift: {
@@ -3968,16 +3968,16 @@ export type RoomJsonSchema = {
                     targets?: string[];
                     /**
                      * true is a shorthand for monsters/platforms that are activated by default:
-                     *   {leftState: {activated: true, everActivated:true}, rightState: {activated:false}},
+                     *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
                      * false is shorthand for monsters/platforms that are deactivated by default:
-                     *   {leftState: {activated: false}, rightState: {activated: true, everActivated:true}},
+                     *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
                      */
                     activates?: false | true;
                     /**
-                     * shortcut - gives this direction for left state and opposite direction for right state
+                     * shortcut - gives this direction for the on state and the opposite direction for the off state
                      */
                     switchedDirection?: "away" | "left" | "right" | "towards";
-                    leftState?: {
+                    trueState?: {
                       /**
                        * if given, the item disappears after the specified interaction.
                        * This must be null (not undefined) so switches can tell the difference
@@ -4112,7 +4112,7 @@ export type RoomJsonSchema = {
                        */
                       expires?: null | number;
                     };
-                    rightState?: {
+                    falseState?: {
                       /**
                        * if given, the item disappears after the specified interaction.
                        * This must be null (not undefined) so switches can tell the difference
@@ -4259,11 +4259,11 @@ export type RoomJsonSchema = {
                 | {
                     expectType: "teleporter";
                     targets?: string[];
-                    leftState: {
+                    trueState: {
                       toRoom: string;
                       toItem: string;
                     };
-                    rightState: {
+                    falseState: {
                       toRoom: string;
                       toItem: string;
                     };
@@ -6702,7 +6702,7 @@ export type RoomJsonSchema = {
         };
         config:
           | {
-              initialSetting: "left" | "right";
+              initiallyOn: boolean;
               /**
                * disabled switches can't be toggled until a controller enables them
                */
@@ -6717,20 +6717,20 @@ export type RoomJsonSchema = {
                     expectType: "block";
                     targets?: string[];
                     /**
-                     * if true, equivalent to leftState disappearing on stand, right state not disappearing
-                     * if false, equivalent to leftState not disappearing, right state disappearing on stand
+                     * if true, equivalent to the on state not disappearing, the off state disappearing on stand
+                     * if false, equivalent to the on state disappearing on stand, the off state not disappearing
                      */
                     makesStable: boolean;
                   }
                 | {
                     expectType: "block";
                     targets?: string[];
-                    leftState: {
+                    trueState: {
                       disappearing?: {
                         on: "stand";
                       };
                     };
-                    rightState: {
+                    falseState: {
                       disappearing?: null;
                     };
                   }
@@ -6738,19 +6738,19 @@ export type RoomJsonSchema = {
                     expectType: "button" | "switch" | "timer";
                     targets?: string[];
                     /**
-                     * true is a shorthand for disabling in the left setting:
-                     *   {leftState: {disabled: true}, rightState: {disabled: false}},
-                     * false is a shorthand for disabling in the right setting:
-                     *   {leftState: {disabled: false}, rightState: {disabled: true}},
+                     * true is a shorthand for disabling in the on setting:
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                     * false is a shorthand for disabling in the off setting:
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disables?: false | true;
-                    leftState?: {
+                    trueState?: {
                       /**
                        * disabled switches can't be toggled
                        */
                       disabled?: false | true;
                     };
-                    rightState?: {
+                    falseState?: {
                       /**
                        * disabled switches can't be toggled
                        */
@@ -6762,15 +6762,15 @@ export type RoomJsonSchema = {
                     targets?: string[];
                     /**
                      * true is a shorthand for charles bots that are activated by default:
-                     *   {leftState: {activated: true}, rightState: {activated: false}},
+                     *   {trueState: {activated: true}, falseState: {activated: false}},
                      * false is shorthand for charles bots that are deactivated by default:
-                     *   {leftState: {activated: false}, rightState: {activated: true}},
+                     *   {trueState: {activated: false}, falseState: {activated: true}},
                      */
                     activates?: false | true;
-                    leftState?: {
+                    trueState?: {
                       activated?: false | true;
                     };
-                    rightState?: {
+                    falseState?: {
                       activated?: false | true;
                     };
                   }
@@ -6779,25 +6779,25 @@ export type RoomJsonSchema = {
                     targets?: string[];
                     /**
                      * true is a shorthand for conveyors that the switch enables
-                     *   {leftState: {disabled: false}, rightState: {disabled: true}},
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
                      * false is a shorthand for conveyors that the switch disables
-                     *   {leftState: {disabled: true}, rightState: {disabled: false}},
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
                      */
                     activates?: false | true;
                     /**
-                     * true means the left setting reverses the conveyor (opposite of config direction),
-                     * false means the right setting reverses it.
+                     * true means the on setting reverses the conveyor (opposite of config direction),
+                     * false means the off setting reverses it.
                      * "reverse" = set direction to the opposite of the item's config.direction.
                      */
                     reverses?: false | true;
-                    leftState?: {
+                    trueState?: {
                       disabled?: false | true;
                       direction?: "away" | "left" | "right" | "towards";
                       disappearing?: {
                         on: "stand";
                       } | null;
                     };
-                    rightState?: {
+                    falseState?: {
                       disabled?: false | true;
                       direction?: "away" | "left" | "right" | "towards";
                       disappearing?: {
@@ -6810,22 +6810,22 @@ export type RoomJsonSchema = {
                     targets?: string[];
                     /**
                      * true is a shorthand for deadly blocks that start disabled:
-                     *   {leftState: {disabled: true}, rightState: {disabled: false}},
+                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
                      * false is a shorthand for deadly blocks that start enabled:
-                     *   {leftState: {disabled: false}, rightState: {disabled: true}},
+                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disables?: false | true;
-                    leftState?: {
+                    trueState?: {
                       disabled?: false | true;
                     };
-                    rightState?: {
+                    falseState?: {
                       disabled?: false | true;
                     };
                   }
                 | {
                     expectType: "emitter";
                     targets?: string[];
-                    leftState: {
+                    trueState: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -8632,7 +8632,7 @@ export type RoomJsonSchema = {
                        */
                       maximumAtOnce?: number;
                     };
-                    rightState: {
+                    falseState: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -10443,7 +10443,7 @@ export type RoomJsonSchema = {
                 | {
                     expectType: "joystick";
                     targets?: string[];
-                    leftState: {
+                    trueState: {
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -10451,7 +10451,7 @@ export type RoomJsonSchema = {
                        */
                       controls?: string[];
                     };
-                    rightState: {
+                    falseState: {
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -10465,18 +10465,18 @@ export type RoomJsonSchema = {
                     targets?: string[];
                     /**
                      * true is a shorthand for lamps that start activated (shining):
-                     *   {leftState: {activated: true}, rightState: {activated: false}},
+                     *   {trueState: {activated: true}, falseState: {activated: false}},
                      * false is shorthand for lamps that start deactivated:
-                     *   {leftState: {activated: false}, rightState: {activated: true}},
+                     *   {trueState: {activated: false}, falseState: {activated: true}},
                      */
                     activates?: false | true;
-                    leftState?: {
+                    trueState?: {
                       /**
                        * if true, the lamp is shining (emitting its light beam)
                        */
                       activated?: false | true;
                     };
-                    rightState?: {
+                    falseState?: {
                       /**
                        * if true, the lamp is shining (emitting its light beam)
                        */
@@ -10486,7 +10486,7 @@ export type RoomJsonSchema = {
                 | {
                     expectType: "lift";
                     targets?: string[];
-                    leftState: {
+                    trueState: {
                       direction?: "down" | "up";
                       vels?: {
                         lift: {
@@ -10498,7 +10498,7 @@ export type RoomJsonSchema = {
                       top?: number;
                       bottom?: number;
                     };
-                    rightState: {
+                    falseState: {
                       direction?: "down" | "up";
                       vels?: {
                         lift: {
@@ -10525,16 +10525,16 @@ export type RoomJsonSchema = {
                     targets?: string[];
                     /**
                      * true is a shorthand for monsters/platforms that are activated by default:
-                     *   {leftState: {activated: true, everActivated:true}, rightState: {activated:false}},
+                     *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
                      * false is shorthand for monsters/platforms that are deactivated by default:
-                     *   {leftState: {activated: false}, rightState: {activated: true, everActivated:true}},
+                     *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
                      */
                     activates?: false | true;
                     /**
-                     * shortcut - gives this direction for left state and opposite direction for right state
+                     * shortcut - gives this direction for the on state and the opposite direction for the off state
                      */
                     switchedDirection?: "away" | "left" | "right" | "towards";
-                    leftState?: {
+                    trueState?: {
                       /**
                        * if given, the item disappears after the specified interaction.
                        * This must be null (not undefined) so switches can tell the difference
@@ -10669,7 +10669,7 @@ export type RoomJsonSchema = {
                        */
                       expires?: null | number;
                     };
-                    rightState?: {
+                    falseState?: {
                       /**
                        * if given, the item disappears after the specified interaction.
                        * This must be null (not undefined) so switches can tell the difference
@@ -10816,11 +10816,11 @@ export type RoomJsonSchema = {
                 | {
                     expectType: "teleporter";
                     targets?: string[];
-                    leftState: {
+                    trueState: {
                       toRoom: string;
                       toItem: string;
                     };
-                    rightState: {
+                    falseState: {
                       toRoom: string;
                       toItem: string;
                     };
@@ -10828,7 +10828,7 @@ export type RoomJsonSchema = {
               )[];
             }
           | {
-              initialSetting: "left" | "right";
+              initiallyOn: boolean;
               /**
                * disabled switches can't be toggled until a controller enables them
                */
@@ -10886,7 +10886,7 @@ export type RoomJsonSchema = {
         config: {
           period: number;
           delay?: number;
-          initialSetting: "left" | "right";
+          initiallyOn: boolean;
           /**
            * If true, the timer will start deactivated until a controller enables it.
            * Default is false (activated on load)
@@ -10897,20 +10897,20 @@ export type RoomJsonSchema = {
                 expectType: "block";
                 targets?: string[];
                 /**
-                 * if true, equivalent to leftState disappearing on stand, right state not disappearing
-                 * if false, equivalent to leftState not disappearing, right state disappearing on stand
+                 * if true, equivalent to the on state not disappearing, the off state disappearing on stand
+                 * if false, equivalent to the on state disappearing on stand, the off state not disappearing
                  */
                 makesStable: boolean;
               }
             | {
                 expectType: "block";
                 targets?: string[];
-                leftState: {
+                trueState: {
                   disappearing?: {
                     on: "stand";
                   };
                 };
-                rightState: {
+                falseState: {
                   disappearing?: null;
                 };
               }
@@ -10918,19 +10918,19 @@ export type RoomJsonSchema = {
                 expectType: "button" | "switch" | "timer";
                 targets?: string[];
                 /**
-                 * true is a shorthand for disabling in the left setting:
-                 *   {leftState: {disabled: true}, rightState: {disabled: false}},
-                 * false is a shorthand for disabling in the right setting:
-                 *   {leftState: {disabled: false}, rightState: {disabled: true}},
+                 * true is a shorthand for disabling in the on setting:
+                 *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                 * false is a shorthand for disabling in the off setting:
+                 *   {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
                 disables?: false | true;
-                leftState?: {
+                trueState?: {
                   /**
                    * disabled switches can't be toggled
                    */
                   disabled?: false | true;
                 };
-                rightState?: {
+                falseState?: {
                   /**
                    * disabled switches can't be toggled
                    */
@@ -10942,15 +10942,15 @@ export type RoomJsonSchema = {
                 targets?: string[];
                 /**
                  * true is a shorthand for charles bots that are activated by default:
-                 *   {leftState: {activated: true}, rightState: {activated: false}},
+                 *   {trueState: {activated: true}, falseState: {activated: false}},
                  * false is shorthand for charles bots that are deactivated by default:
-                 *   {leftState: {activated: false}, rightState: {activated: true}},
+                 *   {trueState: {activated: false}, falseState: {activated: true}},
                  */
                 activates?: false | true;
-                leftState?: {
+                trueState?: {
                   activated?: false | true;
                 };
-                rightState?: {
+                falseState?: {
                   activated?: false | true;
                 };
               }
@@ -10959,25 +10959,25 @@ export type RoomJsonSchema = {
                 targets?: string[];
                 /**
                  * true is a shorthand for conveyors that the switch enables
-                 *   {leftState: {disabled: false}, rightState: {disabled: true}},
+                 *   {trueState: {disabled: false}, falseState: {disabled: true}},
                  * false is a shorthand for conveyors that the switch disables
-                 *   {leftState: {disabled: true}, rightState: {disabled: false}},
+                 *   {trueState: {disabled: true}, falseState: {disabled: false}},
                  */
                 activates?: false | true;
                 /**
-                 * true means the left setting reverses the conveyor (opposite of config direction),
-                 * false means the right setting reverses it.
+                 * true means the on setting reverses the conveyor (opposite of config direction),
+                 * false means the off setting reverses it.
                  * "reverse" = set direction to the opposite of the item's config.direction.
                  */
                 reverses?: false | true;
-                leftState?: {
+                trueState?: {
                   disabled?: false | true;
                   direction?: "away" | "left" | "right" | "towards";
                   disappearing?: {
                     on: "stand";
                   } | null;
                 };
-                rightState?: {
+                falseState?: {
                   disabled?: false | true;
                   direction?: "away" | "left" | "right" | "towards";
                   disappearing?: {
@@ -10990,22 +10990,22 @@ export type RoomJsonSchema = {
                 targets?: string[];
                 /**
                  * true is a shorthand for deadly blocks that start disabled:
-                 *   {leftState: {disabled: true}, rightState: {disabled: false}},
+                 *   {trueState: {disabled: true}, falseState: {disabled: false}},
                  * false is a shorthand for deadly blocks that start enabled:
-                 *   {leftState: {disabled: false}, rightState: {disabled: true}},
+                 *   {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
                 disables?: false | true;
-                leftState?: {
+                trueState?: {
                   disabled?: false | true;
                 };
-                rightState?: {
+                falseState?: {
                   disabled?: false | true;
                 };
               }
             | {
                 expectType: "emitter";
                 targets?: string[];
-                leftState: {
+                trueState: {
                   lastEmittedAtRoomTime?: number;
                   quantityEmitted?: number;
                   playerInsideAtRoomTime?: number;
@@ -12726,7 +12726,7 @@ export type RoomJsonSchema = {
                    */
                   maximumAtOnce?: number;
                 };
-                rightState: {
+                falseState: {
                   lastEmittedAtRoomTime?: number;
                   quantityEmitted?: number;
                   playerInsideAtRoomTime?: number;
@@ -14451,7 +14451,7 @@ export type RoomJsonSchema = {
             | {
                 expectType: "joystick";
                 targets?: string[];
-                leftState: {
+                trueState: {
                   /**
                    * item ids of all the items (probably Charles) that this joystick controls.
                    * if omitted, the joystick controls every charles in its room — which is
@@ -14459,7 +14459,7 @@ export type RoomJsonSchema = {
                    */
                   controls?: string[];
                 };
-                rightState: {
+                falseState: {
                   /**
                    * item ids of all the items (probably Charles) that this joystick controls.
                    * if omitted, the joystick controls every charles in its room — which is
@@ -14473,18 +14473,18 @@ export type RoomJsonSchema = {
                 targets?: string[];
                 /**
                  * true is a shorthand for lamps that start activated (shining):
-                 *   {leftState: {activated: true}, rightState: {activated: false}},
+                 *   {trueState: {activated: true}, falseState: {activated: false}},
                  * false is shorthand for lamps that start deactivated:
-                 *   {leftState: {activated: false}, rightState: {activated: true}},
+                 *   {trueState: {activated: false}, falseState: {activated: true}},
                  */
                 activates?: false | true;
-                leftState?: {
+                trueState?: {
                   /**
                    * if true, the lamp is shining (emitting its light beam)
                    */
                   activated?: false | true;
                 };
-                rightState?: {
+                falseState?: {
                   /**
                    * if true, the lamp is shining (emitting its light beam)
                    */
@@ -14494,7 +14494,7 @@ export type RoomJsonSchema = {
             | {
                 expectType: "lift";
                 targets?: string[];
-                leftState: {
+                trueState: {
                   direction?: "down" | "up";
                   vels?: {
                     lift: {
@@ -14506,7 +14506,7 @@ export type RoomJsonSchema = {
                   top?: number;
                   bottom?: number;
                 };
-                rightState: {
+                falseState: {
                   direction?: "down" | "up";
                   vels?: {
                     lift: {
@@ -14533,16 +14533,16 @@ export type RoomJsonSchema = {
                 targets?: string[];
                 /**
                  * true is a shorthand for monsters/platforms that are activated by default:
-                 *   {leftState: {activated: true, everActivated:true}, rightState: {activated:false}},
+                 *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
                  * false is shorthand for monsters/platforms that are deactivated by default:
-                 *   {leftState: {activated: false}, rightState: {activated: true, everActivated:true}},
+                 *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
                  */
                 activates?: false | true;
                 /**
-                 * shortcut - gives this direction for left state and opposite direction for right state
+                 * shortcut - gives this direction for the on state and the opposite direction for the off state
                  */
                 switchedDirection?: "away" | "left" | "right" | "towards";
-                leftState?: {
+                trueState?: {
                   /**
                    * if given, the item disappears after the specified interaction.
                    * This must be null (not undefined) so switches can tell the difference
@@ -14677,7 +14677,7 @@ export type RoomJsonSchema = {
                    */
                   expires?: null | number;
                 };
-                rightState?: {
+                falseState?: {
                   /**
                    * if given, the item disappears after the specified interaction.
                    * This must be null (not undefined) so switches can tell the difference
@@ -14824,11 +14824,11 @@ export type RoomJsonSchema = {
             | {
                 expectType: "teleporter";
                 targets?: string[];
-                leftState: {
+                trueState: {
                   toRoom: string;
                   toItem: string;
                 };
-                rightState: {
+                falseState: {
                   toRoom: string;
                   toItem: string;
                 };

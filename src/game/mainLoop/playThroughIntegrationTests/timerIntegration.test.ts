@@ -22,7 +22,7 @@ test("timer toggles a movingPlatform's activated state on its period", () => {
         position: { x: 0, y: 0, z: 0 },
         config: {
           period: 500,
-          initialSetting: "left",
+          initiallyOn: true,
           modifies: [
             {
               expectType: "movingPlatform",
@@ -86,7 +86,7 @@ test("timer respects delay before first fire", () => {
         config: {
           period: 200,
           delay: 1_000,
-          initialSetting: "left",
+          initiallyOn: true,
           modifies: [
             {
               expectType: "movingPlatform",
@@ -143,7 +143,7 @@ test("timer can be disabled by a switch", () => {
         type: "switch",
         position: { x: 2, y: 2, z: 0 },
         config: {
-          initialSetting: "left",
+          initiallyOn: true,
           type: "in-room",
           modifies: [
             {
@@ -159,7 +159,7 @@ test("timer can be disabled by a switch", () => {
         position: { x: 0, y: 0, z: 0 },
         config: {
           period: 200,
-          initialSetting: "left",
+          initiallyOn: true,
           modifies: [
             {
               expectType: "movingPlatform",

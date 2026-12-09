@@ -131,7 +131,7 @@ test("activated:after-player-near", () => {
         position: { x: 8, y: 0, z: 0 },
         config: {
           type: "in-room",
-          initialSetting: "right",
+          initiallyOn: false,
           modifies: [{ expectType: "monster", activates: false }],
         },
       },
@@ -512,7 +512,7 @@ test.for(["cyberman", "dalek"] as const)(
           position: { x: 2, y: 0, z: 0 },
           config: {
             type: "in-room",
-            initialSetting: "right",
+            initiallyOn: false,
             modifies: [{ expectType: "monster", activates: true }],
           },
         },
@@ -582,7 +582,7 @@ test.for([1, 2] as const)(
         switch: {
           type: "switch",
           config: {
-            initialSetting: "left",
+            initiallyOn: true,
             type: "in-room",
             modifies: [],
           },
@@ -604,7 +604,7 @@ test.for([1, 2] as const)(
       frameCallbacks(gameState) {
         if (
           headState(gameState).lives === startingLives &&
-          itemState<"switch">(gameState, "switch").setting === "right"
+          !itemState<"switch">(gameState, "switch").isOn
         ) {
           expect.fail(
             "monster slid right over head and hit the switch without any lives being lost",

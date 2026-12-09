@@ -1,6 +1,11 @@
 import type { OverrideProperties } from "type-fest";
 
 import {
+  migrateControllerConfigInPlace,
+  migrateControllerStateInPlace,
+  migrateSwitchSettingsInPlace,
+} from "../../../model/inPlaceMutators/migrateSwitchSettingsInPlace";
+import {
   migrateTeleporterActivationConfigInPlace,
   migrateTeleporterActivationInPlace,
 } from "../../../model/inPlaceMutators/migrateTeleporterActivationInPlace";
@@ -278,6 +283,8 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
     migrateWallTilesInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateTeleporterActivationInPlace(room.roomJson);
+    // Needed for saves from v27 (released August 2026) and earlier.
+    migrateSwitchSettingsInPlace(room.roomJson);
 
     // saves from before change-tracking was a progression count omit these:
     //
@@ -395,11 +402,29 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           migratePlayableStateInPlace(item.state);
           break;
         case "switch":
+          // used to be optional, now required
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.state.disabled ??= false;
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateControllerConfigInPlace(item.config);
+          migrateControllerStateInPlace(item.state);
+          break;
         case "button":
           // used to be optional, now required
           //
           // Needed for saves from v27 (released August 2026) and earlier.
           item.state.disabled ??= false;
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateControllerConfigInPlace(item.config);
+          break;
+        case "timer":
+          // a timer's state copies its config:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateControllerConfigInPlace(item.config);
+          migrateControllerConfigInPlace(item.state);
+          migrateControllerStateInPlace(item.state);
           break;
         case "heels":
           migratePlayableStateInPlace(item.state);

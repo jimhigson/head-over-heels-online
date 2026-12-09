@@ -69,7 +69,7 @@ test.for([
       type: "switch" as const,
       position: { x: 2, y: 3.5, z: 0 },
       config: {
-        initialSetting: "left" as const,
+        initiallyOn: true,
         type: "in-room" as const,
         modifies: [],
       },

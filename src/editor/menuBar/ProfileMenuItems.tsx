@@ -1,9 +1,11 @@
 import { useGetAuthProvidersQuery } from "../../store/slices/campaigns/editorCampaignsApiSlice";
 import { MenuItem } from "../../ui/menuBar/MenuItem";
+import { MenuText } from "../../ui/menuBar/MenuText";
 import { logInWithProvider } from "../auth/logInWithProvider";
 import { logOut } from "../auth/logOut";
 import {
   useIsAuthServerUnreachable,
+  useRetryReachingAuthServer,
   useSupabaseUser,
 } from "../toolbar/useSupabaseUser";
 
@@ -13,39 +15,25 @@ export const ProfileMenuItems = () => {
   const { data: authProviders = [], isError: authProvidersFailed } =
     useGetAuthProvidersQuery();
   const isAuthServerUnreachable = useIsAuthServerUnreachable();
+  const retryReachingAuthServer = useRetryReachingAuthServer();
 
-  if (isAuthServerUnreachable) {
+  if (isAuthServerUnreachable || (user === null && authProvidersFailed)) {
     return (
-      <MenuItem
-        label="Can’t reach the login server"
-        disabled
-        onSelect={() => {}}
-      />
+      <>
+        <MenuText text="Can’t reach the login server" />
+        <MenuItem label="Retry logging in" onSelect={retryReachingAuthServer} />
+      </>
     );
   }
 
   if (user === undefined) {
-    return (
-      <MenuItem
-        label="Loading…"
-        class="animate-flash"
-        disabled
-        onSelect={() => {}}
-      />
-    );
+    return <MenuText text="Loading…" class="animate-flash" />;
   }
 
   if (user === null) {
     return (
       <>
-        <MenuItem label="Not logged in" disabled onSelect={() => {}} />
-        {authProvidersFailed && (
-          <MenuItem
-            label="Can’t reach the login server"
-            disabled
-            onSelect={() => {}}
-          />
-        )}
+        <MenuText text="Not logged in" />
         {authProviders.map((authProvider) => (
           <MenuItem
             key={authProvider}

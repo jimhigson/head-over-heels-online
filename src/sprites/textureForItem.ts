@@ -211,7 +211,7 @@ export const textureForItem = (
     case "joystick":
       return twClass(`texture-joystick_ball`);
     case "switch":
-      return twClass(`texture-switch_left`);
+      return twClass(`texture-switch_true`);
     case "conveyor":
       switch (item.config.direction) {
         case "away":
