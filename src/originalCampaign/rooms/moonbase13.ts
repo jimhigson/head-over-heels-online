@@ -75,7 +75,7 @@ export const room = inferRoomJson({
     },
     sw: {
       config: {
-        initialSetting: "right",
+        initiallyOn: false,
         modifies: [
           { activates: true, expectType: "monster" },
           { expectType: "switch", flip: true },
@@ -87,7 +87,7 @@ export const room = inferRoomJson({
     },
     sw1: {
       config: {
-        initialSetting: "right",
+        initiallyOn: false,
         modifies: [{ expectType: "switch", flip: true }],
         type: "in-room",
       },

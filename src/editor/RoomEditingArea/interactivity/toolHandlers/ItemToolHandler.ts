@@ -43,11 +43,11 @@ import {
   placementReachBlocks,
 } from "../nearestCandidatesFirst";
 import type { ItemToolItem, ItemToolItems, Tool } from "../Tool";
-import type {
-  MouseDownParams,
-  MouseLeaveParams,
-  MouseMoveParams,
-  MouseUpParams,
+import {
+  type MouseDownParams,
+  type MouseLeaveParams,
+  type MouseMoveParams,
+  type MouseUpParams,
   ToolHandler,
 } from "./ToolHandler";
 
@@ -187,8 +187,8 @@ const itemToolPlacement = (
   };
 };
 
-export class ItemToolHandler implements ToolHandler {
-  handleMouseMove({
+export class ItemToolHandler extends ToolHandler {
+  override handleMouseMove({
     openRoomId,
     pointingAtChanged,
     roomState,
@@ -222,7 +222,7 @@ export class ItemToolHandler implements ToolHandler {
     };
   }
 
-  handleMouseUp({
+  override handleMouseUp({
     openRoomId,
     roomState,
     pointingAt,
@@ -262,17 +262,17 @@ export class ItemToolHandler implements ToolHandler {
     };
   }
 
-  handleMouseDown(_params: MouseDownParams): EditorThunk {
+  override handleMouseDown(_params: MouseDownParams): EditorThunk {
     // Item tool doesn't need to do anything on mouse down:
     return noopFunction;
   }
 
-  claimsDrag(_params: MouseDownParams) {
+  override claimsDrag(_params: MouseDownParams) {
     // the item tool places on click, not drag:
     return false;
   }
 
-  handleMouseLeave(_params: MouseLeaveParams): EditorThunk {
+  override handleMouseLeave(_params: MouseLeaveParams): EditorThunk {
     return (dispatch) => {
       dispatch(resetPreviewedEdits());
     };

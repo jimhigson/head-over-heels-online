@@ -79,10 +79,10 @@ export class SwitchBehaviour extends ItemBehaviour {
       return;
     }
 
-    const newSetting = switchItem.state.setting === "left" ? "right" : "left";
-    switchItem.state.setting = newSetting;
+    const isOn = !switchItem.state.isOn;
+    switchItem.state.isOn = isOn;
 
     // loop over the top-level of the switch's modification list:
-    applyModifiesList(config.modifies, newSetting, switchItem, room, visited);
+    applyModifiesList(config.modifies, isOn, switchItem, room, visited);
   }
 }

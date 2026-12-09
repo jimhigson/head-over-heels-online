@@ -251,7 +251,7 @@
                             "type": "boolean"
                           },
                           "modifies": {
-                            "$ref": "#/definitions/modifies_23157a"
+                            "$ref": "#/definitions/modifies_549c58"
                           },
                           "type": {
                             "const": "in-room",
@@ -1003,7 +1003,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "config": {
-                    "$ref": "#/definitions/leftState_934b86"
+                    "$ref": "#/definitions/falseState_934b86"
                   },
                   "position": {
                     "$ref": "#/definitions/position_89ff45"
@@ -1397,12 +1397,11 @@
                             "enum": [false, true],
                             "type": "boolean"
                           },
-                          "initialSetting": {
-                            "enum": ["left", "right"],
-                            "type": "string"
+                          "initiallyOn": {
+                            "type": "boolean"
                           },
                           "modifies": {
-                            "$ref": "#/definitions/modifies_23157a"
+                            "$ref": "#/definitions/modifies_549c58"
                           },
                           "type": {
                             "const": "in-room",
@@ -1410,7 +1409,7 @@
                             "type": "string"
                           }
                         },
-                        "required": ["initialSetting", "modifies"],
+                        "required": ["initiallyOn", "modifies"],
                         "type": "object"
                       },
                       {
@@ -1421,9 +1420,8 @@
                             "enum": [false, true],
                             "type": "boolean"
                           },
-                          "initialSetting": {
-                            "enum": ["left", "right"],
-                            "type": "string"
+                          "initiallyOn": {
+                            "type": "boolean"
                           },
                           "path": {
                             "const": "displaySettings.crtFilter",
@@ -1435,7 +1433,7 @@
                             "type": "string"
                           }
                         },
-                        "required": ["initialSetting", "type", "path"],
+                        "required": ["initiallyOn", "type", "path"],
                         "type": "object"
                       }
                     ]
@@ -1482,18 +1480,17 @@
                         "enum": [false, true],
                         "type": "boolean"
                       },
-                      "initialSetting": {
-                        "enum": ["left", "right"],
-                        "type": "string"
+                      "initiallyOn": {
+                        "type": "boolean"
                       },
                       "modifies": {
-                        "$ref": "#/definitions/modifies_23157a"
+                        "$ref": "#/definitions/modifies_549c58"
                       },
                       "period": {
                         "type": "number"
                       }
                     },
-                    "required": ["period", "initialSetting", "modifies"],
+                    "required": ["period", "initiallyOn", "modifies"],
                     "type": "object"
                   },
                   "position": {
@@ -2035,23 +2032,23 @@
       "enum": [false, true],
       "type": "boolean"
     },
-    "activates_2a9c92": {
-      "description": "true is a shorthand for monsters/platforms that are activated by default:   {leftState: {activated: true, everActivated:true}, rightState: {activated:false}}, false is shorthand for monsters/platforms that are deactivated by default:   {leftState: {activated: false}, rightState: {activated: true, everActivated:true}},",
+    "activates_0c071d": {
+      "description": "true is a shorthand for charles bots that are activated by default:   {trueState: {activated: true}, falseState: {activated: false}}, false is shorthand for charles bots that are deactivated by default:   {trueState: {activated: false}, falseState: {activated: true}},",
       "enum": [false, true],
       "type": "boolean"
     },
-    "activates_c6e247": {
-      "description": "true is a shorthand for lamps that start activated (shining):   {leftState: {activated: true}, rightState: {activated: false}}, false is shorthand for lamps that start deactivated:   {leftState: {activated: false}, rightState: {activated: true}},",
+    "activates_2719bf": {
+      "description": "true is a shorthand for monsters/platforms that are activated by default:   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}}, false is shorthand for monsters/platforms that are deactivated by default:   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},",
       "enum": [false, true],
       "type": "boolean"
     },
-    "activates_d39923": {
-      "description": "true is a shorthand for conveyors that the switch enables   {leftState: {disabled: false}, rightState: {disabled: true}}, false is a shorthand for conveyors that the switch disables   {leftState: {disabled: true}, rightState: {disabled: false}},",
+    "activates_ae1075": {
+      "description": "true is a shorthand for lamps that start activated (shining):   {trueState: {activated: true}, falseState: {activated: false}}, false is shorthand for lamps that start deactivated:   {trueState: {activated: false}, falseState: {activated: true}},",
       "enum": [false, true],
       "type": "boolean"
     },
-    "activates_e92c9f": {
-      "description": "true is a shorthand for charles bots that are activated by default:   {leftState: {activated: true}, rightState: {activated: false}}, false is shorthand for charles bots that are deactivated by default:   {leftState: {activated: false}, rightState: {activated: true}},",
+    "activates_f2fe30": {
+      "description": "true is a shorthand for conveyors that the switch enables   {trueState: {disabled: false}, falseState: {disabled: true}}, false is a shorthand for conveyors that the switch disables   {trueState: {disabled: true}, falseState: {disabled: false}},",
       "enum": [false, true],
       "type": "boolean"
     },
@@ -2223,13 +2220,13 @@
       "enum": [false, true],
       "type": "boolean"
     },
-    "disables_2260ba": {
-      "description": "true is a shorthand for deadly blocks that start disabled:   {leftState: {disabled: true}, rightState: {disabled: false}}, false is a shorthand for deadly blocks that start enabled:   {leftState: {disabled: false}, rightState: {disabled: true}},",
+    "disables_0c3d49": {
+      "description": "true is a shorthand for deadly blocks that start disabled:   {trueState: {disabled: true}, falseState: {disabled: false}}, false is a shorthand for deadly blocks that start enabled:   {trueState: {disabled: false}, falseState: {disabled: true}},",
       "enum": [false, true],
       "type": "boolean"
     },
-    "disables_5b1e65": {
-      "description": "true is a shorthand for disabling in the left setting:   {leftState: {disabled: true}, rightState: {disabled: false}}, false is a shorthand for disabling in the right setting:   {leftState: {disabled: false}, rightState: {disabled: true}},",
+    "disables_6988e1": {
+      "description": "true is a shorthand for disabling in the on setting:   {trueState: {disabled: true}, falseState: {disabled: false}}, false is a shorthand for disabling in the off setting:   {trueState: {disabled: false}, falseState: {disabled: true}},",
       "enum": [false, true],
       "type": "boolean"
     },
@@ -2607,6 +2604,151 @@
       "description": "The item will be removed from the room after the room it is in has more than this roomTime. To guarantee removal on the next frame (effectively immediately) set to -1. Otherwise, can set to the current roomTime + duration of an animation that needs to play\n\nIf null, the item is not scheduled for removal (the normal case)",
       "type": ["null", "number"]
     },
+    "falseState_1b41f8": {
+      "additionalProperties": false,
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "direction": {
+          "enum": ["down", "up"],
+          "type": "string"
+        },
+        "top": {
+          "type": "number"
+        },
+        "vels": {
+          "$ref": "#/definitions/vels_d07af5"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_1c4a37": {
+      "additionalProperties": false,
+      "properties": {
+        "disabled": {
+          "enum": [false, true],
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_23a25b": {
+      "additionalProperties": false,
+      "properties": {
+        "delay": {
+          "description": "how long to delay until the first emitting? after this time the first emit will happen, then all others will continue at the period interval. undefined is treated the same as 0",
+          "type": "number"
+        },
+        "emits": {
+          "$ref": "#/definitions/emits_0f2ef6"
+        },
+        "lastEmittedAtRoomTime": {
+          "type": "number"
+        },
+        "maximum": {
+          "$ref": "#/definitions/maximum_b7473b"
+        },
+        "maximumAtOnce": {
+          "description": "How many items emitted from this emitter can be in the room at once? If undefined, no limit. If already this many items in the room, the items will have to be removed from the room before more can be emitted (for example, collecting an emitted pickup)",
+          "type": "number"
+        },
+        "period": {
+          "description": "how long between emissions?",
+          "type": "number"
+        },
+        "playerInsideAtRoomTime": {
+          "type": "number"
+        },
+        "quantityEmitted": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_3e7d23": {
+      "additionalProperties": false,
+      "properties": {
+        "toItem": {
+          "type": "string"
+        },
+        "toRoom": {
+          "type": "string"
+        }
+      },
+      "required": ["toRoom", "toItem"],
+      "type": "object"
+    },
+    "falseState_48a29c": {
+      "additionalProperties": false,
+      "properties": {
+        "disappearing": {
+          "type": "null"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_6946ed": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "$ref": "#/definitions/startDirection_3baae4"
+        },
+        "disabled": {
+          "enum": [false, true],
+          "type": "boolean"
+        },
+        "disappearing": {
+          "$ref": "#/definitions/disappearing_eee660"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_77eb53": {
+      "additionalProperties": false,
+      "properties": {
+        "disabled": {
+          "$ref": "#/definitions/disabled_91fa25"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_934b86": {
+      "additionalProperties": false,
+      "properties": {
+        "controls": {
+          "$ref": "#/definitions/controls_fba182"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_a0ee15": {
+      "additionalProperties": false,
+      "properties": {
+        "activated": {
+          "$ref": "#/definitions/activated_9d3983"
+        },
+        "disappearing": {
+          "$ref": "#/definitions/disappearing_298fa6"
+        },
+        "everActivated": {
+          "$ref": "#/definitions/everActivated_a06ce0"
+        },
+        "expires": {
+          "$ref": "#/definitions/expires_0ab20d"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_ee25b2": {
+      "additionalProperties": false,
+      "properties": {
+        "activated": {
+          "$ref": "#/definitions/activated_dae397"
+        }
+      },
+      "type": "object"
+    },
     "firedDoughnut_config_2670fc": {
       "additionalProperties": false,
       "properties": {
@@ -2685,151 +2827,6 @@
         }
       }
     },
-    "leftState_1b41f8": {
-      "additionalProperties": false,
-      "properties": {
-        "bottom": {
-          "type": "number"
-        },
-        "direction": {
-          "enum": ["down", "up"],
-          "type": "string"
-        },
-        "top": {
-          "type": "number"
-        },
-        "vels": {
-          "$ref": "#/definitions/vels_d07af5"
-        }
-      },
-      "type": "object"
-    },
-    "leftState_1c4a37": {
-      "additionalProperties": false,
-      "properties": {
-        "disabled": {
-          "enum": [false, true],
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "leftState_23a25b": {
-      "additionalProperties": false,
-      "properties": {
-        "delay": {
-          "description": "how long to delay until the first emitting? after this time the first emit will happen, then all others will continue at the period interval. undefined is treated the same as 0",
-          "type": "number"
-        },
-        "emits": {
-          "$ref": "#/definitions/emits_0f2ef6"
-        },
-        "lastEmittedAtRoomTime": {
-          "type": "number"
-        },
-        "maximum": {
-          "$ref": "#/definitions/maximum_b7473b"
-        },
-        "maximumAtOnce": {
-          "description": "How many items emitted from this emitter can be in the room at once? If undefined, no limit. If already this many items in the room, the items will have to be removed from the room before more can be emitted (for example, collecting an emitted pickup)",
-          "type": "number"
-        },
-        "period": {
-          "description": "how long between emissions?",
-          "type": "number"
-        },
-        "playerInsideAtRoomTime": {
-          "type": "number"
-        },
-        "quantityEmitted": {
-          "type": "number"
-        }
-      },
-      "type": "object"
-    },
-    "leftState_315e58": {
-      "additionalProperties": false,
-      "properties": {
-        "disappearing": {
-          "$ref": "#/definitions/disappearing_5e0571"
-        }
-      },
-      "type": "object"
-    },
-    "leftState_3e7d23": {
-      "additionalProperties": false,
-      "properties": {
-        "toItem": {
-          "type": "string"
-        },
-        "toRoom": {
-          "type": "string"
-        }
-      },
-      "required": ["toRoom", "toItem"],
-      "type": "object"
-    },
-    "leftState_6946ed": {
-      "additionalProperties": false,
-      "properties": {
-        "direction": {
-          "$ref": "#/definitions/startDirection_3baae4"
-        },
-        "disabled": {
-          "enum": [false, true],
-          "type": "boolean"
-        },
-        "disappearing": {
-          "$ref": "#/definitions/disappearing_eee660"
-        }
-      },
-      "type": "object"
-    },
-    "leftState_77eb53": {
-      "additionalProperties": false,
-      "properties": {
-        "disabled": {
-          "$ref": "#/definitions/disabled_91fa25"
-        }
-      },
-      "type": "object"
-    },
-    "leftState_934b86": {
-      "additionalProperties": false,
-      "properties": {
-        "controls": {
-          "$ref": "#/definitions/controls_fba182"
-        }
-      },
-      "type": "object"
-    },
-    "leftState_a0ee15": {
-      "additionalProperties": false,
-      "properties": {
-        "activated": {
-          "$ref": "#/definitions/activated_9d3983"
-        },
-        "disappearing": {
-          "$ref": "#/definitions/disappearing_298fa6"
-        },
-        "everActivated": {
-          "$ref": "#/definitions/everActivated_a06ce0"
-        },
-        "expires": {
-          "$ref": "#/definitions/expires_0ab20d"
-        }
-      },
-      "type": "object"
-    },
-    "leftState_ee25b2": {
-      "additionalProperties": false,
-      "properties": {
-        "activated": {
-          "$ref": "#/definitions/activated_dae397"
-        }
-      },
-      "type": "object"
-    },
     "lift_70ec1b": {
       "additionalProperties": false,
       "properties": {
@@ -2850,110 +2847,112 @@
       "description": "how many total should this emitter emit? Null for no limit",
       "type": ["null", "number"]
     },
-    "modifies_02e9c6": {
+    "modifies_3c9dfb": {
       "anyOf": [
         {
-          "$ref": "#/definitions/modifies_block_c09893"
+          "$ref": "#/definitions/modifies_block_d938fa"
         },
         {
-          "$ref": "#/definitions/modifies_block_00b8e2"
+          "$ref": "#/definitions/modifies_block_ed0b86"
         },
         {
-          "$ref": "#/definitions/modifies_f17d8a"
+          "$ref": "#/definitions/modifies_586cdd"
         },
         {
-          "$ref": "#/definitions/modifies_charles_a1834c"
+          "$ref": "#/definitions/modifies_charles_9debd0"
         },
         {
-          "$ref": "#/definitions/modifies_conveyor_8e59aa"
+          "$ref": "#/definitions/modifies_conveyor_6d245d"
         },
         {
-          "$ref": "#/definitions/modifies_deadlyBlock_8397f4"
+          "$ref": "#/definitions/modifies_deadlyBlock_82bc61"
         },
         {
-          "$ref": "#/definitions/modifies_emitter_14ed4d"
+          "$ref": "#/definitions/modifies_emitter_54b09b"
         },
         {
-          "$ref": "#/definitions/modifies_joystick_76d28d"
+          "$ref": "#/definitions/modifies_joystick_60c362"
         },
         {
-          "$ref": "#/definitions/modifies_lamp_003f22"
+          "$ref": "#/definitions/modifies_lamp_fe7f52"
         },
         {
-          "$ref": "#/definitions/modifies_lift_9bff97"
+          "$ref": "#/definitions/modifies_lift_0aee38"
         },
         {
           "$ref": "#/definitions/modifies_mirror_0f31b3"
         },
         {
-          "$ref": "#/definitions/modifies_07a995"
+          "$ref": "#/definitions/modifies_7fb86a"
         },
         {
           "$ref": "#/definitions/modifies_switch_51e1a5"
         },
         {
-          "$ref": "#/definitions/modifies_teleporter_a99998"
+          "$ref": "#/definitions/modifies_teleporter_1b8cf1"
         }
       ]
     },
-    "modifies_07a995": {
+    "modifies_549c58": {
+      "items": {
+        "$ref": "#/definitions/modifies_3c9dfb"
+      },
+      "type": "array"
+    },
+    "modifies_586cdd": {
       "additionalProperties": false,
       "properties": {
-        "activates": {
-          "$ref": "#/definitions/activates_2a9c92"
+        "disables": {
+          "$ref": "#/definitions/disables_6988e1"
         },
         "expectType": {
-          "$ref": "#/definitions/expectType_b858ac"
+          "$ref": "#/definitions/expectType_860230"
         },
-        "leftState": {
-          "$ref": "#/definitions/leftState_a0ee15"
-        },
-        "rightState": {
-          "$ref": "#/definitions/leftState_a0ee15"
-        },
-        "switchedDirection": {
-          "$ref": "#/definitions/switchedDirection_bc479f"
+        "falseState": {
+          "$ref": "#/definitions/falseState_77eb53"
         },
         "targets": {
           "items": {
             "type": "string"
           },
           "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_77eb53"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_23157a": {
-      "items": {
-        "$ref": "#/definitions/modifies_02e9c6"
-      },
-      "type": "array"
-    },
-    "modifies_block_00b8e2": {
+    "modifies_7fb86a": {
       "additionalProperties": false,
       "properties": {
+        "activates": {
+          "$ref": "#/definitions/activates_2719bf"
+        },
         "expectType": {
-          "const": "block",
-          "type": "string"
+          "$ref": "#/definitions/expectType_b858ac"
         },
-        "leftState": {
-          "$ref": "#/definitions/leftState_315e58"
+        "falseState": {
+          "$ref": "#/definitions/falseState_a0ee15"
         },
-        "rightState": {
-          "$ref": "#/definitions/rightState_48a29c"
+        "switchedDirection": {
+          "$ref": "#/definitions/switchedDirection_e0175c"
         },
         "targets": {
           "items": {
             "type": "string"
           },
           "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_a0ee15"
         }
       },
-      "required": ["expectType", "leftState", "rightState"],
+      "required": ["expectType"],
       "type": "object"
     },
-    "modifies_block_c09893": {
+    "modifies_block_d938fa": {
       "additionalProperties": false,
       "properties": {
         "expectType": {
@@ -2961,7 +2960,7 @@
           "type": "string"
         },
         "makesStable": {
-          "description": "if true, equivalent to leftState disappearing on stand, right state not disappearing if false, equivalent to leftState not disappearing, right state disappearing on stand",
+          "description": "if true, equivalent to the on state not disappearing, the off state disappearing on stand if false, equivalent to the on state disappearing on stand, the off state not disappearing",
           "type": "boolean"
         },
         "targets": {
@@ -2974,20 +2973,40 @@
       "required": ["expectType", "makesStable"],
       "type": "object"
     },
-    "modifies_charles_a1834c": {
+    "modifies_block_ed0b86": {
+      "additionalProperties": false,
+      "properties": {
+        "expectType": {
+          "const": "block",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_48a29c"
+        },
+        "targets": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/trueState_315e58"
+        }
+      },
+      "required": ["expectType", "trueState", "falseState"],
+      "type": "object"
+    },
+    "modifies_charles_9debd0": {
       "additionalProperties": false,
       "properties": {
         "activates": {
-          "$ref": "#/definitions/activates_e92c9f"
+          "$ref": "#/definitions/activates_0c071d"
         },
         "expectType": {
           "const": "charles",
           "type": "string"
         },
-        "leftState": {
-          "$ref": "#/definitions/charles_config_0580b2"
-        },
-        "rightState": {
+        "falseState": {
           "$ref": "#/definitions/charles_config_0580b2"
         },
         "targets": {
@@ -2995,184 +3014,162 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/charles_config_0580b2"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_conveyor_8e59aa": {
+    "modifies_conveyor_6d245d": {
       "additionalProperties": false,
       "properties": {
         "activates": {
-          "$ref": "#/definitions/activates_d39923"
+          "$ref": "#/definitions/activates_f2fe30"
         },
         "expectType": {
           "const": "conveyor",
           "type": "string"
         },
-        "leftState": {
-          "$ref": "#/definitions/leftState_6946ed"
+        "falseState": {
+          "$ref": "#/definitions/falseState_6946ed"
         },
         "reverses": {
-          "$ref": "#/definitions/reverses_206b07"
-        },
-        "rightState": {
-          "$ref": "#/definitions/leftState_6946ed"
+          "$ref": "#/definitions/reverses_a748e7"
         },
         "targets": {
           "items": {
             "type": "string"
           },
           "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_6946ed"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_deadlyBlock_8397f4": {
+    "modifies_deadlyBlock_82bc61": {
       "additionalProperties": false,
       "properties": {
         "disables": {
-          "$ref": "#/definitions/disables_2260ba"
+          "$ref": "#/definitions/disables_0c3d49"
         },
         "expectType": {
           "const": "deadlyBlock",
           "type": "string"
         },
-        "leftState": {
-          "$ref": "#/definitions/leftState_1c4a37"
-        },
-        "rightState": {
-          "$ref": "#/definitions/leftState_1c4a37"
+        "falseState": {
+          "$ref": "#/definitions/falseState_1c4a37"
         },
         "targets": {
           "items": {
             "type": "string"
           },
           "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_1c4a37"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_emitter_14ed4d": {
+    "modifies_emitter_54b09b": {
       "additionalProperties": false,
       "properties": {
         "expectType": {
           "const": "emitter",
           "type": "string"
         },
-        "leftState": {
-          "$ref": "#/definitions/leftState_23a25b"
-        },
-        "rightState": {
-          "$ref": "#/definitions/leftState_23a25b"
+        "falseState": {
+          "$ref": "#/definitions/falseState_23a25b"
         },
         "targets": {
           "items": {
             "type": "string"
           },
           "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_23a25b"
         }
       },
-      "required": ["expectType", "leftState", "rightState"],
+      "required": ["expectType", "trueState", "falseState"],
       "type": "object"
     },
-    "modifies_f17d8a": {
-      "additionalProperties": false,
-      "properties": {
-        "disables": {
-          "$ref": "#/definitions/disables_5b1e65"
-        },
-        "expectType": {
-          "$ref": "#/definitions/expectType_860230"
-        },
-        "leftState": {
-          "$ref": "#/definitions/leftState_77eb53"
-        },
-        "rightState": {
-          "$ref": "#/definitions/leftState_77eb53"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "required": ["expectType"],
-      "type": "object"
-    },
-    "modifies_joystick_76d28d": {
+    "modifies_joystick_60c362": {
       "additionalProperties": false,
       "properties": {
         "expectType": {
           "const": "joystick",
           "type": "string"
         },
-        "leftState": {
-          "$ref": "#/definitions/leftState_934b86"
-        },
-        "rightState": {
-          "$ref": "#/definitions/leftState_934b86"
+        "falseState": {
+          "$ref": "#/definitions/falseState_934b86"
         },
         "targets": {
           "items": {
             "type": "string"
           },
           "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_934b86"
         }
       },
-      "required": ["expectType", "leftState", "rightState"],
+      "required": ["expectType", "trueState", "falseState"],
       "type": "object"
     },
-    "modifies_lamp_003f22": {
+    "modifies_lamp_fe7f52": {
       "additionalProperties": false,
       "properties": {
         "activates": {
-          "$ref": "#/definitions/activates_c6e247"
+          "$ref": "#/definitions/activates_ae1075"
         },
         "expectType": {
           "const": "lamp",
           "type": "string"
         },
-        "leftState": {
-          "$ref": "#/definitions/leftState_ee25b2"
-        },
-        "rightState": {
-          "$ref": "#/definitions/leftState_ee25b2"
+        "falseState": {
+          "$ref": "#/definitions/falseState_ee25b2"
         },
         "targets": {
           "items": {
             "type": "string"
           },
           "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_ee25b2"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "modifies_lift_9bff97": {
+    "modifies_lift_0aee38": {
       "additionalProperties": false,
       "properties": {
         "expectType": {
           "const": "lift",
           "type": "string"
         },
-        "leftState": {
-          "$ref": "#/definitions/leftState_1b41f8"
-        },
-        "rightState": {
-          "$ref": "#/definitions/leftState_1b41f8"
+        "falseState": {
+          "$ref": "#/definitions/falseState_1b41f8"
         },
         "targets": {
           "items": {
             "type": "string"
           },
           "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_1b41f8"
         }
       },
-      "required": ["expectType", "leftState", "rightState"],
+      "required": ["expectType", "trueState", "falseState"],
       "type": "object"
     },
     "modifies_mirror_0f31b3": {
@@ -3217,27 +3214,27 @@
       "required": ["expectType", "flip"],
       "type": "object"
     },
-    "modifies_teleporter_a99998": {
+    "modifies_teleporter_1b8cf1": {
       "additionalProperties": false,
       "properties": {
         "expectType": {
           "const": "teleporter",
           "type": "string"
         },
-        "leftState": {
-          "$ref": "#/definitions/leftState_3e7d23"
-        },
-        "rightState": {
-          "$ref": "#/definitions/leftState_3e7d23"
+        "falseState": {
+          "$ref": "#/definitions/falseState_3e7d23"
         },
         "targets": {
           "items": {
             "type": "string"
           },
           "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_3e7d23"
         }
       },
-      "required": ["expectType", "leftState", "rightState"],
+      "required": ["expectType", "trueState", "falseState"],
       "type": "object"
     },
     "monster_activated_76ef71": {
@@ -3912,19 +3909,10 @@
       "required": ["emits"],
       "type": "object"
     },
-    "reverses_206b07": {
-      "description": "true means the left setting reverses the conveyor (opposite of config direction), false means the right setting reverses it. \"reverse\" = set direction to the opposite of the item's config.direction.",
+    "reverses_a748e7": {
+      "description": "true means the on setting reverses the conveyor (opposite of config direction), false means the off setting reverses it. \"reverse\" = set direction to the opposite of the item's config.direction.",
       "enum": [false, true],
       "type": "boolean"
-    },
-    "rightState_48a29c": {
-      "additionalProperties": false,
-      "properties": {
-        "disappearing": {
-          "type": "null"
-        }
-      },
-      "type": "object"
     },
     "rotates_743480": {
       "description": "the way the mirror turns (90°, to its other orientation) every time its controller changes setting",
@@ -3984,8 +3972,8 @@
       "enum": ["away", "left", "right", "towards"],
       "type": "string"
     },
-    "switchedDirection_bc479f": {
-      "description": "shortcut - gives this direction for left state and opposite direction for right state",
+    "switchedDirection_e0175c": {
+      "description": "shortcut - gives this direction for the on state and the opposite direction for the off state",
       "enum": ["away", "left", "right", "towards"],
       "type": "string"
     },
@@ -4009,6 +3997,15 @@
           "multipleOf": 1,
           "minimum": 1,
           "maximum": 99
+        }
+      },
+      "type": "object"
+    },
+    "trueState_315e58": {
+      "additionalProperties": false,
+      "properties": {
+        "disappearing": {
+          "$ref": "#/definitions/disappearing_5e0571"
         }
       },
       "type": "object"

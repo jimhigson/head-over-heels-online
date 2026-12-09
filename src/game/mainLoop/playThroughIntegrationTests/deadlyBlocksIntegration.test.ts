@@ -129,7 +129,7 @@ test("switch disables a deadly block, player walks over it safely", () => {
         position: { x: 2, y: 0, z: 0 },
         config: {
           type: "in-room",
-          initialSetting: "right",
+          initiallyOn: false,
           modifies: [{ expectType: "deadlyBlock", disables: true }],
         },
       },

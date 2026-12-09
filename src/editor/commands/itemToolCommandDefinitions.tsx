@@ -784,7 +784,7 @@ Change *which* Charles in the json`,
       {
         type: "switch",
         config: {
-          initialSetting: "left",
+          initiallyOn: true,
           modifies: emptyArray,
         },
       },
@@ -802,7 +802,7 @@ edit the json to choose:
 * ... other things!`,
     icon: (
       <span
-        class={`sprite ${"texture-switch_left" satisfies TextureTailwindClass} ${"activated:texture-switch_right" satisfies TextureTailwindClass} ${buttonSpriteRevertColourClasses}`}
+        class={`sprite ${"texture-switch_true" satisfies TextureTailwindClass} ${"activated:texture-switch_false" satisfies TextureTailwindClass} ${buttonSpriteRevertColourClasses}`}
       />
     ),
   },
@@ -849,7 +849,7 @@ edit the json to choose:
         type: "timer",
         config: {
           period: 2_000,
-          initialSetting: "left",
+          initiallyOn: true,
           modifies: [],
         },
       },

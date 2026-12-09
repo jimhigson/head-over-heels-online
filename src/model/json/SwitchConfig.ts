@@ -3,7 +3,6 @@ import type { DistributedPick } from "type-fest";
 import type { UserSettingsBooleanPaths } from "../../store/slices/userSettings/userSettingsSlice";
 import type { Subset } from "../../utils/Subset";
 import type { DirectionXy4 } from "../../utils/vectors/vectors";
-import type { SwitchSetting } from "../itemInPlay/ItemInPlay";
 import type { ItemState } from "../itemInPlay/ItemState";
 import type { ItemStateMap } from "../itemInPlay/ItemStateMap";
 
@@ -23,22 +22,24 @@ export type SwitchItemModificationUnion<
       targets?: RoomItemId[];
       /**
        * true is a shorthand for monsters/platforms that are activated by default:
-       *   {leftState: {activated: true, everActivated:true}, rightState: {activated:false}},
+       *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
        * false is shorthand for monsters/platforms that are deactivated by default:
-       *   {leftState: {activated: false}, rightState: {activated: true, everActivated:true}},
+       *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
        */
       activates?: boolean;
 
-      /** shortcut - gives this direction for left state and opposite direction for right state */
+      /**
+       * shortcut - gives this direction for the on state and the opposite direction for the off state
+       */
       switchedDirection?: DirectionXy4;
 
-      leftState?: Partial<
+      trueState?: Partial<
         DistributedPick<
           ItemState<"monster" | "movingPlatform", RoomId, RoomItemId>,
           "activated" | "disappearing" | "everActivated" | "expires"
         >
       >;
-      rightState?: Partial<
+      falseState?: Partial<
         DistributedPick<
           ItemState<"monster" | "movingPlatform", RoomId, RoomItemId>,
           "activated" | "disappearing" | "everActivated" | "expires"
@@ -61,15 +62,15 @@ export type SwitchItemModificationUnion<
       expectType: "block";
       targets?: RoomItemId[];
       /**
-       * if true, equivalent to leftState disappearing on stand, right state not disappearing
-       * if false, equivalent to leftState not disappearing, right state disappearing on stand
+       * if true, equivalent to the on state not disappearing, the off state disappearing on stand
+       * if false, equivalent to the on state disappearing on stand, the off state not disappearing
        */
       makesStable: boolean;
     }
   | {
       expectType: "block";
       targets?: RoomItemId[];
-      leftState: Subset<
+      trueState: Subset<
         Partial<ItemState<"block", RoomId, RoomItemId>>,
         {
           disappearing?: {
@@ -79,7 +80,7 @@ export type SwitchItemModificationUnion<
           };
         }
       >;
-      rightState: Subset<
+      falseState: Subset<
         Partial<ItemState<"block", RoomId, RoomItemId>>,
         {
           disappearing?: null;
@@ -90,16 +91,16 @@ export type SwitchItemModificationUnion<
       expectType: "button" | "switch" | "timer";
       targets?: RoomItemId[];
       /**
-       * true is a shorthand for disabling in the left setting:
-       *   {leftState: {disabled: true}, rightState: {disabled: false}},
-       * false is a shorthand for disabling in the right setting:
-       *   {leftState: {disabled: false}, rightState: {disabled: true}},
+       * true is a shorthand for disabling in the on setting:
+       *   {trueState: {disabled: true}, falseState: {disabled: false}},
+       * false is a shorthand for disabling in the off setting:
+       *   {trueState: {disabled: false}, falseState: {disabled: true}},
        */
       disables?: boolean;
-      leftState?: Partial<
+      trueState?: Partial<
         Pick<ItemStateMap<RoomId, RoomItemId>["switch"], "disabled">
       >;
-      rightState?: Partial<
+      falseState?: Partial<
         Pick<ItemStateMap<RoomId, RoomItemId>["switch"], "disabled">
       >;
     }
@@ -108,15 +109,15 @@ export type SwitchItemModificationUnion<
       targets?: RoomItemId[];
       /**
        * true is a shorthand for charles bots that are activated by default:
-       *   {leftState: {activated: true}, rightState: {activated: false}},
+       *   {trueState: {activated: true}, falseState: {activated: false}},
        * false is shorthand for charles bots that are deactivated by default:
-       *   {leftState: {activated: false}, rightState: {activated: true}},
+       *   {trueState: {activated: false}, falseState: {activated: true}},
        */
       activates?: boolean;
-      leftState?: Partial<
+      trueState?: Partial<
         Pick<ItemStateMap<RoomId, RoomItemId>["charles"], "activated">
       >;
-      rightState?: Partial<
+      falseState?: Partial<
         Pick<ItemStateMap<RoomId, RoomItemId>["charles"], "activated">
       >;
     }
@@ -125,27 +126,27 @@ export type SwitchItemModificationUnion<
       targets?: RoomItemId[];
       /**
        * true is a shorthand for conveyors that the switch enables
-       *   {leftState: {disabled: false}, rightState: {disabled: true}},
+       *   {trueState: {disabled: false}, falseState: {disabled: true}},
        * false is a shorthand for conveyors that the switch disables
-       *   {leftState: {disabled: true}, rightState: {disabled: false}},
+       *   {trueState: {disabled: true}, falseState: {disabled: false}},
        */
       activates?: boolean;
       /**
-       * true means the left setting reverses the conveyor (opposite of config direction),
-       * false means the right setting reverses it.
+       * true means the on setting reverses the conveyor (opposite of config direction),
+       * false means the off setting reverses it.
        * "reverse" = set direction to the opposite of the item's config.direction.
        */
       reverses?: boolean;
       // the json patch names the direction; it becomes a unit vector when
       // applied to the in-play state (see getNewState):
-      leftState?: {
+      trueState?: {
         disabled?: boolean;
         direction?: DirectionXy4;
         disappearing?: {
           on: "stand";
         } | null;
       };
-      rightState?: {
+      falseState?: {
         disabled?: boolean;
         direction?: DirectionXy4;
         disappearing?: {
@@ -158,31 +159,31 @@ export type SwitchItemModificationUnion<
       targets?: RoomItemId[];
       /**
        * true is a shorthand for deadly blocks that start disabled:
-       *   {leftState: {disabled: true}, rightState: {disabled: false}},
+       *   {trueState: {disabled: true}, falseState: {disabled: false}},
        * false is a shorthand for deadly blocks that start enabled:
-       *   {leftState: {disabled: false}, rightState: {disabled: true}},
+       *   {trueState: {disabled: false}, falseState: {disabled: true}},
        */
       disables?: boolean;
-      leftState?: Partial<
+      trueState?: Partial<
         Pick<ItemState<"deadlyBlock", RoomId, RoomItemId>, "disabled">
       >;
-      rightState?: Partial<
+      falseState?: Partial<
         Pick<ItemState<"deadlyBlock", RoomId, RoomItemId>, "disabled">
       >;
     }
   | {
       expectType: "emitter";
       targets?: RoomItemId[];
-      leftState: Partial<ItemStateMap<RoomId, RoomItemId>["emitter"]>;
-      rightState: Partial<ItemStateMap<RoomId, RoomItemId>["emitter"]>;
+      trueState: Partial<ItemStateMap<RoomId, RoomItemId>["emitter"]>;
+      falseState: Partial<ItemStateMap<RoomId, RoomItemId>["emitter"]>;
     }
   | {
       expectType: "joystick";
       targets?: RoomItemId[];
-      leftState: Partial<
+      trueState: Partial<
         Pick<ItemStateMap<RoomId, RoomItemId>["joystick"], "controls">
       >;
-      rightState: Partial<
+      falseState: Partial<
         Pick<ItemStateMap<RoomId, RoomItemId>["joystick"], "controls">
       >;
     }
@@ -191,23 +192,23 @@ export type SwitchItemModificationUnion<
       targets?: RoomItemId[];
       /**
        * true is a shorthand for lamps that start activated (shining):
-       *   {leftState: {activated: true}, rightState: {activated: false}},
+       *   {trueState: {activated: true}, falseState: {activated: false}},
        * false is shorthand for lamps that start deactivated:
-       *   {leftState: {activated: false}, rightState: {activated: true}},
+       *   {trueState: {activated: false}, falseState: {activated: true}},
        */
       activates?: boolean;
-      leftState?: Partial<
+      trueState?: Partial<
         Pick<ItemStateMap<RoomId, RoomItemId>["lamp"], "activated">
       >;
-      rightState?: Partial<
+      falseState?: Partial<
         Pick<ItemStateMap<RoomId, RoomItemId>["lamp"], "activated">
       >;
     }
   | {
       expectType: "lift";
       targets?: RoomItemId[];
-      leftState: Partial<ItemStateMap<RoomId, RoomItemId>["lift"]>;
-      rightState: Partial<ItemStateMap<RoomId, RoomItemId>["lift"]>;
+      trueState: Partial<ItemStateMap<RoomId, RoomItemId>["lift"]>;
+      falseState: Partial<ItemStateMap<RoomId, RoomItemId>["lift"]>;
     }
   | {
       expectType: "mirror";
@@ -221,14 +222,14 @@ export type SwitchItemModificationUnion<
   | {
       expectType: "teleporter";
       targets?: RoomItemId[];
-      leftState: Subset<
+      trueState: Subset<
         Partial<ItemStateMap<RoomId, RoomItemId>["teleporter"]>,
         {
           toRoom: RoomId;
           toItem: RoomItemId;
         }
       >;
-      rightState: Subset<
+      falseState: Subset<
         Partial<ItemStateMap<RoomId, RoomItemId>["teleporter"]>,
         {
           toRoom: RoomId;
@@ -263,7 +264,7 @@ export type SwitchConfig<
   /** ids of items in this room */
   RoomItemId extends string,
 > = {
-  initialSetting: SwitchSetting;
+  initiallyOn: boolean;
   /** disabled switches can't be toggled until a controller enables them */
   disabled?: boolean;
 } & (
