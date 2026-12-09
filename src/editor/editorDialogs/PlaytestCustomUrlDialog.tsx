@@ -6,6 +6,7 @@ import { Dialog } from "../../ui/Dialog";
 import { DialogHeader } from "../../ui/DialogHeader";
 import { DialogPortal } from "../../ui/DialogPortal";
 import { useKeyboardShortcut } from "../../ui/useKeyboardShortcut";
+import { playtestGameUrlFromInput } from "../playtestGameUrlFromInput";
 
 export type PlaytestCustomUrlDialogProps = {
   /**
@@ -34,9 +35,8 @@ export const PlaytestCustomUrlDialog = ({
   );
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [url, setUrl] = useState(initialUrl);
-  const trimmedUrl = url.trim();
-  // only a whole url, with its protocol, says where the game is:
-  const cannotGo = !URL.canParse(trimmedUrl);
+  const maybeGameUrl = playtestGameUrlFromInput(url);
+  const cannotGo = maybeGameUrl === undefined;
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -47,7 +47,7 @@ export const PlaytestCustomUrlDialog = ({
   useKeyboardShortcut(
     ["Enter", "NumpadEnter"],
     cannotGo,
-    () => onGo(trimmedUrl),
+    () => onGo(maybeGameUrl!),
     dialogEl,
   );
 
@@ -76,7 +76,7 @@ export const PlaytestCustomUrlDialog = ({
             />
             <Button
               disabled={cannotGo}
-              onClick={() => onGo(trimmedUrl)}
+              onClick={() => onGo(maybeGameUrl!)}
               aria-label="Playtest at this url"
               class="px-1 py-half text-white"
             >

@@ -6,14 +6,17 @@ import { playtestAt } from "../playtest";
 import { playtestAtCustomUrl } from "../playtestAtCustomUrl";
 import { playtestGameUrls } from "../playtestGameUrls";
 import type { PlaytestOptions } from "../PlaytestOptions";
+import { resolveGameUrl } from "../resolveGameUrl";
 import {
   selectPlaytestOptions,
   setPlaytestOptions,
 } from "../slice/levelEditorSlice";
 
-// the url without its protocol or trailing slash, eg "localhost:5200":
-const gameUrlLabel = (url: string): string =>
-  `Playtest at ${url.replace(/^https?:\/\//, "").replace(/\/$/, "")}`;
+// the host and path, without a trailing slash, eg "localhost:5200":
+const gameUrlLabel = (resolvedGameUrl: string): string => {
+  const { host, pathname } = new URL(resolvedGameUrl);
+  return `Playtest at ${host}${pathname.replace(/\/$/, "")}`;
+};
 
 /**
  * the games the menu offers to playtest in: the known ones, the last typed in,
@@ -25,9 +28,9 @@ const offeredGameUrls = ({
 }: PlaytestOptions): Set<string> => {
   const gameUrls = new Set(playtestGameUrls);
   if (customBaseUrl !== undefined) {
-    gameUrls.add(customBaseUrl);
+    gameUrls.add(resolveGameUrl(customBaseUrl));
   }
-  return gameUrls.add(baseUrl);
+  return gameUrls.add(resolveGameUrl(baseUrl));
 };
 
 /** the playtest menu: playing the campaign, and the options for it */
@@ -46,7 +49,8 @@ export const PlaytestMenuItems = () => {
             icon={menuIcon}
             // the playtest shortcut plays in the game last chosen:
             shortcutKeys={
-              gameUrl === playtestOptions.baseUrl ? shortcutKeys : undefined
+              gameUrl === resolveGameUrl(playtestOptions.baseUrl) ? shortcutKeys
+              : undefined
             }
             onSelect={() => playtestAt(gameUrl)}
           />
