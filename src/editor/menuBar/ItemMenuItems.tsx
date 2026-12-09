@@ -3,7 +3,10 @@ import { MenuHeader } from "../../ui/menuBar/MenuHeader";
 import { MenuItem } from "../../ui/menuBar/MenuItem";
 import { ItemActionMenuItems } from "../RoomEditingArea/contextMenu/ItemActionMenuItems";
 import { useSelectionLabel } from "../RoomEditingArea/contextMenu/useSelectionLabel";
-import { selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections } from "../slice/levelEditorSlice";
+import {
+  selectActiveOpenRoomId,
+  selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
+} from "../slice/levelEditorSlice";
 
 /** the item menu: what right-clicking the selected items offers */
 export const ItemMenuItems = () => {
@@ -12,11 +15,13 @@ export const ItemMenuItems = () => {
       selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections(state)
         .length > 0,
   );
-  const selectionLabel = useSelectionLabel();
+  const selectionLabel = useSelectionLabel(
+    useEditorAppSelector(selectActiveOpenRoomId),
+  );
 
   return somethingSelected ?
       <>
-        <MenuHeader label={selectionLabel} />
+        {selectionLabel !== undefined && <MenuHeader label={selectionLabel} />}
         <ItemActionMenuItems />
       </>
     : <MenuItem label="No items selected" disabled onSelect={() => {}} />;
