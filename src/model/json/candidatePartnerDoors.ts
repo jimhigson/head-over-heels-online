@@ -4,6 +4,8 @@ import {
 } from "../../utils/vectors/vectors";
 import type { Campaign } from "../modelTypes";
 import { iterateRoomJsonItemsWithIds } from "../RoomJsonItemIterators";
+import { isRoomIdOf } from "./isRoomIdOf";
+import type { ExitGameRoomId } from "./ItemConfigMap";
 import type { JsonItem } from "./JsonItem";
 
 /** a door, together with the room and id it lives under */
@@ -24,10 +26,10 @@ export type DoorRef<RoomId extends string> = {
 export const candidatePartnerDoors = <RoomId extends string>(
   rooms: Campaign<RoomId>["rooms"],
   fromRoom: RoomId,
-  toRoom: RoomId,
+  toRoom: ExitGameRoomId | RoomId,
   sourceDirection: DirectionXy4,
 ): DoorRef<RoomId>[] => {
-  if (!(toRoom in rooms)) {
+  if (!isRoomIdOf(rooms, toRoom)) {
     return [];
   }
   const wanted = oppositeDirection(sourceDirection);
