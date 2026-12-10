@@ -1,6 +1,7 @@
 import type { EditorRoomId } from "../../editorTypes";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { closeRoomsNotInCampaignInPlace } from "../PaneLayout";
+import { updateForInvalidToolSelectionInPlace } from "./updateForInvalidToolSelectionInPlace";
 
 /**
  * remove rooms from the campaign, with the editor state kept about them: undo
@@ -21,4 +22,5 @@ export const deleteRoomsInPlace = (
   state.editingRoomIdHistory.forward =
     state.editingRoomIdHistory.forward.filter(isNotDeleted);
   closeRoomsNotInCampaignInPlace(state);
+  updateForInvalidToolSelectionInPlace(state);
 };

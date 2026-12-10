@@ -1,5 +1,5 @@
 import { useEditorAppSelector } from "../../../store/store";
-import { plural } from "../../../utils/plural";
+import { jsonItemsLabel } from "../../jsonItemsLabel";
 import { selectOpenRoomSelectedJsonItems } from "../../slice/levelEditorSlice";
 import type { OpenRoomId } from "../../slice/OpenRoom";
 
@@ -14,17 +14,7 @@ export const useSelectionLabel = (openRoomId: OpenRoomId): string | undefined =>
       state,
       openRoomId,
     );
-
-    if (selectedJsonItems.length === 0) {
-      return undefined;
-    }
-    if (selectedJsonItems.length === 1) {
-      const [[id, { type }]] = selectedJsonItems;
-      return `${type} ‘${id}’`;
-    }
-
-    const [[, { type: firstType }]] = selectedJsonItems;
-    return selectedJsonItems.every(([, { type }]) => type === firstType) ?
-        `${selectedJsonItems.length} ${plural(firstType)}`
-      : `${selectedJsonItems.length} items`;
+    return selectedJsonItems.length === 0 ?
+        undefined
+      : jsonItemsLabel(selectedJsonItems);
   });
