@@ -83,7 +83,7 @@ describedForAllFrameRates((frameRate) => {
           config: {
             which: "skiHead",
             style: "greenAndPink",
-            activated: "on",
+            disabled: false,
             movement: "back-forth",
             startDirection: "left",
           },
@@ -94,7 +94,7 @@ describedForAllFrameRates((frameRate) => {
           config: {
             which: "skiHead",
             style: "greenAndPink",
-            activated: "on",
+            disabled: false,
             movement: "back-forth",
             startDirection: "right",
           },

@@ -54,7 +54,7 @@ export const room = inferRoomJson({
     },
     t: {
       config: {
-        activatedIfPlanetLiberated: "penitentiary",
+        disabledUntilPlanetLiberated: "penitentiary",
         times: { x: 2, y: 2 },
         toItemId: "b",
         toRoom: "penitentiary2",

@@ -172,7 +172,6 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "towards-analogue",
         which: "helicopterBug",
       },

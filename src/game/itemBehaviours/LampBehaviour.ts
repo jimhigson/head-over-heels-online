@@ -390,9 +390,9 @@ export const tickLampLightBeams = <
   room: RoomState<RoomId, RoomItemId>,
 ): undefined => {
   const segments =
-    lamp.state.activated ?
-      castBeamSegments(lamp, room)
-    : (emptyArray as BeamSegment[]);
+    lamp.state.disabled ?
+      (emptyArray as BeamSegment[])
+    : castBeamSegments(lamp, room);
 
   let cursorId = lamp.state.firstBeam;
   let previousBeam: ItemTypeUnion<"lightBeam", RoomId, RoomItemId> | undefined;

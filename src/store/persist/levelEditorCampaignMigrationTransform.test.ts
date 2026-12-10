@@ -35,7 +35,7 @@ test("a campaign restored from storage has its teleporters' store-path condition
     t: {
       type: "teleporter",
       position: { x: 0, y: 0, z: 0 },
-      config: { toRoom: "elsewhere", activatedIfPlanetLiberated: "egyptus" },
+      config: { toRoom: "elsewhere", disabledUntilPlanetLiberated: "egyptus" },
     },
   });
 });

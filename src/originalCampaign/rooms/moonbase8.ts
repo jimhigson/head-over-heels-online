@@ -35,7 +35,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "away",
         which: "cyberman",
@@ -45,7 +45,7 @@ export const room = inferRoomJson({
     },
     m1: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "away",
         which: "cyberman",
@@ -55,7 +55,7 @@ export const room = inferRoomJson({
     },
     m2: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "away",
         which: "cyberman",
@@ -65,7 +65,7 @@ export const room = inferRoomJson({
     },
     m3: {
       config: {
-        activated: "after-player-near",
+        disabled: "until-player-near",
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "away",
         which: "cyberman",
@@ -75,7 +75,7 @@ export const room = inferRoomJson({
     },
     m4: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "away",
         which: "cyberman",
@@ -85,7 +85,7 @@ export const room = inferRoomJson({
     },
     m5: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "away",
         which: "cyberman",

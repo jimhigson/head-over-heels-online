@@ -30,18 +30,23 @@ export type JsonMovement =
   // turns towards the player while staying still (elephant heads in the remake)
   | "turn-to-player";
 
-type MovementActivated =
-  // on and off potentially overridable switchable in item state in-game using switches
-  | "off"
-  | "on"
+/**
+ * legal values for disabled property for some items, in the order the editor
+ * lists them
+ */
+export const disabledValues = [
+  // disabled or not (absent: not), potentially overridable (switchable) in item state in-game using switches
+  false,
   // wakes up once when the player is near and does not turn off if they move away
-  | "after-player-near"
+  "until-player-near",
   // ie, moving blocks that start when you stand on them
-  | "on-stand";
+  "until-stand",
+  true,
+] as const;
+export type Disabled = (typeof disabledValues)[number];
 
 // to validate a union as a subset of JsonMovement
 export type MovementsSubset<U extends JsonMovement> = U;
-export type ActivatedWhenSubset<U extends MovementActivated> = U;
 
 export type ConsolidatableConfig = {
   times?: Partial<Xyz>;

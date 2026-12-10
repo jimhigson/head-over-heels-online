@@ -129,7 +129,7 @@ export const applyItemToolInPlace = (
       addedEntries.push(
         (
           isCybermanItem(toolItem) &&
-            toolItem.config.activated === "on" &&
+            !toolItem.config.disabled &&
             (isAboveToaster(itemPosition, roomItems) ||
               // toasters put down by this tool are only in the preview's items:
               (preview &&
@@ -146,7 +146,7 @@ export const applyItemToolInPlace = (
               config: {
                 ...toolItem.config,
                 // special case for cybermen - if placed on a toaster, they start charging:
-                activated: "off",
+                disabled: true,
               },
             },
             itemPosition,

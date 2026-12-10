@@ -10,7 +10,7 @@ import type { EditorCampaign } from "../../editorTypes";
  * - walls carry `tiles`: community rooms authored before tiles were universal
  *   could describe a near wall by a `times` length with no tiles
  * - teleporters name the planet they need liberated
- *   (`activatedIfPlanetLiberated`), not a path into the game's store
+ *   (`disabledUntilPlanetLiberated`), not a path into the game's store
  *
  * Runs in memory on load into the editor; nothing is persisted until the
  * campaign is re-saved. Idempotent: items already in the current form are left

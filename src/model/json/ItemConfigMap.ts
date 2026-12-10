@@ -16,6 +16,7 @@ import type {
 import type { Disappear } from "../Disappear";
 import type { MirrorOrientation } from "../MirrorOrientation";
 import type { CharacterName, IndividualCharacterName } from "../modelTypes";
+import type { DisabledOf } from "./disabledValuesByItemType";
 import type { JsonItemUnion } from "./JsonItem";
 import type { MonsterJsonConfig } from "./MonsterJsonConfig";
 import type {
@@ -24,7 +25,6 @@ import type {
   SwitchItemModificationUnion,
 } from "./SwitchConfig";
 import type {
-  ActivatedWhenSubset,
   BlockStyle,
   ConsolidatableConfig,
   MovementsSubset,
@@ -167,7 +167,7 @@ type TeleporterConfig<RoomId extends string> = ConsolidatableConfig & {
    * the teleporter only works once this planet has been liberated (its crown
    * collected); always works when not given
    */
-  activatedIfPlanetLiberated?: PlanetName;
+  disabledUntilPlanetLiberated?: PlanetName;
   /**
    * an item in the destination room this teleporter should go to - the
    * player will be moved to atop this item
@@ -253,7 +253,7 @@ export type ItemConfigMap<
       };
   deadlyBlock: ConsolidatableConfig & {
     style: DeadlyBlockStyle;
-    disabled?: boolean;
+    disabled?: DisabledOf<"deadlyBlock">;
   };
   spikes: ConsolidatableConfig;
   moveableDeadly: {
@@ -271,7 +271,7 @@ export type ItemConfigMap<
   conveyor: {
     /** speed multiplier — undefined is treated as 1 (original game speed) */
     speed?: number;
-    disabled?: boolean;
+    disabled?: DisabledOf<"conveyor">;
     // conveyors can only disappear on stand (never touch):
     disappearing?: Subset<Disappear, { on: "stand" }>;
   } & (
@@ -370,13 +370,15 @@ export type ItemConfigMap<
       | { type: "pickup"; gives: PickupConfig["gives"] };
   };
   lamp: {
-    /** the direction the lamp shines its light beam in, when activated */
+    /**
+     * the direction the lamp shines its light beam in, when not disabled
+     */
     direction: DirectionXy4;
     /**
-     * if the lamp starts activated (shining) when the room loads.
-     * undefined is treated as true
+     * if the lamp starts disabled (not shining) when the room loads.
+     * undefined is treated as false
      */
-    activated?: boolean;
+    disabled?: DisabledOf<"lamp">;
     /**
      * lamps can be stacked to double/triple height - a beam is then emitted
      * from every block of the stack
@@ -397,22 +399,15 @@ export type ItemConfigMap<
     style: PortableBlockStyle;
   };
   charles: {
-    activated?: boolean;
+    disabled?: DisabledOf<"charles">;
   };
   movingPlatform: {
     // in the source, called its locomotion - see JsonMovement:
     movement:
       | { type: "towards-analogue"; walkTowardsRadius: number }
       | MovementsSubset<"back-forth" | "clockwise" | "towards-analogue">;
-    /* if this item starts initially activated */
-    activated: ActivatedWhenSubset<
-      // off : needs to be turned on by a switch
-      | "off"
-      // on : already moving when enter room
-      | "on"
-      // turns on when stood on
-      | "on-stand"
-    >;
+    /* if this item starts disabled */
+    disabled?: DisabledOf<"movingPlatform">;
     startDirection: DirectionXy4;
   };
   slidingBlock: {
@@ -448,10 +443,10 @@ export type ItemConfigMap<
     delay?: number;
     initiallyOn: boolean;
     /**
-     * If true, the timer will start deactivated until a controller enables it.
-     * Default is false (activated on load)
+     * If true, the timer will start disabled until a controller enables it.
+     * Default is false (enabled on load)
      */
-    disabled?: boolean;
+    disabled?: DisabledOf<"timer">;
     controls: Array<SwitchItemModificationUnion<RoomId, RoomItemId>>;
   };
 };

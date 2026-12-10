@@ -85,7 +85,6 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-diagonal",
         which: "dalek",
       },
@@ -94,7 +93,6 @@ export const room = inferRoomJson({
     },
     mp: {
       config: {
-        activated: "on",
         movement: "back-forth",
         startDirection: "right",
       },

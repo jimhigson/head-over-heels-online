@@ -80,7 +80,6 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "clockwise",
         startDirection: "right",
         style: "greenAndPink",
@@ -91,7 +90,6 @@ export const room = inferRoomJson({
     },
     m1: {
       config: {
-        activated: "on",
         movement: "clockwise",
         startDirection: "right",
         which: "turtle",

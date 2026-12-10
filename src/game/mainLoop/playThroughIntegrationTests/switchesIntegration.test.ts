@@ -283,13 +283,13 @@ describe("switching conveyors", () => {
   );
 
   test.for([
-    { startsDisabled: false, activates: false, expectedDisabledAfter: true },
-    { startsDisabled: false, activates: true, expectedDisabledAfter: false },
-    { startsDisabled: true, activates: false, expectedDisabledAfter: true },
-    { startsDisabled: true, activates: true, expectedDisabledAfter: false },
+    { startsDisabled: false, disabled: true, expectedDisabledAfter: true },
+    { startsDisabled: false, disabled: false, expectedDisabledAfter: false },
+    { startsDisabled: true, disabled: true, expectedDisabledAfter: true },
+    { startsDisabled: true, disabled: false, expectedDisabledAfter: false },
   ])(
-    "switch activates a conveyor (startsDisabled: $startsDisabled, activates: $activates, expectedDisabledAfter: $expectedDisabledAfter)",
-    ({ startsDisabled, activates, expectedDisabledAfter }) => {
+    "switch disables a conveyor (startsDisabled: $startsDisabled, disabled: $disabled, expectedDisabledAfter: $expectedDisabledAfter)",
+    ({ startsDisabled, disabled, expectedDisabledAfter }) => {
       const gameState = setUpBasicGame({
         firstRoomItems: {
           heels: {
@@ -319,7 +319,7 @@ describe("switching conveyors", () => {
             config: {
               type: "in-room",
               initiallyOn: false,
-              controls: [{ expectType: "conveyor", activates }],
+              controls: [{ expectType: "conveyor", disabled }],
             },
           },
         },

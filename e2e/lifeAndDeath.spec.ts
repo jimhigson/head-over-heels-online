@@ -127,7 +127,7 @@ const twoDeathsRoom = {
       config: {
         which: "skiHead",
         style: "greenAndPink",
-        activated: "on",
+        disabled: false,
         movement: "back-forth",
         startDirection: "left",
       },
@@ -138,7 +138,7 @@ const twoDeathsRoom = {
       config: {
         which: "skiHead",
         style: "greenAndPink",
-        activated: "on",
+        disabled: false,
         movement: "back-forth",
         startDirection: "left",
       },

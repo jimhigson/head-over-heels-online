@@ -35,7 +35,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -45,7 +45,7 @@ export const room = inferRoomJson({
     },
     m1: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -55,7 +55,7 @@ export const room = inferRoomJson({
     },
     m2: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -65,7 +65,7 @@ export const room = inferRoomJson({
     },
     m3: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -77,7 +77,7 @@ export const room = inferRoomJson({
       config: {
         initiallyOn: false,
         controls: [
-          { activates: true, expectType: "monster" },
+          { disabled: false, expectType: "monster" },
           { expectType: "switch", flip: true },
         ],
         type: "in-room",

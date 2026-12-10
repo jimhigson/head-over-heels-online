@@ -43,7 +43,7 @@ const sleepingCyberman = (x: number, y: number) =>
     type: "monster",
     config: {
       which: "cyberman",
-      activated: "after-player-near",
+      disabled: "until-player-near",
       movement: "towards-on-shortest-axis-xy4",
       startDirection: "left",
     },

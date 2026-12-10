@@ -48,9 +48,9 @@ export type LocomotiveMixin = <B extends LocomotiveBehaviourClass>(
 ) => B;
 
 /**
- * free items that move themselves, once activated. How they move (their
- * locomotion) and what activates them are given by mixins, chosen by their
- * config's `movement` and `activated`
+ * free items that move themselves, once enabled. How they move (their
+ * locomotion) and what enables them are given by mixins, chosen by their
+ * config's `movement` and `disabled`
  */
 export class LocomotiveBehaviour extends FreeItemBehaviour {
   override mechanicResults<RoomId extends string, RoomItemId extends string>(
@@ -76,15 +76,15 @@ export class LocomotiveBehaviour extends FreeItemBehaviour {
           RoomId,
           RoomItemId
         >
-      ).stateDelta?.activated === true
+      ).stateDelta?.disabled === false
     ) {
-      this.onActivated(locomotiveItem, room);
+      this.onEnabled(locomotiveItem, room);
     }
 
     into.push(
       activationMechanicResult,
       (
-        !locomotiveItem.state.activated ||
+        locomotiveItem.state.disabled ||
           (locomotiveItem.type === "monster" &&
             locomotiveItem.state.busyLickingDoughnutsOffFace)
       ) ?
@@ -119,8 +119,8 @@ export class LocomotiveBehaviour extends FreeItemBehaviour {
   }
 
   /**
-   * whether this tick (de)activates the item. Changes nothing: an activation
-   * mixin gives the item what activates it
+   * whether this tick enables or disables the item. Changes nothing: an
+   * activation mixin gives the item what enables it
    */
   protected activate<RoomId extends string, RoomItemId extends string>(
     _locomotiveItem: LocomotiveItem<RoomId, RoomItemId>,
@@ -132,7 +132,7 @@ export class LocomotiveBehaviour extends FreeItemBehaviour {
   }
 
   /**
-   * this tick's movement, while activated. Stands still: a locomotion mixin
+   * this tick's movement, while enabled. Stands still: a locomotion mixin
    * gives the item its way of moving
    */
   protected locomote<RoomId extends string, RoomItemId extends string>(

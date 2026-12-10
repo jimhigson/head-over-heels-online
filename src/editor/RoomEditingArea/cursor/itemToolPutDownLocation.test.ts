@@ -16,7 +16,7 @@ const monkey: ItemTool = {
   type: "monster",
   config: {
     which: "monkey",
-    activated: "off",
+    disabled: true,
     startDirection: "towards",
     movement: "patrol-randomly-xy4",
   },

@@ -282,7 +282,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 1.5, y: 3.5, z: 0 },
           config: {
             which: "turtle",
-            activated: "on",
+            disabled: false,
             movement: "forwards",
             startDirection: "left",
           },
@@ -293,7 +293,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 1.5, y: 3.5, z: 1 },
           config: {
             which: "turtle",
-            activated: "on",
+            disabled: false,
             movement: "forwards",
             startDirection: "left",
           },
@@ -418,7 +418,7 @@ describedForAllFrameRates((frameRate) => {
           type: "movingPlatform",
           position: { x: 2, y: 3, z: 0 },
           config: {
-            activated: "on",
+            disabled: false,
             movement: "back-forth",
             startDirection: "left",
           },

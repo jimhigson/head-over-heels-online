@@ -24,19 +24,19 @@ export const getNewStateForControlledItem = <
     return {};
   }
 
-  if (
-    (modification.expectType === "switch" ||
-      modification.expectType === "button" ||
-      modification.expectType === "timer") &&
-    "disables" in modification
-  ) {
-    const { disables } = modification;
-    return (
-      isOn === disables ?
-        { disabled: true }
-      : { disabled: false }) satisfies Partial<
-      ItemState<"button" | "switch" | "timer", RoomId, RoomItemId>
-    >;
+  // the disabled shorthand is the on setting's value, the off setting has its opposite:
+  if ("disabled" in modification) {
+    const disabled = isOn === modification.disabled;
+    if (
+      !disabled &&
+      (modification.expectType === "monster" ||
+        modification.expectType === "movingPlatform")
+    ) {
+      return { disabled, everEnabled: true } satisfies Partial<
+        ItemState<"monster" | "movingPlatform", RoomId, RoomItemId>
+      >;
+    }
+    return { disabled };
   }
 
   if (modification.expectType === "mirror") {
@@ -70,42 +70,14 @@ export const getNewStateForControlledItem = <
   }
 
   if (
-    (modification.expectType === "monster" ||
-      modification.expectType === "movingPlatform") &&
-    "activates" in modification
-  ) {
-    const { activates } = modification;
-    return (
-      isOn === activates ?
-        {
-          activated: true,
-          everActivated: true,
-        }
-      : {
-          activated: false,
-        }) satisfies Partial<ItemState<"monster", RoomId, RoomItemId>>;
-  }
-
-  if (
     modification.expectType === "monster" &&
-    "switchedDirection" in modification &&
-    modification.switchedDirection !== undefined
+    "facing" in modification &&
+    modification.facing !== undefined
   ) {
-    const { switchedDirection } = modification;
-    const directionVector = unitVectors[switchedDirection];
+    const directionVector = unitVectors[modification.facing];
     const facing = isOn ? directionVector : scaleXyz(directionVector, -1);
     return { facing } satisfies Partial<
       ItemState<"monster", RoomId, RoomItemId>
-    >;
-  }
-
-  if (modification.expectType === "conveyor" && "activates" in modification) {
-    const { activates } = modification;
-    return (
-      isOn === activates ?
-        { disabled: false }
-      : { disabled: true }) satisfies Partial<
-      ItemState<"conveyor", RoomId, RoomItemId>
     >;
   }
 
@@ -132,40 +104,6 @@ export const getNewStateForControlledItem = <
       direction === undefined ? rest : (
         { ...rest, direction: unitVectors[direction] }
       )) satisfies Partial<ItemState<"conveyor", RoomId, RoomItemId>>;
-  }
-
-  if (modification.expectType === "deadlyBlock" && "disables" in modification) {
-    const { disables } = modification;
-    return (
-      isOn === disables ?
-        { disabled: true }
-      : { disabled: false }) satisfies Partial<
-      ItemState<"deadlyBlock", RoomId, RoomItemId>
-    >;
-  }
-
-  if (modification.expectType === "charles" && "activates" in modification) {
-    const { activates } = modification;
-    return (
-      isOn === activates ?
-        {
-          activated: true,
-        }
-      : {
-          activated: false,
-        }) satisfies Partial<ItemState<"charles", RoomId, RoomItemId>>;
-  }
-
-  if (modification.expectType === "lamp" && "activates" in modification) {
-    const { activates } = modification;
-    return (
-      isOn === activates ?
-        {
-          activated: true,
-        }
-      : {
-          activated: false,
-        }) satisfies Partial<ItemState<"lamp", RoomId, RoomItemId>>;
   }
 
   return modification[`${isOn}State`] ?? emptyObject;

@@ -133,7 +133,7 @@ const stateBuilders: {
     ...baseState(jsonItem, aabb),
     ...defaultFreeItemState(),
     facing: unitVectors.towards,
-    activated: jsonItem.config.activated ?? true,
+    disabled: jsonItem.config.disabled ?? false,
   }),
   conveyor: (jsonItem, aabb) => ({
     ...baseState(jsonItem, aabb),
@@ -178,7 +178,7 @@ const stateBuilders: {
   }),
   lamp: (jsonItem, aabb) => ({
     ...baseState(jsonItem, aabb),
-    activated: jsonItem.config.activated ?? true,
+    disabled: jsonItem.config.disabled ?? false,
   }),
   lift(jsonItem, aabb) {
     const {
@@ -200,8 +200,9 @@ const stateBuilders: {
   monster: (jsonItem, aabb) => ({
     ...baseState(jsonItem, aabb),
     ...walkingItemState(),
-    activated: jsonItem.config.activated === "on",
-    everActivated: jsonItem.config.activated === "on",
+    // the "until-..." modes start disabled:
+    disabled: !!jsonItem.config.disabled,
+    everEnabled: !jsonItem.config.disabled,
     timeOfLastDirectionChange: Number.NEGATIVE_INFINITY,
     durationOfTouch: 0,
     busyLickingDoughnutsOffFace: false,
@@ -220,8 +221,9 @@ const stateBuilders: {
   movingPlatform: (jsonItem, aabb) => ({
     ...baseState(jsonItem, aabb),
     ...walkingItemState(),
-    activated: jsonItem.config.activated === "on",
-    everActivated: jsonItem.config.activated === "on",
+    // the "until-..." modes start disabled:
+    disabled: !!jsonItem.config.disabled,
+    everEnabled: !jsonItem.config.disabled,
     timeOfLastDirectionChange: Number.NEGATIVE_INFINITY,
     durationOfTouch: 0,
     facing: unitVectors[jsonItem.config.startDirection],

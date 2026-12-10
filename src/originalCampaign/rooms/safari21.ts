@@ -40,7 +40,6 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "towards-tripped-on-axis-xy4",
         which: "homingBot",
       },
@@ -49,7 +48,6 @@ export const room = inferRoomJson({
     },
     m1: {
       config: {
-        activated: "on",
         movement: "towards-tripped-on-axis-xy4",
         which: "homingBot",
       },
@@ -58,7 +56,6 @@ export const room = inferRoomJson({
     },
     m2: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-diagonal",
         which: "dalek",
       },
@@ -67,7 +64,6 @@ export const room = inferRoomJson({
     },
     m3: {
       config: {
-        activated: "on",
         movement: "towards-tripped-on-axis-xy4",
         which: "homingBot",
       },

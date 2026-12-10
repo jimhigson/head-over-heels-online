@@ -1,8 +1,8 @@
-import { monsterMovementNames } from "../../../model/json/MonsterJsonConfig";
 import {
-  typeOrString,
-  type TypeOrString,
-} from "../../../model/json/typeOrString";
+  getTypeOrValue,
+  type TypeOrValue,
+} from "../../../model/json/getTypeOrValue";
+import { monsterMovementNames } from "../../../model/json/MonsterJsonConfig";
 import type { JsonMovement } from "../../../model/json/utilityJsonConfigTypes";
 import { useEditorAppSelector } from "../../../store/store";
 import { kebabToSpaced } from "../../../utils/casing";
@@ -29,16 +29,16 @@ export const MonsterMovementMenuItems = () => {
     .filter((item) => item !== undefined);
 
   // one list of allowed movements per selected monster, in selection order:
-  const supportedPerSelectedMonster: (readonly TypeOrString<JsonMovement>[])[] =
+  const supportedPerSelectedMonster: (readonly TypeOrValue<JsonMovement>[])[] =
     [];
-  const currents = new Set<TypeOrString<JsonMovement>>();
+  const currents = new Set<TypeOrValue<JsonMovement>>();
   for (const item of items) {
     if (item.type !== "monster") {
       // not an all-monsters selection:
       return null;
     }
     supportedPerSelectedMonster.push(monsterMovementNames[item.config.which]);
-    currents.add(typeOrString(item.config.movement));
+    currents.add(getTypeOrValue(item.config.movement));
   }
 
   if (supportedPerSelectedMonster.length === 0) {

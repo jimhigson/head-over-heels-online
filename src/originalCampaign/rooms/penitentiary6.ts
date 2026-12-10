@@ -26,7 +26,6 @@ export const room = inferRoomJson({
     },
     mp: {
       config: {
-        activated: "on",
         movement: "back-forth",
         startDirection: "towards",
       },

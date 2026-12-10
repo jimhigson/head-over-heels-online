@@ -94,7 +94,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -104,7 +104,7 @@ export const room = inferRoomJson({
     },
     m1: {
       config: {
-        activated: "after-player-near",
+        disabled: "until-player-near",
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -114,7 +114,7 @@ export const room = inferRoomJson({
     },
     m10: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "right",
         which: "cyberman",
@@ -124,7 +124,7 @@ export const room = inferRoomJson({
     },
     m11: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "right",
         which: "cyberman",
@@ -134,7 +134,7 @@ export const room = inferRoomJson({
     },
     m12: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "right",
         which: "cyberman",
@@ -144,7 +144,7 @@ export const room = inferRoomJson({
     },
     m13: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "right",
         which: "cyberman",
@@ -154,7 +154,7 @@ export const room = inferRoomJson({
     },
     m14: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "right",
         which: "cyberman",
@@ -164,7 +164,7 @@ export const room = inferRoomJson({
     },
     m15: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -174,7 +174,7 @@ export const room = inferRoomJson({
     },
     m16: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -184,7 +184,7 @@ export const room = inferRoomJson({
     },
     m17: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -194,7 +194,7 @@ export const room = inferRoomJson({
     },
     m18: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -204,7 +204,7 @@ export const room = inferRoomJson({
     },
     m19: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -214,7 +214,7 @@ export const room = inferRoomJson({
     },
     m2: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -224,7 +224,7 @@ export const room = inferRoomJson({
     },
     m20: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -234,7 +234,7 @@ export const room = inferRoomJson({
     },
     m21: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -244,7 +244,7 @@ export const room = inferRoomJson({
     },
     m22: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -254,7 +254,7 @@ export const room = inferRoomJson({
     },
     m3: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "left",
         which: "cyberman",
@@ -264,7 +264,7 @@ export const room = inferRoomJson({
     },
     m4: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "right",
         which: "cyberman",
@@ -274,7 +274,7 @@ export const room = inferRoomJson({
     },
     m5: {
       config: {
-        activated: "after-player-near",
+        disabled: "until-player-near",
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "right",
         which: "cyberman",
@@ -284,7 +284,7 @@ export const room = inferRoomJson({
     },
     m6: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "right",
         which: "cyberman",
@@ -294,7 +294,7 @@ export const room = inferRoomJson({
     },
     m7: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "right",
         which: "cyberman",
@@ -304,7 +304,7 @@ export const room = inferRoomJson({
     },
     m8: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "right",
         which: "cyberman",
@@ -314,7 +314,7 @@ export const room = inferRoomJson({
     },
     m9: {
       config: {
-        activated: "after-player-near",
+        disabled: "until-player-near",
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "right",
         which: "cyberman",
@@ -325,7 +325,7 @@ export const room = inferRoomJson({
     sw: {
       config: {
         initiallyOn: false,
-        controls: [{ activates: true, expectType: "monster" }],
+        controls: [{ disabled: false, expectType: "monster" }],
         type: "in-room",
       },
       position: { x: 5, y: 15, z: 2 },

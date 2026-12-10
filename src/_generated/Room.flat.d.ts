@@ -181,12 +181,12 @@ export type RoomJsonSchema = {
                     expectType: "button" | "switch" | "timer";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for disabling in the on setting:
-                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
-                     * false is a shorthand for disabling in the off setting:
-                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                     * shorthand for the controllers disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disables?: false | true;
+                    disabled?: false | true;
                     trueState?: {
                       /**
                        * disabled switches can't be toggled
@@ -204,29 +204,29 @@ export type RoomJsonSchema = {
                     expectType: "charles";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for charles bots that are activated by default:
-                     *   {trueState: {activated: true}, falseState: {activated: false}},
-                     * false is shorthand for charles bots that are deactivated by default:
-                     *   {trueState: {activated: false}, falseState: {activated: true}},
+                     * shorthand for charles bots disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    activates?: false | true;
+                    disabled?: false | true;
                     trueState?: {
-                      activated?: false | true;
+                      disabled?: false | true;
                     };
                     falseState?: {
-                      activated?: false | true;
+                      disabled?: false | true;
                     };
                   }
                 | {
                     expectType: "conveyor";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for conveyors that the switch enables
-                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
-                     * false is a shorthand for conveyors that the switch disables
-                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                     * shorthand for conveyors disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    activates?: false | true;
+                    disabled?: false | true;
                     /**
                      * true means the on setting reverses the conveyor (opposite of config direction),
                      * false means the off setting reverses it.
@@ -252,12 +252,12 @@ export type RoomJsonSchema = {
                     expectType: "deadlyBlock";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for deadly blocks that start disabled:
-                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
-                     * false is a shorthand for deadly blocks that start enabled:
-                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                     * shorthand for deadly blocks disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disables?: false | true;
+                    disabled?: false | true;
                     trueState?: {
                       disabled?: false | true;
                     };
@@ -285,7 +285,7 @@ export type RoomJsonSchema = {
                         | {
                             type: "charles";
                             config: {
-                              activated?: false | true;
+                              disabled?: false | true;
                             };
                           }
                         | {
@@ -302,7 +302,7 @@ export type RoomJsonSchema = {
                                 | {
                                     type: "charles";
                                     config: {
-                                      activated?: false | true;
+                                      disabled?: false | true;
                                     };
                                   }
                                 | {
@@ -344,7 +344,7 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "bubbleRobot";
                                           movement: "patrol-randomly-xy8";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "computerBot";
@@ -356,18 +356,18 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "cyberman";
-                                          activated:
-                                            | "after-player-near"
-                                            | "off"
-                                            | "on"
+                                          disabled?:
+                                            | "until-player-near"
                                             | {
-                                                type: "after-player-near";
+                                                type: "until-player-near";
                                                 wakeIfNearRadius: number;
-                                              };
+                                              }
+                                            | false
+                                            | true;
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -378,12 +378,12 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "dalek";
                                           movement: "patrol-randomly-diagonal";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephant";
                                           movement: "patrol-randomly-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephantHead";
@@ -393,7 +393,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperor";
@@ -403,7 +403,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperorsGuardian";
@@ -413,7 +413,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue-unless-planet-crowns";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "helicopterBug";
@@ -424,12 +424,12 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "homingBot";
                                           movement: "towards-tripped-on-axis-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "monkey";
@@ -441,11 +441,11 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "skiHead";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                           movement:
                                             | "back-forth"
                                             | "clockwise"
@@ -470,7 +470,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         };
                                   }
                                 | {
@@ -490,7 +490,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on-stand" | "on";
+                                      disabled?: "until-stand" | false | true;
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
                                     };
@@ -575,7 +575,7 @@ export type RoomJsonSchema = {
                                        * the teleporter only works once this planet has been liberated (its crown
                                        * collected); always works when not given
                                        */
-                                      activatedIfPlanetLiberated?:
+                                      disabledUntilPlanetLiberated?:
                                         | "blacktooth"
                                         | "bookworld"
                                         | "egyptus"
@@ -654,7 +654,7 @@ export type RoomJsonSchema = {
                                 | {
                                     type: "charles";
                                     config: {
-                                      activated?: false | true;
+                                      disabled?: false | true;
                                     };
                                   }
                                 | {
@@ -696,7 +696,7 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "bubbleRobot";
                                           movement: "patrol-randomly-xy8";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "computerBot";
@@ -708,18 +708,18 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "cyberman";
-                                          activated:
-                                            | "after-player-near"
-                                            | "off"
-                                            | "on"
+                                          disabled?:
+                                            | "until-player-near"
                                             | {
-                                                type: "after-player-near";
+                                                type: "until-player-near";
                                                 wakeIfNearRadius: number;
-                                              };
+                                              }
+                                            | false
+                                            | true;
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -730,12 +730,12 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "dalek";
                                           movement: "patrol-randomly-diagonal";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephant";
                                           movement: "patrol-randomly-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephantHead";
@@ -745,7 +745,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperor";
@@ -755,7 +755,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperorsGuardian";
@@ -765,7 +765,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue-unless-planet-crowns";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "helicopterBug";
@@ -776,12 +776,12 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "homingBot";
                                           movement: "towards-tripped-on-axis-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "monkey";
@@ -793,11 +793,11 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "skiHead";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                           movement:
                                             | "back-forth"
                                             | "clockwise"
@@ -822,7 +822,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         };
                                   }
                                 | {
@@ -842,7 +842,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on-stand" | "on";
+                                      disabled?: "until-stand" | false | true;
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
                                     };
@@ -927,7 +927,7 @@ export type RoomJsonSchema = {
                                        * the teleporter only works once this planet has been liberated (its crown
                                        * collected); always works when not given
                                        */
-                                      activatedIfPlanetLiberated?:
+                                      disabledUntilPlanetLiberated?:
                                         | "blacktooth"
                                         | "bookworld"
                                         | "egyptus"
@@ -1039,7 +1039,7 @@ export type RoomJsonSchema = {
                               | {
                                   which: "bubbleRobot";
                                   movement: "patrol-randomly-xy8";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "computerBot";
@@ -1048,18 +1048,18 @@ export type RoomJsonSchema = {
                                     | "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "cyberman";
-                                  activated:
-                                    | "after-player-near"
-                                    | "off"
-                                    | "on"
+                                  disabled?:
+                                    | "until-player-near"
                                     | {
-                                        type: "after-player-near";
+                                        type: "until-player-near";
                                         wakeIfNearRadius: number;
-                                      };
+                                      }
+                                    | false
+                                    | true;
                                   movement: "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -1067,19 +1067,19 @@ export type RoomJsonSchema = {
                               | {
                                   which: "dalek";
                                   movement: "patrol-randomly-diagonal";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "elephant";
                                   movement: "patrol-randomly-xy4";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "elephantHead";
                                   movement: "turn-to-player";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "emperor";
@@ -1089,7 +1089,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "emperorsGuardian";
@@ -1099,7 +1099,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue-unless-planet-crowns";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "helicopterBug";
@@ -1110,12 +1110,12 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "homingBot";
                                   movement: "towards-tripped-on-axis-xy4";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "monkey";
@@ -1124,11 +1124,11 @@ export type RoomJsonSchema = {
                                     | "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "skiHead";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                   movement:
                                     "back-forth" | "clockwise" | "forwards";
                                   startDirection:
@@ -1144,7 +1144,7 @@ export type RoomJsonSchema = {
                                     | "forwards";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 };
                           }
                         | {
@@ -1164,7 +1164,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on-stand" | "on";
+                              disabled?: "until-stand" | false | true;
                               startDirection:
                                 "away" | "left" | "right" | "towards";
                             };
@@ -1248,7 +1248,7 @@ export type RoomJsonSchema = {
                                * the teleporter only works once this planet has been liberated (its crown
                                * collected); always works when not given
                                */
-                              activatedIfPlanetLiberated?:
+                              disabledUntilPlanetLiberated?:
                                 | "blacktooth"
                                 | "bookworld"
                                 | "egyptus"
@@ -1288,7 +1288,7 @@ export type RoomJsonSchema = {
                                   | {
                                       type: "charles";
                                       config: {
-                                        activated?: false | true;
+                                        disabled?: false | true;
                                       };
                                     }
                                   | {
@@ -1330,7 +1330,7 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "bubbleRobot";
                                             movement: "patrol-randomly-xy8";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "computerBot";
@@ -1342,18 +1342,18 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "cyberman";
-                                            activated:
-                                              | "after-player-near"
-                                              | "off"
-                                              | "on"
+                                            disabled?:
+                                              | "until-player-near"
                                               | {
-                                                  type: "after-player-near";
+                                                  type: "until-player-near";
                                                   wakeIfNearRadius: number;
-                                                };
+                                                }
+                                              | false
+                                              | true;
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -1364,12 +1364,12 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "dalek";
                                             movement: "patrol-randomly-diagonal";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephant";
                                             movement: "patrol-randomly-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephantHead";
@@ -1379,7 +1379,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperor";
@@ -1389,7 +1389,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperorsGuardian";
@@ -1399,7 +1399,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue-unless-planet-crowns";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "helicopterBug";
@@ -1410,12 +1410,12 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "homingBot";
                                             movement: "towards-tripped-on-axis-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "monkey";
@@ -1427,11 +1427,11 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "skiHead";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                             movement:
                                               | "back-forth"
                                               | "clockwise"
@@ -1457,7 +1457,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           };
                                     }
                                   | {
@@ -1477,7 +1477,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on-stand" | "on";
+                                        disabled?: "until-stand" | false | true;
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
                                       };
@@ -1562,7 +1562,7 @@ export type RoomJsonSchema = {
                                          * the teleporter only works once this planet has been liberated (its crown
                                          * collected); always works when not given
                                          */
-                                        activatedIfPlanetLiberated?:
+                                        disabledUntilPlanetLiberated?:
                                           | "blacktooth"
                                           | "bookworld"
                                           | "egyptus"
@@ -1650,7 +1650,7 @@ export type RoomJsonSchema = {
                                   | {
                                       type: "charles";
                                       config: {
-                                        activated?: false | true;
+                                        disabled?: false | true;
                                       };
                                     }
                                   | {
@@ -1692,7 +1692,7 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "bubbleRobot";
                                             movement: "patrol-randomly-xy8";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "computerBot";
@@ -1704,18 +1704,18 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "cyberman";
-                                            activated:
-                                              | "after-player-near"
-                                              | "off"
-                                              | "on"
+                                            disabled?:
+                                              | "until-player-near"
                                               | {
-                                                  type: "after-player-near";
+                                                  type: "until-player-near";
                                                   wakeIfNearRadius: number;
-                                                };
+                                                }
+                                              | false
+                                              | true;
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -1726,12 +1726,12 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "dalek";
                                             movement: "patrol-randomly-diagonal";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephant";
                                             movement: "patrol-randomly-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephantHead";
@@ -1741,7 +1741,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperor";
@@ -1751,7 +1751,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperorsGuardian";
@@ -1761,7 +1761,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue-unless-planet-crowns";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "helicopterBug";
@@ -1772,12 +1772,12 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "homingBot";
                                             movement: "towards-tripped-on-axis-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "monkey";
@@ -1789,11 +1789,11 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "skiHead";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                             movement:
                                               | "back-forth"
                                               | "clockwise"
@@ -1819,7 +1819,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           };
                                     }
                                   | {
@@ -1839,7 +1839,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on-stand" | "on";
+                                        disabled?: "until-stand" | false | true;
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
                                       };
@@ -1924,7 +1924,7 @@ export type RoomJsonSchema = {
                                          * the teleporter only works once this planet has been liberated (its crown
                                          * collected); always works when not given
                                          */
-                                        activatedIfPlanetLiberated?:
+                                        disabledUntilPlanetLiberated?:
                                           | "blacktooth"
                                           | "bookworld"
                                           | "egyptus"
@@ -2092,7 +2092,7 @@ export type RoomJsonSchema = {
                         | {
                             type: "charles";
                             config: {
-                              activated?: false | true;
+                              disabled?: false | true;
                             };
                           }
                         | {
@@ -2109,7 +2109,7 @@ export type RoomJsonSchema = {
                                 | {
                                     type: "charles";
                                     config: {
-                                      activated?: false | true;
+                                      disabled?: false | true;
                                     };
                                   }
                                 | {
@@ -2151,7 +2151,7 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "bubbleRobot";
                                           movement: "patrol-randomly-xy8";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "computerBot";
@@ -2163,18 +2163,18 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "cyberman";
-                                          activated:
-                                            | "after-player-near"
-                                            | "off"
-                                            | "on"
+                                          disabled?:
+                                            | "until-player-near"
                                             | {
-                                                type: "after-player-near";
+                                                type: "until-player-near";
                                                 wakeIfNearRadius: number;
-                                              };
+                                              }
+                                            | false
+                                            | true;
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -2185,12 +2185,12 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "dalek";
                                           movement: "patrol-randomly-diagonal";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephant";
                                           movement: "patrol-randomly-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephantHead";
@@ -2200,7 +2200,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperor";
@@ -2210,7 +2210,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperorsGuardian";
@@ -2220,7 +2220,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue-unless-planet-crowns";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "helicopterBug";
@@ -2231,12 +2231,12 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "homingBot";
                                           movement: "towards-tripped-on-axis-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "monkey";
@@ -2248,11 +2248,11 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "skiHead";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                           movement:
                                             | "back-forth"
                                             | "clockwise"
@@ -2277,7 +2277,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         };
                                   }
                                 | {
@@ -2297,7 +2297,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on-stand" | "on";
+                                      disabled?: "until-stand" | false | true;
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
                                     };
@@ -2382,7 +2382,7 @@ export type RoomJsonSchema = {
                                        * the teleporter only works once this planet has been liberated (its crown
                                        * collected); always works when not given
                                        */
-                                      activatedIfPlanetLiberated?:
+                                      disabledUntilPlanetLiberated?:
                                         | "blacktooth"
                                         | "bookworld"
                                         | "egyptus"
@@ -2461,7 +2461,7 @@ export type RoomJsonSchema = {
                                 | {
                                     type: "charles";
                                     config: {
-                                      activated?: false | true;
+                                      disabled?: false | true;
                                     };
                                   }
                                 | {
@@ -2503,7 +2503,7 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "bubbleRobot";
                                           movement: "patrol-randomly-xy8";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "computerBot";
@@ -2515,18 +2515,18 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "cyberman";
-                                          activated:
-                                            | "after-player-near"
-                                            | "off"
-                                            | "on"
+                                          disabled?:
+                                            | "until-player-near"
                                             | {
-                                                type: "after-player-near";
+                                                type: "until-player-near";
                                                 wakeIfNearRadius: number;
-                                              };
+                                              }
+                                            | false
+                                            | true;
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -2537,12 +2537,12 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "dalek";
                                           movement: "patrol-randomly-diagonal";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephant";
                                           movement: "patrol-randomly-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephantHead";
@@ -2552,7 +2552,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperor";
@@ -2562,7 +2562,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperorsGuardian";
@@ -2572,7 +2572,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue-unless-planet-crowns";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "helicopterBug";
@@ -2583,12 +2583,12 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "homingBot";
                                           movement: "towards-tripped-on-axis-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "monkey";
@@ -2600,11 +2600,11 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "skiHead";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                           movement:
                                             | "back-forth"
                                             | "clockwise"
@@ -2629,7 +2629,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         };
                                   }
                                 | {
@@ -2649,7 +2649,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on-stand" | "on";
+                                      disabled?: "until-stand" | false | true;
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
                                     };
@@ -2734,7 +2734,7 @@ export type RoomJsonSchema = {
                                        * the teleporter only works once this planet has been liberated (its crown
                                        * collected); always works when not given
                                        */
-                                      activatedIfPlanetLiberated?:
+                                      disabledUntilPlanetLiberated?:
                                         | "blacktooth"
                                         | "bookworld"
                                         | "egyptus"
@@ -2846,7 +2846,7 @@ export type RoomJsonSchema = {
                               | {
                                   which: "bubbleRobot";
                                   movement: "patrol-randomly-xy8";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "computerBot";
@@ -2855,18 +2855,18 @@ export type RoomJsonSchema = {
                                     | "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "cyberman";
-                                  activated:
-                                    | "after-player-near"
-                                    | "off"
-                                    | "on"
+                                  disabled?:
+                                    | "until-player-near"
                                     | {
-                                        type: "after-player-near";
+                                        type: "until-player-near";
                                         wakeIfNearRadius: number;
-                                      };
+                                      }
+                                    | false
+                                    | true;
                                   movement: "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -2874,19 +2874,19 @@ export type RoomJsonSchema = {
                               | {
                                   which: "dalek";
                                   movement: "patrol-randomly-diagonal";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "elephant";
                                   movement: "patrol-randomly-xy4";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "elephantHead";
                                   movement: "turn-to-player";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "emperor";
@@ -2896,7 +2896,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "emperorsGuardian";
@@ -2906,7 +2906,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue-unless-planet-crowns";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "helicopterBug";
@@ -2917,12 +2917,12 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "homingBot";
                                   movement: "towards-tripped-on-axis-xy4";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "monkey";
@@ -2931,11 +2931,11 @@ export type RoomJsonSchema = {
                                     | "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "skiHead";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                   movement:
                                     "back-forth" | "clockwise" | "forwards";
                                   startDirection:
@@ -2951,7 +2951,7 @@ export type RoomJsonSchema = {
                                     | "forwards";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 };
                           }
                         | {
@@ -2971,7 +2971,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on-stand" | "on";
+                              disabled?: "until-stand" | false | true;
                               startDirection:
                                 "away" | "left" | "right" | "towards";
                             };
@@ -3055,7 +3055,7 @@ export type RoomJsonSchema = {
                                * the teleporter only works once this planet has been liberated (its crown
                                * collected); always works when not given
                                */
-                              activatedIfPlanetLiberated?:
+                              disabledUntilPlanetLiberated?:
                                 | "blacktooth"
                                 | "bookworld"
                                 | "egyptus"
@@ -3095,7 +3095,7 @@ export type RoomJsonSchema = {
                                   | {
                                       type: "charles";
                                       config: {
-                                        activated?: false | true;
+                                        disabled?: false | true;
                                       };
                                     }
                                   | {
@@ -3137,7 +3137,7 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "bubbleRobot";
                                             movement: "patrol-randomly-xy8";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "computerBot";
@@ -3149,18 +3149,18 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "cyberman";
-                                            activated:
-                                              | "after-player-near"
-                                              | "off"
-                                              | "on"
+                                            disabled?:
+                                              | "until-player-near"
                                               | {
-                                                  type: "after-player-near";
+                                                  type: "until-player-near";
                                                   wakeIfNearRadius: number;
-                                                };
+                                                }
+                                              | false
+                                              | true;
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -3171,12 +3171,12 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "dalek";
                                             movement: "patrol-randomly-diagonal";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephant";
                                             movement: "patrol-randomly-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephantHead";
@@ -3186,7 +3186,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperor";
@@ -3196,7 +3196,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperorsGuardian";
@@ -3206,7 +3206,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue-unless-planet-crowns";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "helicopterBug";
@@ -3217,12 +3217,12 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "homingBot";
                                             movement: "towards-tripped-on-axis-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "monkey";
@@ -3234,11 +3234,11 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "skiHead";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                             movement:
                                               | "back-forth"
                                               | "clockwise"
@@ -3264,7 +3264,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           };
                                     }
                                   | {
@@ -3284,7 +3284,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on-stand" | "on";
+                                        disabled?: "until-stand" | false | true;
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
                                       };
@@ -3369,7 +3369,7 @@ export type RoomJsonSchema = {
                                          * the teleporter only works once this planet has been liberated (its crown
                                          * collected); always works when not given
                                          */
-                                        activatedIfPlanetLiberated?:
+                                        disabledUntilPlanetLiberated?:
                                           | "blacktooth"
                                           | "bookworld"
                                           | "egyptus"
@@ -3457,7 +3457,7 @@ export type RoomJsonSchema = {
                                   | {
                                       type: "charles";
                                       config: {
-                                        activated?: false | true;
+                                        disabled?: false | true;
                                       };
                                     }
                                   | {
@@ -3499,7 +3499,7 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "bubbleRobot";
                                             movement: "patrol-randomly-xy8";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "computerBot";
@@ -3511,18 +3511,18 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "cyberman";
-                                            activated:
-                                              | "after-player-near"
-                                              | "off"
-                                              | "on"
+                                            disabled?:
+                                              | "until-player-near"
                                               | {
-                                                  type: "after-player-near";
+                                                  type: "until-player-near";
                                                   wakeIfNearRadius: number;
-                                                };
+                                                }
+                                              | false
+                                              | true;
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -3533,12 +3533,12 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "dalek";
                                             movement: "patrol-randomly-diagonal";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephant";
                                             movement: "patrol-randomly-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephantHead";
@@ -3548,7 +3548,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperor";
@@ -3558,7 +3558,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperorsGuardian";
@@ -3568,7 +3568,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue-unless-planet-crowns";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "helicopterBug";
@@ -3579,12 +3579,12 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "homingBot";
                                             movement: "towards-tripped-on-axis-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "monkey";
@@ -3596,11 +3596,11 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "skiHead";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                             movement:
                                               | "back-forth"
                                               | "clockwise"
@@ -3626,7 +3626,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           };
                                     }
                                   | {
@@ -3646,7 +3646,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on-stand" | "on";
+                                        disabled?: "until-stand" | false | true;
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
                                       };
@@ -3731,7 +3731,7 @@ export type RoomJsonSchema = {
                                          * the teleporter only works once this planet has been liberated (its crown
                                          * collected); always works when not given
                                          */
-                                        activatedIfPlanetLiberated?:
+                                        disabledUntilPlanetLiberated?:
                                           | "blacktooth"
                                           | "bookworld"
                                           | "egyptus"
@@ -3907,23 +3907,23 @@ export type RoomJsonSchema = {
                     expectType: "lamp";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for lamps that start activated (shining):
-                     *   {trueState: {activated: true}, falseState: {activated: false}},
-                     * false is shorthand for lamps that start deactivated:
-                     *   {trueState: {activated: false}, falseState: {activated: true}},
+                     * shorthand for lamps disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    activates?: false | true;
+                    disabled?: false | true;
                     trueState?: {
                       /**
-                       * if true, the lamp is shining (emitting its light beam)
+                       * if true, the lamp is not shining (emitting its light beam)
                        */
-                      activated?: false | true;
+                      disabled?: false | true;
                     };
                     falseState?: {
                       /**
-                       * if true, the lamp is shining (emitting its light beam)
+                       * if true, the lamp is not shining (emitting its light beam)
                        */
-                      activated?: false | true;
+                      disabled?: false | true;
                     };
                   }
                 | {
@@ -3967,16 +3967,17 @@ export type RoomJsonSchema = {
                     expectType: "monster" | "movingPlatform";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for monsters/platforms that are activated by default:
-                     *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
-                     * false is shorthand for monsters/platforms that are deactivated by default:
-                     *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
+                     * shorthand for monsters/platforms disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false, everEnabled: true}},
+                     *   false: {trueState: {disabled: false, everEnabled: true}, falseState: {disabled: true}},
                      */
-                    activates?: false | true;
+                    disabled?: false | true;
                     /**
-                     * shortcut - gives this direction for the on state and the opposite direction for the off state
+                     * shorthand for facing this direction in the on setting and the opposite
+                     * direction in the off setting
                      */
-                    switchedDirection?: "away" | "left" | "right" | "towards";
+                    facing?: "away" | "left" | "right" | "towards";
                     trueState?: {
                       /**
                        * if given, the item disappears after the specified interaction.
@@ -4093,15 +4094,15 @@ export type RoomJsonSchema = {
                         ];
                       } | null;
                       /**
-                       * activated for us is a boolean, not the many-states from the json config, ie it is stateful
-                       * on if the item is currently activated (so they can render differently)
+                       * disabled for us is a boolean, not the many-states from the json config, ie it is stateful
+                       * true if the item is currently disabled (so they can render differently)
                        */
-                      activated?: false | true;
+                      disabled?: false | true;
                       /**
-                       * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
                        * have this flag as false so long as they are charging
                        */
-                      everActivated?: false | true;
+                      everEnabled?: false | true;
                       /**
                        * The item will be removed from the room after the room it is in has more than this roomTime.
                        * To guarantee removal on the next frame (effectively immediately)
@@ -4228,15 +4229,15 @@ export type RoomJsonSchema = {
                         ];
                       } | null;
                       /**
-                       * activated for us is a boolean, not the many-states from the json config, ie it is stateful
-                       * on if the item is currently activated (so they can render differently)
+                       * disabled for us is a boolean, not the many-states from the json config, ie it is stateful
+                       * true if the item is currently disabled (so they can render differently)
                        */
-                      activated?: false | true;
+                      disabled?: false | true;
                       /**
-                       * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
                        * have this flag as false so long as they are charging
                        */
-                      everActivated?: false | true;
+                      everEnabled?: false | true;
                       /**
                        * The item will be removed from the room after the room it is in has more than this roomTime.
                        * To guarantee removal on the next frame (effectively immediately)
@@ -4287,7 +4288,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          activated?: false | true;
+          disabled?: false | true;
         };
       }
     | {
@@ -4387,7 +4388,7 @@ export type RoomJsonSchema = {
             | {
                 type: "charles";
                 config: {
-                  activated?: false | true;
+                  disabled?: false | true;
                 };
               }
             | {
@@ -4404,7 +4405,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "charles";
                         config: {
-                          activated?: false | true;
+                          disabled?: false | true;
                         };
                       }
                     | {
@@ -4446,7 +4447,7 @@ export type RoomJsonSchema = {
                           | {
                               which: "bubbleRobot";
                               movement: "patrol-randomly-xy8";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "computerBot";
@@ -4455,18 +4456,18 @@ export type RoomJsonSchema = {
                                 | "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "cyberman";
-                              activated:
-                                | "after-player-near"
-                                | "off"
-                                | "on"
+                              disabled?:
+                                | "until-player-near"
                                 | {
-                                    type: "after-player-near";
+                                    type: "until-player-near";
                                     wakeIfNearRadius: number;
-                                  };
+                                  }
+                                | false
+                                | true;
                               movement: "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -4474,19 +4475,19 @@ export type RoomJsonSchema = {
                           | {
                               which: "dalek";
                               movement: "patrol-randomly-diagonal";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "elephant";
                               movement: "patrol-randomly-xy4";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "elephantHead";
                               movement: "turn-to-player";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "emperor";
@@ -4496,7 +4497,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "emperorsGuardian";
@@ -4506,7 +4507,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue-unless-planet-crowns";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "helicopterBug";
@@ -4517,12 +4518,12 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "homingBot";
                               movement: "towards-tripped-on-axis-xy4";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "monkey";
@@ -4531,11 +4532,11 @@ export type RoomJsonSchema = {
                                 | "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "skiHead";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                               movement: "back-forth" | "clockwise" | "forwards";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -4550,7 +4551,7 @@ export type RoomJsonSchema = {
                                 | "forwards";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             };
                       }
                     | {
@@ -4570,7 +4571,7 @@ export type RoomJsonSchema = {
                                 type: "towards-analogue";
                                 walkTowardsRadius: number;
                               };
-                          activated: "off" | "on-stand" | "on";
+                          disabled?: "until-stand" | false | true;
                           startDirection: "away" | "left" | "right" | "towards";
                         };
                       }
@@ -4653,7 +4654,7 @@ export type RoomJsonSchema = {
                            * the teleporter only works once this planet has been liberated (its crown
                            * collected); always works when not given
                            */
-                          activatedIfPlanetLiberated?:
+                          disabledUntilPlanetLiberated?:
                             | "blacktooth"
                             | "bookworld"
                             | "egyptus"
@@ -4732,7 +4733,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "charles";
                         config: {
-                          activated?: false | true;
+                          disabled?: false | true;
                         };
                       }
                     | {
@@ -4774,7 +4775,7 @@ export type RoomJsonSchema = {
                           | {
                               which: "bubbleRobot";
                               movement: "patrol-randomly-xy8";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "computerBot";
@@ -4783,18 +4784,18 @@ export type RoomJsonSchema = {
                                 | "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "cyberman";
-                              activated:
-                                | "after-player-near"
-                                | "off"
-                                | "on"
+                              disabled?:
+                                | "until-player-near"
                                 | {
-                                    type: "after-player-near";
+                                    type: "until-player-near";
                                     wakeIfNearRadius: number;
-                                  };
+                                  }
+                                | false
+                                | true;
                               movement: "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -4802,19 +4803,19 @@ export type RoomJsonSchema = {
                           | {
                               which: "dalek";
                               movement: "patrol-randomly-diagonal";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "elephant";
                               movement: "patrol-randomly-xy4";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "elephantHead";
                               movement: "turn-to-player";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "emperor";
@@ -4824,7 +4825,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "emperorsGuardian";
@@ -4834,7 +4835,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue-unless-planet-crowns";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "helicopterBug";
@@ -4845,12 +4846,12 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "homingBot";
                               movement: "towards-tripped-on-axis-xy4";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "monkey";
@@ -4859,11 +4860,11 @@ export type RoomJsonSchema = {
                                 | "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "skiHead";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                               movement: "back-forth" | "clockwise" | "forwards";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -4878,7 +4879,7 @@ export type RoomJsonSchema = {
                                 | "forwards";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             };
                       }
                     | {
@@ -4898,7 +4899,7 @@ export type RoomJsonSchema = {
                                 type: "towards-analogue";
                                 walkTowardsRadius: number;
                               };
-                          activated: "off" | "on-stand" | "on";
+                          disabled?: "until-stand" | false | true;
                           startDirection: "away" | "left" | "right" | "towards";
                         };
                       }
@@ -4981,7 +4982,7 @@ export type RoomJsonSchema = {
                            * the teleporter only works once this planet has been liberated (its crown
                            * collected); always works when not given
                            */
-                          activatedIfPlanetLiberated?:
+                          disabledUntilPlanetLiberated?:
                             | "blacktooth"
                             | "bookworld"
                             | "egyptus"
@@ -5093,7 +5094,7 @@ export type RoomJsonSchema = {
                   | {
                       which: "bubbleRobot";
                       movement: "patrol-randomly-xy8";
-                      activated: "off" | "on";
+                      disabled?: false | true;
                     }
                   | {
                       which: "computerBot";
@@ -5101,36 +5102,36 @@ export type RoomJsonSchema = {
                         | "patrol-randomly-xy4-and-reverse"
                         | "towards-on-shortest-axis-xy4";
                       startDirection: "away" | "left" | "right" | "towards";
-                      activated: "off" | "on";
+                      disabled?: false | true;
                     }
                   | {
                       which: "cyberman";
-                      activated:
-                        | "after-player-near"
-                        | "off"
-                        | "on"
+                      disabled?:
+                        | "until-player-near"
                         | {
-                            type: "after-player-near";
+                            type: "until-player-near";
                             wakeIfNearRadius: number;
-                          };
+                          }
+                        | false
+                        | true;
                       movement: "towards-on-shortest-axis-xy4";
                       startDirection: "away" | "left" | "right" | "towards";
                     }
                   | {
                       which: "dalek";
                       movement: "patrol-randomly-diagonal";
-                      activated: "off" | "on";
+                      disabled?: false | true;
                     }
                   | {
                       which: "elephant";
                       movement: "patrol-randomly-xy4";
-                      activated: "off" | "on";
+                      disabled?: false | true;
                     }
                   | {
                       which: "elephantHead";
                       movement: "turn-to-player";
                       startDirection: "away" | "left" | "right" | "towards";
-                      activated: "off" | "on";
+                      disabled?: false | true;
                     }
                   | {
                       which: "emperor";
@@ -5140,7 +5141,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius: number;
                           };
-                      activated: "off" | "on";
+                      disabled?: false | true;
                     }
                   | {
                       which: "emperorsGuardian";
@@ -5150,7 +5151,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue-unless-planet-crowns";
                             walkTowardsRadius: number;
                           };
-                      activated: "off" | "on";
+                      disabled?: false | true;
                     }
                   | {
                       which: "helicopterBug";
@@ -5161,23 +5162,23 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius: number;
                           };
-                      activated: "off" | "on";
+                      disabled?: false | true;
                     }
                   | {
                       which: "homingBot";
                       movement: "towards-tripped-on-axis-xy4";
-                      activated: "off" | "on";
+                      disabled?: false | true;
                     }
                   | {
                       which: "monkey";
                       movement:
                         "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
                       startDirection: "away" | "left" | "right" | "towards";
-                      activated: "off" | "on";
+                      disabled?: false | true;
                     }
                   | {
                       which: "skiHead";
-                      activated: "off" | "on";
+                      disabled?: false | true;
                       movement: "back-forth" | "clockwise" | "forwards";
                       startDirection: "away" | "left" | "right" | "towards";
                       style: "greenAndPink" | "starsAndStripes";
@@ -5190,7 +5191,7 @@ export type RoomJsonSchema = {
                         | "clockwise"
                         | "forwards";
                       startDirection: "away" | "left" | "right" | "towards";
-                      activated: "off" | "on";
+                      disabled?: false | true;
                     };
               }
             | {
@@ -5210,7 +5211,7 @@ export type RoomJsonSchema = {
                         type: "towards-analogue";
                         walkTowardsRadius: number;
                       };
-                  activated: "off" | "on-stand" | "on";
+                  disabled?: "until-stand" | false | true;
                   startDirection: "away" | "left" | "right" | "towards";
                 };
               }
@@ -5293,7 +5294,7 @@ export type RoomJsonSchema = {
                    * the teleporter only works once this planet has been liberated (its crown
                    * collected); always works when not given
                    */
-                  activatedIfPlanetLiberated?:
+                  disabledUntilPlanetLiberated?:
                     | "blacktooth"
                     | "bookworld"
                     | "egyptus"
@@ -5333,7 +5334,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "charles";
                           config: {
-                            activated?: false | true;
+                            disabled?: false | true;
                           };
                         }
                       | {
@@ -5368,7 +5369,7 @@ export type RoomJsonSchema = {
                             | {
                                 which: "bubbleRobot";
                                 movement: "patrol-randomly-xy8";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "computerBot";
@@ -5377,18 +5378,18 @@ export type RoomJsonSchema = {
                                   | "towards-on-shortest-axis-xy4";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "cyberman";
-                                activated:
-                                  | "after-player-near"
-                                  | "off"
-                                  | "on"
+                                disabled?:
+                                  | "until-player-near"
                                   | {
-                                      type: "after-player-near";
+                                      type: "until-player-near";
                                       wakeIfNearRadius: number;
-                                    };
+                                    }
+                                  | false
+                                  | true;
                                 movement: "towards-on-shortest-axis-xy4";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
@@ -5396,19 +5397,19 @@ export type RoomJsonSchema = {
                             | {
                                 which: "dalek";
                                 movement: "patrol-randomly-diagonal";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "elephant";
                                 movement: "patrol-randomly-xy4";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "elephantHead";
                                 movement: "turn-to-player";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "emperor";
@@ -5418,7 +5419,7 @@ export type RoomJsonSchema = {
                                       type: "towards-analogue";
                                       walkTowardsRadius: number;
                                     };
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "emperorsGuardian";
@@ -5428,7 +5429,7 @@ export type RoomJsonSchema = {
                                       type: "towards-analogue-unless-planet-crowns";
                                       walkTowardsRadius: number;
                                     };
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "helicopterBug";
@@ -5439,12 +5440,12 @@ export type RoomJsonSchema = {
                                       type: "towards-analogue";
                                       walkTowardsRadius: number;
                                     };
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "homingBot";
                                 movement: "towards-tripped-on-axis-xy4";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "monkey";
@@ -5453,11 +5454,11 @@ export type RoomJsonSchema = {
                                   | "towards-on-shortest-axis-xy4";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "skiHead";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                                 movement:
                                   "back-forth" | "clockwise" | "forwards";
                                 startDirection:
@@ -5473,7 +5474,7 @@ export type RoomJsonSchema = {
                                   | "forwards";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               };
                         }
                       | {
@@ -5493,7 +5494,7 @@ export type RoomJsonSchema = {
                                   type: "towards-analogue";
                                   walkTowardsRadius: number;
                                 };
-                            activated: "off" | "on-stand" | "on";
+                            disabled?: "until-stand" | false | true;
                             startDirection:
                               "away" | "left" | "right" | "towards";
                           };
@@ -5577,7 +5578,7 @@ export type RoomJsonSchema = {
                              * the teleporter only works once this planet has been liberated (its crown
                              * collected); always works when not given
                              */
-                            activatedIfPlanetLiberated?:
+                            disabledUntilPlanetLiberated?:
                               | "blacktooth"
                               | "bookworld"
                               | "egyptus"
@@ -5664,7 +5665,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "charles";
                           config: {
-                            activated?: false | true;
+                            disabled?: false | true;
                           };
                         }
                       | {
@@ -5699,7 +5700,7 @@ export type RoomJsonSchema = {
                             | {
                                 which: "bubbleRobot";
                                 movement: "patrol-randomly-xy8";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "computerBot";
@@ -5708,18 +5709,18 @@ export type RoomJsonSchema = {
                                   | "towards-on-shortest-axis-xy4";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "cyberman";
-                                activated:
-                                  | "after-player-near"
-                                  | "off"
-                                  | "on"
+                                disabled?:
+                                  | "until-player-near"
                                   | {
-                                      type: "after-player-near";
+                                      type: "until-player-near";
                                       wakeIfNearRadius: number;
-                                    };
+                                    }
+                                  | false
+                                  | true;
                                 movement: "towards-on-shortest-axis-xy4";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
@@ -5727,19 +5728,19 @@ export type RoomJsonSchema = {
                             | {
                                 which: "dalek";
                                 movement: "patrol-randomly-diagonal";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "elephant";
                                 movement: "patrol-randomly-xy4";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "elephantHead";
                                 movement: "turn-to-player";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "emperor";
@@ -5749,7 +5750,7 @@ export type RoomJsonSchema = {
                                       type: "towards-analogue";
                                       walkTowardsRadius: number;
                                     };
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "emperorsGuardian";
@@ -5759,7 +5760,7 @@ export type RoomJsonSchema = {
                                       type: "towards-analogue-unless-planet-crowns";
                                       walkTowardsRadius: number;
                                     };
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "helicopterBug";
@@ -5770,12 +5771,12 @@ export type RoomJsonSchema = {
                                       type: "towards-analogue";
                                       walkTowardsRadius: number;
                                     };
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "homingBot";
                                 movement: "towards-tripped-on-axis-xy4";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "monkey";
@@ -5784,11 +5785,11 @@ export type RoomJsonSchema = {
                                   | "towards-on-shortest-axis-xy4";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               }
                             | {
                                 which: "skiHead";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                                 movement:
                                   "back-forth" | "clockwise" | "forwards";
                                 startDirection:
@@ -5804,7 +5805,7 @@ export type RoomJsonSchema = {
                                   | "forwards";
                                 startDirection:
                                   "away" | "left" | "right" | "towards";
-                                activated: "off" | "on";
+                                disabled?: false | true;
                               };
                         }
                       | {
@@ -5824,7 +5825,7 @@ export type RoomJsonSchema = {
                                   type: "towards-analogue";
                                   walkTowardsRadius: number;
                                 };
-                            activated: "off" | "on-stand" | "on";
+                            disabled?: "until-stand" | false | true;
                             startDirection:
                               "away" | "left" | "right" | "towards";
                           };
@@ -5908,7 +5909,7 @@ export type RoomJsonSchema = {
                              * the teleporter only works once this planet has been liberated (its crown
                              * collected); always works when not given
                              */
-                            activatedIfPlanetLiberated?:
+                            disabledUntilPlanetLiberated?:
                               | "blacktooth"
                               | "bookworld"
                               | "egyptus"
@@ -6289,14 +6290,14 @@ export type RoomJsonSchema = {
         };
         config: {
           /**
-           * the direction the lamp shines its light beam in, when activated
+           * the direction the lamp shines its light beam in, when not disabled
            */
           direction: "away" | "left" | "right" | "towards";
           /**
-           * if the lamp starts activated (shining) when the room loads.
-           * undefined is treated as true
+           * if the lamp starts disabled (not shining) when the room loads.
+           * undefined is treated as false
            */
-          activated?: false | true;
+          disabled?: false | true;
           /**
            * lamps can be stacked to double/triple height - a beam is then emitted
            * from every block of the stack
@@ -6354,7 +6355,7 @@ export type RoomJsonSchema = {
           | {
               which: "bubbleRobot";
               movement: "patrol-randomly-xy8";
-              activated: "off" | "on";
+              disabled?: false | true;
             }
           | {
               which: "computerBot";
@@ -6362,36 +6363,36 @@ export type RoomJsonSchema = {
                 | "patrol-randomly-xy4-and-reverse"
                 | "towards-on-shortest-axis-xy4";
               startDirection: "away" | "left" | "right" | "towards";
-              activated: "off" | "on";
+              disabled?: false | true;
             }
           | {
               which: "cyberman";
-              activated:
-                | "after-player-near"
-                | "off"
-                | "on"
+              disabled?:
+                | "until-player-near"
                 | {
-                    type: "after-player-near";
+                    type: "until-player-near";
                     wakeIfNearRadius: number;
-                  };
+                  }
+                | false
+                | true;
               movement: "towards-on-shortest-axis-xy4";
               startDirection: "away" | "left" | "right" | "towards";
             }
           | {
               which: "dalek";
               movement: "patrol-randomly-diagonal";
-              activated: "off" | "on";
+              disabled?: false | true;
             }
           | {
               which: "elephant";
               movement: "patrol-randomly-xy4";
-              activated: "off" | "on";
+              disabled?: false | true;
             }
           | {
               which: "elephantHead";
               movement: "turn-to-player";
               startDirection: "away" | "left" | "right" | "towards";
-              activated: "off" | "on";
+              disabled?: false | true;
             }
           | {
               which: "emperor";
@@ -6401,7 +6402,7 @@ export type RoomJsonSchema = {
                     type: "towards-analogue";
                     walkTowardsRadius: number;
                   };
-              activated: "off" | "on";
+              disabled?: false | true;
             }
           | {
               which: "emperorsGuardian";
@@ -6411,7 +6412,7 @@ export type RoomJsonSchema = {
                     type: "towards-analogue-unless-planet-crowns";
                     walkTowardsRadius: number;
                   };
-              activated: "off" | "on";
+              disabled?: false | true;
             }
           | {
               which: "helicopterBug";
@@ -6422,22 +6423,22 @@ export type RoomJsonSchema = {
                     type: "towards-analogue";
                     walkTowardsRadius: number;
                   };
-              activated: "off" | "on";
+              disabled?: false | true;
             }
           | {
               which: "homingBot";
               movement: "towards-tripped-on-axis-xy4";
-              activated: "off" | "on";
+              disabled?: false | true;
             }
           | {
               which: "monkey";
               movement: "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
               startDirection: "away" | "left" | "right" | "towards";
-              activated: "off" | "on";
+              disabled?: false | true;
             }
           | {
               which: "skiHead";
-              activated: "off" | "on";
+              disabled?: false | true;
               movement: "back-forth" | "clockwise" | "forwards";
               startDirection: "away" | "left" | "right" | "towards";
               style: "greenAndPink" | "starsAndStripes";
@@ -6447,7 +6448,7 @@ export type RoomJsonSchema = {
               movement:
                 "anticlockwise" | "back-forth" | "clockwise" | "forwards";
               startDirection: "away" | "left" | "right" | "towards";
-              activated: "off" | "on";
+              disabled?: false | true;
             };
       }
     | {
@@ -6477,7 +6478,7 @@ export type RoomJsonSchema = {
                 type: "towards-analogue";
                 walkTowardsRadius: number;
               };
-          activated: "off" | "on-stand" | "on";
+          disabled?: "until-stand" | false | true;
           startDirection: "away" | "left" | "right" | "towards";
         };
       }
@@ -6586,7 +6587,7 @@ export type RoomJsonSchema = {
            * the teleporter only works once this planet has been liberated (its crown
            * collected); always works when not given
            */
-          activatedIfPlanetLiberated?:
+          disabledUntilPlanetLiberated?:
             "blacktooth" | "bookworld" | "egyptus" | "penitentiary" | "safari";
           /**
            * an item in the destination room this teleporter should go to - the
@@ -6738,12 +6739,12 @@ export type RoomJsonSchema = {
                     expectType: "button" | "switch" | "timer";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for disabling in the on setting:
-                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
-                     * false is a shorthand for disabling in the off setting:
-                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                     * shorthand for the controllers disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disables?: false | true;
+                    disabled?: false | true;
                     trueState?: {
                       /**
                        * disabled switches can't be toggled
@@ -6761,29 +6762,29 @@ export type RoomJsonSchema = {
                     expectType: "charles";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for charles bots that are activated by default:
-                     *   {trueState: {activated: true}, falseState: {activated: false}},
-                     * false is shorthand for charles bots that are deactivated by default:
-                     *   {trueState: {activated: false}, falseState: {activated: true}},
+                     * shorthand for charles bots disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    activates?: false | true;
+                    disabled?: false | true;
                     trueState?: {
-                      activated?: false | true;
+                      disabled?: false | true;
                     };
                     falseState?: {
-                      activated?: false | true;
+                      disabled?: false | true;
                     };
                   }
                 | {
                     expectType: "conveyor";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for conveyors that the switch enables
-                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
-                     * false is a shorthand for conveyors that the switch disables
-                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                     * shorthand for conveyors disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    activates?: false | true;
+                    disabled?: false | true;
                     /**
                      * true means the on setting reverses the conveyor (opposite of config direction),
                      * false means the off setting reverses it.
@@ -6809,12 +6810,12 @@ export type RoomJsonSchema = {
                     expectType: "deadlyBlock";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for deadly blocks that start disabled:
-                     *   {trueState: {disabled: true}, falseState: {disabled: false}},
-                     * false is a shorthand for deadly blocks that start enabled:
-                     *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                     * shorthand for deadly blocks disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disables?: false | true;
+                    disabled?: false | true;
                     trueState?: {
                       disabled?: false | true;
                     };
@@ -6842,7 +6843,7 @@ export type RoomJsonSchema = {
                         | {
                             type: "charles";
                             config: {
-                              activated?: false | true;
+                              disabled?: false | true;
                             };
                           }
                         | {
@@ -6859,7 +6860,7 @@ export type RoomJsonSchema = {
                                 | {
                                     type: "charles";
                                     config: {
-                                      activated?: false | true;
+                                      disabled?: false | true;
                                     };
                                   }
                                 | {
@@ -6901,7 +6902,7 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "bubbleRobot";
                                           movement: "patrol-randomly-xy8";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "computerBot";
@@ -6913,18 +6914,18 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "cyberman";
-                                          activated:
-                                            | "after-player-near"
-                                            | "off"
-                                            | "on"
+                                          disabled?:
+                                            | "until-player-near"
                                             | {
-                                                type: "after-player-near";
+                                                type: "until-player-near";
                                                 wakeIfNearRadius: number;
-                                              };
+                                              }
+                                            | false
+                                            | true;
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -6935,12 +6936,12 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "dalek";
                                           movement: "patrol-randomly-diagonal";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephant";
                                           movement: "patrol-randomly-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephantHead";
@@ -6950,7 +6951,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperor";
@@ -6960,7 +6961,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperorsGuardian";
@@ -6970,7 +6971,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue-unless-planet-crowns";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "helicopterBug";
@@ -6981,12 +6982,12 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "homingBot";
                                           movement: "towards-tripped-on-axis-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "monkey";
@@ -6998,11 +6999,11 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "skiHead";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                           movement:
                                             | "back-forth"
                                             | "clockwise"
@@ -7027,7 +7028,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         };
                                   }
                                 | {
@@ -7047,7 +7048,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on-stand" | "on";
+                                      disabled?: "until-stand" | false | true;
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
                                     };
@@ -7132,7 +7133,7 @@ export type RoomJsonSchema = {
                                        * the teleporter only works once this planet has been liberated (its crown
                                        * collected); always works when not given
                                        */
-                                      activatedIfPlanetLiberated?:
+                                      disabledUntilPlanetLiberated?:
                                         | "blacktooth"
                                         | "bookworld"
                                         | "egyptus"
@@ -7211,7 +7212,7 @@ export type RoomJsonSchema = {
                                 | {
                                     type: "charles";
                                     config: {
-                                      activated?: false | true;
+                                      disabled?: false | true;
                                     };
                                   }
                                 | {
@@ -7253,7 +7254,7 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "bubbleRobot";
                                           movement: "patrol-randomly-xy8";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "computerBot";
@@ -7265,18 +7266,18 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "cyberman";
-                                          activated:
-                                            | "after-player-near"
-                                            | "off"
-                                            | "on"
+                                          disabled?:
+                                            | "until-player-near"
                                             | {
-                                                type: "after-player-near";
+                                                type: "until-player-near";
                                                 wakeIfNearRadius: number;
-                                              };
+                                              }
+                                            | false
+                                            | true;
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -7287,12 +7288,12 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "dalek";
                                           movement: "patrol-randomly-diagonal";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephant";
                                           movement: "patrol-randomly-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephantHead";
@@ -7302,7 +7303,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperor";
@@ -7312,7 +7313,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperorsGuardian";
@@ -7322,7 +7323,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue-unless-planet-crowns";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "helicopterBug";
@@ -7333,12 +7334,12 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "homingBot";
                                           movement: "towards-tripped-on-axis-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "monkey";
@@ -7350,11 +7351,11 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "skiHead";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                           movement:
                                             | "back-forth"
                                             | "clockwise"
@@ -7379,7 +7380,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         };
                                   }
                                 | {
@@ -7399,7 +7400,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on-stand" | "on";
+                                      disabled?: "until-stand" | false | true;
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
                                     };
@@ -7484,7 +7485,7 @@ export type RoomJsonSchema = {
                                        * the teleporter only works once this planet has been liberated (its crown
                                        * collected); always works when not given
                                        */
-                                      activatedIfPlanetLiberated?:
+                                      disabledUntilPlanetLiberated?:
                                         | "blacktooth"
                                         | "bookworld"
                                         | "egyptus"
@@ -7596,7 +7597,7 @@ export type RoomJsonSchema = {
                               | {
                                   which: "bubbleRobot";
                                   movement: "patrol-randomly-xy8";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "computerBot";
@@ -7605,18 +7606,18 @@ export type RoomJsonSchema = {
                                     | "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "cyberman";
-                                  activated:
-                                    | "after-player-near"
-                                    | "off"
-                                    | "on"
+                                  disabled?:
+                                    | "until-player-near"
                                     | {
-                                        type: "after-player-near";
+                                        type: "until-player-near";
                                         wakeIfNearRadius: number;
-                                      };
+                                      }
+                                    | false
+                                    | true;
                                   movement: "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -7624,19 +7625,19 @@ export type RoomJsonSchema = {
                               | {
                                   which: "dalek";
                                   movement: "patrol-randomly-diagonal";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "elephant";
                                   movement: "patrol-randomly-xy4";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "elephantHead";
                                   movement: "turn-to-player";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "emperor";
@@ -7646,7 +7647,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "emperorsGuardian";
@@ -7656,7 +7657,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue-unless-planet-crowns";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "helicopterBug";
@@ -7667,12 +7668,12 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "homingBot";
                                   movement: "towards-tripped-on-axis-xy4";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "monkey";
@@ -7681,11 +7682,11 @@ export type RoomJsonSchema = {
                                     | "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "skiHead";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                   movement:
                                     "back-forth" | "clockwise" | "forwards";
                                   startDirection:
@@ -7701,7 +7702,7 @@ export type RoomJsonSchema = {
                                     | "forwards";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 };
                           }
                         | {
@@ -7721,7 +7722,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on-stand" | "on";
+                              disabled?: "until-stand" | false | true;
                               startDirection:
                                 "away" | "left" | "right" | "towards";
                             };
@@ -7805,7 +7806,7 @@ export type RoomJsonSchema = {
                                * the teleporter only works once this planet has been liberated (its crown
                                * collected); always works when not given
                                */
-                              activatedIfPlanetLiberated?:
+                              disabledUntilPlanetLiberated?:
                                 | "blacktooth"
                                 | "bookworld"
                                 | "egyptus"
@@ -7845,7 +7846,7 @@ export type RoomJsonSchema = {
                                   | {
                                       type: "charles";
                                       config: {
-                                        activated?: false | true;
+                                        disabled?: false | true;
                                       };
                                     }
                                   | {
@@ -7887,7 +7888,7 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "bubbleRobot";
                                             movement: "patrol-randomly-xy8";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "computerBot";
@@ -7899,18 +7900,18 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "cyberman";
-                                            activated:
-                                              | "after-player-near"
-                                              | "off"
-                                              | "on"
+                                            disabled?:
+                                              | "until-player-near"
                                               | {
-                                                  type: "after-player-near";
+                                                  type: "until-player-near";
                                                   wakeIfNearRadius: number;
-                                                };
+                                                }
+                                              | false
+                                              | true;
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -7921,12 +7922,12 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "dalek";
                                             movement: "patrol-randomly-diagonal";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephant";
                                             movement: "patrol-randomly-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephantHead";
@@ -7936,7 +7937,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperor";
@@ -7946,7 +7947,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperorsGuardian";
@@ -7956,7 +7957,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue-unless-planet-crowns";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "helicopterBug";
@@ -7967,12 +7968,12 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "homingBot";
                                             movement: "towards-tripped-on-axis-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "monkey";
@@ -7984,11 +7985,11 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "skiHead";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                             movement:
                                               | "back-forth"
                                               | "clockwise"
@@ -8014,7 +8015,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           };
                                     }
                                   | {
@@ -8034,7 +8035,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on-stand" | "on";
+                                        disabled?: "until-stand" | false | true;
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
                                       };
@@ -8119,7 +8120,7 @@ export type RoomJsonSchema = {
                                          * the teleporter only works once this planet has been liberated (its crown
                                          * collected); always works when not given
                                          */
-                                        activatedIfPlanetLiberated?:
+                                        disabledUntilPlanetLiberated?:
                                           | "blacktooth"
                                           | "bookworld"
                                           | "egyptus"
@@ -8207,7 +8208,7 @@ export type RoomJsonSchema = {
                                   | {
                                       type: "charles";
                                       config: {
-                                        activated?: false | true;
+                                        disabled?: false | true;
                                       };
                                     }
                                   | {
@@ -8249,7 +8250,7 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "bubbleRobot";
                                             movement: "patrol-randomly-xy8";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "computerBot";
@@ -8261,18 +8262,18 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "cyberman";
-                                            activated:
-                                              | "after-player-near"
-                                              | "off"
-                                              | "on"
+                                            disabled?:
+                                              | "until-player-near"
                                               | {
-                                                  type: "after-player-near";
+                                                  type: "until-player-near";
                                                   wakeIfNearRadius: number;
-                                                };
+                                                }
+                                              | false
+                                              | true;
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -8283,12 +8284,12 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "dalek";
                                             movement: "patrol-randomly-diagonal";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephant";
                                             movement: "patrol-randomly-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephantHead";
@@ -8298,7 +8299,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperor";
@@ -8308,7 +8309,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperorsGuardian";
@@ -8318,7 +8319,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue-unless-planet-crowns";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "helicopterBug";
@@ -8329,12 +8330,12 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "homingBot";
                                             movement: "towards-tripped-on-axis-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "monkey";
@@ -8346,11 +8347,11 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "skiHead";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                             movement:
                                               | "back-forth"
                                               | "clockwise"
@@ -8376,7 +8377,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           };
                                     }
                                   | {
@@ -8396,7 +8397,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on-stand" | "on";
+                                        disabled?: "until-stand" | false | true;
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
                                       };
@@ -8481,7 +8482,7 @@ export type RoomJsonSchema = {
                                          * the teleporter only works once this planet has been liberated (its crown
                                          * collected); always works when not given
                                          */
-                                        activatedIfPlanetLiberated?:
+                                        disabledUntilPlanetLiberated?:
                                           | "blacktooth"
                                           | "bookworld"
                                           | "egyptus"
@@ -8649,7 +8650,7 @@ export type RoomJsonSchema = {
                         | {
                             type: "charles";
                             config: {
-                              activated?: false | true;
+                              disabled?: false | true;
                             };
                           }
                         | {
@@ -8666,7 +8667,7 @@ export type RoomJsonSchema = {
                                 | {
                                     type: "charles";
                                     config: {
-                                      activated?: false | true;
+                                      disabled?: false | true;
                                     };
                                   }
                                 | {
@@ -8708,7 +8709,7 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "bubbleRobot";
                                           movement: "patrol-randomly-xy8";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "computerBot";
@@ -8720,18 +8721,18 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "cyberman";
-                                          activated:
-                                            | "after-player-near"
-                                            | "off"
-                                            | "on"
+                                          disabled?:
+                                            | "until-player-near"
                                             | {
-                                                type: "after-player-near";
+                                                type: "until-player-near";
                                                 wakeIfNearRadius: number;
-                                              };
+                                              }
+                                            | false
+                                            | true;
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -8742,12 +8743,12 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "dalek";
                                           movement: "patrol-randomly-diagonal";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephant";
                                           movement: "patrol-randomly-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephantHead";
@@ -8757,7 +8758,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperor";
@@ -8767,7 +8768,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperorsGuardian";
@@ -8777,7 +8778,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue-unless-planet-crowns";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "helicopterBug";
@@ -8788,12 +8789,12 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "homingBot";
                                           movement: "towards-tripped-on-axis-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "monkey";
@@ -8805,11 +8806,11 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "skiHead";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                           movement:
                                             | "back-forth"
                                             | "clockwise"
@@ -8834,7 +8835,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         };
                                   }
                                 | {
@@ -8854,7 +8855,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on-stand" | "on";
+                                      disabled?: "until-stand" | false | true;
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
                                     };
@@ -8939,7 +8940,7 @@ export type RoomJsonSchema = {
                                        * the teleporter only works once this planet has been liberated (its crown
                                        * collected); always works when not given
                                        */
-                                      activatedIfPlanetLiberated?:
+                                      disabledUntilPlanetLiberated?:
                                         | "blacktooth"
                                         | "bookworld"
                                         | "egyptus"
@@ -9018,7 +9019,7 @@ export type RoomJsonSchema = {
                                 | {
                                     type: "charles";
                                     config: {
-                                      activated?: false | true;
+                                      disabled?: false | true;
                                     };
                                   }
                                 | {
@@ -9060,7 +9061,7 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "bubbleRobot";
                                           movement: "patrol-randomly-xy8";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "computerBot";
@@ -9072,18 +9073,18 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "cyberman";
-                                          activated:
-                                            | "after-player-near"
-                                            | "off"
-                                            | "on"
+                                          disabled?:
+                                            | "until-player-near"
                                             | {
-                                                type: "after-player-near";
+                                                type: "until-player-near";
                                                 wakeIfNearRadius: number;
-                                              };
+                                              }
+                                            | false
+                                            | true;
                                           movement: "towards-on-shortest-axis-xy4";
                                           startDirection:
                                             | "away"
@@ -9094,12 +9095,12 @@ export type RoomJsonSchema = {
                                       | {
                                           which: "dalek";
                                           movement: "patrol-randomly-diagonal";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephant";
                                           movement: "patrol-randomly-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "elephantHead";
@@ -9109,7 +9110,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperor";
@@ -9119,7 +9120,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "emperorsGuardian";
@@ -9129,7 +9130,7 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue-unless-planet-crowns";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "helicopterBug";
@@ -9140,12 +9141,12 @@ export type RoomJsonSchema = {
                                                 type: "towards-analogue";
                                                 walkTowardsRadius: number;
                                               };
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "homingBot";
                                           movement: "towards-tripped-on-axis-xy4";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "monkey";
@@ -9157,11 +9158,11 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         }
                                       | {
                                           which: "skiHead";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                           movement:
                                             | "back-forth"
                                             | "clockwise"
@@ -9186,7 +9187,7 @@ export type RoomJsonSchema = {
                                             | "left"
                                             | "right"
                                             | "towards";
-                                          activated: "off" | "on";
+                                          disabled?: false | true;
                                         };
                                   }
                                 | {
@@ -9206,7 +9207,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on-stand" | "on";
+                                      disabled?: "until-stand" | false | true;
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
                                     };
@@ -9291,7 +9292,7 @@ export type RoomJsonSchema = {
                                        * the teleporter only works once this planet has been liberated (its crown
                                        * collected); always works when not given
                                        */
-                                      activatedIfPlanetLiberated?:
+                                      disabledUntilPlanetLiberated?:
                                         | "blacktooth"
                                         | "bookworld"
                                         | "egyptus"
@@ -9403,7 +9404,7 @@ export type RoomJsonSchema = {
                               | {
                                   which: "bubbleRobot";
                                   movement: "patrol-randomly-xy8";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "computerBot";
@@ -9412,18 +9413,18 @@ export type RoomJsonSchema = {
                                     | "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "cyberman";
-                                  activated:
-                                    | "after-player-near"
-                                    | "off"
-                                    | "on"
+                                  disabled?:
+                                    | "until-player-near"
                                     | {
-                                        type: "after-player-near";
+                                        type: "until-player-near";
                                         wakeIfNearRadius: number;
-                                      };
+                                      }
+                                    | false
+                                    | true;
                                   movement: "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
@@ -9431,19 +9432,19 @@ export type RoomJsonSchema = {
                               | {
                                   which: "dalek";
                                   movement: "patrol-randomly-diagonal";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "elephant";
                                   movement: "patrol-randomly-xy4";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "elephantHead";
                                   movement: "turn-to-player";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "emperor";
@@ -9453,7 +9454,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "emperorsGuardian";
@@ -9463,7 +9464,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue-unless-planet-crowns";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "helicopterBug";
@@ -9474,12 +9475,12 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "homingBot";
                                   movement: "towards-tripped-on-axis-xy4";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "monkey";
@@ -9488,11 +9489,11 @@ export type RoomJsonSchema = {
                                     | "towards-on-shortest-axis-xy4";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 }
                               | {
                                   which: "skiHead";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                   movement:
                                     "back-forth" | "clockwise" | "forwards";
                                   startDirection:
@@ -9508,7 +9509,7 @@ export type RoomJsonSchema = {
                                     | "forwards";
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
-                                  activated: "off" | "on";
+                                  disabled?: false | true;
                                 };
                           }
                         | {
@@ -9528,7 +9529,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on-stand" | "on";
+                              disabled?: "until-stand" | false | true;
                               startDirection:
                                 "away" | "left" | "right" | "towards";
                             };
@@ -9612,7 +9613,7 @@ export type RoomJsonSchema = {
                                * the teleporter only works once this planet has been liberated (its crown
                                * collected); always works when not given
                                */
-                              activatedIfPlanetLiberated?:
+                              disabledUntilPlanetLiberated?:
                                 | "blacktooth"
                                 | "bookworld"
                                 | "egyptus"
@@ -9652,7 +9653,7 @@ export type RoomJsonSchema = {
                                   | {
                                       type: "charles";
                                       config: {
-                                        activated?: false | true;
+                                        disabled?: false | true;
                                       };
                                     }
                                   | {
@@ -9694,7 +9695,7 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "bubbleRobot";
                                             movement: "patrol-randomly-xy8";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "computerBot";
@@ -9706,18 +9707,18 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "cyberman";
-                                            activated:
-                                              | "after-player-near"
-                                              | "off"
-                                              | "on"
+                                            disabled?:
+                                              | "until-player-near"
                                               | {
-                                                  type: "after-player-near";
+                                                  type: "until-player-near";
                                                   wakeIfNearRadius: number;
-                                                };
+                                                }
+                                              | false
+                                              | true;
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -9728,12 +9729,12 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "dalek";
                                             movement: "patrol-randomly-diagonal";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephant";
                                             movement: "patrol-randomly-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephantHead";
@@ -9743,7 +9744,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperor";
@@ -9753,7 +9754,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperorsGuardian";
@@ -9763,7 +9764,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue-unless-planet-crowns";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "helicopterBug";
@@ -9774,12 +9775,12 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "homingBot";
                                             movement: "towards-tripped-on-axis-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "monkey";
@@ -9791,11 +9792,11 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "skiHead";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                             movement:
                                               | "back-forth"
                                               | "clockwise"
@@ -9821,7 +9822,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           };
                                     }
                                   | {
@@ -9841,7 +9842,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on-stand" | "on";
+                                        disabled?: "until-stand" | false | true;
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
                                       };
@@ -9926,7 +9927,7 @@ export type RoomJsonSchema = {
                                          * the teleporter only works once this planet has been liberated (its crown
                                          * collected); always works when not given
                                          */
-                                        activatedIfPlanetLiberated?:
+                                        disabledUntilPlanetLiberated?:
                                           | "blacktooth"
                                           | "bookworld"
                                           | "egyptus"
@@ -10014,7 +10015,7 @@ export type RoomJsonSchema = {
                                   | {
                                       type: "charles";
                                       config: {
-                                        activated?: false | true;
+                                        disabled?: false | true;
                                       };
                                     }
                                   | {
@@ -10056,7 +10057,7 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "bubbleRobot";
                                             movement: "patrol-randomly-xy8";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "computerBot";
@@ -10068,18 +10069,18 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "cyberman";
-                                            activated:
-                                              | "after-player-near"
-                                              | "off"
-                                              | "on"
+                                            disabled?:
+                                              | "until-player-near"
                                               | {
-                                                  type: "after-player-near";
+                                                  type: "until-player-near";
                                                   wakeIfNearRadius: number;
-                                                };
+                                                }
+                                              | false
+                                              | true;
                                             movement: "towards-on-shortest-axis-xy4";
                                             startDirection:
                                               | "away"
@@ -10090,12 +10091,12 @@ export type RoomJsonSchema = {
                                         | {
                                             which: "dalek";
                                             movement: "patrol-randomly-diagonal";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephant";
                                             movement: "patrol-randomly-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "elephantHead";
@@ -10105,7 +10106,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperor";
@@ -10115,7 +10116,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "emperorsGuardian";
@@ -10125,7 +10126,7 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue-unless-planet-crowns";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "helicopterBug";
@@ -10136,12 +10137,12 @@ export type RoomJsonSchema = {
                                                   type: "towards-analogue";
                                                   walkTowardsRadius: number;
                                                 };
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "homingBot";
                                             movement: "towards-tripped-on-axis-xy4";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "monkey";
@@ -10153,11 +10154,11 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           }
                                         | {
                                             which: "skiHead";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                             movement:
                                               | "back-forth"
                                               | "clockwise"
@@ -10183,7 +10184,7 @@ export type RoomJsonSchema = {
                                               | "left"
                                               | "right"
                                               | "towards";
-                                            activated: "off" | "on";
+                                            disabled?: false | true;
                                           };
                                     }
                                   | {
@@ -10203,7 +10204,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on-stand" | "on";
+                                        disabled?: "until-stand" | false | true;
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
                                       };
@@ -10288,7 +10289,7 @@ export type RoomJsonSchema = {
                                          * the teleporter only works once this planet has been liberated (its crown
                                          * collected); always works when not given
                                          */
-                                        activatedIfPlanetLiberated?:
+                                        disabledUntilPlanetLiberated?:
                                           | "blacktooth"
                                           | "bookworld"
                                           | "egyptus"
@@ -10464,23 +10465,23 @@ export type RoomJsonSchema = {
                     expectType: "lamp";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for lamps that start activated (shining):
-                     *   {trueState: {activated: true}, falseState: {activated: false}},
-                     * false is shorthand for lamps that start deactivated:
-                     *   {trueState: {activated: false}, falseState: {activated: true}},
+                     * shorthand for lamps disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    activates?: false | true;
+                    disabled?: false | true;
                     trueState?: {
                       /**
-                       * if true, the lamp is shining (emitting its light beam)
+                       * if true, the lamp is not shining (emitting its light beam)
                        */
-                      activated?: false | true;
+                      disabled?: false | true;
                     };
                     falseState?: {
                       /**
-                       * if true, the lamp is shining (emitting its light beam)
+                       * if true, the lamp is not shining (emitting its light beam)
                        */
-                      activated?: false | true;
+                      disabled?: false | true;
                     };
                   }
                 | {
@@ -10524,16 +10525,17 @@ export type RoomJsonSchema = {
                     expectType: "monster" | "movingPlatform";
                     itemIds?: string[];
                     /**
-                     * true is a shorthand for monsters/platforms that are activated by default:
-                     *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
-                     * false is shorthand for monsters/platforms that are deactivated by default:
-                     *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
+                     * shorthand for monsters/platforms disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false, everEnabled: true}},
+                     *   false: {trueState: {disabled: false, everEnabled: true}, falseState: {disabled: true}},
                      */
-                    activates?: false | true;
+                    disabled?: false | true;
                     /**
-                     * shortcut - gives this direction for the on state and the opposite direction for the off state
+                     * shorthand for facing this direction in the on setting and the opposite
+                     * direction in the off setting
                      */
-                    switchedDirection?: "away" | "left" | "right" | "towards";
+                    facing?: "away" | "left" | "right" | "towards";
                     trueState?: {
                       /**
                        * if given, the item disappears after the specified interaction.
@@ -10650,15 +10652,15 @@ export type RoomJsonSchema = {
                         ];
                       } | null;
                       /**
-                       * activated for us is a boolean, not the many-states from the json config, ie it is stateful
-                       * on if the item is currently activated (so they can render differently)
+                       * disabled for us is a boolean, not the many-states from the json config, ie it is stateful
+                       * true if the item is currently disabled (so they can render differently)
                        */
-                      activated?: false | true;
+                      disabled?: false | true;
                       /**
-                       * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
                        * have this flag as false so long as they are charging
                        */
-                      everActivated?: false | true;
+                      everEnabled?: false | true;
                       /**
                        * The item will be removed from the room after the room it is in has more than this roomTime.
                        * To guarantee removal on the next frame (effectively immediately)
@@ -10785,15 +10787,15 @@ export type RoomJsonSchema = {
                         ];
                       } | null;
                       /**
-                       * activated for us is a boolean, not the many-states from the json config, ie it is stateful
-                       * on if the item is currently activated (so they can render differently)
+                       * disabled for us is a boolean, not the many-states from the json config, ie it is stateful
+                       * true if the item is currently disabled (so they can render differently)
                        */
-                      activated?: false | true;
+                      disabled?: false | true;
                       /**
-                       * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
                        * have this flag as false so long as they are charging
                        */
-                      everActivated?: false | true;
+                      everEnabled?: false | true;
                       /**
                        * The item will be removed from the room after the room it is in has more than this roomTime.
                        * To guarantee removal on the next frame (effectively immediately)
@@ -10857,7 +10859,7 @@ export type RoomJsonSchema = {
            * the teleporter only works once this planet has been liberated (its crown
            * collected); always works when not given
            */
-          activatedIfPlanetLiberated?:
+          disabledUntilPlanetLiberated?:
             "blacktooth" | "bookworld" | "egyptus" | "penitentiary" | "safari";
           /**
            * an item in the destination room this teleporter should go to - the
@@ -10888,8 +10890,8 @@ export type RoomJsonSchema = {
           delay?: number;
           initiallyOn: boolean;
           /**
-           * If true, the timer will start deactivated until a controller enables it.
-           * Default is false (activated on load)
+           * If true, the timer will start disabled until a controller enables it.
+           * Default is false (enabled on load)
            */
           disabled?: false | true;
           controls: (
@@ -10918,12 +10920,12 @@ export type RoomJsonSchema = {
                 expectType: "button" | "switch" | "timer";
                 itemIds?: string[];
                 /**
-                 * true is a shorthand for disabling in the on setting:
-                 *   {trueState: {disabled: true}, falseState: {disabled: false}},
-                 * false is a shorthand for disabling in the off setting:
-                 *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                 * shorthand for the controllers disabled in the on setting and enabled in the off
+                 * setting, or the reverse:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disables?: false | true;
+                disabled?: false | true;
                 trueState?: {
                   /**
                    * disabled switches can't be toggled
@@ -10941,29 +10943,29 @@ export type RoomJsonSchema = {
                 expectType: "charles";
                 itemIds?: string[];
                 /**
-                 * true is a shorthand for charles bots that are activated by default:
-                 *   {trueState: {activated: true}, falseState: {activated: false}},
-                 * false is shorthand for charles bots that are deactivated by default:
-                 *   {trueState: {activated: false}, falseState: {activated: true}},
+                 * shorthand for charles bots disabled in the on setting and enabled in the off
+                 * setting, or the reverse:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                activates?: false | true;
+                disabled?: false | true;
                 trueState?: {
-                  activated?: false | true;
+                  disabled?: false | true;
                 };
                 falseState?: {
-                  activated?: false | true;
+                  disabled?: false | true;
                 };
               }
             | {
                 expectType: "conveyor";
                 itemIds?: string[];
                 /**
-                 * true is a shorthand for conveyors that the switch enables
-                 *   {trueState: {disabled: false}, falseState: {disabled: true}},
-                 * false is a shorthand for conveyors that the switch disables
-                 *   {trueState: {disabled: true}, falseState: {disabled: false}},
+                 * shorthand for conveyors disabled in the on setting and enabled in the off
+                 * setting, or the reverse:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                activates?: false | true;
+                disabled?: false | true;
                 /**
                  * true means the on setting reverses the conveyor (opposite of config direction),
                  * false means the off setting reverses it.
@@ -10989,12 +10991,12 @@ export type RoomJsonSchema = {
                 expectType: "deadlyBlock";
                 itemIds?: string[];
                 /**
-                 * true is a shorthand for deadly blocks that start disabled:
-                 *   {trueState: {disabled: true}, falseState: {disabled: false}},
-                 * false is a shorthand for deadly blocks that start enabled:
-                 *   {trueState: {disabled: false}, falseState: {disabled: true}},
+                 * shorthand for deadly blocks disabled in the on setting and enabled in the off
+                 * setting, or the reverse:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disables?: false | true;
+                disabled?: false | true;
                 trueState?: {
                   disabled?: false | true;
                 };
@@ -11022,7 +11024,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "charles";
                         config: {
-                          activated?: false | true;
+                          disabled?: false | true;
                         };
                       }
                     | {
@@ -11039,7 +11041,7 @@ export type RoomJsonSchema = {
                             | {
                                 type: "charles";
                                 config: {
-                                  activated?: false | true;
+                                  disabled?: false | true;
                                 };
                               }
                             | {
@@ -11081,7 +11083,7 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "bubbleRobot";
                                       movement: "patrol-randomly-xy8";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "computerBot";
@@ -11090,18 +11092,18 @@ export type RoomJsonSchema = {
                                         | "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "cyberman";
-                                      activated:
-                                        | "after-player-near"
-                                        | "off"
-                                        | "on"
+                                      disabled?:
+                                        | "until-player-near"
                                         | {
-                                            type: "after-player-near";
+                                            type: "until-player-near";
                                             wakeIfNearRadius: number;
-                                          };
+                                          }
+                                        | false
+                                        | true;
                                       movement: "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -11109,19 +11111,19 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "dalek";
                                       movement: "patrol-randomly-diagonal";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "elephant";
                                       movement: "patrol-randomly-xy4";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "elephantHead";
                                       movement: "turn-to-player";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "emperor";
@@ -11131,7 +11133,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "emperorsGuardian";
@@ -11141,7 +11143,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue-unless-planet-crowns";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "helicopterBug";
@@ -11152,12 +11154,12 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "homingBot";
                                       movement: "towards-tripped-on-axis-xy4";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "monkey";
@@ -11166,11 +11168,11 @@ export type RoomJsonSchema = {
                                         | "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "skiHead";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                       movement:
                                         "back-forth" | "clockwise" | "forwards";
                                       startDirection:
@@ -11186,7 +11188,7 @@ export type RoomJsonSchema = {
                                         | "forwards";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     };
                               }
                             | {
@@ -11206,7 +11208,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on-stand" | "on";
+                                  disabled?: "until-stand" | false | true;
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
                                 };
@@ -11290,7 +11292,7 @@ export type RoomJsonSchema = {
                                    * the teleporter only works once this planet has been liberated (its crown
                                    * collected); always works when not given
                                    */
-                                  activatedIfPlanetLiberated?:
+                                  disabledUntilPlanetLiberated?:
                                     | "blacktooth"
                                     | "bookworld"
                                     | "egyptus"
@@ -11369,7 +11371,7 @@ export type RoomJsonSchema = {
                             | {
                                 type: "charles";
                                 config: {
-                                  activated?: false | true;
+                                  disabled?: false | true;
                                 };
                               }
                             | {
@@ -11411,7 +11413,7 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "bubbleRobot";
                                       movement: "patrol-randomly-xy8";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "computerBot";
@@ -11420,18 +11422,18 @@ export type RoomJsonSchema = {
                                         | "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "cyberman";
-                                      activated:
-                                        | "after-player-near"
-                                        | "off"
-                                        | "on"
+                                      disabled?:
+                                        | "until-player-near"
                                         | {
-                                            type: "after-player-near";
+                                            type: "until-player-near";
                                             wakeIfNearRadius: number;
-                                          };
+                                          }
+                                        | false
+                                        | true;
                                       movement: "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -11439,19 +11441,19 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "dalek";
                                       movement: "patrol-randomly-diagonal";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "elephant";
                                       movement: "patrol-randomly-xy4";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "elephantHead";
                                       movement: "turn-to-player";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "emperor";
@@ -11461,7 +11463,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "emperorsGuardian";
@@ -11471,7 +11473,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue-unless-planet-crowns";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "helicopterBug";
@@ -11482,12 +11484,12 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "homingBot";
                                       movement: "towards-tripped-on-axis-xy4";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "monkey";
@@ -11496,11 +11498,11 @@ export type RoomJsonSchema = {
                                         | "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "skiHead";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                       movement:
                                         "back-forth" | "clockwise" | "forwards";
                                       startDirection:
@@ -11516,7 +11518,7 @@ export type RoomJsonSchema = {
                                         | "forwards";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     };
                               }
                             | {
@@ -11536,7 +11538,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on-stand" | "on";
+                                  disabled?: "until-stand" | false | true;
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
                                 };
@@ -11620,7 +11622,7 @@ export type RoomJsonSchema = {
                                    * the teleporter only works once this planet has been liberated (its crown
                                    * collected); always works when not given
                                    */
-                                  activatedIfPlanetLiberated?:
+                                  disabledUntilPlanetLiberated?:
                                     | "blacktooth"
                                     | "bookworld"
                                     | "egyptus"
@@ -11732,7 +11734,7 @@ export type RoomJsonSchema = {
                           | {
                               which: "bubbleRobot";
                               movement: "patrol-randomly-xy8";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "computerBot";
@@ -11741,18 +11743,18 @@ export type RoomJsonSchema = {
                                 | "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "cyberman";
-                              activated:
-                                | "after-player-near"
-                                | "off"
-                                | "on"
+                              disabled?:
+                                | "until-player-near"
                                 | {
-                                    type: "after-player-near";
+                                    type: "until-player-near";
                                     wakeIfNearRadius: number;
-                                  };
+                                  }
+                                | false
+                                | true;
                               movement: "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -11760,19 +11762,19 @@ export type RoomJsonSchema = {
                           | {
                               which: "dalek";
                               movement: "patrol-randomly-diagonal";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "elephant";
                               movement: "patrol-randomly-xy4";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "elephantHead";
                               movement: "turn-to-player";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "emperor";
@@ -11782,7 +11784,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "emperorsGuardian";
@@ -11792,7 +11794,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue-unless-planet-crowns";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "helicopterBug";
@@ -11803,12 +11805,12 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "homingBot";
                               movement: "towards-tripped-on-axis-xy4";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "monkey";
@@ -11817,11 +11819,11 @@ export type RoomJsonSchema = {
                                 | "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "skiHead";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                               movement: "back-forth" | "clockwise" | "forwards";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -11836,7 +11838,7 @@ export type RoomJsonSchema = {
                                 | "forwards";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             };
                       }
                     | {
@@ -11856,7 +11858,7 @@ export type RoomJsonSchema = {
                                 type: "towards-analogue";
                                 walkTowardsRadius: number;
                               };
-                          activated: "off" | "on-stand" | "on";
+                          disabled?: "until-stand" | false | true;
                           startDirection: "away" | "left" | "right" | "towards";
                         };
                       }
@@ -11939,7 +11941,7 @@ export type RoomJsonSchema = {
                            * the teleporter only works once this planet has been liberated (its crown
                            * collected); always works when not given
                            */
-                          activatedIfPlanetLiberated?:
+                          disabledUntilPlanetLiberated?:
                             | "blacktooth"
                             | "bookworld"
                             | "egyptus"
@@ -11979,7 +11981,7 @@ export type RoomJsonSchema = {
                               | {
                                   type: "charles";
                                   config: {
-                                    activated?: false | true;
+                                    disabled?: false | true;
                                   };
                                 }
                               | {
@@ -12021,7 +12023,7 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "bubbleRobot";
                                         movement: "patrol-randomly-xy8";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "computerBot";
@@ -12030,18 +12032,18 @@ export type RoomJsonSchema = {
                                           | "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "cyberman";
-                                        activated:
-                                          | "after-player-near"
-                                          | "off"
-                                          | "on"
+                                        disabled?:
+                                          | "until-player-near"
                                           | {
-                                              type: "after-player-near";
+                                              type: "until-player-near";
                                               wakeIfNearRadius: number;
-                                            };
+                                            }
+                                          | false
+                                          | true;
                                         movement: "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -12049,19 +12051,19 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "dalek";
                                         movement: "patrol-randomly-diagonal";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "elephant";
                                         movement: "patrol-randomly-xy4";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "elephantHead";
                                         movement: "turn-to-player";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "emperor";
@@ -12071,7 +12073,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "emperorsGuardian";
@@ -12081,7 +12083,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue-unless-planet-crowns";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "helicopterBug";
@@ -12092,12 +12094,12 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "homingBot";
                                         movement: "towards-tripped-on-axis-xy4";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "monkey";
@@ -12106,11 +12108,11 @@ export type RoomJsonSchema = {
                                           | "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "skiHead";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
@@ -12129,7 +12131,7 @@ export type RoomJsonSchema = {
                                           | "forwards";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       };
                                 }
                               | {
@@ -12149,7 +12151,7 @@ export type RoomJsonSchema = {
                                           type: "towards-analogue";
                                           walkTowardsRadius: number;
                                         };
-                                    activated: "off" | "on-stand" | "on";
+                                    disabled?: "until-stand" | false | true;
                                     startDirection:
                                       "away" | "left" | "right" | "towards";
                                   };
@@ -12234,7 +12236,7 @@ export type RoomJsonSchema = {
                                      * the teleporter only works once this planet has been liberated (its crown
                                      * collected); always works when not given
                                      */
-                                    activatedIfPlanetLiberated?:
+                                    disabledUntilPlanetLiberated?:
                                       | "blacktooth"
                                       | "bookworld"
                                       | "egyptus"
@@ -12321,7 +12323,7 @@ export type RoomJsonSchema = {
                               | {
                                   type: "charles";
                                   config: {
-                                    activated?: false | true;
+                                    disabled?: false | true;
                                   };
                                 }
                               | {
@@ -12363,7 +12365,7 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "bubbleRobot";
                                         movement: "patrol-randomly-xy8";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "computerBot";
@@ -12372,18 +12374,18 @@ export type RoomJsonSchema = {
                                           | "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "cyberman";
-                                        activated:
-                                          | "after-player-near"
-                                          | "off"
-                                          | "on"
+                                        disabled?:
+                                          | "until-player-near"
                                           | {
-                                              type: "after-player-near";
+                                              type: "until-player-near";
                                               wakeIfNearRadius: number;
-                                            };
+                                            }
+                                          | false
+                                          | true;
                                         movement: "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -12391,19 +12393,19 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "dalek";
                                         movement: "patrol-randomly-diagonal";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "elephant";
                                         movement: "patrol-randomly-xy4";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "elephantHead";
                                         movement: "turn-to-player";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "emperor";
@@ -12413,7 +12415,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "emperorsGuardian";
@@ -12423,7 +12425,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue-unless-planet-crowns";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "helicopterBug";
@@ -12434,12 +12436,12 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "homingBot";
                                         movement: "towards-tripped-on-axis-xy4";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "monkey";
@@ -12448,11 +12450,11 @@ export type RoomJsonSchema = {
                                           | "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "skiHead";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
@@ -12471,7 +12473,7 @@ export type RoomJsonSchema = {
                                           | "forwards";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       };
                                 }
                               | {
@@ -12491,7 +12493,7 @@ export type RoomJsonSchema = {
                                           type: "towards-analogue";
                                           walkTowardsRadius: number;
                                         };
-                                    activated: "off" | "on-stand" | "on";
+                                    disabled?: "until-stand" | false | true;
                                     startDirection:
                                       "away" | "left" | "right" | "towards";
                                   };
@@ -12576,7 +12578,7 @@ export type RoomJsonSchema = {
                                      * the teleporter only works once this planet has been liberated (its crown
                                      * collected); always works when not given
                                      */
-                                    activatedIfPlanetLiberated?:
+                                    disabledUntilPlanetLiberated?:
                                       | "blacktooth"
                                       | "bookworld"
                                       | "egyptus"
@@ -12743,7 +12745,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "charles";
                         config: {
-                          activated?: false | true;
+                          disabled?: false | true;
                         };
                       }
                     | {
@@ -12760,7 +12762,7 @@ export type RoomJsonSchema = {
                             | {
                                 type: "charles";
                                 config: {
-                                  activated?: false | true;
+                                  disabled?: false | true;
                                 };
                               }
                             | {
@@ -12802,7 +12804,7 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "bubbleRobot";
                                       movement: "patrol-randomly-xy8";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "computerBot";
@@ -12811,18 +12813,18 @@ export type RoomJsonSchema = {
                                         | "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "cyberman";
-                                      activated:
-                                        | "after-player-near"
-                                        | "off"
-                                        | "on"
+                                      disabled?:
+                                        | "until-player-near"
                                         | {
-                                            type: "after-player-near";
+                                            type: "until-player-near";
                                             wakeIfNearRadius: number;
-                                          };
+                                          }
+                                        | false
+                                        | true;
                                       movement: "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -12830,19 +12832,19 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "dalek";
                                       movement: "patrol-randomly-diagonal";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "elephant";
                                       movement: "patrol-randomly-xy4";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "elephantHead";
                                       movement: "turn-to-player";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "emperor";
@@ -12852,7 +12854,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "emperorsGuardian";
@@ -12862,7 +12864,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue-unless-planet-crowns";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "helicopterBug";
@@ -12873,12 +12875,12 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "homingBot";
                                       movement: "towards-tripped-on-axis-xy4";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "monkey";
@@ -12887,11 +12889,11 @@ export type RoomJsonSchema = {
                                         | "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "skiHead";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                       movement:
                                         "back-forth" | "clockwise" | "forwards";
                                       startDirection:
@@ -12907,7 +12909,7 @@ export type RoomJsonSchema = {
                                         | "forwards";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     };
                               }
                             | {
@@ -12927,7 +12929,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on-stand" | "on";
+                                  disabled?: "until-stand" | false | true;
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
                                 };
@@ -13011,7 +13013,7 @@ export type RoomJsonSchema = {
                                    * the teleporter only works once this planet has been liberated (its crown
                                    * collected); always works when not given
                                    */
-                                  activatedIfPlanetLiberated?:
+                                  disabledUntilPlanetLiberated?:
                                     | "blacktooth"
                                     | "bookworld"
                                     | "egyptus"
@@ -13090,7 +13092,7 @@ export type RoomJsonSchema = {
                             | {
                                 type: "charles";
                                 config: {
-                                  activated?: false | true;
+                                  disabled?: false | true;
                                 };
                               }
                             | {
@@ -13132,7 +13134,7 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "bubbleRobot";
                                       movement: "patrol-randomly-xy8";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "computerBot";
@@ -13141,18 +13143,18 @@ export type RoomJsonSchema = {
                                         | "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "cyberman";
-                                      activated:
-                                        | "after-player-near"
-                                        | "off"
-                                        | "on"
+                                      disabled?:
+                                        | "until-player-near"
                                         | {
-                                            type: "after-player-near";
+                                            type: "until-player-near";
                                             wakeIfNearRadius: number;
-                                          };
+                                          }
+                                        | false
+                                        | true;
                                       movement: "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
@@ -13160,19 +13162,19 @@ export type RoomJsonSchema = {
                                   | {
                                       which: "dalek";
                                       movement: "patrol-randomly-diagonal";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "elephant";
                                       movement: "patrol-randomly-xy4";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "elephantHead";
                                       movement: "turn-to-player";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "emperor";
@@ -13182,7 +13184,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "emperorsGuardian";
@@ -13192,7 +13194,7 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue-unless-planet-crowns";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "helicopterBug";
@@ -13203,12 +13205,12 @@ export type RoomJsonSchema = {
                                             type: "towards-analogue";
                                             walkTowardsRadius: number;
                                           };
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "homingBot";
                                       movement: "towards-tripped-on-axis-xy4";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "monkey";
@@ -13217,11 +13219,11 @@ export type RoomJsonSchema = {
                                         | "towards-on-shortest-axis-xy4";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     }
                                   | {
                                       which: "skiHead";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                       movement:
                                         "back-forth" | "clockwise" | "forwards";
                                       startDirection:
@@ -13237,7 +13239,7 @@ export type RoomJsonSchema = {
                                         | "forwards";
                                       startDirection:
                                         "away" | "left" | "right" | "towards";
-                                      activated: "off" | "on";
+                                      disabled?: false | true;
                                     };
                               }
                             | {
@@ -13257,7 +13259,7 @@ export type RoomJsonSchema = {
                                         type: "towards-analogue";
                                         walkTowardsRadius: number;
                                       };
-                                  activated: "off" | "on-stand" | "on";
+                                  disabled?: "until-stand" | false | true;
                                   startDirection:
                                     "away" | "left" | "right" | "towards";
                                 };
@@ -13341,7 +13343,7 @@ export type RoomJsonSchema = {
                                    * the teleporter only works once this planet has been liberated (its crown
                                    * collected); always works when not given
                                    */
-                                  activatedIfPlanetLiberated?:
+                                  disabledUntilPlanetLiberated?:
                                     | "blacktooth"
                                     | "bookworld"
                                     | "egyptus"
@@ -13453,7 +13455,7 @@ export type RoomJsonSchema = {
                           | {
                               which: "bubbleRobot";
                               movement: "patrol-randomly-xy8";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "computerBot";
@@ -13462,18 +13464,18 @@ export type RoomJsonSchema = {
                                 | "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "cyberman";
-                              activated:
-                                | "after-player-near"
-                                | "off"
-                                | "on"
+                              disabled?:
+                                | "until-player-near"
                                 | {
-                                    type: "after-player-near";
+                                    type: "until-player-near";
                                     wakeIfNearRadius: number;
-                                  };
+                                  }
+                                | false
+                                | true;
                               movement: "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -13481,19 +13483,19 @@ export type RoomJsonSchema = {
                           | {
                               which: "dalek";
                               movement: "patrol-randomly-diagonal";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "elephant";
                               movement: "patrol-randomly-xy4";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "elephantHead";
                               movement: "turn-to-player";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "emperor";
@@ -13503,7 +13505,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "emperorsGuardian";
@@ -13513,7 +13515,7 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue-unless-planet-crowns";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "helicopterBug";
@@ -13524,12 +13526,12 @@ export type RoomJsonSchema = {
                                     type: "towards-analogue";
                                     walkTowardsRadius: number;
                                   };
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "homingBot";
                               movement: "towards-tripped-on-axis-xy4";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "monkey";
@@ -13538,11 +13540,11 @@ export type RoomJsonSchema = {
                                 | "towards-on-shortest-axis-xy4";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             }
                           | {
                               which: "skiHead";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                               movement: "back-forth" | "clockwise" | "forwards";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
@@ -13557,7 +13559,7 @@ export type RoomJsonSchema = {
                                 | "forwards";
                               startDirection:
                                 "away" | "left" | "right" | "towards";
-                              activated: "off" | "on";
+                              disabled?: false | true;
                             };
                       }
                     | {
@@ -13577,7 +13579,7 @@ export type RoomJsonSchema = {
                                 type: "towards-analogue";
                                 walkTowardsRadius: number;
                               };
-                          activated: "off" | "on-stand" | "on";
+                          disabled?: "until-stand" | false | true;
                           startDirection: "away" | "left" | "right" | "towards";
                         };
                       }
@@ -13660,7 +13662,7 @@ export type RoomJsonSchema = {
                            * the teleporter only works once this planet has been liberated (its crown
                            * collected); always works when not given
                            */
-                          activatedIfPlanetLiberated?:
+                          disabledUntilPlanetLiberated?:
                             | "blacktooth"
                             | "bookworld"
                             | "egyptus"
@@ -13700,7 +13702,7 @@ export type RoomJsonSchema = {
                               | {
                                   type: "charles";
                                   config: {
-                                    activated?: false | true;
+                                    disabled?: false | true;
                                   };
                                 }
                               | {
@@ -13742,7 +13744,7 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "bubbleRobot";
                                         movement: "patrol-randomly-xy8";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "computerBot";
@@ -13751,18 +13753,18 @@ export type RoomJsonSchema = {
                                           | "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "cyberman";
-                                        activated:
-                                          | "after-player-near"
-                                          | "off"
-                                          | "on"
+                                        disabled?:
+                                          | "until-player-near"
                                           | {
-                                              type: "after-player-near";
+                                              type: "until-player-near";
                                               wakeIfNearRadius: number;
-                                            };
+                                            }
+                                          | false
+                                          | true;
                                         movement: "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -13770,19 +13772,19 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "dalek";
                                         movement: "patrol-randomly-diagonal";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "elephant";
                                         movement: "patrol-randomly-xy4";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "elephantHead";
                                         movement: "turn-to-player";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "emperor";
@@ -13792,7 +13794,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "emperorsGuardian";
@@ -13802,7 +13804,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue-unless-planet-crowns";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "helicopterBug";
@@ -13813,12 +13815,12 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "homingBot";
                                         movement: "towards-tripped-on-axis-xy4";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "monkey";
@@ -13827,11 +13829,11 @@ export type RoomJsonSchema = {
                                           | "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "skiHead";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
@@ -13850,7 +13852,7 @@ export type RoomJsonSchema = {
                                           | "forwards";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       };
                                 }
                               | {
@@ -13870,7 +13872,7 @@ export type RoomJsonSchema = {
                                           type: "towards-analogue";
                                           walkTowardsRadius: number;
                                         };
-                                    activated: "off" | "on-stand" | "on";
+                                    disabled?: "until-stand" | false | true;
                                     startDirection:
                                       "away" | "left" | "right" | "towards";
                                   };
@@ -13955,7 +13957,7 @@ export type RoomJsonSchema = {
                                      * the teleporter only works once this planet has been liberated (its crown
                                      * collected); always works when not given
                                      */
-                                    activatedIfPlanetLiberated?:
+                                    disabledUntilPlanetLiberated?:
                                       | "blacktooth"
                                       | "bookworld"
                                       | "egyptus"
@@ -14042,7 +14044,7 @@ export type RoomJsonSchema = {
                               | {
                                   type: "charles";
                                   config: {
-                                    activated?: false | true;
+                                    disabled?: false | true;
                                   };
                                 }
                               | {
@@ -14084,7 +14086,7 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "bubbleRobot";
                                         movement: "patrol-randomly-xy8";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "computerBot";
@@ -14093,18 +14095,18 @@ export type RoomJsonSchema = {
                                           | "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "cyberman";
-                                        activated:
-                                          | "after-player-near"
-                                          | "off"
-                                          | "on"
+                                        disabled?:
+                                          | "until-player-near"
                                           | {
-                                              type: "after-player-near";
+                                              type: "until-player-near";
                                               wakeIfNearRadius: number;
-                                            };
+                                            }
+                                          | false
+                                          | true;
                                         movement: "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
@@ -14112,19 +14114,19 @@ export type RoomJsonSchema = {
                                     | {
                                         which: "dalek";
                                         movement: "patrol-randomly-diagonal";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "elephant";
                                         movement: "patrol-randomly-xy4";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "elephantHead";
                                         movement: "turn-to-player";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "emperor";
@@ -14134,7 +14136,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "emperorsGuardian";
@@ -14144,7 +14146,7 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue-unless-planet-crowns";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "helicopterBug";
@@ -14155,12 +14157,12 @@ export type RoomJsonSchema = {
                                               type: "towards-analogue";
                                               walkTowardsRadius: number;
                                             };
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "homingBot";
                                         movement: "towards-tripped-on-axis-xy4";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "monkey";
@@ -14169,11 +14171,11 @@ export type RoomJsonSchema = {
                                           | "towards-on-shortest-axis-xy4";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       }
                                     | {
                                         which: "skiHead";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                         movement:
                                           | "back-forth"
                                           | "clockwise"
@@ -14192,7 +14194,7 @@ export type RoomJsonSchema = {
                                           | "forwards";
                                         startDirection:
                                           "away" | "left" | "right" | "towards";
-                                        activated: "off" | "on";
+                                        disabled?: false | true;
                                       };
                                 }
                               | {
@@ -14212,7 +14214,7 @@ export type RoomJsonSchema = {
                                           type: "towards-analogue";
                                           walkTowardsRadius: number;
                                         };
-                                    activated: "off" | "on-stand" | "on";
+                                    disabled?: "until-stand" | false | true;
                                     startDirection:
                                       "away" | "left" | "right" | "towards";
                                   };
@@ -14297,7 +14299,7 @@ export type RoomJsonSchema = {
                                      * the teleporter only works once this planet has been liberated (its crown
                                      * collected); always works when not given
                                      */
-                                    activatedIfPlanetLiberated?:
+                                    disabledUntilPlanetLiberated?:
                                       | "blacktooth"
                                       | "bookworld"
                                       | "egyptus"
@@ -14472,23 +14474,23 @@ export type RoomJsonSchema = {
                 expectType: "lamp";
                 itemIds?: string[];
                 /**
-                 * true is a shorthand for lamps that start activated (shining):
-                 *   {trueState: {activated: true}, falseState: {activated: false}},
-                 * false is shorthand for lamps that start deactivated:
-                 *   {trueState: {activated: false}, falseState: {activated: true}},
+                 * shorthand for lamps disabled in the on setting and enabled in the off
+                 * setting, or the reverse:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                activates?: false | true;
+                disabled?: false | true;
                 trueState?: {
                   /**
-                   * if true, the lamp is shining (emitting its light beam)
+                   * if true, the lamp is not shining (emitting its light beam)
                    */
-                  activated?: false | true;
+                  disabled?: false | true;
                 };
                 falseState?: {
                   /**
-                   * if true, the lamp is shining (emitting its light beam)
+                   * if true, the lamp is not shining (emitting its light beam)
                    */
-                  activated?: false | true;
+                  disabled?: false | true;
                 };
               }
             | {
@@ -14532,16 +14534,17 @@ export type RoomJsonSchema = {
                 expectType: "monster" | "movingPlatform";
                 itemIds?: string[];
                 /**
-                 * true is a shorthand for monsters/platforms that are activated by default:
-                 *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
-                 * false is shorthand for monsters/platforms that are deactivated by default:
-                 *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
+                 * shorthand for monsters/platforms disabled in the on setting and enabled in the off
+                 * setting, or the reverse:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false, everEnabled: true}},
+                 *   false: {trueState: {disabled: false, everEnabled: true}, falseState: {disabled: true}},
                  */
-                activates?: false | true;
+                disabled?: false | true;
                 /**
-                 * shortcut - gives this direction for the on state and the opposite direction for the off state
+                 * shorthand for facing this direction in the on setting and the opposite
+                 * direction in the off setting
                  */
-                switchedDirection?: "away" | "left" | "right" | "towards";
+                facing?: "away" | "left" | "right" | "towards";
                 trueState?: {
                   /**
                    * if given, the item disappears after the specified interaction.
@@ -14658,15 +14661,15 @@ export type RoomJsonSchema = {
                     ];
                   } | null;
                   /**
-                   * activated for us is a boolean, not the many-states from the json config, ie it is stateful
-                   * on if the item is currently activated (so they can render differently)
+                   * disabled for us is a boolean, not the many-states from the json config, ie it is stateful
+                   * true if the item is currently disabled (so they can render differently)
                    */
-                  activated?: false | true;
+                  disabled?: false | true;
                   /**
-                   * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                   * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
                    * have this flag as false so long as they are charging
                    */
-                  everActivated?: false | true;
+                  everEnabled?: false | true;
                   /**
                    * The item will be removed from the room after the room it is in has more than this roomTime.
                    * To guarantee removal on the next frame (effectively immediately)
@@ -14793,15 +14796,15 @@ export type RoomJsonSchema = {
                     ];
                   } | null;
                   /**
-                   * activated for us is a boolean, not the many-states from the json config, ie it is stateful
-                   * on if the item is currently activated (so they can render differently)
+                   * disabled for us is a boolean, not the many-states from the json config, ie it is stateful
+                   * true if the item is currently disabled (so they can render differently)
                    */
-                  activated?: false | true;
+                  disabled?: false | true;
                   /**
-                   * if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+                   * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
                    * have this flag as false so long as they are charging
                    */
-                  everActivated?: false | true;
+                  everEnabled?: false | true;
                   /**
                    * The item will be removed from the room after the room it is in has more than this roomTime.
                    * To guarantee removal on the next frame (effectively immediately)

@@ -1,11 +1,11 @@
 import type { PersistedState } from "redux-persist/es/types";
 import { expect, test } from "vitest";
 
+import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
 import blacktooth33v25 from "../../../e2e/fixtures/saves/v25/blacktooth33.json";
 import bookworld21v25 from "../../../e2e/fixtures/saves/v25/bookworld21.json";
 import finalroomV25 from "../../../e2e/fixtures/saves/v25/finalroom.json";
-import { isFreeItem } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
-import { roomItemsIterable } from "../../model/roomItemsInPlayIterators";
+import type { FreeItem } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import { type Progression, roomSpatialIndexKey } from "../../model/RoomState";
 import { campaign } from "../../originalCampaign/campaign";
 import type { OriginalCampaignRoomId } from "../../originalCampaign/OriginalCampaignRoomId";
@@ -15,7 +15,8 @@ import { noPlanetsLiberated } from "../../store/slices/gameInPlay/gameInPlaySlic
 import type { SavedGamesSliceState } from "../../store/slices/savedGames/savedGamesSlice";
 import { badJsonClone } from "../../utils/badJsonClone";
 import { valuesIter } from "../../utils/entries";
-import { type Xyz, xyzEqual } from "../../utils/vectors/vectors";
+import { unitVectors } from "../../utils/vectors/unitVectors";
+import type { Xyz } from "../../utils/vectors/vectors";
 import type { HudInputState } from "../input/hudInputState";
 import { InputStateTracker } from "../input/InputStateTracker";
 import { loadGameState } from "./loadGameState";
@@ -115,10 +116,10 @@ type SaveFixture = {
 };
 
 /**
- * the items of a fixture's save once loaded - first migrated as the store
- * migrates saves when it rehydrates
+ * Head's and Heels' rooms from a fixture's save once loaded - first migrated
+ * as the store migrates saves when it rehydrates
  */
-const loadedRoomItemsFromFixture = async (
+const loadedCharacterRoomsFromFixture = async (
   /** a save the game wrote at an older version */
   fixture: SaveFixture,
 ) => {
@@ -129,199 +130,267 @@ const loadedRoomItemsFromFixture = async (
   const [savedGame] = Object.values(migratedSavedGames.saves) as Array<
     SavedGame<OriginalCampaignRoomId>
   >;
-  const loadedGameState = loadGameState({
+  const { head, heels } = loadGameState({
     campaign,
     inputStateTracker: new InputStateTracker(new Map(), {} as HudInputState),
     savedGame,
-  });
-  return valuesIter(loadedGameState.characterRooms)
-    .flatMap((room) => roomItemsIterable(room.items))
-    .toArray();
+  }).characterRooms;
+  // every fixture saves Head and Heels apart, each in their own room:
+  return { head: head!, heels: heels! };
 };
 
 // v25 saves mark the item Heels would pick up next on the item itself:
-test.for([
-  ["blacktooth33", blacktooth33v25],
-  ["bookworld21", bookworld21v25],
-] as const)(
-  "an old save (%s) loads with no item marking itself as next to pick up",
-  async ([, fixture]) => {
-    const itemsMarkingPickUpNext = (
-      await loadedRoomItemsFromFixture(fixture as unknown as SaveFixture)
-    ).filter((item) => "wouldPickUpNext" in item.state);
+test("an old save (blacktooth33) loads with no item marking itself as next to pick up", async () => {
+  const { head: headRoom, heels: heelsRoom } =
+    await loadedCharacterRoomsFromFixture(
+      blacktooth33v25 as unknown as SaveFixture,
+    );
 
-    expect(itemsMarkingPickUpNext).toEqual([]);
-  },
-);
+  expect
+    .soft(headRoom.items["monster@112v59t"].state)
+    .not.toHaveProperty("wouldPickUpNext");
+  expect
+    .soft(headRoom.items["monster@cxanqv"].state)
+    .not.toHaveProperty("wouldPickUpNext");
+  expect
+    .soft(headRoom.items["pickup@1ix8fg2"].state)
+    .not.toHaveProperty("wouldPickUpNext");
+  expect
+    .soft(heelsRoom.items["pickup@1ppdvu1"].state)
+    .not.toHaveProperty("wouldPickUpNext");
+  expect
+    .soft(heelsRoom.items["pickup@piew9s"].state)
+    .not.toHaveProperty("wouldPickUpNext");
+});
+
+test("an old save (bookworld21) loads with no item marking itself as next to pick up", async () => {
+  const { head: headRoom, heels: heelsRoom } =
+    await loadedCharacterRoomsFromFixture(
+      bookworld21v25 as unknown as SaveFixture,
+    );
+
+  expect
+    .soft(headRoom.items["monster@1itrue5"].state)
+    .not.toHaveProperty("wouldPickUpNext");
+  expect
+    .soft(headRoom.items["monster@9zg1mi"].state)
+    .not.toHaveProperty("wouldPickUpNext");
+  expect
+    .soft(headRoom.items["monster@arkogn"].state)
+    .not.toHaveProperty("wouldPickUpNext");
+  expect
+    .soft(headRoom.items["slidingBlock@w0y9c2"].state)
+    .not.toHaveProperty("wouldPickUpNext");
+  expect
+    .soft(heelsRoom.items["pickup@1ppdvu1"].state)
+    .not.toHaveProperty("wouldPickUpNext");
+  expect
+    .soft(heelsRoom.items["pickup@piew9s"].state)
+    .not.toHaveProperty("wouldPickUpNext");
+});
 
 test("an old save loads Heels with nothing to pick up next", async () => {
-  const heelsWouldPickUpNextItemIds = (
-    await loadedRoomItemsFromFixture(blacktooth33v25 as unknown as SaveFixture)
-  )
-    .filter((item) => item.type === "heels")
-    .map((heels) => heels.state.wouldPickUpNextItemId);
+  const { heels: heelsRoom } = await loadedCharacterRoomsFromFixture(
+    blacktooth33v25 as unknown as SaveFixture,
+  );
+  const heels = heelsRoom.items.heels as ItemTypeUnion<"heels">;
 
-  expect(heelsWouldPickUpNextItemIds).toEqual([null]);
+  expect(heels.state.wouldPickUpNextItemId).toBe(null);
 });
 
 test("old saves of monsters load with their touch timing initialised", async () => {
-  const monsterDurationsOfTouch = (
-    await loadedRoomItemsFromFixture(blacktooth33v25 as unknown as SaveFixture)
-  )
-    .filter((item) => item.type === "monster")
-    .map((monster) => monster.state.durationOfTouch);
+  const { head: headRoom } = await loadedCharacterRoomsFromFixture(
+    blacktooth33v25 as unknown as SaveFixture,
+  );
+  const cyberman = headRoom.items[
+    "monster@112v59t"
+  ] as ItemTypeUnion<"monster">;
+  const dalek = headRoom.items["monster@cxanqv"] as ItemTypeUnion<"monster">;
 
-  // the save has a cyberman and a dalek:
-  expect(monsterDurationsOfTouch).toEqual([0, 0]);
+  expect.soft(cyberman.state.durationOfTouch).toBe(0);
+  expect.soft(dalek.state.durationOfTouch).toBe(0);
+});
+
+test("old saves of monsters load with disabled in place of activated", async () => {
+  const { head: headRoom } = await loadedCharacterRoomsFromFixture(
+    blacktooth33v25 as unknown as SaveFixture,
+  );
+  // both saved enabled:
+  const cyberman = headRoom.items[
+    "monster@112v59t"
+  ] as ItemTypeUnion<"monster">;
+  const dalek = headRoom.items["monster@cxanqv"] as ItemTypeUnion<"monster">;
+
+  // enabled is the default, so the configs leave it out:
+  expect.soft(cyberman.config).not.toHaveProperty("disabled");
+  expect.soft(dalek.config).not.toHaveProperty("disabled");
+  expect.soft(cyberman.state.disabled).toBe(false);
+  expect.soft(dalek.state.disabled).toBe(false);
+  expect.soft(cyberman.state.everEnabled).toBe(true);
+  expect.soft(dalek.state.everEnabled).toBe(true);
 });
 
 test("old saves load rooms with their frame starting at their room time", async () => {
-  const migratedSavedGames = (await savedGamesMigrations(
-    badJsonClone(
-      (blacktooth33v25 as unknown as SaveFixture).localStorage[
-        "persist:hohol/savedGames"
-      ],
-    ),
-    persistVersion,
-  )) as unknown as SavedGamesSliceState;
-  const [savedGame] = Object.values(migratedSavedGames.saves) as Array<
-    SavedGame<OriginalCampaignRoomId>
-  >;
-  const loadedGameState = loadGameState({
-    campaign,
-    inputStateTracker: new InputStateTracker(new Map(), {} as HudInputState),
-    savedGame,
-  });
-  const rooms = valuesIter(loadedGameState.characterRooms).toArray();
+  const { head: headRoom, heels: heelsRoom } =
+    await loadedCharacterRoomsFromFixture(
+      blacktooth33v25 as unknown as SaveFixture,
+    );
 
-  expect(rooms.map(({ roomFrameStartTime }) => roomFrameStartTime)).toEqual(
-    rooms.map(({ roomTime }) => roomTime),
-  );
+  expect.soft(headRoom.roomFrameStartTime).toBe(headRoom.roomTime);
+  expect.soft(heelsRoom.roomFrameStartTime).toBe(heelsRoom.roomTime);
 });
 
 test("old saves load free items with no carried speed", async () => {
-  const freeItemsWithCarriedSpeed = (
-    await loadedRoomItemsFromFixture(blacktooth33v25 as unknown as SaveFixture)
-  )
-    .filter(isFreeItem)
-    .filter((freeItem) => freeItem.state.liftVel.z !== 0);
+  const { head: headRoom, heels: heelsRoom } =
+    await loadedCharacterRoomsFromFixture(
+      blacktooth33v25 as unknown as SaveFixture,
+    );
+  const head = headRoom.items.head as FreeItem;
+  const cyberman = headRoom.items["monster@112v59t"] as FreeItem;
+  const dalek = headRoom.items["monster@cxanqv"] as FreeItem;
+  const headRoomPickup = headRoom.items["pickup@1ix8fg2"] as FreeItem;
+  const heels = heelsRoom.items.heels as FreeItem;
+  const heelsRoomPickup1 = heelsRoom.items["pickup@1ppdvu1"] as FreeItem;
+  const heelsRoomPickup2 = heelsRoom.items["pickup@piew9s"] as FreeItem;
 
-  expect(freeItemsWithCarriedSpeed).toEqual([]);
+  expect.soft(head.state.liftVel.z).toBe(0);
+  expect.soft(cyberman.state.liftVel.z).toBe(0);
+  expect.soft(dalek.state.liftVel.z).toBe(0);
+  expect.soft(headRoomPickup.state.liftVel.z).toBe(0);
+  expect.soft(heels.state.liftVel.z).toBe(0);
+  expect.soft(heelsRoomPickup1.state.liftVel.z).toBe(0);
+  expect.soft(heelsRoomPickup2.state.liftVel.z).toBe(0);
 });
 
 test("old saves of scenery players load facing their start direction", async () => {
-  const sceneryPlayersFacingElsewhere = (
-    await loadedRoomItemsFromFixture(finalroomV25 as unknown as SaveFixture)
-  )
-    .filter((item) => item.type === "sceneryPlayer")
-    .filter(
-      (sceneryPlayer) =>
-        !xyzEqual(
-          sceneryPlayer.state.visualFacingVector,
-          sceneryPlayer.config.startDirection,
-        ),
-    );
+  const { head: headRoom } = await loadedCharacterRoomsFromFixture(
+    finalroomV25 as unknown as SaveFixture,
+  );
+  // one of each start direction in the room:
+  const facingTowards = headRoom.items[
+    "sceneryPlayer@112v59t"
+  ] as ItemTypeUnion<"sceneryPlayer">;
+  const facingTowardsLeft = headRoom.items[
+    "sceneryPlayer@113zhuo"
+  ] as ItemTypeUnion<"sceneryPlayer">;
+  const facingTowardsRight = headRoom.items[
+    "sceneryPlayer@1qd5anz"
+  ] as ItemTypeUnion<"sceneryPlayer">;
+  const facingRight = headRoom.items[
+    "sceneryPlayer@uqgcvy"
+  ] as ItemTypeUnion<"sceneryPlayer">;
+  const facingAwayRight = headRoom.items[
+    "sceneryPlayer@z8qyr6"
+  ] as ItemTypeUnion<"sceneryPlayer">;
 
-  expect(sceneryPlayersFacingElsewhere).toEqual([]);
+  expect
+    .soft(facingTowards.state.visualFacingVector)
+    .toEqual<Xyz>(unitVectors.towards);
+  expect
+    .soft(facingTowardsLeft.state.visualFacingVector)
+    .toEqual<Xyz>(unitVectors.towardsLeft);
+  expect
+    .soft(facingTowardsRight.state.visualFacingVector)
+    .toEqual<Xyz>(unitVectors.towardsRight);
+  expect
+    .soft(facingRight.state.visualFacingVector)
+    .toEqual<Xyz>(unitVectors.right);
+  expect
+    .soft(facingAwayRight.state.visualFacingVector)
+    .toEqual<Xyz>(unitVectors.awayRight);
 });
 
 test("saves without a playable's visual facing load it from its facing", async () => {
   const savedWithoutVisualFacing = badJsonClone(
     blacktooth33v25,
   ) as unknown as SaveFixture;
-  for (const savedGame of valuesIter(
+  const [savedGame] = valuesIter(
     savedWithoutVisualFacing.localStorage["persist:hohol/savedGames"].saves,
-  )) {
-    for (const room of valuesIter(savedGame.gameState.characterRooms)) {
-      for (const item of roomItemsIterable(room.items)) {
-        if (item.type === "head" || item.type === "heels") {
-          delete (item.state as { visualFacingVector?: unknown })
-            .visualFacingVector;
-        }
-      }
-    }
-  }
+  );
+  const { head: savedHeadRoom, heels: savedHeelsRoom } =
+    savedGame.gameState.characterRooms;
+  delete (savedHeadRoom!.items.head.state as { visualFacingVector?: unknown })
+    .visualFacingVector;
+  delete (savedHeelsRoom!.items.heels.state as { visualFacingVector?: unknown })
+    .visualFacingVector;
 
-  const playablesFacingElsewhere = (
-    await loadedRoomItemsFromFixture(savedWithoutVisualFacing)
-  )
-    .filter((item) => item.type === "head" || item.type === "heels")
-    .filter(
-      (playable) =>
-        !xyzEqual(playable.state.visualFacingVector, playable.state.facing),
-    );
+  const { head: headRoom, heels: heelsRoom } =
+    await loadedCharacterRoomsFromFixture(savedWithoutVisualFacing);
+  const head = headRoom.items.head as ItemTypeUnion<"head">;
+  const heels = heelsRoom.items.heels as ItemTypeUnion<"heels">;
 
-  expect(playablesFacingElsewhere).toEqual([]);
+  // saved facing away and towards:
+  expect.soft(head.state.visualFacingVector).toEqual<Xyz>({ x: 0, y: 1, z: 0 });
+  expect
+    .soft(heels.state.visualFacingVector)
+    .toEqual<Xyz>({ x: 0, y: -1, z: 0 });
 });
 
 test.for([
   // types that have no times in json, saved without them:
-  [
-    "monster",
-    [
-      { x: 1, y: 1, z: 1 },
-      { x: 1, y: 1, z: 1 },
-    ],
-  ],
-  ["head", [{ x: 1, y: 1, z: 1 }]],
+  ["head", "monster@112v59t", { x: 1, y: 1, z: 1 }],
+  ["head", "monster@cxanqv", { x: 1, y: 1, z: 1 }],
+  ["head", "head", { x: 1, y: 1, z: 1 }],
   // saved without times:
-  ["deadlyBlock", [{ x: 1, y: 1, z: 1 }]],
+  ["heels", "deadlyBlock@1ix8fg2", { x: 1, y: 1, z: 1 }],
   // saved without times:
-  ["teleporter", [{ x: 1, y: 1, z: 1 }]],
+  ["heels", "teleporter@111mivd", { x: 1, y: 1, z: 1 }],
   // saved as `{ y: 8, z: 3 }`:
-  ["barrier", [{ x: 1, y: 8, z: 3 }]],
+  ["heels", "barrier@3tiy5o", { x: 1, y: 8, z: 3 }],
   // saved as `{ y: 6 }`:
-  ["conveyor", [{ x: 1, y: 6, z: 1 }]],
+  ["heels", "conveyor@113887z", { x: 1, y: 6, z: 1 }],
   // saved as `{ x: 8, y: 8 }`:
-  [
-    "floor",
-    [
-      { x: 8, y: 8, z: 1 },
-      { x: 8, y: 8, z: 1 },
-    ],
-  ],
-  // saved with only their tiles - right, towards, away, left, towards; then
-  // right, towards, away, left, left:
-  [
-    "wall",
-    [
-      { x: 1, y: 8, z: 1 },
-      { x: 3, y: 1, z: 1 },
-      { x: 8, y: 1, z: 1 },
-      { x: 1, y: 8, z: 1 },
-      { x: 3, y: 1, z: 1 },
-      { x: 1, y: 8, z: 1 },
-      { x: 8, y: 1, z: 1 },
-      { x: 8, y: 1, z: 1 },
-      { x: 1, y: 3, z: 1 },
-      { x: 1, y: 3, z: 1 },
-    ],
-  ],
+  ["head", "floor@111mivd", { x: 8, y: 8, z: 1 }],
+  ["heels", "floor@111mivd", { x: 8, y: 8, z: 1 }],
+  // saved with only their tiles - right, towards, away, left, towards:
+  ["head", "wall@111mivd", { x: 1, y: 8, z: 1 }],
+  ["head", "wall@111mivd~1", { x: 3, y: 1, z: 1 }],
+  ["head", "wall@113pnem", { x: 8, y: 1, z: 1 }],
+  ["head", "wall@1htc4g5", { x: 1, y: 8, z: 1 }],
+  ["head", "wall@qzrr10", { x: 3, y: 1, z: 1 }],
+  // saved with only their tiles - right, towards, away, left, left:
+  ["heels", "wall@111mivd", { x: 1, y: 8, z: 1 }],
+  ["heels", "wall@111mivd~1", { x: 8, y: 1, z: 1 }],
+  ["heels", "wall@113pnem", { x: 8, y: 1, z: 1 }],
+  ["heels", "wall@15nwyjg", { x: 1, y: 3, z: 1 }],
+  ["heels", "wall@1htc4g5", { x: 1, y: 3, z: 1 }],
 ] as const)(
-  "old saves load %ss with their times complete",
-  async ([itemType, expectedTimes]) => {
-    const loadedTimes = (
-      await loadedRoomItemsFromFixture(
-        blacktooth33v25 as unknown as SaveFixture,
-      )
-    )
-      .filter((item) => item.type === itemType)
-      .map(({ config }) => config.times);
+  "an old save loads %s's room's %s with its times complete",
+  async ([characterName, itemId, expectedTimes]) => {
+    const characterRooms = await loadedCharacterRoomsFromFixture(
+      blacktooth33v25 as unknown as SaveFixture,
+    );
+    const item = characterRooms[characterName].items[itemId] as ItemTypeUnion<
+      | "barrier"
+      | "conveyor"
+      | "deadlyBlock"
+      | "floor"
+      | "head"
+      | "monster"
+      | "teleporter"
+      | "wall"
+    >;
 
-    expect(loadedTimes).toEqual(expectedTimes);
+    expect(item.config.times).toEqual<Xyz>(expectedTimes);
   },
 );
 
 test("old saves load emitters with their times complete", async () => {
-  const emitterTimes = (
-    await loadedRoomItemsFromFixture(finalroomV25 as unknown as SaveFixture)
-  )
-    .filter((item) => item.type === "emitter")
-    .map((emitter) => emitter.config.times);
+  const { head: headRoom, heels: heelsRoom } =
+    await loadedCharacterRoomsFromFixture(
+      finalroomV25 as unknown as SaveFixture,
+    );
+  const headRoomEmitter = headRoom.items[
+    "emitter@aub51b"
+  ] as ItemTypeUnion<"emitter">;
+  const teleporterHelpEmitter = heelsRoom.items[
+    "teleporter@111mivd-help"
+  ] as ItemTypeUnion<"emitter">;
 
-  // saved without times, then as `{ x: 1, y: 1, z: 0.1 }`:
-  expect(emitterTimes).toEqual<Array<Xyz>>([
-    { x: 1, y: 1, z: 1 },
-    { x: 1, y: 1, z: 0.1 },
-  ]);
+  // saved without times:
+  expect.soft(headRoomEmitter.config.times).toEqual<Xyz>({ x: 1, y: 1, z: 1 });
+  // saved as `{ x: 1, y: 1, z: 0.1 }`:
+  expect
+    .soft(teleporterHelpEmitter.config.times)
+    .toEqual<Xyz>({ x: 1, y: 1, z: 0.1 });
 });

@@ -55,7 +55,7 @@ export type ActionCommand = EditorCommandPresentation & {
 };
 
 /** chooses between values, shown as a switch */
-export type SettingCommand<TValue extends string> = {
+export type SettingCommand<TValue extends boolean | string> = {
   type: "setting";
   label: string;
   /** in the order the switch cycles them */

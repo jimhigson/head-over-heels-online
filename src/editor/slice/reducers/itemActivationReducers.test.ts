@@ -1,8 +1,8 @@
 import { produce } from "immer";
 import { expect, test } from "vitest";
 
+import type { Disabled } from "../../../model/json/utilityJsonConfigTypes";
 import type { EditorJsonItemUnion, EditorRoomItemId } from "../../editorTypes";
-import type { ActivationState } from "../../itemActivation";
 import { selectCurrentCommittedRoomJsonFromLevelEditorState } from "../levelEditorSelectors";
 import {
   type LevelEditorState,
@@ -23,7 +23,7 @@ const stateWithItem = (item: EditorJsonItemUnion): LevelEditorState =>
 
 const setActivation = (
   item: EditorJsonItemUnion,
-  activation: ActivationState,
+  disabled: Disabled,
 ): EditorJsonItemUnion =>
   selectCurrentCommittedRoomJsonFromLevelEditorState(
     reduceLevelEditorActions(
@@ -33,7 +33,7 @@ const setActivation = (
           { jsonItemId: "i" as EditorRoomItemId, whichEditorGhost: undefined },
         ],
       }),
-      setSelectedItemsActivation({ activation, timestamp: 0 }),
+      setSelectedItemsActivation({ disabled, timestamp: 0 }),
     ),
   ).items["i" as EditorRoomItemId];
 
@@ -45,7 +45,7 @@ test("disabling a deadlyBlock sets config.disabled", () => {
         config: { style: "toaster" },
         position: { x: 0, y: 0, z: 0 },
       },
-      "disabled",
+      true,
     ),
   ).toEqual({
     type: "deadlyBlock",
@@ -62,7 +62,7 @@ test("enabling a deadlyBlock removes the disabled key (the default)", () => {
         config: { style: "toaster", disabled: true },
         position: { x: 0, y: 0, z: 0 },
       },
-      "enabled",
+      false,
     ),
   ).toEqual({
     type: "deadlyBlock",
@@ -75,47 +75,47 @@ const cyberman: EditorJsonItemUnion = {
   type: "monster",
   config: {
     which: "cyberman",
-    activated: "on",
+    disabled: false,
     movement: "towards-on-shortest-axis-xy4",
     startDirection: "towards",
   },
   position: { x: 0, y: 0, z: 0 },
 };
 
-test("waking a cyberman sets activated to after-player-near", () => {
-  expect(setActivation(cyberman, "enabledOnPlayerNear")).toMatchObject({
-    config: { activated: "after-player-near" },
+test("waking a cyberman sets disabled to until-player-near", () => {
+  expect(setActivation(cyberman, "until-player-near")).toMatchObject({
+    config: { disabled: "until-player-near" },
   });
 });
 
-test("disabling a cyberman sets activated to off", () => {
-  expect(setActivation(cyberman, "disabled")).toMatchObject({
-    config: { activated: "off" },
+test("disabling a cyberman sets disabled to true", () => {
+  expect(setActivation(cyberman, true)).toMatchObject({
+    config: { disabled: true },
   });
 });
 
-test("disabling a charles sets activated false", () => {
+test("disabling a charles sets disabled true", () => {
   expect(
     setActivation(
       { type: "charles", config: {}, position: { x: 0, y: 0, z: 0 } },
-      "disabled",
+      true,
     ),
   ).toEqual({
     type: "charles",
-    config: { activated: false },
+    config: { disabled: true },
     position: { x: 0, y: 0, z: 0 },
   });
 });
 
-test("enabling a charles removes the activated key (the default)", () => {
+test("enabling a charles removes the disabled key (the default)", () => {
   expect(
     setActivation(
       {
         type: "charles",
-        config: { activated: false },
+        config: { disabled: true },
         position: { x: 0, y: 0, z: 0 },
       },
-      "enabled",
+      false,
     ),
   ).toEqual({
     type: "charles",
@@ -124,36 +124,36 @@ test("enabling a charles removes the activated key (the default)", () => {
   });
 });
 
-test("disabling a lamp sets activated false", () => {
+test("disabling a lamp sets disabled true", () => {
   expect(
     setActivation(
       {
         type: "lamp",
-        config: { direction: "towards", activated: true },
+        config: { direction: "towards" },
         position: { x: 0, y: 0, z: 0 },
       },
-      "disabled",
+      true,
     ),
   ).toEqual({
     type: "lamp",
-    config: { direction: "towards", activated: false },
+    config: { direction: "towards", disabled: true },
     position: { x: 0, y: 0, z: 0 },
   });
 });
 
-test("enabling a lamp sets activated true", () => {
+test("enabling a lamp removes the disabled key (the default)", () => {
   expect(
     setActivation(
       {
         type: "lamp",
-        config: { direction: "towards", activated: false },
+        config: { direction: "towards", disabled: true },
         position: { x: 0, y: 0, z: 0 },
       },
-      "enabled",
+      false,
     ),
   ).toEqual({
     type: "lamp",
-    config: { direction: "towards", activated: true },
+    config: { direction: "towards" },
     position: { x: 0, y: 0, z: 0 },
   });
 });

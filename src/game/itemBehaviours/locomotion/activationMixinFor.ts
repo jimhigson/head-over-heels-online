@@ -1,4 +1,4 @@
-import type { TypeOrString } from "../../../model/json/typeOrString";
+import type { TypeOrValue } from "../../../model/json/getTypeOrValue";
 import type { RoomState } from "../../../model/RoomState";
 import { isStoodOnByPlayable } from "../../../model/stoodOnItemsLookup";
 import { squareDistanceXyBetweenBoxCentres } from "../../../utils/vectors/vectors";
@@ -20,33 +20,34 @@ import type {
 } from "./LocomotiveBehaviour";
 
 /**
- * what activates the item, as named by its config's `activated`
+ * if the item starts disabled, and what enables it, as named by its config's
+ * `disabled`
  */
-export type Activation = TypeOrString<
-  LocomotiveItem<string, string>["config"]["activated"]
+export type Disabled = TypeOrValue<
+  NonNullable<LocomotiveItem<string, string>["config"]["disabled"]>
 >;
 
-const activateResult = Object.freeze({
+const enableResult = Object.freeze({
   movementType: "steady",
-  stateDelta: { activated: true, everActivated: true },
+  stateDelta: { disabled: false, everEnabled: true },
 } as const satisfies MechanicResult<
   "monster",
   string,
   string
 > satisfies MechanicResult<"movingPlatform", string, string>);
-const deactivateResult = Object.freeze({
+const disableResult = Object.freeze({
   movementType: "steady",
-  stateDelta: { activated: false },
+  stateDelta: { disabled: true },
 } as const satisfies MechanicResult<
   "monster",
   string,
   string
 > satisfies MechanicResult<"movingPlatform", string, string>);
 
-const ActivatesAfterPlayerNearMixin = <B extends LocomotiveBehaviourClass>(
+const DisabledUntilPlayerNearMixin = <B extends LocomotiveBehaviourClass>(
   Base: B,
 ) =>
-  class ActivatesAfterPlayerNear extends Base {
+  class DisabledUntilPlayerNear extends Base {
     protected override activate<
       RoomId extends string,
       RoomItemId extends string,
@@ -56,15 +57,15 @@ const ActivatesAfterPlayerNearMixin = <B extends LocomotiveBehaviourClass>(
       _gameState: GameState<RoomId>,
       _deltaMS: number,
     ): MechanicResult<LocomotiveItemType, RoomId, RoomItemId> {
-      if (locomotiveItem.state.activated) {
-        // this is sticky - once it is on, it doesn't flip to off when the
+      if (!locomotiveItem.state.disabled) {
+        // this is sticky - once it is enabled, it doesn't disable when the
         // player is no longer near
         return unitMechanicalResult;
       }
-      if (locomotiveItem.state.everActivated) {
-        // this is one-time only - once the monster is activated,
-        // the ability to become activated again by the player being near is lost,
-        // only a switch etc can re-activate it:
+      if (locomotiveItem.state.everEnabled) {
+        // this is one-time only - once the monster is enabled,
+        // the ability to become enabled again by the player being near is lost,
+        // only a switch etc can re-enable it:
         return unitMechanicalResult;
       }
 
@@ -78,14 +79,15 @@ const ActivatesAfterPlayerNearMixin = <B extends LocomotiveBehaviourClass>(
       }
 
       const {
-        config: { activated },
+        config: { disabled },
         state: { box: itemBox },
       } = locomotiveItem;
 
+      // this mixin is only for items configured disabled until the player is near:
       const wakeIfNearRadius =
-        typeof activated === "string" ?
-          defaultWakeIfNearRadiusBlocks
-        : activated.wakeIfNearRadius;
+        typeof disabled === "object" ?
+          disabled.wakeIfNearRadius
+        : defaultWakeIfNearRadiusBlocks;
 
       // near = the player's centre is inside an axis-aligned square around
       // the item's centre, reaching out wakeIfNearRadius blocks:
@@ -93,12 +95,12 @@ const ActivatesAfterPlayerNearMixin = <B extends LocomotiveBehaviourClass>(
         squareDistanceXyBetweenBoxCentres(itemBox, closestPlayable.state.box) <=
         blockSizePx.x * wakeIfNearRadius;
 
-      return isNear ? activateResult : deactivateResult;
+      return isNear ? enableResult : disableResult;
     }
   };
 
-const ActivatesOnStandMixin = <B extends LocomotiveBehaviourClass>(Base: B) =>
-  class ActivatesOnStand extends Base {
+const DisabledUntilStandMixin = <B extends LocomotiveBehaviourClass>(Base: B) =>
+  class DisabledUntilStand extends Base {
     protected override activate<
       RoomId extends string,
       RoomItemId extends string,
@@ -108,36 +110,34 @@ const ActivatesOnStandMixin = <B extends LocomotiveBehaviourClass>(Base: B) =>
       _gameState: GameState<RoomId>,
       _deltaMS: number,
     ): MechanicResult<LocomotiveItemType, RoomId, RoomItemId> {
-      if (locomotiveItem.state.activated) {
-        // once it is on, it stays on:
+      if (!locomotiveItem.state.disabled) {
+        // once it is enabled, it stays enabled:
         return unitMechanicalResult;
       }
 
       return isStoodOnByPlayable(locomotiveItem.state.stoodOnBy, room) ?
-          activateResult
+          enableResult
         : unitMechanicalResult;
     }
   };
 
-// on and off only set the starting state, which switches can change in play:
-const NotSelfActivatingMixin: LocomotiveMixin = (Base) => Base;
+// true and false only set the starting state, which switches can change in play:
+const NotSelfEnablingMixin: LocomotiveMixin = (Base) => Base;
 
 /**
- * the mixins that give each kind of activation
+ * the mixins that give each way of enabling an item that starts disabled
  */
-const activationMixins: { [A in Activation]: LocomotiveMixin } = {
-  "after-player-near": ActivatesAfterPlayerNearMixin,
-  "on-stand": ActivatesOnStandMixin,
-  off: NotSelfActivatingMixin,
-  on: NotSelfActivatingMixin,
+const disabledUntilMixins: {
+  [D in Exclude<Disabled, boolean>]: LocomotiveMixin;
+} = {
+  "until-player-near": DisabledUntilPlayerNearMixin,
+  "until-stand": DisabledUntilStandMixin,
 };
 
 /**
- * the mixin giving the activation an item's config names
+ * the mixin giving the enabling an item's config names
  */
-export const activationMixinFor = (activation: Activation): LocomotiveMixin =>
-  // while-player-near was removed from configs - avoid a crash if given a save that
-  // still has it (can be removed later, added Apr '26)
-  (activation as string) === "while-player-near" ?
-    NotSelfActivatingMixin
-  : activationMixins[activation];
+export const activationMixinFor = (disabled: Disabled): LocomotiveMixin =>
+  typeof disabled === "boolean" ? NotSelfEnablingMixin : (
+    disabledUntilMixins[disabled]
+  );

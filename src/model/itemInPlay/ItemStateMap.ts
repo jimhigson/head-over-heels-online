@@ -258,14 +258,14 @@ type ItemWithMovementState = {
   timeOfLastDirectionChange: number;
   facing: Xyz; // used for moving platforms
   /**
-   * activated for us is a boolean, not the many-states from the json config, ie it is stateful
-   * on if the item is currently activated (so they can render differently)
+   * disabled for us is a boolean, not the many-states from the json config, ie it is stateful
+   * true if the item is currently disabled (so they can render differently)
    */
-  activated: boolean;
-  /** if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+  disabled: boolean;
+  /** if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
    * have this flag as false so long as they are charging
    */
-  everActivated: boolean;
+  everEnabled: boolean;
   vels: {
     // for movable blocks that function as movable platforms, these are treated as 'walking':
     walking: Xyz;
@@ -361,8 +361,10 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
   ball: SlidingItemState<RoomItemId>;
 
   lamp: {
-    /** if true, the lamp is shining (emitting its light beam) */
-    activated: boolean;
+    /**
+     * if true, the lamp is not shining (emitting its light beam)
+     */
+    disabled: boolean;
     /**
      * the first segment of the beam this lamp is currently emitting - the head
      * of a linked list chained through each segment's `next`. Undefined when the
@@ -450,7 +452,7 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
   >;
   charles: FreeItemState<RoomItemId> & {
     facing: Xy;
-    activated?: boolean;
+    disabled?: boolean;
   };
 
   scroll: FreeItemState<RoomItemId>;
