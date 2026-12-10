@@ -65,7 +65,7 @@ test("pushing joystick can move a charles bot", () => {
         type: "switch",
         config: {
           initiallyOn: true,
-          modifies: [],
+          controls: [],
           type: "in-room",
         },
         position: { x: 3, y: 3, z: 0 },
@@ -113,7 +113,7 @@ test("joystick with no controls config moves every charles in the room", () => {
         type: "switch",
         config: {
           initiallyOn: true,
-          modifies: [],
+          controls: [],
           type: "in-room",
         },
         position: { x: 3, y: 3, z: 0 },
@@ -122,7 +122,7 @@ test("joystick with no controls config moves every charles in the room", () => {
         type: "switch",
         config: {
           initiallyOn: true,
-          modifies: [],
+          controls: [],
           type: "in-room",
         },
         position: { x: 3, y: 5, z: 0 },
@@ -170,7 +170,7 @@ test("joystick with an explicit controls list only moves the listed charles", ()
         type: "switch",
         config: {
           initiallyOn: true,
-          modifies: [],
+          controls: [],
           type: "in-room",
         },
         position: { x: 3, y: 3, z: 0 },
@@ -181,7 +181,7 @@ test("joystick with an explicit controls list only moves the listed charles", ()
         type: "switch",
         config: {
           initiallyOn: true,
-          modifies: [],
+          controls: [],
           type: "in-room",
         },
         position: { x: 1, y: 5, z: 0 },

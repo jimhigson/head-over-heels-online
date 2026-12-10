@@ -8,7 +8,7 @@ import type { GameState } from "../../gameState/GameState";
 import type { MechanicResult } from "../../physics/MechanicResult";
 import { buttonStayPressedAfterReleasePeriod } from "../../physics/mechanicsConstants";
 import { ItemBehaviour } from "../ItemBehaviour";
-import { applyModifiesList } from "./applyModifiesList";
+import { applyControlsList } from "./applyControlsList";
 
 const pressedMechanicResult: MechanicResult<"button", string, string> = {
   movementType: "steady",
@@ -57,7 +57,7 @@ export class ButtonBehaviour extends ItemBehaviour {
     const release = !isStoodOn && roomTime > deactivateTime && pressed;
     if (release) {
       if (config.type !== "in-store") {
-        applyModifiesList(config.modifies, false, button, room);
+        applyControlsList(config.controls, false, button, room);
       }
       into.push(
         releasedMechanicResult as MechanicResult<"button", RoomId, RoomItemId>,
@@ -76,7 +76,7 @@ export class ButtonBehaviour extends ItemBehaviour {
           store.dispatch(actionCreator());
         }
       } else {
-        applyModifiesList(config.modifies, true, button, room);
+        applyControlsList(config.controls, true, button, room);
       }
       into.push(
         pressedMechanicResult as MechanicResult<"button", RoomId, RoomItemId>,

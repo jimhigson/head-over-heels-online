@@ -14,12 +14,12 @@ const monsterSwitch = (targets?: string[]) => ({
   type: "switch" as const,
   config: {
     initiallyOn: true,
-    modifies: [
+    controls: [
       {
         expectType: "monster" as const,
         ...(targets === undefined ?
           {}
-        : { targets: targets as VerificationRoomItemId[] }),
+        : { itemIds: targets as VerificationRoomItemId[] }),
       },
     ],
   },
@@ -30,10 +30,10 @@ const blockSwitch = (targets: string[]) => ({
   type: "switch" as const,
   config: {
     initiallyOn: true,
-    modifies: [
+    controls: [
       {
         expectType: "block" as const,
-        targets: targets as VerificationRoomItemId[],
+        itemIds: targets as VerificationRoomItemId[],
         makesStable: true,
       },
     ],

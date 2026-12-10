@@ -71,7 +71,7 @@ test.for([
       config: {
         initiallyOn: true,
         type: "in-room" as const,
-        modifies: [],
+        controls: [],
       },
     },
   },

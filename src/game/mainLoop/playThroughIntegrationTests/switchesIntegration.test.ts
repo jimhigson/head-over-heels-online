@@ -57,22 +57,22 @@ test("two switches can be ganged", () => {
     {
       type: "in-room",
       initiallyOn: true,
-      modifies: [
+      controls: [
         {
           expectType: "switch",
           flip: true,
-          targets: ["switch2"],
+          itemIds: ["switch2"],
         },
       ],
     },
     {
       type: "in-room",
       initiallyOn: true,
-      modifies: [
+      controls: [
         {
           expectType: "switch",
           flip: true,
-          targets: ["switch"],
+          itemIds: ["switch"],
         },
       ],
     },
@@ -109,22 +109,22 @@ test("two switches can be ganged but opposite", () => {
     {
       type: "in-room",
       initiallyOn: true,
-      modifies: [
+      controls: [
         {
           expectType: "switch",
           flip: true,
-          targets: ["switch2"],
+          itemIds: ["switch2"],
         },
       ],
     },
     {
       type: "in-room",
       initiallyOn: false,
-      modifies: [
+      controls: [
         {
           expectType: "switch",
           flip: true,
-          targets: ["switch"],
+          itemIds: ["switch"],
         },
       ],
     },
@@ -157,22 +157,22 @@ test("ganged switches fire their knock-on effects in a chain", () => {
     {
       type: "in-room",
       initiallyOn: true,
-      modifies: [
+      controls: [
         {
           expectType: "switch",
           flip: true,
-          targets: ["switch2"],
+          itemIds: ["switch2"],
         },
       ],
     },
     {
       type: "in-room",
       initiallyOn: false,
-      modifies: [
+      controls: [
         {
           expectType: "switch",
           flip: true,
-          targets: ["switch"],
+          itemIds: ["switch"],
         },
         {
           expectType: "block",
@@ -182,7 +182,7 @@ test("ganged switches fire their knock-on effects in a chain", () => {
           falseState: {
             disappearing: null,
           },
-          targets: ["block"],
+          itemIds: ["block"],
         },
       ],
     },
@@ -253,7 +253,7 @@ describe("switching conveyors", () => {
             config: {
               type: "in-room",
               initiallyOn: false,
-              modifies: [{ expectType: "conveyor", reverses }],
+              controls: [{ expectType: "conveyor", reverses }],
             },
           },
         },
@@ -319,7 +319,7 @@ describe("switching conveyors", () => {
             config: {
               type: "in-room",
               initiallyOn: false,
-              modifies: [{ expectType: "conveyor", activates }],
+              controls: [{ expectType: "conveyor", activates }],
             },
           },
         },
@@ -345,15 +345,15 @@ describe("switching conveyors", () => {
 test.for([
   {
     name: "a ring (each flips the next)",
-    modifiesBySwitch: {
-      switch1: [{ expectType: "switch", flip: true, targets: ["switch2"] }],
-      switch2: [{ expectType: "switch", flip: true, targets: ["switch3"] }],
-      switch3: [{ expectType: "switch", flip: true, targets: ["switch1"] }],
+    controlsBySwitch: {
+      switch1: [{ expectType: "switch", flip: true, itemIds: ["switch2"] }],
+      switch2: [{ expectType: "switch", flip: true, itemIds: ["switch3"] }],
+      switch3: [{ expectType: "switch", flip: true, itemIds: ["switch1"] }],
     },
   },
   {
     name: "a gang (each flips every switch)",
-    modifiesBySwitch: {
+    controlsBySwitch: {
       switch1: [{ expectType: "switch", flip: true }],
       switch2: [{ expectType: "switch", flip: true }],
       switch3: [{ expectType: "switch", flip: true }],
@@ -361,13 +361,13 @@ test.for([
   },
 ] satisfies Array<{
   name: string;
-  modifiesBySwitch: Record<
+  controlsBySwitch: Record<
     "switch1" | "switch2" | "switch3",
-    SwitchInRoomConfig<TestRoomId, string>["modifies"]
+    SwitchInRoomConfig<TestRoomId, string>["controls"]
   >;
 }>)(
   "flipping one of three switches in $name flips the other two",
-  ({ modifiesBySwitch }) => {
+  ({ controlsBySwitch }) => {
     const gameState = setUpBasicGame({
       firstRoomItems: {
         heels: {
@@ -386,7 +386,7 @@ test.for([
           config: {
             type: "in-room",
             initiallyOn: false,
-            modifies: modifiesBySwitch.switch1,
+            controls: controlsBySwitch.switch1,
           },
         },
         switch2: {
@@ -395,7 +395,7 @@ test.for([
           config: {
             type: "in-room",
             initiallyOn: false,
-            modifies: modifiesBySwitch.switch2,
+            controls: controlsBySwitch.switch2,
           },
         },
         switch3: {
@@ -404,7 +404,7 @@ test.for([
           config: {
             type: "in-room",
             initiallyOn: false,
-            modifies: modifiesBySwitch.switch3,
+            controls: controlsBySwitch.switch3,
           },
         },
       },
