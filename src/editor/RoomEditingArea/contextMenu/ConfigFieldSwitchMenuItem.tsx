@@ -14,6 +14,10 @@ export type ConfigFieldSwitchMenuItemProps<Value> = {
    */
   qualifier?: string;
   /**
+   * to tell the item from others with the same label
+   */
+  valueScope?: string;
+  /**
    * in the order the switch cycles them - undefined for leaving the value out
    */
   listedValues: readonly Value[];
@@ -32,6 +36,7 @@ export type ConfigFieldSwitchMenuItemProps<Value> = {
 export const ConfigFieldSwitchMenuItem = <Value,>({
   field,
   qualifier,
+  valueScope,
   listedValues,
   value,
   action,
@@ -44,6 +49,7 @@ export const ConfigFieldSwitchMenuItem = <Value,>({
   return (
     <SwitchMenuItem
       label={configFieldLabel(field, qualifier)}
+      valueScope={valueScope}
       values={valueLabels}
       value={listedIndex === -1 ? undefined : valueLabels[listedIndex]}
       action={(valueLabel) =>

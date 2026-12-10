@@ -30,7 +30,7 @@ import {
   selectOpenRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState,
 } from "../PaneLayout";
 import type { SelectionEntry } from "../SelectionEntry";
-import { clearContextMenuXyInPlace } from "./contextMenuReducers";
+import { clearContextMenuInPlace } from "./contextMenuReducers";
 
 /**
  * drop, from every open room's selection, the items no longer in its room
@@ -91,7 +91,7 @@ export const selectionsReducers = {
     }
 
     activeOpenRoom.selection = selection;
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
   },
 
   /**
@@ -135,7 +135,7 @@ export const selectionsReducers = {
           selected.whichEditorGhost !== selectionEntry.whichEditorGhost,
       );
     }
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
   },
 
   setHoveredItemInRoom(
@@ -195,7 +195,7 @@ export const selectionsReducers = {
         .map(([jsonItemId]) => ({ jsonItemId, whichEditorGhost: undefined }))
         .toArray(),
     );
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
   },
 } satisfies SliceCaseReducers<LevelEditorState>;
 

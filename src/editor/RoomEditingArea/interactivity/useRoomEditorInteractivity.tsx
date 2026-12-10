@@ -244,11 +244,13 @@ export const useRoomEditorInteractivity = (
       }
 
       const tool = selectOpenRoomTool(storeState, editable);
+      const toolHandler = selectOpenRoomToolHandler(storeState, editable);
 
       const pointingAt = findPointerPointingAt({
         scrXy: mouseXy,
         room: roomState,
         tool,
+        toolHandler,
         gridResolution: storeState.levelEditor.gridResolution,
         cameraAngle: openRoom.cameraAngle,
         roomRenderer: roomRendererRef.current,
@@ -265,9 +267,8 @@ export const useRoomEditorInteractivity = (
         pointingAtRef.current?.world,
       );
 
-      const handler = selectOpenRoomToolHandler(storeState, editable);
       store.dispatch(
-        handler.handleMouseMove({
+        toolHandler.handleMouseMove({
           openRoomId,
           pointingAtChanged,
           roomState,
@@ -323,6 +324,7 @@ export const useRoomEditorInteractivity = (
 
       // no point in re-running this effect when it changes so select it 'live':
       const tool = selectOpenRoomTool(storeState, editable);
+      const handler = selectOpenRoomToolHandler(storeState, editable);
 
       // get a fresh PointingAt - the one in the ref could be pointing
       // at a previous room if we just switched
@@ -330,6 +332,7 @@ export const useRoomEditorInteractivity = (
         scrXy: mouseXy,
         room: roomState,
         tool,
+        toolHandler: handler,
         gridResolution: storeState.levelEditor.gridResolution,
         cameraAngle: openRoom.cameraAngle,
         roomRenderer: roomRendererRef.current,
@@ -355,7 +358,6 @@ export const useRoomEditorInteractivity = (
       mouseDownPointingAtRef.current = undefined;
 
       if (isClick || isDragEnd) {
-        const handler = selectOpenRoomToolHandler(storeState, editable);
         // before the drag is ended, so the handler can see it:
         store.dispatch(
           handler.handleMouseUp({
@@ -445,11 +447,13 @@ export const useRoomEditorInteractivity = (
         return;
       }
       const tool = selectOpenRoomTool(storeState, editable);
+      const handler = selectOpenRoomToolHandler(storeState, editable);
 
       const pointingAt = findPointerPointingAt({
         scrXy: mouseXy,
         room: roomState,
         tool,
+        toolHandler: handler,
         gridResolution: storeState.levelEditor.gridResolution,
         cameraAngle: openRoom.cameraAngle,
         roomRenderer: roomRendererRef.current,
@@ -459,8 +463,6 @@ export const useRoomEditorInteractivity = (
         ),
       });
       mouseDownPointingAtRef.current = pointingAt;
-
-      const handler = selectOpenRoomToolHandler(storeState, editable);
 
       const mouseDownParams = {
         openRoomId,

@@ -13,6 +13,7 @@ import {
   pushUndoEntryInPlace,
   roomHistory,
 } from "../inPlaceMutators/pushUndoEntryInPlace";
+import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import {
   selectCurrentCommittedRoomJsonFromLevelEditorState,
   selectCursorRoomIdFromLevelEditorState,
@@ -205,6 +206,8 @@ export const undoReducers = {
 
     // undoing may have deleted a selected item: remove from selection if so:
     removeNonExistingItemsFromSelection(state);
+    // or what the tool works on:
+    updateForInvalidToolSelectionInPlace(state);
   },
 
   redo(
@@ -249,6 +252,8 @@ export const undoReducers = {
 
     // redoing may have deleted a selected item: remove from selection if so:
     removeNonExistingItemsFromSelection(state);
+    // or what the tool works on:
+    updateForInvalidToolSelectionInPlace(state);
   },
 } satisfies SliceCaseReducers<LevelEditorState>;
 

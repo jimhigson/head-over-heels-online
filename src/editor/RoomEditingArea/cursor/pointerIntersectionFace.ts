@@ -4,10 +4,8 @@ import {
   projectApparentTopRight,
 } from "../../../game/render/sortZ/projectAabbCorners";
 import { rotateXyzByInverseCameraAngle } from "../../../utils/vectors/cameraAngleVectors";
-import { scaleXyz, type Xy, type Xyz } from "../../../utils/vectors/vectors";
+import type { Xy, Xyz } from "../../../utils/vectors/vectors";
 import type { EditorUnionOfAllItemInPlayTypes } from "../../editorTypes";
-import { isDoorToolItems } from "../interactivity/isDoorToolItems";
-import type { Tool } from "../interactivity/Tool";
 
 const up = { z: 1, x: 0, y: 0 };
 /** the apparent (camera-space) face on the screen-lower-left of an item */
@@ -24,20 +22,8 @@ const right = { z: 0, x: -1, y: 0 };
 export const pointerIntersectionFace = (
   item: EditorUnionOfAllItemInPlayTypes,
   { x, y }: Xy,
-  tool: Tool,
   cameraAngle: Xy,
 ): Xyz => {
-  if (
-    tool.type === "item" &&
-    isDoorToolItems(tool.items) &&
-    item.type === "wall"
-  ) {
-    const wallDirection = item.config.direction;
-    // for placing doors on walls, only consider the face of the wall
-    // that is going into the room
-    return scaleXyz(wallDirection, -1);
-  }
-
   /*
    * normal case - consider the three visible plans of the aabb:
    * up, towards and right

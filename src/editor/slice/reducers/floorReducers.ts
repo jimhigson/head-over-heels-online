@@ -4,7 +4,7 @@ import type { FloorType } from "../../../model/json/ItemConfigMap";
 import type { SceneryName } from "../../../sprites/planets";
 import { selectCurrentCommittedRoomJsonFromLevelEditorState } from "../levelEditorSelectors";
 import type { LevelEditorState } from "../levelEditorSlice";
-import { clearContextMenuXyInPlace } from "./contextMenuReducers";
+import { clearContextMenuInPlace } from "./contextMenuReducers";
 import { mutateSelectedItemsInPlace } from "./mutateSelectedItemsInPlace";
 
 export const floorReducers = {
@@ -36,7 +36,7 @@ export const floorReducers = {
           : { floorType, times };
       },
     );
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
   },
   /**
    * set the scenery of every selected standable floor

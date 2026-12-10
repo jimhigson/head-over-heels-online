@@ -6,6 +6,7 @@ import type {
   EditorSavedCampaignLocator,
 } from "../../editorTypes";
 import { initialLevelEditorSliceState } from "../initialLevelEditorSliceState";
+import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { levelEditorSliceCampaignTransientFields } from "../levelEditorSliceTransientFields";
 import { closeRoomsNotInCampaignInPlace } from "../PaneLayout";
@@ -28,6 +29,7 @@ export const campaignManagementReducers = {
     const state = _state as LevelEditorState;
     state.campaignInProgress = campaign;
     closeRoomsNotInCampaignInPlace(state);
+    updateForInvalidToolSelectionInPlace(state);
   },
   newCampaign(_state) {
     // DO REMOVE CAST - for some reason, a severe typescript performance issue was narrowed
@@ -52,6 +54,7 @@ export const campaignManagementReducers = {
         "editingRoomIdHistory",
       ),
     );
+    updateForInvalidToolSelectionInPlace(state);
   },
   setCampaignLocator(
     state,

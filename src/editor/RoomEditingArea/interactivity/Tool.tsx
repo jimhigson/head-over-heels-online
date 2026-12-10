@@ -6,6 +6,7 @@ import type {
 import type { WritableNonEmptyTuple } from "../../../utils/types/WritableNonEmptyTuple";
 import type { Xyz } from "../../../utils/vectors/vectors";
 import type { EditorRoomId, EditorRoomItemId } from "../../editorTypes";
+import type { TargetingControllers } from "../../targetsTool/TargetingControllers";
 
 export type EditorToolRoomId = "+" | EditorRoomId | NowhereRoomId;
 
@@ -43,7 +44,15 @@ export type ItemToolItem<
  */
 export type ItemToolItems = WritableNonEmptyTuple<ItemToolItem>;
 
+/**
+ * Tool for choosing what (switches, buttons, timers or joysticks) change
+ */
+export type TargetsTool = {
+  type: "targets";
+} & TargetingControllers;
+
 export type Tool =
   | { type: "eyeDropper" }
   | { type: "item"; items: ItemToolItems }
-  | { type: "pointer" };
+  | { type: "pointer" }
+  | TargetsTool;
