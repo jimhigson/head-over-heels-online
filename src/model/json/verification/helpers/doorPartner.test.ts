@@ -1,11 +1,8 @@
 import { expect, test } from "vitest";
 
+import type { Campaign } from "../../../modelTypes";
 import { exitGameRoomId } from "../../ItemConfigMap";
 import { addDoor, campaignOf, newRoom } from "../testUtils";
-import type {
-  VerificationCampaign,
-  VerificationRoomId,
-} from "../verificationTypes";
 import {
   allDoors,
   candidatePartners,
@@ -14,10 +11,10 @@ import {
 } from "./doorPartner";
 
 const doorRef = (
-  campaign: VerificationCampaign,
+  campaign: Campaign<string>,
   roomId: string,
   doorId: string,
-): DoorRef => {
+): DoorRef<string> => {
   const [ref] = allDoors(campaign)
     .filter((d) => d.roomId === roomId && d.doorId === doorId)
     .toArray();
@@ -27,15 +24,15 @@ const doorRef = (
 test("candidatePartners finds the one door coming back", () => {
   const roomA = newRoom();
   const roomB = newRoom();
-  addDoor(roomA, "left", { toRoom: "roomB" as VerificationRoomId });
+  addDoor(roomA, "left", { toRoom: "roomB" });
   const backDoorId = addDoor(roomB, "right", {
-    toRoom: "roomA" as VerificationRoomId,
+    toRoom: "roomA",
   });
 
   const partners = candidatePartners(
     campaignOf({ roomA, roomB }),
-    "roomA" as VerificationRoomId,
-    "roomB" as VerificationRoomId,
+    "roomA",
+    "roomB",
     "left",
   );
 
@@ -45,14 +42,14 @@ test("candidatePartners finds the one door coming back", () => {
 test("candidatePartners counts several doors coming back", () => {
   const roomA = newRoom();
   const roomB = newRoom();
-  addDoor(roomA, "left", { toRoom: "roomB" as VerificationRoomId });
-  addDoor(roomB, "right", { toRoom: "roomA" as VerificationRoomId });
-  addDoor(roomB, "right", { toRoom: "roomA" as VerificationRoomId });
+  addDoor(roomA, "left", { toRoom: "roomB" });
+  addDoor(roomB, "right", { toRoom: "roomA" });
+  addDoor(roomB, "right", { toRoom: "roomA" });
 
   const partners = candidatePartners(
     campaignOf({ roomA, roomB }),
-    "roomA" as VerificationRoomId,
-    "roomB" as VerificationRoomId,
+    "roomA",
+    "roomB",
     "left",
   );
 
@@ -63,10 +60,10 @@ test("resolveDoorPartner: unambiguous single opposite-direction door back", () =
   const roomA = newRoom();
   const roomB = newRoom();
   const aDoor = addDoor(roomA, "left", {
-    toRoom: "roomB" as VerificationRoomId,
+    toRoom: "roomB",
   });
   const backDoorId = addDoor(roomB, "right", {
-    toRoom: "roomA" as VerificationRoomId,
+    toRoom: "roomA",
   });
   const campaign = campaignOf({ roomA, roomB });
 
@@ -85,10 +82,10 @@ test("resolveDoorPartner: ambiguous when two doors come back and no toDoor", () 
   const roomA = newRoom();
   const roomB = newRoom();
   const aDoor = addDoor(roomA, "left", {
-    toRoom: "roomB" as VerificationRoomId,
+    toRoom: "roomB",
   });
-  addDoor(roomB, "right", { toRoom: "roomA" as VerificationRoomId });
-  addDoor(roomB, "right", { toRoom: "roomA" as VerificationRoomId });
+  addDoor(roomB, "right", { toRoom: "roomA" });
+  addDoor(roomB, "right", { toRoom: "roomA" });
   const campaign = campaignOf({ roomA, roomB });
 
   const result = resolveDoorPartner(
@@ -102,12 +99,12 @@ test("resolveDoorPartner: ambiguous when two doors come back and no toDoor", () 
 test("resolveDoorPartner: toDoor picks the named partner", () => {
   const roomA = newRoom();
   const roomB = newRoom();
-  addDoor(roomB, "right", { toRoom: "roomA" as VerificationRoomId });
+  addDoor(roomB, "right", { toRoom: "roomA" });
   const backDoorId = addDoor(roomB, "right", {
-    toRoom: "roomA" as VerificationRoomId,
+    toRoom: "roomA",
   });
   const aDoor = addDoor(roomA, "left", {
-    toRoom: "roomB" as VerificationRoomId,
+    toRoom: "roomB",
     toDoor: backDoorId,
   });
   const campaign = campaignOf({ roomA, roomB });
@@ -126,9 +123,9 @@ test("resolveDoorPartner: toDoor picks the named partner", () => {
 test("resolveDoorPartner: toDoor naming a non-existent door is 'none'", () => {
   const roomA = newRoom();
   const roomB = newRoom();
-  addDoor(roomB, "right", { toRoom: "roomA" as VerificationRoomId });
+  addDoor(roomB, "right", { toRoom: "roomA" });
   const aDoor = addDoor(roomA, "left", {
-    toRoom: "roomB" as VerificationRoomId,
+    toRoom: "roomB",
     toDoor: "nope",
   });
   const campaign = campaignOf({ roomA, roomB });
@@ -145,7 +142,7 @@ test("resolveDoorPartner: exit-game and missing-room links", () => {
   const roomA = newRoom();
   const exitDoor = addDoor(roomA, "left", { toRoom: exitGameRoomId });
   const ghostDoor = addDoor(roomA, "right", {
-    toRoom: "ghost" as VerificationRoomId,
+    toRoom: "ghost",
   });
   const campaign = campaignOf({ roomA });
 

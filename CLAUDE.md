@@ -299,8 +299,84 @@ Keep shapes uniform: one consistent set of fields, always present.
 * Do not use any in typescript. IF you are copying the parameters of another function, use Parameters<typeof func> 
 instead of `any`
 
+### comments
+
 * never use comments or tests names such as "works as before" - the reader some time from now will now know the history of how
 things used to work. Describe always the current state of how things work, not the state in relation to some forgotten past state.
+
+* never write 'historian' comments - comments are for describing the current state of things, and should NOT be written in contrast to how things used to be. This is IRRELEVANT and CONFUSING to the reader.
+
+* no single-line tsdoc comments - always put the text on its own line(s):
+ ```ts
+ // good
+ /**
+  * the json of the room that last failed to load
+  */
+ // bad
+ /** the json of the room that last failed to load */
+ ```
+* do not add comments that only explain things that are obvious from the line they are documenting. For example, do not do this - these comments are redundant - I would rather no docs than this useless docs:
+ ```ts
+ // load the file
+ loadFile('path);
+ ```
+ ```ts
+   /**
+   * Sets the block size
+   */
+  set blockSize(value: number) {
+```
+* keep comments short - aim for 15 words or fewer. Longer is usually a sign that too much is being
+ documented in one place. This is a guideline, not a hard rule: go longer where cutting would lose
+ explanatory power.
+* comment on the single line that it applies to, placed precisely: eg: DO THIS:
+```ts
+// heaviness depends on material
+const isHeavy = (...)
+if( isHeavy ) {
+    // block heavy so moves slowly
+    // ...
+} else {
+    // light, move quickly
+    // ...
+}
+```
+
+ do NOT write like this:
+
+ ```ts
+// heaviness depends on material
+// heavy blocks move slowly
+// light blocks move quickly
+const isHeavy = (...)  
+if( isHeavy ) {
+  // ...
+} else {
+  // ...
+}
+```
+* comments should never explain implementation details of other code. All comments should treat all other code is a black box with only its public interface known
+
+* tsdoc should summarise only what a function does, not its implementation. Implementation notes belong inside the function as inline comments.
+
+Bad:
+```ts
+/** Adds numbers using Array.reduce */
+const add = (numbers: []) => {
+  return numbers.reduce(...);
+};
+```
+
+Good:
+```ts
+/** Adds numbers */
+const add = (numbers: []) => {
+  // add using Array.reduce:
+  return numbers.reduce(...);
+};
+```
+
+### Code style
 
 * when adding effects, or any other hook with a dependency array, include all dependencies the eslint exhaustive-deps rule would include, even
 if we know the value never changes
@@ -329,8 +405,6 @@ throw new Error(
 * all modules with side-effects MUST be listed in package.json, otherwise the bundler will assume they are pure
 
 * when adding fields to a type for the purpose of discriminable unions, always call this `type`, not `kind` or any other name
-
-* never write 'historian' comments - comments are for describing the current state of things, and should NOT be written in contrast to how things used to be. This is IRRELEVANT and CONFUSING to the reader.
 
 * do not write partial refactors of types to convert back to an older, dead, format for convenience. Once we are committed to a refactor in types we have a strong preference to completing it, not implementing it in some places with bridges to places that are hacked to still use the old types. This includes not converting back to old formats so test assertions
 don't have to change, or so snapshots don't have to regenerate. Once a type is refactored away from, no echos of it should exist in the code
@@ -384,58 +458,7 @@ better model.
 `empty.js`
 * when returning the origin or unit vectors, use `originXyz` or `originXy`, or `unitXyz`, or pre-baked unit vectors do not allocate a new object unless it is required to be mutated
 
-### Comments 
- * no single-line tsdoc comments - always put the text on its own line(s):
- ```ts
- // good
- /**
-  * the json of the room that last failed to load
-  */
- // bad
- /** the json of the room that last failed to load */
- ```
- * do not add comments that only explain things that are obvious from the line they are documenting. For example, do not do this - these comments are redundant - I would rather no docs than this useless docs:
- ```ts
- // load the file
- loadFile('path);
- ```
- ```ts
-   /**
-   * Sets the block size
-   */
-  set blockSize(value: number) {
-```
- * keep comments short - aim for 15 words or fewer. Longer is usually a sign that too much is being
- documented in one place. This is a guideline, not a hard rule: go longer where cutting would lose
- explanatory power.
- * comment on the single line that it applies to, placed precisely: eg: DO THIS:
-```ts
-// heaviness depends on material
-const isHeavy = (...)
-if( isHeavy ) {
-    // block heavy so moves slowly
-    // ...
-} else {
-    // light, move quickly
-    // ...
-}
-```
 
- do NOT write like this:
-
- ```ts
-// heaviness depends on material
-// heavy blocks move slowly
-// light blocks move quickly
-const isHeavy = (...)  
-if( isHeavy ) {
-  // ...
-} else {
-  // ...
-}
-```
- * comments should never explain implementation details of other code. All comments should treat all
- other code is a black box with only its public interface known
 
 ### No preamble, no recap, no closing pleasantries
 
