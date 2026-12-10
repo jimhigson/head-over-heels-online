@@ -189,8 +189,9 @@ If VR fails due to ONLY font rendering differences on the github runners, the fi
 ## Phase 6.2 True-site-size comment
 
 * On git the true-size-site workflow+action should comment on the PR with the site size.
-* If the size increases by more than 0.5kb, DO NOT PROGRESS without first checking with the user that this size increase is ok
-* If the size increases by more than 0.5kb OR is more than would be expected for the feature at hand, investigate why while waiting for other PRs, or immediately if there are no others in progress. For example, a small css change should be neutral for overall build size.
+* The flag limit is 0.5kb for the game and 2.5kb for the editor (the editor is less size-sensitive)
+* If the game size increases by more than 0.5kb, or the editor size by more than 2.5kb, DO NOT PROGRESS without first checking with the user that this size increase is ok
+* If the size increases by more than its limit OR is more than would be expected for the feature at hand, investigate why while waiting for other PRs, or immediately if there are no others in progress. For example, a small css change should be neutral for overall build size.
 
 
 ## Phase 6.5 — Read PR comments
