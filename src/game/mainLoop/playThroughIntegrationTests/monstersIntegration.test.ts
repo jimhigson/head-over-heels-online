@@ -132,7 +132,7 @@ test("activated:after-player-near", () => {
         config: {
           type: "in-room",
           initiallyOn: false,
-          modifies: [{ expectType: "monster", activates: false }],
+          controls: [{ expectType: "monster", activates: false }],
         },
       },
     },
@@ -513,7 +513,7 @@ test.for(["cyberman", "dalek"] as const)(
           config: {
             type: "in-room",
             initiallyOn: false,
-            modifies: [{ expectType: "monster", activates: true }],
+            controls: [{ expectType: "monster", activates: true }],
           },
         },
       },
@@ -584,7 +584,7 @@ test.for([1, 2] as const)(
           config: {
             initiallyOn: true,
             type: "in-room",
-            modifies: [],
+            controls: [],
           },
           position: {
             x: 7,

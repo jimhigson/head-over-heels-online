@@ -84,14 +84,14 @@ export const room = inferRoomJson({
     sw: {
       config: {
         initiallyOn: true,
-        modifies: [
-          { expectType: "block", makesStable: false, targets: ["b2", "b4"] },
+        controls: [
+          { expectType: "block", makesStable: false, itemIds: ["b2", "b4"] },
           { activates: true, expectType: "monster" },
           {
             expectType: "emitter",
             trueState: { maximum: 6 },
             falseState: { maximum: 0 },
-            targets: ["em"],
+            itemIds: ["em"],
           },
         ],
         type: "in-room",

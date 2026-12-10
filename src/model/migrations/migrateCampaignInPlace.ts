@@ -3,6 +3,7 @@ import type { FixedLengthArray } from "type-fest";
 import { campaignFormatVersion } from "../modelTypes";
 import { migrateToFormat1 } from "./1/1";
 import { migrateToFormat2 } from "./2/2";
+import { migrateToFormat3 } from "./3/3";
 import type { CampaignToMigrate } from "./CampaignToMigrate";
 
 /**
@@ -12,6 +13,7 @@ import type { CampaignToMigrate } from "./CampaignToMigrate";
 const formatSteps = [
   migrateToFormat1,
   migrateToFormat2,
+  migrateToFormat3,
 ] satisfies FixedLengthArray<
   (campaign: CampaignToMigrate) => void,
   typeof campaignFormatVersion

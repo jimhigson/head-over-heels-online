@@ -1864,7 +1864,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "bu": {
       "config": {
-        "modifies": [
+        "controls": [
           {
             "activates": false,
             "expectType": "lamp",
@@ -9222,12 +9222,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "sw": {
       "config": {
-        "initiallyOn": true,
-        "modifies": [
+        "controls": [
           {
             "activates": true,
             "expectType": "monster",
-            "targets": [
+            "itemIds": [
               "m",
               "m1",
               "m2",
@@ -9235,6 +9234,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
             ],
           },
         ],
+        "initiallyOn": true,
         "times": {
           "x": 1,
           "y": 1,
@@ -9275,13 +9275,13 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "sw1": {
       "config": {
-        "initiallyOn": true,
-        "modifies": [
+        "controls": [
           {
             "expectType": "conveyor",
             "reverses": false,
           },
         ],
+        "initiallyOn": true,
         "times": {
           "x": 1,
           "y": 1,
@@ -9322,16 +9322,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "sw2": {
       "config": {
-        "initiallyOn": true,
-        "modifies": [
+        "controls": [
           {
             "expectType": "monster",
-            "switchedDirection": "left",
-            "targets": [
+            "itemIds": [
               "m13",
             ],
+            "switchedDirection": "left",
           },
         ],
+        "initiallyOn": true,
         "times": {
           "x": 1,
           "y": 1,
@@ -9374,16 +9374,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "sw3": {
       "config": {
-        "initiallyOn": true,
-        "modifies": [
+        "controls": [
           {
             "expectType": "monster",
-            "switchedDirection": "right",
-            "targets": [
+            "itemIds": [
               "m13",
             ],
+            "switchedDirection": "right",
           },
         ],
+        "initiallyOn": true,
         "times": {
           "x": 1,
           "y": 1,
@@ -9426,15 +9426,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "switch@17,12,0": {
       "config": {
-        "initiallyOn": true,
-        "modifies": [
+        "controls": [
           {
             "expectType": "monster",
             "falseState": {
               "activated": true,
               "everActivated": true,
             },
-            "targets": [
+            "itemIds": [
               "t1",
             ],
             "trueState": {
@@ -9442,6 +9441,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
             },
           },
         ],
+        "initiallyOn": true,
         "times": {
           "x": 1,
           "y": 1,
@@ -10640,7 +10640,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "bu": {
         "config": {
-          "modifies": [
+          "controls": [
             {
               "activates": false,
               "expectType": "lamp",
@@ -11860,12 +11860,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "sw": {
         "config": {
-          "initiallyOn": true,
-          "modifies": [
+          "controls": [
             {
               "activates": true,
               "expectType": "monster",
-              "targets": [
+              "itemIds": [
                 "m",
                 "m1",
                 "m2",
@@ -11873,6 +11872,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
               ],
             },
           ],
+          "initiallyOn": true,
         },
         "position": {
           "x": 5,
@@ -11883,13 +11883,13 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "sw1": {
         "config": {
-          "initiallyOn": true,
-          "modifies": [
+          "controls": [
             {
               "expectType": "conveyor",
               "reverses": false,
             },
           ],
+          "initiallyOn": true,
         },
         "position": {
           "x": 0,
@@ -11900,16 +11900,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "sw2": {
         "config": {
-          "initiallyOn": true,
-          "modifies": [
+          "controls": [
             {
               "expectType": "monster",
-              "switchedDirection": "left",
-              "targets": [
+              "itemIds": [
                 "m13",
               ],
+              "switchedDirection": "left",
             },
           ],
+          "initiallyOn": true,
         },
         "position": {
           "x": 2.25,
@@ -11920,16 +11920,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "sw3": {
         "config": {
-          "initiallyOn": true,
-          "modifies": [
+          "controls": [
             {
               "expectType": "monster",
-              "switchedDirection": "right",
-              "targets": [
+              "itemIds": [
                 "m13",
               ],
+              "switchedDirection": "right",
             },
           ],
+          "initiallyOn": true,
         },
         "position": {
           "x": 12.875,
@@ -11940,15 +11940,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "switch@17,12,0": {
         "config": {
-          "initiallyOn": true,
-          "modifies": [
+          "controls": [
             {
               "expectType": "monster",
               "falseState": {
                 "activated": true,
                 "everActivated": true,
               },
-              "targets": [
+              "itemIds": [
                 "t1",
               ],
               "trueState": {
@@ -11956,6 +11955,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
               },
             },
           ],
+          "initiallyOn": true,
           "type": "in-room",
         },
         "position": {

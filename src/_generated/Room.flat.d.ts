@@ -155,10 +155,10 @@ export type RoomJsonSchema = {
                * also used if undefined
                */
               type?: "in-room";
-              modifies: (
+              controls: (
                 | {
                     expectType: "block";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * if true, equivalent to the on state not disappearing, the off state disappearing on stand
                      * if false, equivalent to the on state disappearing on stand, the off state not disappearing
@@ -167,7 +167,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "block";
-                    targets?: string[];
+                    itemIds?: string[];
                     trueState: {
                       disappearing?: {
                         on: "stand";
@@ -179,7 +179,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "button" | "switch" | "timer";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for disabling in the on setting:
                      *   {trueState: {disabled: true}, falseState: {disabled: false}},
@@ -202,7 +202,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "charles";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for charles bots that are activated by default:
                      *   {trueState: {activated: true}, falseState: {activated: false}},
@@ -219,7 +219,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "conveyor";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for conveyors that the switch enables
                      *   {trueState: {disabled: false}, falseState: {disabled: true}},
@@ -250,7 +250,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "deadlyBlock";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for deadly blocks that start disabled:
                      *   {trueState: {disabled: true}, falseState: {disabled: false}},
@@ -267,7 +267,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "emitter";
-                    targets?: string[];
+                    itemIds?: string[];
                     trueState: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
@@ -3885,7 +3885,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "joystick";
-                    targets?: string[];
+                    itemIds?: string[];
                     trueState: {
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
@@ -3905,7 +3905,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "lamp";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for lamps that start activated (shining):
                      *   {trueState: {activated: true}, falseState: {activated: false}},
@@ -3928,7 +3928,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "lift";
-                    targets?: string[];
+                    itemIds?: string[];
                     trueState: {
                       direction?: "down" | "up";
                       vels?: {
@@ -3956,7 +3956,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "mirror";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * the way the mirror turns (90°, to its other orientation) every time
                      * its controller changes setting
@@ -3965,7 +3965,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "monster" | "movingPlatform";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for monsters/platforms that are activated by default:
                      *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
@@ -4250,7 +4250,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "switch";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * this switch will flip the other switch when it is flipped
                      */
@@ -4258,7 +4258,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "teleporter";
-                    targets?: string[];
+                    itemIds?: string[];
                     trueState: {
                       toRoom: string;
                       toItem: string;
@@ -6712,10 +6712,10 @@ export type RoomJsonSchema = {
                * also used if undefined
                */
               type?: "in-room";
-              modifies: (
+              controls: (
                 | {
                     expectType: "block";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * if true, equivalent to the on state not disappearing, the off state disappearing on stand
                      * if false, equivalent to the on state disappearing on stand, the off state not disappearing
@@ -6724,7 +6724,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "block";
-                    targets?: string[];
+                    itemIds?: string[];
                     trueState: {
                       disappearing?: {
                         on: "stand";
@@ -6736,7 +6736,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "button" | "switch" | "timer";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for disabling in the on setting:
                      *   {trueState: {disabled: true}, falseState: {disabled: false}},
@@ -6759,7 +6759,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "charles";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for charles bots that are activated by default:
                      *   {trueState: {activated: true}, falseState: {activated: false}},
@@ -6776,7 +6776,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "conveyor";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for conveyors that the switch enables
                      *   {trueState: {disabled: false}, falseState: {disabled: true}},
@@ -6807,7 +6807,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "deadlyBlock";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for deadly blocks that start disabled:
                      *   {trueState: {disabled: true}, falseState: {disabled: false}},
@@ -6824,7 +6824,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "emitter";
-                    targets?: string[];
+                    itemIds?: string[];
                     trueState: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
@@ -10442,7 +10442,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "joystick";
-                    targets?: string[];
+                    itemIds?: string[];
                     trueState: {
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
@@ -10462,7 +10462,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "lamp";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for lamps that start activated (shining):
                      *   {trueState: {activated: true}, falseState: {activated: false}},
@@ -10485,7 +10485,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "lift";
-                    targets?: string[];
+                    itemIds?: string[];
                     trueState: {
                       direction?: "down" | "up";
                       vels?: {
@@ -10513,7 +10513,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "mirror";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * the way the mirror turns (90°, to its other orientation) every time
                      * its controller changes setting
@@ -10522,7 +10522,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "monster" | "movingPlatform";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * true is a shorthand for monsters/platforms that are activated by default:
                      *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
@@ -10807,7 +10807,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "switch";
-                    targets?: string[];
+                    itemIds?: string[];
                     /**
                      * this switch will flip the other switch when it is flipped
                      */
@@ -10815,7 +10815,7 @@ export type RoomJsonSchema = {
                   }
                 | {
                     expectType: "teleporter";
-                    targets?: string[];
+                    itemIds?: string[];
                     trueState: {
                       toRoom: string;
                       toItem: string;
@@ -10892,10 +10892,10 @@ export type RoomJsonSchema = {
            * Default is false (activated on load)
            */
           disabled?: false | true;
-          modifies: (
+          controls: (
             | {
                 expectType: "block";
-                targets?: string[];
+                itemIds?: string[];
                 /**
                  * if true, equivalent to the on state not disappearing, the off state disappearing on stand
                  * if false, equivalent to the on state disappearing on stand, the off state not disappearing
@@ -10904,7 +10904,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "block";
-                targets?: string[];
+                itemIds?: string[];
                 trueState: {
                   disappearing?: {
                     on: "stand";
@@ -10916,7 +10916,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "button" | "switch" | "timer";
-                targets?: string[];
+                itemIds?: string[];
                 /**
                  * true is a shorthand for disabling in the on setting:
                  *   {trueState: {disabled: true}, falseState: {disabled: false}},
@@ -10939,7 +10939,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "charles";
-                targets?: string[];
+                itemIds?: string[];
                 /**
                  * true is a shorthand for charles bots that are activated by default:
                  *   {trueState: {activated: true}, falseState: {activated: false}},
@@ -10956,7 +10956,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "conveyor";
-                targets?: string[];
+                itemIds?: string[];
                 /**
                  * true is a shorthand for conveyors that the switch enables
                  *   {trueState: {disabled: false}, falseState: {disabled: true}},
@@ -10987,7 +10987,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "deadlyBlock";
-                targets?: string[];
+                itemIds?: string[];
                 /**
                  * true is a shorthand for deadly blocks that start disabled:
                  *   {trueState: {disabled: true}, falseState: {disabled: false}},
@@ -11004,7 +11004,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "emitter";
-                targets?: string[];
+                itemIds?: string[];
                 trueState: {
                   lastEmittedAtRoomTime?: number;
                   quantityEmitted?: number;
@@ -14450,7 +14450,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "joystick";
-                targets?: string[];
+                itemIds?: string[];
                 trueState: {
                   /**
                    * item ids of all the items (probably Charles) that this joystick controls.
@@ -14470,7 +14470,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "lamp";
-                targets?: string[];
+                itemIds?: string[];
                 /**
                  * true is a shorthand for lamps that start activated (shining):
                  *   {trueState: {activated: true}, falseState: {activated: false}},
@@ -14493,7 +14493,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "lift";
-                targets?: string[];
+                itemIds?: string[];
                 trueState: {
                   direction?: "down" | "up";
                   vels?: {
@@ -14521,7 +14521,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "mirror";
-                targets?: string[];
+                itemIds?: string[];
                 /**
                  * the way the mirror turns (90°, to its other orientation) every time
                  * its controller changes setting
@@ -14530,7 +14530,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "monster" | "movingPlatform";
-                targets?: string[];
+                itemIds?: string[];
                 /**
                  * true is a shorthand for monsters/platforms that are activated by default:
                  *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
@@ -14815,7 +14815,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "switch";
-                targets?: string[];
+                itemIds?: string[];
                 /**
                  * this switch will flip the other switch when it is flipped
                  */
@@ -14823,7 +14823,7 @@ export type RoomJsonSchema = {
               }
             | {
                 expectType: "teleporter";
-                targets?: string[];
+                itemIds?: string[];
                 trueState: {
                   toRoom: string;
                   toItem: string;

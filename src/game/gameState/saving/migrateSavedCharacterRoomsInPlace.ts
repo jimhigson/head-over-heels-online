@@ -22,6 +22,10 @@ import {
   migrateTeleporterActivationConfigInPlace,
   migrateTeleporterActivationInPlace,
 } from "../../../model/migrations/2/2";
+import {
+  migrateConfigModifiesToControlsInPlace,
+  migrateModifiesToControlsInPlace,
+} from "../../../model/migrations/3/3";
 import type { CharacterName } from "../../../model/modelTypes";
 import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
 import type { Progression } from "../../../model/RoomState";
@@ -283,6 +287,8 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
     migrateTeleporterActivationInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateSwitchSettingsInPlace(room.roomJson);
+    // Needed for saves from v27 (released August 2026) and earlier.
+    migrateModifiesToControlsInPlace(room.roomJson);
 
     // saves from before change-tracking was a progression count omit these:
     //
@@ -406,6 +412,8 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           item.state.disabled ??= false;
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateControllerConfigInPlace(item.config);
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateConfigModifiesToControlsInPlace(item.config);
           migrateControllerStateInPlace(item.state);
           break;
         case "button":
@@ -415,6 +423,8 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           item.state.disabled ??= false;
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateControllerConfigInPlace(item.config);
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateConfigModifiesToControlsInPlace(item.config);
           break;
         case "timer":
           // a timer's state copies its config:
@@ -423,6 +433,9 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           migrateControllerConfigInPlace(item.config);
           migrateControllerConfigInPlace(item.state);
           migrateControllerStateInPlace(item.state);
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateConfigModifiesToControlsInPlace(item.config);
+          migrateConfigModifiesToControlsInPlace(item.state);
           break;
         case "heels":
           migratePlayableStateInPlace(item.state);

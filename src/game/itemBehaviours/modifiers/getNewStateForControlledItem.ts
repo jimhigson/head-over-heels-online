@@ -10,7 +10,7 @@ export const getNewStateForControlledItem = <
   RoomId extends string,
   RoomItemId extends string,
 >(
-  modifiesItem: SwitchItemModificationUnion<RoomId, RoomItemId>,
+  modification: SwitchItemModificationUnion<RoomId, RoomItemId>,
   /**
    * whether the controller is turning on
    */
@@ -19,18 +19,18 @@ export const getNewStateForControlledItem = <
   roomTime: number,
 ) => {
   // controlling other switches has a shorthand syntax:
-  if (modifiesItem.expectType === "switch" && "flip" in modifiesItem) {
+  if (modification.expectType === "switch" && "flip" in modification) {
     // don't flip it - it will flip itself when we descend to it in the recursion
     return {};
   }
 
   if (
-    (modifiesItem.expectType === "switch" ||
-      modifiesItem.expectType === "button" ||
-      modifiesItem.expectType === "timer") &&
-    "disables" in modifiesItem
+    (modification.expectType === "switch" ||
+      modification.expectType === "button" ||
+      modification.expectType === "timer") &&
+    "disables" in modification
   ) {
-    const { disables } = modifiesItem;
+    const { disables } = modification;
     return (
       isOn === disables ?
         { disabled: true }
@@ -39,21 +39,21 @@ export const getNewStateForControlledItem = <
     >;
   }
 
-  if (modifiesItem.expectType === "mirror") {
+  if (modification.expectType === "mirror") {
     // mirrors have two orientations, so every change turns them to the other:
     return controlledItem.type === "mirror" ?
         ({
           orientation: flippedMirrorOrientation(
             controlledItem.state.orientation,
           ),
-          flipDirection: modifiesItem.rotates,
+          flipDirection: modification.rotates,
           flippedAtRoomTime: roomTime,
         } satisfies Partial<ItemState<"mirror", RoomId, RoomItemId>>)
       : emptyObject;
   }
 
-  if (modifiesItem.expectType === "block" && "makesStable" in modifiesItem) {
-    const { makesStable } = modifiesItem;
+  if (modification.expectType === "block" && "makesStable" in modification) {
+    const { makesStable } = modification;
     return (
       isOn === makesStable ?
         {
@@ -70,11 +70,11 @@ export const getNewStateForControlledItem = <
   }
 
   if (
-    (modifiesItem.expectType === "monster" ||
-      modifiesItem.expectType === "movingPlatform") &&
-    "activates" in modifiesItem
+    (modification.expectType === "monster" ||
+      modification.expectType === "movingPlatform") &&
+    "activates" in modification
   ) {
-    const { activates } = modifiesItem;
+    const { activates } = modification;
     return (
       isOn === activates ?
         {
@@ -87,11 +87,11 @@ export const getNewStateForControlledItem = <
   }
 
   if (
-    modifiesItem.expectType === "monster" &&
-    "switchedDirection" in modifiesItem &&
-    modifiesItem.switchedDirection !== undefined
+    modification.expectType === "monster" &&
+    "switchedDirection" in modification &&
+    modification.switchedDirection !== undefined
   ) {
-    const { switchedDirection } = modifiesItem;
+    const { switchedDirection } = modification;
     const directionVector = unitVectors[switchedDirection];
     const facing = isOn ? directionVector : scaleXyz(directionVector, -1);
     return { facing } satisfies Partial<
@@ -99,8 +99,8 @@ export const getNewStateForControlledItem = <
     >;
   }
 
-  if (modifiesItem.expectType === "conveyor" && "activates" in modifiesItem) {
-    const { activates } = modifiesItem;
+  if (modification.expectType === "conveyor" && "activates" in modification) {
+    const { activates } = modification;
     return (
       isOn === activates ?
         { disabled: false }
@@ -110,11 +110,11 @@ export const getNewStateForControlledItem = <
   }
 
   if (
-    modifiesItem.expectType === "conveyor" &&
-    "reverses" in modifiesItem &&
+    modification.expectType === "conveyor" &&
+    "reverses" in modification &&
     controlledItem.type === "conveyor"
   ) {
-    const { reverses } = modifiesItem;
+    const { reverses } = modification;
     const configDirection = controlledItem.config.direction;
     return (
       isOn === reverses ?
@@ -124,18 +124,18 @@ export const getNewStateForControlledItem = <
     >;
   }
 
-  if (modifiesItem.expectType === "conveyor") {
+  if (modification.expectType === "conveyor") {
     // the json patch names the direction; the in-play state holds a unit
     // vector:
-    const { direction, ...rest } = modifiesItem[`${isOn}State`] ?? {};
+    const { direction, ...rest } = modification[`${isOn}State`] ?? {};
     return (
       direction === undefined ? rest : (
         { ...rest, direction: unitVectors[direction] }
       )) satisfies Partial<ItemState<"conveyor", RoomId, RoomItemId>>;
   }
 
-  if (modifiesItem.expectType === "deadlyBlock" && "disables" in modifiesItem) {
-    const { disables } = modifiesItem;
+  if (modification.expectType === "deadlyBlock" && "disables" in modification) {
+    const { disables } = modification;
     return (
       isOn === disables ?
         { disabled: true }
@@ -144,8 +144,8 @@ export const getNewStateForControlledItem = <
     >;
   }
 
-  if (modifiesItem.expectType === "charles" && "activates" in modifiesItem) {
-    const { activates } = modifiesItem;
+  if (modification.expectType === "charles" && "activates" in modification) {
+    const { activates } = modification;
     return (
       isOn === activates ?
         {
@@ -156,8 +156,8 @@ export const getNewStateForControlledItem = <
         }) satisfies Partial<ItemState<"charles", RoomId, RoomItemId>>;
   }
 
-  if (modifiesItem.expectType === "lamp" && "activates" in modifiesItem) {
-    const { activates } = modifiesItem;
+  if (modification.expectType === "lamp" && "activates" in modification) {
+    const { activates } = modification;
     return (
       isOn === activates ?
         {
@@ -168,5 +168,5 @@ export const getNewStateForControlledItem = <
         }) satisfies Partial<ItemState<"lamp", RoomId, RoomItemId>>;
   }
 
-  return modifiesItem[`${isOn}State`] ?? emptyObject;
+  return modification[`${isOn}State`] ?? emptyObject;
 };
