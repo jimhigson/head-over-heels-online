@@ -5,6 +5,10 @@ import type { RoomRenderer } from "../game/render/room/RoomRenderer";
 import type { ItemInPlayType } from "../model/itemInPlay/ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type {
+  DirectionalItemType,
+  ItemTypeWithConfigField,
+} from "../model/json/itemConfigEnumerableValues";
+import type {
   JsonItem,
   JsonItemType,
   JsonItemUnion,
@@ -12,6 +16,7 @@ import type {
 import type { Campaign, OptionallyNamedCampaign } from "../model/modelTypes";
 import type { RoomJson, RoomJsonItems } from "../model/RoomJson";
 import type { RoomState, RoomStateItems } from "../model/RoomState";
+import type { DirectionXyz8 } from "../utils/vectors/vectors";
 
 export type NamedEditorCampaign = Campaign<EditorRoomId>;
 
@@ -63,4 +68,50 @@ export type EditorUnionOfAllItemInPlayTypes = UnionOfAllItemInPlayTypes<
 export type EditorJsonItemWithTimes = Extract<
   EditorJsonItemUnion,
   { config: { times?: unknown } }
+>;
+
+/**
+ * Items the editor can change `direction` (rotate)
+ */
+export type EditorJsonItemWithChangeableDirection = JsonItemUnion<
+  EditorRoomId,
+  EditorRoomItemId,
+  // conveyor is rotatable, but with special rules for its direction that
+  // excludes it from being in DirectionalItemType
+  | "conveyor"
+  | Exclude<
+      DirectionalItemType,
+      // Not doors or walls, which face
+      // the way the edge of the room they are on does
+      "door" | "wall"
+    >
+> & {
+  config: { direction: DirectionXyz8 };
+};
+
+/**
+ * Items the editor can enable or disable
+ */
+export type EditorJsonDisableableItem = JsonItemUnion<
+  EditorRoomId,
+  EditorRoomItemId,
+  ItemTypeWithConfigField<"disabled">
+>;
+
+/**
+ * Items the editor can set config.movement on
+ */
+export type EditorJsonItemWithMovement = JsonItemUnion<
+  EditorRoomId,
+  EditorRoomItemId,
+  ItemTypeWithConfigField<"movement">
+>;
+
+/**
+ * Item the editor can make disappearing
+ */
+export type EditorJsonDisappearableItem = JsonItemUnion<
+  EditorRoomId,
+  EditorRoomItemId,
+  ItemTypeWithConfigField<"disappearing">
 >;

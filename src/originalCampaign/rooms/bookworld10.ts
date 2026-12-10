@@ -25,13 +25,11 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "towards-on-shortest-axis-xy4",
-        startDirection: "towards",
-        which: "monkey",
+        direction: "towards",
       },
       position: { x: 2, y: 4, z: 0 },
-      type: "monster",
+      type: "monkey",
     },
     w: {
       config: { direction: "right", tiles: ["book", "book", "cowboy"] },

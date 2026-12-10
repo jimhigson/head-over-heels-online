@@ -36,7 +36,6 @@ export type UndoDescription =
 
 export const describeItem = (item: EditorJsonItemUnion): string => {
   switch (item.type) {
-    case "monster":
     case "player":
     case "sceneryPlayer":
       return item.config.which;

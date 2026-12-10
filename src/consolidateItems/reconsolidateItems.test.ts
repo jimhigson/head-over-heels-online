@@ -40,12 +40,11 @@ const itemCells = (
 
 const sleepingCyberman = (x: number, y: number) =>
   ({
-    type: "monster",
+    type: "cyberman",
     config: {
-      which: "cyberman",
-      activated: "after-player-near",
+      disabled: "until-player-near",
       movement: "towards-on-shortest-axis-xy4",
-      startDirection: "left",
+      direction: "left",
     },
     position: { x, y, z: 1 },
   }) satisfies JsonItemUnion;

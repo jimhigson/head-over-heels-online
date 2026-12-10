@@ -34,18 +34,16 @@ export const room = inferRoomJson({
       type: "floor",
     },
     l: {
-      config: { bottom: 0, top: 11 },
+      config: { bottom: 0, direction: "up", top: 11 },
       position: { x: 7, y: 5, z: 0 },
       type: "lift",
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-diagonal",
-        which: "dalek",
       },
       position: { x: 5, y: 5, z: 0 },
-      type: "monster",
+      type: "dalek",
     },
     pr: {
       config: { style: "drum" },
@@ -110,6 +108,6 @@ export const room = inferRoomJson({
       type: "wall",
     },
   },
-  meta: { subRooms: { "*": { above: { room: "safari13" } } } },
+  meta: { subRooms: { "*": { up: { room: "safari13" } } } },
   planet: "safari",
 }) satisfies RoomJson<OriginalCampaignRoomId, string, "safari">;

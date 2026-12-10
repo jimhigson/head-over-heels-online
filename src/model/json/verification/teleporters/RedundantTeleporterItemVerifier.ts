@@ -10,7 +10,6 @@ import {
   allTeleporters,
   type TeleporterConfig,
   teleporterLanding,
-  teleporterToItemId,
 } from "../helpers/teleporterTarget";
 
 type RedundantTeleporterItem<RoomId extends string> = {
@@ -29,7 +28,7 @@ const redundantTarget = <RoomId extends string>(
   teleporterId: string,
   config: TeleporterConfig<RoomId>,
 ): RoomId | undefined => {
-  const toItemId = teleporterToItemId(config);
+  const { toItemId } = config;
   if (toItemId === undefined) {
     return undefined;
   }
@@ -97,9 +96,8 @@ export class RedundantTeleporterItemVerifier<
     return produce(campaign, (draft: OptionallyNamedCampaign<RoomId>) => {
       const draftTeleporter = draft.rooms[roomId].items[teleporterId];
       if (
-        (draftTeleporter.type === "teleporter" ||
-          draftTeleporter.type === "portableTeleporter") &&
-        "toItemId" in draftTeleporter.config
+        draftTeleporter.type === "teleporter" ||
+        draftTeleporter.type === "portableTeleporter"
       ) {
         delete draftTeleporter.config.toItemId;
       }

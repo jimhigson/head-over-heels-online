@@ -10,18 +10,18 @@ import {
 } from "../../../model/itemInPlay/ItemStateMap";
 import type { CharacterName } from "../../../model/modelTypes";
 import type { RoomState } from "../../../model/RoomState";
-import { unitTimesConfig } from "../../../model/times";
 import {
   addXyz,
   boxWithSize,
   originXyz,
   scaleXyz,
   unitVector,
+  unitXyz,
 } from "../../../utils/vectors/vectors";
 import { smallItemAabb } from "../../collision/boundingBoxes";
 import type { GameState } from "../../gameState/GameState";
 import { selectHeadAbilities } from "../../gameState/gameStateSelectors/selectPlayableItem";
-import { defaultBaseState } from "../../gameState/loadRoom/itemDefaultStates";
+import { defaultBaseState } from "../../gameState/loadRoom/itemDefaultState";
 import { addItemToRoom } from "../../gameState/mutators/addItemToRoom";
 import {
   blockSizePx,
@@ -71,15 +71,19 @@ export const firing = <RoomId extends string, RoomItemId extends string>(
       return;
     }
 
+    const config: ItemInPlayConfig<"firedDoughnut"> = {
+      direction,
+      times: unitXyz,
+    };
     const firedDoughnut: ItemInPlay<"firedDoughnut", RoomId, RoomItemId> = {
       type: "firedDoughnut",
       // fired doughnuts share one synced animation, so the hash (only used to
       // de-synchronise animations) is irrelevant:
       hash: 0,
-      config: unitTimesConfig satisfies ItemInPlayConfig<"firedDoughnut">,
+      config,
       [itemBehaviourKey]: getBehaviourForItemTypeAndConfig(
         "firedDoughnut",
-        unitTimesConfig,
+        config,
       ),
       id: `firedDoughnut/${firer.id}/${room.roomTime}` as RoomItemId,
       state: {

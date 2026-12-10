@@ -16,7 +16,7 @@ type DoorAmbiguousLink<RoomId extends string> = {
 };
 
 /**
- * a door with no `toDoor` whose destination has more than one matching door
+ * a door with no `toItemId` whose destination has more than one matching door
  * back - the engine's `findDestinationPortal` picks one arbitrarily
  */
 export class DoorAmbiguousLinkVerifier<
@@ -28,10 +28,10 @@ export class DoorAmbiguousLinkVerifier<
   ): Generator<CampaignVerificationIssue<DoorAmbiguousLink<RoomId>, RoomId>> {
     for (const { roomId, doorId, door } of allDoors(campaign)) {
       const {
-        config: { toRoom, toDoor, direction },
+        config: { toRoom, toItemId, direction },
       } = door;
       if (
-        toDoor !== undefined ||
+        toItemId !== undefined ||
         toRoom === exitGameRoomId ||
         !(toRoom in campaign.rooms)
       ) {
@@ -50,9 +50,9 @@ export class DoorAmbiguousLinkVerifier<
         severity: "error",
         roomId,
         itemIds: [doorId],
-        msg: `Door ‘${itemIdMd(doorId)}’ in ‘${valueMd(roomId)}’ has ${count} matching doors back from ‘${valueMd(toRoom)}’ and no toDoor — the game picks one arbitrarily`,
+        msg: `Door ‘${itemIdMd(doorId)}’ in ‘${valueMd(roomId)}’ has ${count} matching doors back from ‘${valueMd(toRoom)}’ and no toItemId — the game picks one arbitrarily`,
         fixable: false,
-        fixText: `Give door ‘${doorId}’ a toDoor naming its partner in ‘${toRoom}’`,
+        fixText: `Give door ‘${doorId}’ a toItemId naming its partner in ‘${toRoom}’`,
         issueData: { roomId, doorId, toRoom, count },
         verifier: this,
       };

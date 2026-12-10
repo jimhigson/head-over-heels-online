@@ -49,7 +49,7 @@ test("a switch can disable another switch", () => {
       type: "in-room",
       initiallyOn: false,
       controls: [
-        { expectType: "switch", disables: true, itemIds: ["targetSwitch"] },
+        { expectType: "switch", disabled: true, itemIds: ["targetSwitch"] },
       ],
     },
     {
@@ -76,7 +76,7 @@ test("a switch can enable a switch that starts disabled", () => {
       type: "in-room",
       initiallyOn: false,
       controls: [
-        { expectType: "switch", disables: false, itemIds: ["targetSwitch"] },
+        { expectType: "switch", disabled: false, itemIds: ["targetSwitch"] },
       ],
     },
     {
@@ -154,7 +154,7 @@ test("a switch can disable a button", () => {
       type: "in-room",
       initiallyOn: false,
       controls: [
-        { expectType: "button", disables: true, itemIds: ["targetButton"] },
+        { expectType: "button", disabled: true, itemIds: ["targetButton"] },
       ],
     },
     {
@@ -245,7 +245,7 @@ test("a switch can disable itself", () => {
       type: "in-room",
       initiallyOn: false,
       controls: [
-        { expectType: "switch", disables: true, itemIds: ["controller"] },
+        { expectType: "switch", disabled: true, itemIds: ["controller"] },
       ],
     },
     {},
@@ -275,7 +275,7 @@ test("a switch flipped by a ganged switch can disable the switch that flipped it
           type: "in-room",
           initiallyOn: false,
           controls: [
-            { expectType: "switch", disables: true, itemIds: ["controller"] },
+            { expectType: "switch", disabled: true, itemIds: ["controller"] },
           ],
         },
       },

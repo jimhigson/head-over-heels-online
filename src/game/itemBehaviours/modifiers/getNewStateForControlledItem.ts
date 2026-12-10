@@ -1,6 +1,10 @@
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { ItemState } from "../../../model/itemInPlay/ItemState";
-import type { SwitchItemModificationUnion } from "../../../model/json/SwitchConfig";
+import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValues";
+import type {
+  DirectionalLocomotiveItemType,
+  SwitchItemModificationUnion,
+} from "../../../model/json/SwitchConfig";
 import { flippedMirrorOrientation } from "../../../model/MirrorOrientation";
 import { emptyObject } from "../../../utils/empty";
 import { unitVectors } from "../../../utils/vectors/unitVectors";
@@ -24,19 +28,24 @@ export const getNewStateForControlledItem = <
     return {};
   }
 
-  if (
-    (modification.expectType === "switch" ||
-      modification.expectType === "button" ||
-      modification.expectType === "timer") &&
-    "disables" in modification
-  ) {
-    const { disables } = modification;
-    return (
-      isOn === disables ?
-        { disabled: true }
-      : { disabled: false }) satisfies Partial<
-      ItemState<"button" | "switch" | "timer", RoomId, RoomItemId>
-    >;
+  // the disabled shorthand is the on setting's value, the off setting has its opposite:
+  if ("disabled" in modification) {
+    const disabled = isOn === modification.disabled;
+    if (
+      !disabled &&
+      // only locomotive items have everEnabled; it is undefined for others,
+      // and we only need to set it to true if is already false:
+      (
+        controlledItem.state as Partial<
+          ItemState<LocomotiveItemType, RoomId, RoomItemId>
+        >
+      ).everEnabled === false
+    ) {
+      return { disabled, everEnabled: true } satisfies Partial<
+        ItemState<LocomotiveItemType, RoomId, RoomItemId>
+      >;
+    }
+    return { disabled };
   }
 
   if (modification.expectType === "mirror") {
@@ -69,43 +78,11 @@ export const getNewStateForControlledItem = <
         }) satisfies Partial<ItemState<"block", RoomId, RoomItemId>>;
   }
 
-  if (
-    (modification.expectType === "monster" ||
-      modification.expectType === "movingPlatform") &&
-    "activates" in modification
-  ) {
-    const { activates } = modification;
-    return (
-      isOn === activates ?
-        {
-          activated: true,
-          everActivated: true,
-        }
-      : {
-          activated: false,
-        }) satisfies Partial<ItemState<"monster", RoomId, RoomItemId>>;
-  }
-
-  if (
-    modification.expectType === "monster" &&
-    "switchedDirection" in modification &&
-    modification.switchedDirection !== undefined
-  ) {
-    const { switchedDirection } = modification;
-    const directionVector = unitVectors[switchedDirection];
+  if ("facing" in modification && modification.facing !== undefined) {
+    const directionVector = unitVectors[modification.facing];
     const facing = isOn ? directionVector : scaleXyz(directionVector, -1);
     return { facing } satisfies Partial<
-      ItemState<"monster", RoomId, RoomItemId>
-    >;
-  }
-
-  if (modification.expectType === "conveyor" && "activates" in modification) {
-    const { activates } = modification;
-    return (
-      isOn === activates ?
-        { disabled: false }
-      : { disabled: true }) satisfies Partial<
-      ItemState<"conveyor", RoomId, RoomItemId>
+      ItemState<DirectionalLocomotiveItemType, RoomId, RoomItemId>
     >;
   }
 
@@ -124,48 +101,18 @@ export const getNewStateForControlledItem = <
     >;
   }
 
-  if (modification.expectType === "conveyor") {
+  if (
+    // the only types whose true/false states can set direction:
+    modification.expectType === "conveyor" ||
+    modification.expectType === "lift"
+  ) {
     // the json patch names the direction; the in-play state holds a unit
     // vector:
     const { direction, ...rest } = modification[`${isOn}State`] ?? {};
     return (
       direction === undefined ? rest : (
         { ...rest, direction: unitVectors[direction] }
-      )) satisfies Partial<ItemState<"conveyor", RoomId, RoomItemId>>;
-  }
-
-  if (modification.expectType === "deadlyBlock" && "disables" in modification) {
-    const { disables } = modification;
-    return (
-      isOn === disables ?
-        { disabled: true }
-      : { disabled: false }) satisfies Partial<
-      ItemState<"deadlyBlock", RoomId, RoomItemId>
-    >;
-  }
-
-  if (modification.expectType === "charles" && "activates" in modification) {
-    const { activates } = modification;
-    return (
-      isOn === activates ?
-        {
-          activated: true,
-        }
-      : {
-          activated: false,
-        }) satisfies Partial<ItemState<"charles", RoomId, RoomItemId>>;
-  }
-
-  if (modification.expectType === "lamp" && "activates" in modification) {
-    const { activates } = modification;
-    return (
-      isOn === activates ?
-        {
-          activated: true,
-        }
-      : {
-          activated: false,
-        }) satisfies Partial<ItemState<"lamp", RoomId, RoomItemId>>;
+      )) satisfies Partial<ItemState<"conveyor" | "lift", RoomId, RoomItemId>>;
   }
 
   return modification[`${isOn}State`] ?? emptyObject;

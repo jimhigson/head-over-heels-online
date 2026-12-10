@@ -286,14 +286,14 @@ const editorWebMcpTools: WebMCP.ModelContextTool[] = [
   {
     name: "getRoomItems",
     description:
-      'a room\'s items, or just the parts of them a pattern picks out - the current room unless roomId is given. Without a pattern, returns `{ itemId: item }`. A pattern is dot-separated parts, the first matching item ids; each part is a key (`door1`), `*` (any key), a prefix (`door*`) or an attribute selector (`[type=door]`, `[config.which=skiHead]`) matching keys whose value has that property. Returns `{ path: value }` for each match, eg `[type=door].config.toRoom` → `{ "door1.config.toRoom": "room_2" }`. Prefer this to getCurrentRoomJson, to fetch only what is needed',
+      'a room\'s items, or just the parts of them a pattern picks out - the current room unless roomId is given. Without a pattern, returns `{ itemId: item }`. A pattern is dot-separated parts, the first matching item ids; each part is a key (`door1`), `*` (any key), a prefix (`door*`) or an attribute selector (`[type=door]`, `[config.style=greenAndPink]`) matching keys whose value has that property. Returns `{ path: value }` for each match, eg `[type=door].config.toRoom` → `{ "door1.config.toRoom": "room_2" }`. Prefer this to getCurrentRoomJson, to fetch only what is needed',
     inputSchema: {
       type: "object",
       properties: {
         pattern: {
           type: "string",
           description:
-            "eg `door1`, `[type=door]`, `[config.which=skiHead].position`, `*.position.z`",
+            "eg `door1`, `[type=door]`, `[type=skiHead].position`, `*.position.z`",
         },
         roomId: { type: "string", description: "default the current room" },
       },
@@ -653,7 +653,7 @@ const editorWebMcpTools: WebMCP.ModelContextTool[] = [
         pattern: {
           type: "string",
           description:
-            "eg `door1.config.toRoom`, `[type=door].config.toDoor`, `*.position.z`",
+            "eg `door1.config.toRoom`, `[type=door].config.toItemId`, `*.position.z`",
         },
         value: { description: "the json value to put at every match" },
       },

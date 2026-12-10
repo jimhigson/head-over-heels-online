@@ -1,25 +1,26 @@
 import type { PayloadAction, SliceCaseReducers } from "@reduxjs/toolkit";
 
-import {
-  activationLabel,
-  type ActivationState,
-  setItemActivationInPlace,
-} from "../../itemActivation";
+import type { Disabled } from "../../../model/json/utilityJsonConfigTypes";
+import { isDisableable, setItemActivationInPlace } from "../../itemActivation";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { mutateSelectedItemsInPlace } from "./mutateSelectedItemsInPlace";
 
 export const itemActivationReducers = {
-  /** put all selected items into the given activation (enable/disable) state */
+  /** give all selected items the same `disabled` value (enable/disable) */
   setSelectedItemsActivation(
     state,
     {
-      payload: { activation, timestamp },
-    }: PayloadAction<{ activation: ActivationState; timestamp: number }>,
+      payload: { disabled, timestamp },
+    }: PayloadAction<{ disabled: Disabled; timestamp: number }>,
   ) {
     mutateSelectedItemsInPlace(
       state,
-      { verb: activationLabel[activation], timestamp },
-      (item) => setItemActivationInPlace(item, activation),
+      { verb: "Disabled", timestamp },
+      (item) => {
+        if (isDisableable(item)) {
+          setItemActivationInPlace(item, disabled);
+        }
+      },
     );
   },
 } satisfies SliceCaseReducers<LevelEditorState>;

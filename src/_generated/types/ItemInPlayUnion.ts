@@ -10,28 +10,38 @@ type GeneratedTypeUnion =
   | "barrier"
   | "block"
   | "blocker"
+  | "bubbleRobot"
   | "bubbles"
   | "button"
   | "charles"
+  | "computerBot"
   | "conveyor"
+  | "cyberman"
+  | "dalek"
   | "deadlyBlock"
   | "doorFrame"
   | "doorLegs"
   | "editorGhost"
+  | "elephant"
+  | "elephantHead"
   | "emitter"
+  | "emperor"
+  | "emperorsGuardian"
   | "firedDoughnut"
   | "floatingText"
   | "floor"
   | "head"
   | "headOverHeels"
   | "heels"
+  | "helicopterBug"
+  | "homingBot"
   | "hushPuppy"
   | "joystick"
   | "lamp"
   | "lift"
   | "lightBeam"
   | "mirror"
-  | "monster"
+  | "monkey"
   | "moveableDeadly"
   | "movingPlatform"
   | "outOfBounds"
@@ -43,6 +53,7 @@ type GeneratedTypeUnion =
   | "pushableBlock"
   | "sceneryCrown"
   | "sceneryPlayer"
+  | "skiHead"
   | "slidingBlock"
   | "slidingDeadly"
   | "soundEffect"
@@ -52,6 +63,7 @@ type GeneratedTypeUnion =
   | "switch"
   | "teleporter"
   | "timer"
+  | "turtle"
   | "wall";
 type Check1<T extends GeneratedTypeUnion> = { anything: T };
 type Check2<T extends ItemInPlayType> = { anything: T };
@@ -77,6 +89,9 @@ export type ItemTypeUnion<
   | (T extends "blocker" ?
       ItemInPlay<"blocker", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
+  | (T extends "bubbleRobot" ?
+      ItemInPlay<"bubbleRobot", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
   | (T extends "bubbles" ?
       ItemInPlay<"bubbles", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
@@ -86,8 +101,17 @@ export type ItemTypeUnion<
   | (T extends "charles" ?
       ItemInPlay<"charles", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
+  | (T extends "computerBot" ?
+      ItemInPlay<"computerBot", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
   | (T extends "conveyor" ?
       ItemInPlay<"conveyor", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
+  | (T extends "cyberman" ?
+      ItemInPlay<"cyberman", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
+  | (T extends "dalek" ?
+      ItemInPlay<"dalek", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
   | (T extends "deadlyBlock" ?
       ItemInPlay<"deadlyBlock", RoomId, RoomItemId, RoomItemId, ScN>
@@ -101,8 +125,20 @@ export type ItemTypeUnion<
   | (T extends "editorGhost" ?
       ItemInPlay<"editorGhost", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
+  | (T extends "elephant" ?
+      ItemInPlay<"elephant", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
+  | (T extends "elephantHead" ?
+      ItemInPlay<"elephantHead", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
   | (T extends "emitter" ?
       ItemInPlay<"emitter", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
+  | (T extends "emperor" ?
+      ItemInPlay<"emperor", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
+  | (T extends "emperorsGuardian" ?
+      ItemInPlay<"emperorsGuardian", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
   | (T extends "firedDoughnut" ?
       ItemInPlay<"firedDoughnut", RoomId, RoomItemId, RoomItemId, ScN>
@@ -121,6 +157,12 @@ export type ItemTypeUnion<
   | (T extends "heels" ?
       ItemInPlay<"heels", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
+  | (T extends "helicopterBug" ?
+      ItemInPlay<"helicopterBug", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
+  | (T extends "homingBot" ?
+      ItemInPlay<"homingBot", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
   | (T extends "hushPuppy" ?
       ItemInPlay<"hushPuppy", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
@@ -137,8 +179,8 @@ export type ItemTypeUnion<
   | (T extends "mirror" ?
       ItemInPlay<"mirror", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
-  | (T extends "monster" ?
-      ItemInPlay<"monster", RoomId, RoomItemId, RoomItemId, ScN>
+  | (T extends "monkey" ?
+      ItemInPlay<"monkey", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
   | (T extends "moveableDeadly" ?
       ItemInPlay<"moveableDeadly", RoomId, RoomItemId, RoomItemId, ScN>
@@ -173,6 +215,9 @@ export type ItemTypeUnion<
   | (T extends "sceneryPlayer" ?
       ItemInPlay<"sceneryPlayer", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
+  | (T extends "skiHead" ?
+      ItemInPlay<"skiHead", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
   | (T extends "slidingBlock" ?
       ItemInPlay<"slidingBlock", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
@@ -199,6 +244,9 @@ export type ItemTypeUnion<
     : never)
   | (T extends "timer" ?
       ItemInPlay<"timer", RoomId, RoomItemId, RoomItemId, ScN>
+    : never)
+  | (T extends "turtle" ?
+      ItemInPlay<"turtle", RoomId, RoomItemId, RoomItemId, ScN>
     : never)
   | (T extends "wall" ? ItemInPlay<"wall", RoomId, RoomItemId, RoomItemId, ScN>
     : never);

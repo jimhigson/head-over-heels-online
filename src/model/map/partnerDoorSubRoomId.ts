@@ -5,7 +5,7 @@ import { findSubRoomForItem } from "./itemIsInSubRoom";
 
 /**
  * the sub-room of `toRoom` holding a door's partner door: the one named by its
- * `toDoor`, otherwise the only candidate. Undefined when there is no single
+ * `toItemId`, otherwise the only candidate. Undefined when there is no single
  * partner. Ignores the door's own `toSubRoom`
  */
 export const partnerDoorSubRoomId = <RoomId extends string>(
@@ -17,7 +17,7 @@ export const partnerDoorSubRoomId = <RoomId extends string>(
   toRoom: RoomId,
 ): string | undefined => {
   const {
-    config: { toDoor, direction },
+    config: { toItemId, direction },
   } = door;
   const candidates = candidatePartnerDoors(
     rooms,
@@ -26,8 +26,8 @@ export const partnerDoorSubRoomId = <RoomId extends string>(
     direction,
   );
   const partner =
-    toDoor !== undefined ?
-      candidates.find((candidate) => candidate.doorId === toDoor)
+    toItemId !== undefined ?
+      candidates.find((candidate) => candidate.doorId === toItemId)
     : candidates.length === 1 ? candidates[0]
     : undefined;
   return partner === undefined ? undefined : (

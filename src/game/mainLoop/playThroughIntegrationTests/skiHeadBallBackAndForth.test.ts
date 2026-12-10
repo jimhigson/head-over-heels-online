@@ -78,25 +78,23 @@ describedForAllFrameRates((frameRate) => {
           config: {},
         },
         skiHeadHeadingLeft: {
-          type: "monster",
+          type: "skiHead",
           position: { x: 2, y: 0, z: 0 },
           config: {
-            which: "skiHead",
             style: "greenAndPink",
-            activated: "on",
+            disabled: false,
             movement: "back-forth",
-            startDirection: "left",
+            direction: "left",
           },
         },
         skiHeadHeadingRight: {
-          type: "monster",
+          type: "skiHead",
           position: { x: 7, y: 0, z: 0 },
           config: {
-            which: "skiHead",
             style: "greenAndPink",
-            activated: "on",
+            disabled: false,
             movement: "back-forth",
-            startDirection: "right",
+            direction: "right",
           },
         },
       },
@@ -170,7 +168,7 @@ describedForAllFrameRates((frameRate) => {
 
         for (const item of roomItemsIterable(room.items)) {
           if (
-            (item.type === "wall" || item.type === "monster") &&
+            (item.type === "wall" || item.type === "skiHead") &&
             overlapDepth(ball.box, item.state.box) > epsilon
           ) {
             violated("overlaps a ski head or wall", item.id);
@@ -181,11 +179,11 @@ describedForAllFrameRates((frameRate) => {
           const nearestSkiHeadGap = Math.min(
             gapAlongX(
               ball.box,
-              itemState<"monster">(gameState, "skiHeadHeadingLeft").box,
+              itemState<"skiHead">(gameState, "skiHeadHeadingLeft").box,
             ),
             gapAlongX(
               ball.box,
-              itemState<"monster">(gameState, "skiHeadHeadingRight").box,
+              itemState<"skiHead">(gameState, "skiHeadHeadingRight").box,
             ),
           );
           // since being pushed, the ball and its pusher can only have moved

@@ -95,23 +95,19 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy4-and-reverse",
-        startDirection: "towards",
-        which: "computerBot",
+        direction: "towards",
       },
       position: { x: 2, y: 5, z: 0 },
-      type: "monster",
+      type: "computerBot",
     },
     m1: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy4-and-reverse",
-        startDirection: "towards",
-        which: "computerBot",
+        direction: "towards",
       },
       position: { x: 5, y: 2, z: 0 },
-      type: "monster",
+      type: "computerBot",
     },
     w: {
       config: {

@@ -161,10 +161,7 @@ test.for<FallCase>(fallCases)(
     const gameState = setupGameForCampaign(
       campaignWithHeadAt(roomAbove, fallFrom),
     );
-    const roomBelow = roomVerticalLink(
-      campaign.rooms[roomAbove],
-      "below",
-    )!.room;
+    const roomBelow = roomVerticalLink(campaign.rooms[roomAbove], "down")!.room;
 
     playGameThrough(gameState, {
       until: currentRoomIs(roomBelow),
@@ -189,7 +186,7 @@ type RiseCase = {
 };
 
 const liftsUnderRoomsAbove: RiseCase[] = entries(campaign.rooms)
-  .filter(([, roomJson]) => roomVerticalLink(roomJson, "above") !== undefined)
+  .filter(([, roomJson]) => roomVerticalLink(roomJson, "up") !== undefined)
   .flatMap(([roomBelow, roomJson]) =>
     iterateRoomJsonItemsWithIds(roomJson.items, "lift")
       .map(([liftJsonItemId, { position: liftPosition }]) => ({
@@ -220,10 +217,7 @@ test.for<RiseCase>(liftsUnderRoomsAbove)(
       // a block up, to drop onto the lift:
       campaignWithHeadAt(roomBelow, { ...liftPosition, z: liftPosition.z + 1 }),
     );
-    const roomAbove = roomVerticalLink(
-      campaign.rooms[roomBelow],
-      "above",
-    )!.room;
+    const roomAbove = roomVerticalLink(campaign.rooms[roomBelow], "up")!.room;
 
     playGameThrough(gameState, {
       until: currentRoomIs(roomAbove),

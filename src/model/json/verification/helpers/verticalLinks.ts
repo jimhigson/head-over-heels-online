@@ -1,16 +1,14 @@
 import { entries } from "../../../../utils/entries";
+import {
+  directionsZ,
+  type DirectionZ,
+} from "../../../../utils/vectors/vectors";
 import type { OptionallyNamedCampaign } from "../../../modelTypes";
 import {
   type AllRoomSubRoom,
   isWholeRoomSubRooms,
   type SubRoom,
 } from "../../../RoomJson";
-
-export type VerticalDirection = "above" | "below";
-
-export const oppositeVerticalDirection = (
-  direction: VerticalDirection,
-): VerticalDirection => (direction === "above" ? "below" : "above");
 
 export type SubRoomCellRef<RoomId extends string> = {
   roomId: RoomId;
@@ -41,16 +39,16 @@ export function* subRoomCells<RoomId extends string>(
 export type VerticalLinkRef<RoomId extends string> = {
   roomId: RoomId;
   cellId: string;
-  direction: VerticalDirection;
+  direction: DirectionZ;
   link: { room: RoomId; subRoom?: string };
 };
 
-/** every above/below link held by any room's sub-rooms */
+/** every up/down link held by any room's sub-rooms */
 export function* verticalLinks<RoomId extends string>(
   campaign: OptionallyNamedCampaign<RoomId>,
 ): Generator<VerticalLinkRef<RoomId>> {
   for (const { roomId, cellId, cell } of subRoomCells(campaign)) {
-    for (const direction of ["above", "below"] as const) {
+    for (const direction of directionsZ) {
       const link = cell[direction];
       if (link !== undefined) {
         yield { roomId, cellId, direction, link };

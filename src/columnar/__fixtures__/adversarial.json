@@ -6,7 +6,7 @@
       "id": "r1",
       "planet": "blacktooth",
       "color": { "hue": "white", "shade": "basic" },
-      "meta": { "subRooms": { "*": { "below": { "room": "r2" } } } },
+      "meta": { "subRooms": { "*": { "down": { "room": "r2" } } } },
       "items": {
         "a": {
           "type": "floor",

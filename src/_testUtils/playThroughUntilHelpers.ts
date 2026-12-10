@@ -1,7 +1,9 @@
+import { boxFacesJustTouchingAxis } from "../game/collision/boxFacesJustTouchingAxis";
 import { selectCurrentRoomState } from "../game/gameState/gameStateSelectors/selectCurrentRoomState";
 import type { ItemInPlayType } from "../model/itemInPlay/ItemInPlay";
 import { isFreeItem } from "../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { CharacterName } from "../model/modelTypes";
+import { roomItemsIterable } from "../model/roomItemsInPlayIterators";
 import { keys } from "../utils/entries";
 import type { UntilFunction } from "./playGameThrough";
 
@@ -126,6 +128,50 @@ export const isStandingOn =
     return stander.state.standingOnItemId === standingOnId;
   };
 
+/**
+ * for playGameThrough's `until`: whether two items in the current room are
+ * touching, face to face
+ * call like until(areTouching("lift", "someBlock"))
+ */
+export const areTouching =
+  (
+    /** one of the items */
+    itemIdA: string,
+    /** the other item */
+    itemIdB: string,
+  ): UntilFunction =>
+  (gameState) => {
+    const items = selectCurrentRoomState(gameState)?.items;
+    const itemA = items?.[itemIdA];
+    const itemB = items?.[itemIdB];
+    if (itemA === undefined || itemB === undefined) {
+      throw new Error(
+        `"${itemIdA}" and "${itemIdB}" are not both in the current room, so can't touch`,
+      );
+    }
+    return (
+      boxFacesJustTouchingAxis(itemA.state.box, itemB.state.box) !== undefined
+    );
+  };
+
+/**
+ * for playGameThrough's `until`: whether the given switch, in the current
+ * room, is on
+ * call like until(isSwitchedOn("someSwitch"))
+ */
+export const isSwitchedOn =
+  (
+    /** the switch */
+    switchId: string,
+  ): UntilFunction =>
+  (gameState) => {
+    const switchItem = selectCurrentRoomState(gameState)?.items[switchId];
+    if (switchItem?.type !== "switch") {
+      throw new Error(`"${switchId}" is not a switch in the current room`);
+    }
+    return switchItem.state.isOn;
+  };
+
 export const itemIsOutOfBounds =
   (
     /** the item */
@@ -153,6 +199,24 @@ export const not =
   (untilFunction: UntilFunction): UntilFunction =>
   (gameState) =>
     !untilFunction(gameState);
+
+/**
+ * for playGameThrough's `until`: whether any item of the given type is in the
+ * current room
+ * call like until(not(hasItemOfTypeInRoom("firedDoughnut")))
+ */
+export const hasItemOfTypeInRoom =
+  (
+    /** the type of item */
+    itemType: ItemInPlayType,
+  ): UntilFunction =>
+  (gameState) => {
+    const room = selectCurrentRoomState(gameState);
+    return (
+      room !== undefined &&
+      roomItemsIterable(room.items).some((item) => item.type === itemType)
+    );
+  };
 
 /**
  * for playGameThrough's `until`: whether the given character is in the given

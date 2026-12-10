@@ -23,7 +23,6 @@
 import sharp from "sharp";
 
 import { debugSpritesheetMeta } from "../gfx/spritesheetMeta/debugSpritesheetMeta";
-import { monsterMovementNames } from "../src/model/json/MonsterJsonConfig";
 import {
   zxSpectrumHexColours,
   zxSpectrumHexColoursDimmed,
@@ -137,9 +136,8 @@ const fillColourFor = (textureId: TextureId): Rgb => {
 };
 
 /**
- * sprites that fill their whole frame rather than keeping their silhouette:
- * the moving, collectable and carryable objects, whose exact shape doesn't
- * matter for reading placement off the screen
+ * these types get a whole rectangle for their debug sprite; others get their
+ * silhouette
  */
 const fullRectPrefixes = new Set<string>([
   // players and other characters
@@ -148,7 +146,15 @@ const fullRectPrefixes = new Set<string>([
   "charles",
   "headlessBase",
   // monsters
-  ...Object.keys(monsterMovementNames),
+  "computerBot",
+  "cyberman",
+  "dalek",
+  "elephant",
+  "emperorsGuardian",
+  "helicopterBug",
+  "monkey",
+  "skiHead",
+  "turtle",
   "spikyBall",
   "fish",
   // pickups

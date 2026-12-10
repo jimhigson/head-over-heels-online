@@ -1,6 +1,7 @@
 import { canonicalize } from "json-canonicalize";
 import { expect, test } from "vitest";
 
+import { migrateCampaignInPlace } from "../model/migrations/migrateCampaignInPlace";
 import type { Campaign } from "../model/modelTypes";
 import { campaign as originalCampaign } from "../originalCampaign/campaign";
 import generatedBlob from "../originalCampaign/campaign.columnar.json";
@@ -14,7 +15,14 @@ import {
 } from "./decoder";
 import { columnarEncode, referencedItemIds } from "./encoder";
 
-// real DB campaign (captured via `./scripts/fetchCampaign.ts sequel_25`)
+const migratedCampaign = (campaign: Campaign<string>): Campaign<string> => {
+  const migrated = structuredClone(campaign);
+  migrateCampaignInPlace(migrated);
+  return migrated;
+};
+
+// real DB campaign (captured via `./scripts/fetchCampaign.ts sequel_25`), migrated
+// to the current format as the editor migrates every campaign it loads from the db,
 // and a hand-built campaign packing the codec's sharp edges into a few rooms:
 // a null config value, an empty config, a fractional position, a value that
 // equals the default absent-marker, and config keys present on some siblings
@@ -22,7 +30,10 @@ import { columnarEncode, referencedItemIds } from "./encoder";
 const fixtures: Record<string, Campaign<string>> = {
   original: originalCampaign,
   // both from before campaign formats were recorded:
-  sequel_25: { ...sequel25, formatVersion: null } as Campaign<string>,
+  sequel_25: migratedCampaign({
+    ...sequel25,
+    formatVersion: null,
+  } as Campaign<string>),
   adversarial: { ...adversarial, formatVersion: null } as Campaign<string>,
 };
 
@@ -89,7 +100,7 @@ test("dropping unreferenced ids keeps every referenced id resolvable", () => {
 
 /**
  * cross-room links a door/teleporter makes by pairing `toRoom` with a target
- * id (`toItemId` / `toDoor`) - collected here independently of the encoder's
+ * id (`toItemId`) - collected here independently of the encoder's
  * own reference detection, so this is a real check that dropping ids never
  * breaks a link (the original campaign has several of these).
  */
@@ -99,14 +110,11 @@ const crossRoomTargets = (campaign: Campaign<string>) =>
       const config = item.config as {
         toRoom?: string;
         toItemId?: string;
-        toDoor?: string;
       };
-      const { toRoom } = config;
-      return toRoom === undefined ?
+      const { toRoom, toItemId } = config;
+      return toRoom === undefined || toItemId === undefined ?
           []
-        : [config.toItemId, config.toDoor]
-            .filter((id) => id !== undefined)
-            .map((id) => ({ toRoom, id }));
+        : [{ toRoom, id: toItemId }];
     }),
   );
 

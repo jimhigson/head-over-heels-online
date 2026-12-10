@@ -15,7 +15,7 @@ test("each sub-room leading to the room below has its own portal, covering just 
       from: { x: x * 8, y: y * 8 },
       to: { x: (x + 1) * 8, y: (y + 1) * 8 },
     },
-    below: { room: "roomBelow", subRoom: `${x},${y}` },
+    down: { room: "roomBelow", subRoom: `${x},${y}` },
   });
   const roomJson: RoomJson<string, string> = {
     planet: "blacktooth",

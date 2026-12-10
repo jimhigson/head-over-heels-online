@@ -1,5 +1,5 @@
 import type { ItemTickContext } from "../../game/render/ItemRenderContexts";
-import type { MonsterWhich } from "../../model/json/MonsterJsonConfig";
+import type { MonsterItemType } from "../../model/json/MonsterItemType";
 import {
   type DirectionIndexXy8,
   nonZeroClosestDirectionIndexXy8,
@@ -18,10 +18,10 @@ import { activationBracketedSoundOptions } from "./generic/activationBracketedSo
 import { FreeItemSoundRenderer } from "./generic/FreeItemSoundRenderer";
 
 type PerMonsterSounds = {
-  [M in MonsterWhich]?: BracketedSegmentOptions;
+  [M in MonsterItemType]?: BracketedSegmentOptions;
 };
 type PerMonsterBracketedSoundOptions = {
-  [M in MonsterWhich]?: BracketedSoundOptions;
+  [M in MonsterItemType]?: BracketedSoundOptions;
 };
 
 const collisionSounds: PerMonsterSounds = {
@@ -60,7 +60,7 @@ const movingSounds: PerMonsterBracketedSoundOptions = {
   },
 };
 
-export class MonsterSoundRenderer implements ItemSoundRenderer<"monster"> {
+export class MonsterSoundRenderer implements ItemSoundRenderer<MonsterItemType> {
   public readonly output: GainNode = audioCtx.createGain();
 
   // add the walking buffer sources to here to play them
@@ -73,45 +73,43 @@ export class MonsterSoundRenderer implements ItemSoundRenderer<"monster"> {
   #movingBracketed: BracketedSound<boolean> | undefined;
   #activatedBracketed: BracketedSound;
 
-  readonly renderContext: ItemSoundRenderContext<"monster">;
+  readonly renderContext: ItemSoundRenderContext<MonsterItemType>;
 
-  constructor(renderContext: ItemSoundRenderContext<"monster">) {
+  constructor(renderContext: ItemSoundRenderContext<MonsterItemType>) {
     this.renderContext = renderContext;
     this.#spotChannel.connect(this.output);
     this.#ambientChannel.connect(this.output);
     this.#ambientChannel.gain.value = 0.66;
 
     const {
-      item: {
-        config: { which },
-      },
+      item: { type },
     } = renderContext;
 
-    const collisionSound = collisionSounds[which];
+    const collisionSound = collisionSounds[type];
     this.#freeItemSoundRenderer = new FreeItemSoundRenderer(
       renderContext,
       collisionSound ? { collision: collisionSound } : undefined,
     );
     this.#freeItemSoundRenderer.output.connect(this.output);
 
-    if (turnaroundSounds[which] !== undefined) {
+    if (turnaroundSounds[type] !== undefined) {
       this.#turnaroundBracketed = new BracketedSound(
         {
-          change: turnaroundSounds[which],
+          change: turnaroundSounds[type],
         },
         this.#spotChannel,
       );
     }
-    if (movingSounds[which] !== undefined) {
+    if (movingSounds[type] !== undefined) {
       this.#movingBracketed = new BracketedSound(
-        movingSounds[which],
+        movingSounds[type],
         this.#spotChannel,
       );
     }
-    if (ambientSounds[which] !== undefined) {
+    if (ambientSounds[type] !== undefined) {
       this.#ambientBracketed = new BracketedSound(
         {
-          loop: ambientSounds[which],
+          loop: ambientSounds[type],
         },
         this.#ambientChannel,
       );
@@ -130,7 +128,7 @@ export class MonsterSoundRenderer implements ItemSoundRenderer<"monster"> {
     const {
       state: {
         facing,
-        activated,
+        disabled,
         busyLickingDoughnutsOffFace,
         vels: { walking },
       },
@@ -145,11 +143,11 @@ export class MonsterSoundRenderer implements ItemSoundRenderer<"monster"> {
     }
 
     if (this.#ambientBracketed) {
-      const online = activated && !busyLickingDoughnutsOffFace;
+      const online = !disabled && !busyLickingDoughnutsOffFace;
       this.#ambientBracketed.tick(online);
     }
 
-    this.#activatedBracketed.tick(activated);
+    this.#activatedBracketed.tick(!disabled);
 
     const isWalking = !xyzEqual(walking, originXyz);
     if (this.#movingBracketed) {

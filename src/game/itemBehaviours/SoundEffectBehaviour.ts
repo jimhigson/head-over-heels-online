@@ -1,5 +1,6 @@
 import type { ExportedSoundId } from "../../_generated/sfxdex/soundIds";
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
+import { collisionOrders } from "../physics/mechanicsConstants";
 import { nonRenderingItemFixedZIndex } from "../render/sortZ/fixedZIndexes";
 import { ItemBehaviour } from "./ItemBehaviour";
 
@@ -13,6 +14,8 @@ export class SoundEffectBehaviour extends ItemBehaviour {
       isNonSolid: true,
     });
   }
+
+  override readonly collisionOrder = collisionOrders.untouchable;
 
   override soundsRequired<RoomId extends string, RoomItemId extends string>(
     soundEffect: ItemTypeUnion<"soundEffect", RoomId, RoomItemId>,

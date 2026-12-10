@@ -1,6 +1,7 @@
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
 import { isWallDirectionHiddenAtAngle } from "../../model/json/WallJsonConfig";
 import type { Xy } from "../../utils/vectors/vectors";
+import { collisionOrders } from "../physics/mechanicsConstants";
 import { shadowWallCorner } from "../render/shadows/shadowCastTextures";
 import { nonRenderingItemFixedZIndex } from "../render/sortZ/fixedZIndexes";
 import { ItemBehaviour } from "./ItemBehaviour";
@@ -26,6 +27,8 @@ export class BlockerBehaviour extends ItemBehaviour {
       fixedZIndex: nonRenderingItemFixedZIndex,
     });
   }
+
+  override readonly collisionOrder = collisionOrders.leastImpactful;
 
   // blockers with hint shadows are the cubes poking out of room corners:
   override shadowCastTexture<RoomId extends string, RoomItemId extends string>(

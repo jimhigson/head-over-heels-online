@@ -64,6 +64,7 @@ describedForAllFrameRates((frameRate) => {
             config: {
               top: 11,
               bottom: 0,
+              direction: "up",
             },
           },
           ...(withCube ?
@@ -367,14 +368,13 @@ describedForAllFrameRates((frameRate) => {
     {
       // stands still, only turning to face heels:
       deadlyItem: {
-        type: "monster",
+        type: "elephantHead",
         // 12px, so placed to sit flush against the safe item, as a full block would:
         position: { x: 3.875, y: 3.875, z: 0 },
         config: {
-          which: "elephantHead",
-          activated: "on",
+          disabled: false,
           movement: "turn-to-player",
-          startDirection: "towards",
+          direction: "towards",
         },
       },
     },
@@ -442,14 +442,13 @@ describedForAllFrameRates((frameRate) => {
     {
       // stands still, only turning to face heels:
       deadlyItem: {
-        type: "monster",
+        type: "elephantHead",
         // 12px, so placed to sit flush against the safe item, as a full block would:
         position: { x: 3.875, y: 3.875, z: 0 },
         config: {
-          which: "elephantHead",
-          activated: "on",
+          disabled: false,
           movement: "turn-to-player",
-          startDirection: "towards",
+          direction: "towards",
         },
       },
     },
@@ -527,13 +526,12 @@ describedForAllFrameRates((frameRate) => {
       },
       // stands still, only turning to face heels:
       deadlyItem: {
-        type: "monster",
+        type: "elephantHead",
         position: { x: 7.125, y: 3.875, z: 0 },
         config: {
-          which: "elephantHead",
-          activated: "on",
+          disabled: false,
           movement: "turn-to-player",
-          startDirection: "towards",
+          direction: "towards",
         },
       },
     },
@@ -691,14 +689,13 @@ describedForAllFrameRates((frameRate) => {
         {
           // stands still, only turning to face heels:
           deadlyItem: {
-            type: "monster",
+            type: "elephantHead",
             // 12px, so placed to sit flush against the safe item, as a full block would:
             position: { x: 3.875, y: 3.875, z: 0 },
             config: {
-              which: "elephantHead",
-              activated: "on",
+              disabled: false,
               movement: "turn-to-player",
-              startDirection: "towards",
+              direction: "towards",
             },
           },
         },
@@ -846,7 +843,7 @@ describedForAllFrameRates((frameRate) => {
           l: {
             type: "lift",
             position: { x: 4, y: 2, z: 0 },
-            config: { top: 6, bottom: 0 },
+            config: { direction: "up", top: 6, bottom: 0 },
           },
         },
       });

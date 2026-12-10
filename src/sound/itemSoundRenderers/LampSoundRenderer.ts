@@ -24,7 +24,7 @@ export class LampSoundRenderer implements ItemSoundRenderer<"lamp"> {
   }
 
   tick() {
-    this.#activatedBracketed.tick(this.renderContext.item.state.activated);
+    this.#activatedBracketed.tick(!this.renderContext.item.state.disabled);
   }
 
   destroy(): void {

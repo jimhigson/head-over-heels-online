@@ -9,13 +9,14 @@ import type { WhichEditorGhostOfAnyItemType } from "../../editor/WhichEditorGhos
 import type { ItemBehaviour } from "../../game/itemBehaviours/ItemBehaviour";
 import type { BracketedSegmentOptions } from "../../sound/soundUtils/BracketedSound";
 import type { SceneryName } from "../../sprites/planets";
-import type { Xyz } from "../../utils/vectors/vectors";
-import type { ExitGameRoomId } from "../json/ItemConfigMap";
+import { keys } from "../../utils/entries";
+import type { DirectionXyz8, Xyz } from "../../utils/vectors/vectors";
 import {
-  type JsonItemConfig,
-  type JsonItemType,
-  jsonItemTypes,
-} from "../json/JsonItem";
+  type DirectionalItemType,
+  itemConfigEnumerableValues,
+} from "../json/itemConfigEnumerableValues";
+import type { ExitGameRoomId } from "../json/ItemConfigMap";
+import type { JsonItemConfig, JsonItemType } from "../json/JsonItem";
 import { characterNames, type IndividualCharacterName } from "../modelTypes";
 import type { ConfigWithCompleteTimesRequired } from "./ConfigWithCompleteTimesRequired";
 import type { UnionOfAllItemInPlayTypes } from "./ItemInPlayNarrowedUnions";
@@ -24,9 +25,9 @@ import type { ItemState } from "./ItemState";
 /** types of items in-game (as opposed to in the json) - there are a few extra types */
 export const itemInPlayTypes = [
   ...characterNames,
-  ...jsonItemTypes.filter(
-    (jsonItemType): jsonItemType is Exclude<JsonItemType, "door" | "player"> =>
-      jsonItemType !== "door" && jsonItemType !== "player",
+  ...keys(itemConfigEnumerableValues).filter(
+    // doors and players both have more precise types while in-play
+    (jsonItemType) => jsonItemType !== "door" && jsonItemType !== "player",
   ),
   // in-play, doors resolve to these four types instead of the single json "door" type:
   "doorFrame",
@@ -98,19 +99,20 @@ type DoorLegsConfig = {
 };
 
 /**
- * on-disk (json) configs describe directions with friendly names ("away",
- * "towardsRight"); in-play the engine holds them as unit vectors so that all
- * direction handling is arithmetic. This maps a json config (union) member's
- * `startDirection` name to its vector form, distributing over config unions
- * (members without a startDirection pass through unchanged)
+ * switch:
+ *  `direction: (name from config)`
+ *  to:
+ *  `direction: (xyz vector)`
+ *
+ * in the types
  */
-type VectorisedStartDirection<C> =
-  C extends { startDirection: string } ?
+type DirectionPropertyAsVector<C> =
+  C extends { direction: DirectionXyz8 } ?
     Merge<
       C,
       {
         /** the starting facing as a unit vector */
-        startDirection: Xyz;
+        direction: Xyz;
       }
     >
   : C;
@@ -126,7 +128,7 @@ type ItemInPlayConfigMap<
      * if the portal is created for a door, and the door has the optional property
      * giving the corresponding door in the destination room, this is that door's id
      */
-    toDoor?: string;
+    toItemId?: string;
     /**
      * when moving through portals, the position of the character relative to this point is
      * taken, and preserved to be relative to the relativePoint of the portal in the new room
@@ -177,11 +179,6 @@ type ItemInPlayConfigMap<
     animated: boolean;
   };
   stopAutowalk: EmptyObject;
-  // change lamp config's direction from a string to a vector while in-play
-  lamp: OverrideProperties<
-    JsonItemConfig<"lamp", RoomId, RoomItemId>,
-    { direction: Xyz }
-  >;
   wall: Merge<
     JsonItemConfig<"wall", RoomId, RoomItemId, ScN>,
     {
@@ -202,19 +199,6 @@ type ItemInPlayConfigMap<
       direction: Xyz;
     }
   >;
-  sceneryPlayer: VectorisedStartDirection<
-    JsonItemConfig<"sceneryPlayer", RoomId, RoomItemId>
-  >;
-  monster: VectorisedStartDirection<
-    JsonItemConfig<"monster", RoomId, RoomItemId>
-  >;
-  movingPlatform: VectorisedStartDirection<
-    JsonItemConfig<"movingPlatform", RoomId, RoomItemId>
-  >;
-  firedDoughnut: {
-    /** the direction of travel as a unit vector, if fired with one */
-    direction?: Xyz;
-  };
   // disappearing can be turned off (#blacktooth6 aka room with first doughnuts) so it is state, not config
   block: DistributedOmit<
     JsonItemConfig<"block", RoomId, RoomItemId>,
@@ -239,6 +223,13 @@ type ItemInPlayConfigMap<
   soundEffect: {
     soundOptions: BracketedSegmentOptions;
   };
+} & {
+  // most directional items: send the config though DirectionPropertyAsVector
+  [
+    // Exclude "door" | "wall": a json door loads as door parts,
+    // and walls have their own entry above:
+    T in Exclude<DirectionalItemType, "door" | "wall">
+  ]: DirectionPropertyAsVector<JsonItemConfig<T, RoomId, RoomItemId>>;
 };
 
 export type ItemInPlayConfig<

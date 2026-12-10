@@ -2,6 +2,7 @@ import type {
   FreeItem,
   UnionOfAllItemInPlayTypes,
 } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
+import { collisionOrders } from "../physics/mechanicsConstants";
 import { shadowFullBlock } from "../render/shadows/shadowCastTextures";
 import { LocomotiveBehaviour } from "./locomotion/LocomotiveBehaviour";
 
@@ -15,6 +16,8 @@ export class MovingPlatformBehaviour extends LocomotiveBehaviour {
       isCuboidWarped: true,
     });
   }
+
+  override readonly collisionOrder = collisionOrders.moveable;
 
   override isPushableBy<RoomId extends string, RoomItemId extends string>(
     _item: FreeItem<RoomId, RoomItemId>,

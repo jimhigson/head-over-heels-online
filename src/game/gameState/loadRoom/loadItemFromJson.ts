@@ -7,7 +7,7 @@ import type { JsonItemUnion } from "../../../model/json/JsonItem";
 import type { CharacterName } from "../../../model/modelTypes";
 import type { RoomJson } from "../../../model/RoomJson";
 import { roomJsonItemsIterable } from "../../../model/RoomJsonItemIterators";
-import { completeTimesXyz, getJsonItemTimes } from "../../../model/times";
+import { getJsonItemTimes } from "../../../model/times";
 import type {
   PlanetsLiberated,
   RoomPickupsCollected,
@@ -17,12 +17,7 @@ import type { PokesEnabled } from "../../../store/slices/userSettings/userSettin
 import { emptyObject } from "../../../utils/empty";
 import { hashXyzToNumber0to1 } from "../../../utils/maths/hashing";
 import { unitVectors } from "../../../utils/vectors/unitVectors";
-import {
-  addXyz,
-  lengthXyz,
-  unitXyz,
-  type Xyz,
-} from "../../../utils/vectors/vectors";
+import { addXyz, lengthXyz, unitXyz } from "../../../utils/vectors/vectors";
 import { boundingBoxForItem } from "../../collision/boundingBoxes";
 import { multiplyBoundingBox } from "../../collision/multiplyBoundingBox";
 import { getBehaviourForItemTypeAndConfig } from "../../itemBehaviours/attachBehaviourToItem";
@@ -30,63 +25,11 @@ import {
   buildRoomJsonDirectionalIndex,
   type RoomDirectionalIndex,
 } from "./buildRoomJsonDirectionalIndex";
-import { initialState } from "./itemDefaultStates";
+import { itemInitialState } from "./itemInitialState";
 import { type DoorPartType, loadDoor } from "./loadDoor";
 import { loadFloor } from "./loadFloor";
 import { loadPlayer } from "./loadPlayer";
 import { loadWall } from "./loadWalls";
-
-type ItemConfigMaybeWithMultiplication = {
-  times?: Partial<Xyz> | undefined;
-};
-
-/**
- * the in-play times of a json item, which every in-play item has, complete
- */
-const inPlayTimes = (jsonItem: JsonItemUnion): Xyz => {
-  const { times } = jsonItem.config as ItemConfigMaybeWithMultiplication;
-  return times === undefined ? unitXyz : completeTimesXyz(times);
-};
-
-/**
- * the in-play form of a json item's config: identical except that direction
- * names become unit vectors (the json stays a name) - the engine handles
- * directions only as vectors - and its times are always given, complete
- */
-const inPlayConfig = (jsonItem: JsonItemUnion, times: Xyz): unknown => ({
-  ...inPlayConfigWithDirectionVectors(jsonItem),
-  times,
-});
-
-const inPlayConfigWithDirectionVectors = (jsonItem: JsonItemUnion): object => {
-  switch (jsonItem.type) {
-    case "lamp":
-    case "conveyor":
-      return {
-        ...jsonItem.config,
-        direction: unitVectors[jsonItem.config.direction],
-      };
-    case "firedDoughnut":
-      return jsonItem.config.direction === undefined ?
-          jsonItem.config
-        : { direction: unitVectors[jsonItem.config.direction] };
-    case "sceneryPlayer":
-    case "movingPlatform":
-      return {
-        ...jsonItem.config,
-        startDirection: unitVectors[jsonItem.config.startDirection],
-      };
-    case "monster":
-      return "startDirection" in jsonItem.config ?
-          {
-            ...jsonItem.config,
-            startDirection: unitVectors[jsonItem.config.startDirection],
-          }
-        : jsonItem.config;
-    default:
-      return jsonItem.config;
-  }
-};
 
 /**
  * the playable a json player of `which` character loads as - any other than
@@ -233,13 +176,14 @@ export function* loadItemFromJson<
 
     default: {
       const singleItemAabb = boundingBoxForItem(jsonItem);
-      const times = inPlayTimes(jsonItem);
+      const { config: jsonConfig }: JsonItemUnion = jsonItem;
+      const times = getJsonItemTimes(jsonItem);
 
       const aabb = multiplyBoundingBox(singleItemAabb, times);
 
       let state;
       try {
-        state = initialState(jsonItem, aabb);
+        state = itemInitialState(jsonItem, aabb);
       } catch (e: unknown) {
         throw new Error(
           `loadItemFromJson: error creating initial state for jsonItem ${JSON.stringify(jsonItem, null, 2)}`,
@@ -247,8 +191,16 @@ export function* loadItemFromJson<
         );
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- this is very difficult to type correctly, but not doing so is also a source of bugs
-      const config = inPlayConfig(jsonItem, times) as any;
+      const inPlayConfig =
+        "direction" in jsonConfig ?
+          {
+            ...jsonConfig,
+            // game engine needs a vector, not a name:
+            direction: unitVectors[jsonConfig.direction],
+            times,
+          }
+        : { ...jsonConfig, times };
+
       // each type's state matches its type, but ts can't follow that through
       // the union of json item types:
       yield {
@@ -256,11 +208,11 @@ export function* loadItemFromJson<
         hash: hashXyzToNumber0to1(state.box),
         id: `${jsonItemId}${itemIdSuffix}`,
         jsonItemId,
-        config,
+        config: inPlayConfig,
         state,
         [itemBehaviourKey]: getBehaviourForItemTypeAndConfig(
           jsonItem.type,
-          config,
+          inPlayConfig,
         ),
       } as UnionOfAllItemInPlayTypes<RoomId>;
 

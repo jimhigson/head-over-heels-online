@@ -29,7 +29,7 @@ export function* allDoors<RoomId extends string>(
  * `sourceDirection`: doors whose `config.toRoom === fromRoom` and
  * `config.direction === oppositeDirection(sourceDirection)`. This mirrors exactly
  * `findDestinationPortal`'s door-matching predicate (changeCharacterRoom.ts),
- * json-side, ignoring `toDoor`.
+ * json-side, ignoring `toItemId`.
  */
 export const candidatePartners = <RoomId extends string>(
   campaign: OptionallyNamedCampaign<RoomId>,
@@ -66,16 +66,16 @@ export type DoorPartnerResolution<RoomId extends string> =
   | { kind: "unambiguous"; partner: DoorRef<RoomId> };
 
 /**
- * the door a door connects to, honouring `toDoor` when set, otherwise the unique
+ * the door a door connects to, honouring `toItemId` when set, otherwise the unique
  * opposite-direction door back. Distinguishes exit-game / missing-room / no-partner
- * / ambiguous (toDoor unset and >1 candidate) / unambiguous.
+ * / ambiguous (toItemId unset and >1 candidate) / unambiguous.
  */
 export const resolveDoorPartner = <RoomId extends string>(
   campaign: OptionallyNamedCampaign<RoomId>,
   ref: DoorRef<RoomId>,
 ): DoorPartnerResolution<RoomId> => {
   const {
-    config: { toRoom, toDoor, direction },
+    config: { toRoom, toItemId, direction },
   } = ref.door;
   if (toRoom === exitGameRoomId) {
     return { kind: "exitGame" };
@@ -84,8 +84,8 @@ export const resolveDoorPartner = <RoomId extends string>(
     return { kind: "missingRoom" };
   }
   const candidates = candidatePartners(campaign, ref.roomId, toRoom, direction);
-  if (toDoor !== undefined) {
-    const named = candidates.find((candidate) => candidate.doorId === toDoor);
+  if (toItemId !== undefined) {
+    const named = candidates.find((candidate) => candidate.doorId === toItemId);
     return named === undefined ?
         { kind: "none" }
       : { kind: "unambiguous", partner: named };
@@ -144,7 +144,7 @@ export const unclaimedPartners = <RoomId extends string>(
  * `undefined` when it can't be inferred unambiguously. Two signals, strongest
  * first:
  *
- * 1. a candidate that links *back* to this door (`toDoor` names it) - a mutual
+ * 1. a candidate that links *back* to this door (`toItemId` names it) - a mutual
  *    link is a deliberate pairing, decisive even when several doors come back
  *    and other doors are also misconfigured (sequel_23's room_45 ↔ room_47).
  * 2. otherwise the single candidate no correctly-resolving sibling already
@@ -163,7 +163,7 @@ export const inferredPartner = <RoomId extends string>(
   );
 
   const backLinking = candidates.filter(
-    (candidate) => candidate.door.config.toDoor === doorId,
+    (candidate) => candidate.door.config.toItemId === doorId,
   );
   if (backLinking.length === 1) {
     const [partner] = backLinking;
