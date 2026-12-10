@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { generateHoleInWallsForDoor } from "../../../model/inPlaceMutators/generateHoleInWallsForDoor";
+import type { DirectionXy4 } from "../../../utils/vectors/vectors";
 import type { EditorJsonItem, EditorRoomItemId } from "../../editorTypes";
 import type { PreviewedRoomItemEdits } from "../levelEditorSlice";
 
@@ -8,7 +9,7 @@ describe("generateHoleInWallsForDoor", () => {
   // Helper to create a wall
   const createWall = (
     id: string,
-    direction: "away" | "left" | "right" | "towards",
+    direction: DirectionXy4,
     position: { x: number; y: number; z: number },
     length: number = 8,
   ): [EditorRoomItemId, EditorJsonItem<"wall">] => {

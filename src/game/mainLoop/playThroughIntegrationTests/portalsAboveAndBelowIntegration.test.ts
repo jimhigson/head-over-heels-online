@@ -74,7 +74,7 @@ test.for<TwoCellsCase>([
         lift: {
           type: "lift",
           position: { x: 7.5, y: 2, z: 0 },
-          config: { bottom: 0, top: defaultRoomHeightBlocks },
+          config: { direction: "up", bottom: 0, top: defaultRoomHeightBlocks },
         },
       },
       firstRoomProps: {
@@ -83,12 +83,12 @@ test.for<TwoCellsCase>([
             left: {
               gridPosition: { x: 0, y: 0 },
               physicalPosition: { from: { x: 0, y: 0 }, to: { x: 8, y: 8 } },
-              above: { room: "secondRoom", subRoom: "left" },
+              up: { room: "secondRoom", subRoom: "left" },
             },
             right: {
               gridPosition: { x: 1, y: 0 },
               physicalPosition: { from: { x: 8, y: 0 }, to: { x: 16, y: 8 } },
-              above: { room: "secondRoom", subRoom: "right" },
+              up: { room: "secondRoom", subRoom: "right" },
             },
           },
         },
@@ -115,12 +115,12 @@ test.for<TwoCellsCase>([
             left: {
               gridPosition: { x: 0, y: 0 },
               physicalPosition: { from: { x: 0, y: 0 }, to: { x: 8, y: 8 } },
-              below: { room: "firstRoom", subRoom: "left" },
+              down: { room: "firstRoom", subRoom: "left" },
             },
             right: {
               gridPosition: { x: 1, y: 0 },
               physicalPosition: { from: { x: 8, y: 0 }, to: { x: 16, y: 8 } },
-              below: { room: "firstRoom", subRoom: "right" },
+              down: { room: "firstRoom", subRoom: "right" },
             },
           },
         },
@@ -182,7 +182,7 @@ test.for<LShapeCase>([
         lift: {
           type: "lift",
           position: liftPosition,
-          config: { bottom: 0, top: defaultRoomHeightBlocks },
+          config: { direction: "up", bottom: 0, top: defaultRoomHeightBlocks },
         },
       },
       firstRoomProps: {
@@ -191,17 +191,17 @@ test.for<LShapeCase>([
             nearLeft: {
               gridPosition: { x: 0, y: 0 },
               physicalPosition: { from: { x: 0, y: 0 }, to: { x: 8, y: 8 } },
-              above: { room: "secondRoom", subRoom: "nearLeft" },
+              up: { room: "secondRoom", subRoom: "nearLeft" },
             },
             nearRight: {
               gridPosition: { x: 1, y: 0 },
               physicalPosition: { from: { x: 8, y: 0 }, to: { x: 16, y: 8 } },
-              above: { room: "secondRoom", subRoom: "nearRight" },
+              up: { room: "secondRoom", subRoom: "nearRight" },
             },
             farLeft: {
               gridPosition: { x: 0, y: 1 },
               physicalPosition: { from: { x: 0, y: 8 }, to: { x: 8, y: 16 } },
-              above: { room: "secondRoom", subRoom: "farLeft" },
+              up: { room: "secondRoom", subRoom: "farLeft" },
             },
             farRight: {
               gridPosition: { x: 1, y: 1 },
@@ -231,17 +231,17 @@ test.for<LShapeCase>([
             nearLeft: {
               gridPosition: { x: 0, y: 0 },
               physicalPosition: { from: { x: 0, y: 0 }, to: { x: 8, y: 8 } },
-              below: { room: "firstRoom", subRoom: "nearLeft" },
+              down: { room: "firstRoom", subRoom: "nearLeft" },
             },
             nearRight: {
               gridPosition: { x: 1, y: 0 },
               physicalPosition: { from: { x: 8, y: 0 }, to: { x: 16, y: 8 } },
-              below: { room: "firstRoom", subRoom: "nearRight" },
+              down: { room: "firstRoom", subRoom: "nearRight" },
             },
             farLeft: {
               gridPosition: { x: 0, y: 1 },
               physicalPosition: { from: { x: 0, y: 8 }, to: { x: 8, y: 16 } },
-              below: { room: "firstRoom", subRoom: "farLeft" },
+              down: { room: "firstRoom", subRoom: "farLeft" },
             },
             farRight: {
               gridPosition: { x: 1, y: 1 },

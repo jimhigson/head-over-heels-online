@@ -29,7 +29,7 @@ const roomWithLift = (lift: EditorJsonItem<"lift">): EditorRoomJson => ({
 test("a lift starting at its bottom has only an editor ghost at its top", () => {
   const lift: EditorJsonItem<"lift"> = {
     type: "lift",
-    config: { bottom: 0, top: 4 },
+    config: { direction: "up", bottom: 0, top: 4 },
     position: { x: 2, y: 2, z: 0 },
   };
 
@@ -54,7 +54,7 @@ test("a lift starting at its bottom has only an editor ghost at its top", () => 
 test("a lift starting between its ends has editor ghosts at both", () => {
   const lift: EditorJsonItem<"lift"> = {
     type: "lift",
-    config: { bottom: 1, top: 4 },
+    config: { direction: "up", bottom: 1, top: 4 },
     position: { x: 2, y: 2, z: 2 },
   };
 
@@ -80,7 +80,7 @@ test("a lift starting between its ends has editor ghosts at both", () => {
 test("a lift's editor ghosts each draw the lift", () => {
   const lift: EditorJsonItem<"lift"> = {
     type: "lift",
-    config: { bottom: 0, top: 4 },
+    config: { direction: "up", bottom: 0, top: 4 },
     position: { x: 2, y: 2, z: 0 },
   };
 
@@ -100,7 +100,7 @@ test("a lift's editor ghosts each draw the lift", () => {
 test("particle dots join the lift to its editor ghost every quarter block, outside both", () => {
   const lift: EditorJsonItem<"lift"> = {
     type: "lift",
-    config: { bottom: 0, top: 4 },
+    config: { direction: "up", bottom: 0, top: 4 },
     position: { x: 2, y: 2, z: 0 },
   };
 

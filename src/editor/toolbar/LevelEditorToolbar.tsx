@@ -169,45 +169,31 @@ export const LevelEditorToolbar = () => {
       <ToolbarSection>
         <ToolbarSectionHeader>Monsters</ToolbarSectionHeader>
         <ToolbarSectionContents>
+          <CommandToolbarButton command={itemToolCommandDefinitions.dalek} />
+          <CommandToolbarButton command={itemToolCommandDefinitions.cyberman} />
+          <CommandToolbarButton command={itemToolCommandDefinitions.skiHead} />
           <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.dalek"]}
+            command={itemToolCommandDefinitions.helicopterBug}
+          />
+          <CommandToolbarButton command={itemToolCommandDefinitions.turtle} />
+          <CommandToolbarButton
+            command={itemToolCommandDefinitions.homingBot}
           />
           <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.cyberman"]}
+            command={itemToolCommandDefinitions.computerBot}
           />
           <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.skiHead"]}
+            command={itemToolCommandDefinitions.bubbleRobot}
+          />
+          <CommandToolbarButton command={itemToolCommandDefinitions.monkey} />
+          <CommandToolbarButton command={itemToolCommandDefinitions.elephant} />
+          <CommandToolbarButton
+            command={itemToolCommandDefinitions.elephantHead}
           />
           <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.helicopterBug"]}
+            command={itemToolCommandDefinitions.emperorsGuardian}
           />
-          <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.turtle"]}
-          />
-          <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.homingBot"]}
-          />
-          <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.computerBot"]}
-          />
-          <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.bubbleRobot"]}
-          />
-          <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.monkey"]}
-          />
-          <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.elephant"]}
-          />
-          <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.elephantHead"]}
-          />
-          <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.emperorsGuardian"]}
-          />
-          <CommandToolbarButton
-            command={itemToolCommandDefinitions["monster.emperor"]}
-          />
+          <CommandToolbarButton command={itemToolCommandDefinitions.emperor} />
         </ToolbarSectionContents>
       </ToolbarSection>
       <ToolbarSection>

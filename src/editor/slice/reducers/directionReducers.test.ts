@@ -5,8 +5,8 @@ import type { DirectionXyz8 } from "../../../utils/vectors/vectors";
 import type { EditorJsonItemUnion, EditorRoomItemId } from "../../editorTypes";
 import { selectCurrentCommittedRoomJsonFromLevelEditorState } from "../levelEditorSelectors";
 import {
+  setSelectedItemsDirection,
   setSelectedItemsInRoom,
-  setSelectedItemsStartDirection,
 } from "../levelEditorSlice";
 import {
   editorStateWithOneRoomWithNoItems,
@@ -22,14 +22,14 @@ const state0PlatformPlayerAndBlock = produce(
       type: "movingPlatform",
       config: {
         movement: "back-forth",
-        activated: "on",
-        startDirection: "away",
+        disabled: false,
+        direction: "away",
       },
       position: { x: 0, y: 0, z: 0 },
     };
     items["player" as EditorRoomItemId] = {
       type: "sceneryPlayer",
-      config: { which: "head", startDirection: "awayRight" },
+      config: { which: "head", direction: "awayRight" },
       position: { x: 1, y: 0, z: 0 },
     };
     items["block" as EditorRoomItemId] = {
@@ -47,7 +47,7 @@ const state1DirectionSet = reduceLevelEditorActions(
       (jsonItemId) => ({ jsonItemId, whichEditorGhost: undefined }),
     ),
   }),
-  setSelectedItemsStartDirection({ startDirection: "left", timestamp: 0 }),
+  setSelectedItemsDirection({ direction: "left", timestamp: 0 }),
 );
 
 const setDirection =
@@ -56,7 +56,7 @@ const setDirection =
 test("sets the start direction on a movingPlatform", () => {
   expect(setDirection["platform" as EditorRoomItemId]).toEqual({
     type: "movingPlatform",
-    config: { movement: "back-forth", activated: "on", startDirection: "left" },
+    config: { movement: "back-forth", disabled: false, direction: "left" },
     position: { x: 0, y: 0, z: 0 },
   });
 });
@@ -64,7 +64,7 @@ test("sets the start direction on a movingPlatform", () => {
 test("sets the start direction on a sceneryPlayer", () => {
   expect(setDirection["player" as EditorRoomItemId]).toEqual({
     type: "sceneryPlayer",
-    config: { which: "head", startDirection: "left" },
+    config: { which: "head", direction: "left" },
     position: { x: 1, y: 0, z: 0 },
   });
 });
@@ -81,7 +81,7 @@ const state0Lamp = produce(editorStateWithOneRoomWithNoItems, (draft) => {
   draft.campaignInProgress.rooms[testRoomId].items["lamp" as EditorRoomItemId] =
     {
       type: "lamp",
-      config: { direction: "towards", activated: true },
+      config: { direction: "towards", disabled: false },
       position: { x: 0, y: 0, z: 0 },
     };
 });
@@ -93,24 +93,24 @@ const state1LampDirectionSet = reduceLevelEditorActions(
       { jsonItemId: "lamp" as EditorRoomItemId, whichEditorGhost: undefined },
     ],
   }),
-  setSelectedItemsStartDirection({ startDirection: "left", timestamp: 0 }),
+  setSelectedItemsDirection({ direction: "left", timestamp: 0 }),
 );
 
 const lampSetDirection = selectCurrentCommittedRoomJsonFromLevelEditorState(
   state1LampDirectionSet,
 ).items;
 
-test("sets a lamp's beam direction (its `direction` field, not startDirection)", () => {
+test("sets a lamp's beam direction", () => {
   expect(lampSetDirection["lamp" as EditorRoomItemId]).toEqual({
     type: "lamp",
-    config: { direction: "left", activated: true },
+    config: { direction: "left", disabled: false },
     position: { x: 0, y: 0, z: 0 },
   });
 });
 
 const conveyorAfterSettingDirection = (
   conveyor: EditorJsonItemUnion,
-  startDirection: DirectionXyz8,
+  direction: DirectionXyz8,
 ): EditorJsonItemUnion | undefined =>
   selectCurrentCommittedRoomJsonFromLevelEditorState(
     reduceLevelEditorActions(
@@ -127,7 +127,7 @@ const conveyorAfterSettingDirection = (
           },
         ],
       }),
-      setSelectedItemsStartDirection({ startDirection, timestamp: 0 }),
+      setSelectedItemsDirection({ direction, timestamp: 0 }),
     ),
   ).items["conveyor" as EditorRoomItemId];
 
@@ -171,7 +171,7 @@ test("sets a selected lift to start going down", () => {
       "lift" as EditorRoomItemId
     ] = {
       type: "lift",
-      config: { bottom: 0, top: 4 },
+      config: { direction: "up", bottom: 0, top: 4 },
       position: { x: 0, y: 0, z: 0 },
     };
   });
@@ -182,7 +182,7 @@ test("sets a selected lift to start going down", () => {
         { jsonItemId: "lift" as EditorRoomItemId, whichEditorGhost: undefined },
       ],
     }),
-    setSelectedItemsStartDirection({ startDirection: "down", timestamp: 0 }),
+    setSelectedItemsDirection({ direction: "down", timestamp: 0 }),
   );
 
   expect<EditorJsonItemUnion | undefined>(
@@ -191,7 +191,7 @@ test("sets a selected lift to start going down", () => {
     ],
   ).toEqual<EditorJsonItemUnion>({
     type: "lift",
-    config: { bottom: 0, top: 4, startDirection: "down" },
+    config: { bottom: 0, top: 4, direction: "down" },
     position: { x: 0, y: 0, z: 0 },
   });
 });

@@ -15,7 +15,7 @@ export const room = inferRoomJson({
       type: "floor",
     },
     l: {
-      config: { bottom: 0, top: 11 },
+      config: { bottom: 0, direction: "up", top: 11 },
       position: { x: 0, y: 0, z: 0 },
       type: "lift",
     },
@@ -69,7 +69,7 @@ export const room = inferRoomJson({
   },
   meta: {
     subRooms: {
-      "*": { above: { room: "egyptus37" }, below: { room: "egyptus35" } },
+      "*": { up: { room: "egyptus37" }, down: { room: "egyptus35" } },
     },
   },
   planet: "egyptus",

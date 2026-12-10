@@ -7,6 +7,7 @@ import { toppySpritesheetMeta } from "../../../../gfx/spritesheetMeta/toppySprit
 import type { ButtonId } from "../../../game/render/hud/HudButtonRenderer";
 import type { ItemInPlayType } from "../../../model/itemInPlay/ItemInPlay";
 import type { JsonItemConfig } from "../../../model/json/JsonItem";
+import type { CharacterName } from "../../../model/modelTypes";
 import type { ZxSpectrumPaletteColour } from "../../../originalGame";
 import { entries } from "../../../utils/entries";
 import type {
@@ -82,12 +83,11 @@ export type ItemRenderExtent =
 /** the item kinds whose rendering (and so overdraw) varies by a config field */
 type StyleKeyedType =
   "block" | "deadlyBlock" | "moveableDeadly" | "slidingBlock";
-type WhichKeyedType = "monster" | "sceneryPlayer";
 
 /**
  * every id an item kind can have in the {@link ItemRenderExtents} table:
  * dotted kind-plus-discriminator ids following the TextureId convention
- * (`block.tower`, `monster.monkey`, `pickup.crown`), or the plain type for
+ * (`block.tower`, `sceneryPlayer.head`, `pickup.crown`), or the plain type for
  * kinds with a single rendering - constructed from the real item/config types
  * so table keys are compile-time checked
  */
@@ -97,13 +97,9 @@ export type ItemRenderExtentKey =
         T in StyleKeyedType
       ]: `${T}.${JsonItemConfig<T, string, string>["style"]}`;
     }[StyleKeyedType]
-  | {
-      [
-        T in WhichKeyedType
-      ]: `${T}.${JsonItemConfig<T, string, string>["which"]}`;
-    }[WhichKeyedType]
   | `pickup.${JsonItemConfig<"pickup", string, string>["gives"]}`
-  | Exclude<ItemInPlayType, "pickup" | StyleKeyedType | WhichKeyedType>;
+  | `sceneryPlayer.${CharacterName}`
+  | Exclude<ItemInPlayType, "pickup" | "sceneryPlayer" | StyleKeyedType>;
 
 /**
  * per-item-kind drawn overdraw boxes. A missing key means the kind draws true

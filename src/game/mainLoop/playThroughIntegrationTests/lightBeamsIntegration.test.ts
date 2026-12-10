@@ -27,11 +27,11 @@ beforeEach(() => {
  * cross-section is 16px wide, filling the lamp's footprint (y 16..32), and 8px
  * high, lifted 2px off the lamp's base (z 2..10)
  */
-const lampAtOneOne = (activated: boolean): ItemsInTestRoomJson => ({
+const lampAtOneOne = (disabled: boolean): ItemsInTestRoomJson => ({
   lamp1: {
     type: "lamp",
     position: { x: 1, y: 1, z: 0 },
-    config: { direction: "left", activated },
+    config: { direction: "left", disabled },
   },
 });
 
@@ -60,7 +60,7 @@ test("a lamp shines a beam to the room wall", () => {
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath(),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
     },
   });
 
@@ -93,7 +93,7 @@ test("the beam is cast on room load, before any game time has passed", () => {
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath(),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
     },
   });
 
@@ -121,11 +121,11 @@ test("the beam is cast on room load, before any game time has passed", () => {
   );
 });
 
-test("a deactivated lamp shines no beam", () => {
+test("a disabled lamp shines no beam", () => {
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath(),
-      ...lampAtOneOne(false),
+      ...lampAtOneOne(true),
     },
   });
 
@@ -138,7 +138,7 @@ test("a solid block stops the beam", () => {
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath(),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
       blocker: {
         type: "block",
         position: { x: 5, y: 1, z: 0 },
@@ -166,7 +166,7 @@ test("the player's body blocks the beam, harmlessly", () => {
     firstRoomItems: {
       // small items are centred in their block, so heels' aabb starts at x=50:
       ...playerOutOfBeamPath({ x: 3, y: 1, z: 0 }),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
     },
   });
 
@@ -195,7 +195,7 @@ test("a player walking up the beam to the lamp leaves a zero-length beam", () =>
     firstRoomItems: {
       // in the beam's row, a little way from the lamp:
       ...playerOutOfBeamPath({ x: 4, y: 1, z: 0 }),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
     },
   });
 
@@ -222,7 +222,7 @@ test("a mirror reflects the beam 90° towards away", () => {
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath(),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
       mirror1: {
         type: "mirror",
         position: { x: 5, y: 1, z: 0 },
@@ -281,7 +281,7 @@ test("a mirror 4px out of line with the beam still reflects it, re-aligned to th
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath(),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
       mirror1: {
         type: "mirror",
         // a quarter of a block (4px) further away than the beam's row:
@@ -327,7 +327,7 @@ test("a mirror 6px out of line with the beam blocks it without reflecting", () =
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath(),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
       mirror1: {
         type: "mirror",
         // 6/16 of a block (6px) further away than the beam's row:
@@ -354,7 +354,7 @@ test("a mirror in the other orientation reflects the beam towards the camera", (
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath(),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
       mirror1: {
         type: "mirror",
         position: { x: 5, y: 1, z: 0 },
@@ -410,7 +410,7 @@ test("two mirrors chain the beam through multiple reflections", () => {
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath({ x: 0, y: 7, z: 0 }),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
       mirror1: {
         type: "mirror",
         position: { x: 5, y: 1, z: 0 },
@@ -490,7 +490,7 @@ test("colliding with a mirror rotates it, re-routing the light", () => {
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath({ x: 5, y: 4, z: 0 }),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
       mirror1: {
         type: "mirror",
         position: { x: 5, y: 1, z: 0 },
@@ -563,15 +563,14 @@ test("monsters will not walk into the light", () => {
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath(),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
       turtle: {
-        type: "monster",
+        type: "turtle",
         position: { x: 6, y: 1, z: 0 },
         config: {
-          which: "turtle",
           movement: "back-forth",
-          startDirection: "right",
-          activated: "on",
+          direction: "right",
+          disabled: false,
         },
       },
     },
@@ -583,7 +582,7 @@ test("monsters will not walk into the light", () => {
     frameCallbacks(gameState) {
       monsterMinX = Math.min(
         monsterMinX,
-        itemState<"monster">(gameState, "turtle").box.x,
+        itemState<"turtle">(gameState, "turtle").box.x,
       );
     },
   });
@@ -601,16 +600,15 @@ test("a beam that has grown in place still blocks monsters at its new tip", () =
       // the beam grow in place: its min corner stays at the lamp's face and
       // only its aabb lengthens
       ...playerOutOfBeamPath({ x: 3, y: 1, z: 0 }),
-      ...lampAtOneOne(true),
+      ...lampAtOneOne(false),
       turtle: {
-        type: "monster",
+        type: "turtle",
         position: { x: 6, y: 1, z: 0 },
         config: {
-          which: "turtle",
           movement: "back-forth",
-          startDirection: "right",
+          direction: "right",
           // waits until the beam has grown before walking:
-          activated: "off",
+          disabled: true,
         },
       },
     },
@@ -624,11 +622,11 @@ test("a beam that has grown in place still blocks monsters at its new tip", () =
       mockInputStateTracker.mockDirectionPressed = "away";
     },
     frameCallbacks(gameState) {
-      const turtleState = itemState<"monster">(gameState, "turtle");
-      if (gameState.gameTime > 1_000 && !turtleState.activated) {
+      const turtleState = itemState<"turtle">(gameState, "turtle");
+      if (gameState.gameTime > 1_000 && turtleState.disabled) {
         // heels is well clear and the beam has grown - release the turtle:
-        turtleState.activated = true;
-        turtleState.everActivated = true;
+        turtleState.disabled = false;
+        turtleState.everEnabled = true;
       }
       monsterMinX = Math.min(monsterMinX, turtleState.box.x);
     },
@@ -643,15 +641,14 @@ test("monsters walk freely where the light would be when the lamp is off", () =>
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath(),
-      ...lampAtOneOne(false),
+      ...lampAtOneOne(true),
       turtle: {
-        type: "monster",
+        type: "turtle",
         position: { x: 6, y: 1, z: 0 },
         config: {
-          which: "turtle",
           movement: "back-forth",
-          startDirection: "right",
-          activated: "on",
+          direction: "right",
+          disabled: false,
         },
       },
     },
@@ -663,7 +660,7 @@ test("monsters walk freely where the light would be when the lamp is off", () =>
     frameCallbacks(gameState) {
       monsterMinX = Math.min(
         monsterMinX,
-        itemState<"monster">(gameState, "turtle").box.x,
+        itemState<"turtle">(gameState, "turtle").box.x,
       );
     },
   });
@@ -676,14 +673,14 @@ test("a switch turns the lamp on", () => {
   const gameState = setUpBasicGame({
     firstRoomItems: {
       ...playerOutOfBeamPath({ x: 0, y: 3, z: 0 }),
-      ...lampAtOneOne(false),
+      ...lampAtOneOne(true),
       switch1: {
         type: "switch",
         position: { x: 3, y: 3, z: 0 },
         config: {
           type: "in-room",
           initiallyOn: false,
-          controls: [{ expectType: "lamp", activates: true }],
+          controls: [{ expectType: "lamp", disabled: false }],
         },
       },
     },
@@ -698,13 +695,13 @@ test("a switch turns the lamp on", () => {
     },
     until(gameState) {
       return (
-        itemState<"lamp">(gameState, "lamp1").activated ||
+        !itemState<"lamp">(gameState, "lamp1").disabled ||
         gameState.gameTime > 5_000
       );
     },
   });
 
-  expect(itemState<"lamp">(gameState, "lamp1").activated).toBe(true);
+  expect(itemState<"lamp">(gameState, "lamp1").disabled).toBe(false);
   expect(beamsInRoom(gameState)).toHaveLength(1);
 });
 
@@ -761,7 +758,7 @@ const tallLampAtOneOne = (timesZ: number): ItemsInTestRoomJson => ({
     position: { x: 1, y: 1, z: 0 },
     config: {
       direction: "left",
-      activated: true,
+      disabled: false,
       ...(timesZ > 1 ? { times: { z: timesZ } } : {}),
     },
   },
@@ -769,13 +766,12 @@ const tallLampAtOneOne = (timesZ: number): ItemsInTestRoomJson => ({
 
 const turtleOnPlatform = (x: number): ItemsInTestRoomJson => ({
   turtle: {
-    type: "monster",
+    type: "turtle",
     position: { x, y: 1, z: 1 },
     config: {
-      which: "turtle",
       movement: "back-forth",
-      startDirection: "right",
-      activated: "on",
+      direction: "right",
+      disabled: false,
     },
   },
 });
@@ -809,7 +805,7 @@ test.for([
       frameCallbacks(gameState) {
         monsterMinX = Math.min(
           monsterMinX,
-          itemState<"monster">(gameState, "turtle").box.x,
+          itemState<"turtle">(gameState, "turtle").box.x,
         );
       },
     });
@@ -862,7 +858,7 @@ test.for([
       frameCallbacks(gameState) {
         monsterMinX = Math.min(
           monsterMinX,
-          itemState<"monster">(gameState, "turtle").box.x,
+          itemState<"turtle">(gameState, "turtle").box.x,
         );
       },
     });
@@ -888,13 +884,12 @@ test("the reflected lower row of a partially-reflected tall beam blocks monsters
       // walks towards (-y), into the path of the reflected (away-going)
       // lower beam row:
       turtle: {
-        type: "monster",
+        type: "turtle",
         position: { x: 4, y: 6, z: 0 },
         config: {
-          which: "turtle",
           movement: "back-forth",
-          startDirection: "towards",
-          activated: "on",
+          direction: "towards",
+          disabled: false,
         },
       },
     },
@@ -906,7 +901,7 @@ test("the reflected lower row of a partially-reflected tall beam blocks monsters
     frameCallbacks(gameState) {
       monsterMinY = Math.min(
         monsterMinY,
-        itemState<"monster">(gameState, "turtle").box.y,
+        itemState<"turtle">(gameState, "turtle").box.y,
       );
     },
   });
@@ -926,7 +921,7 @@ test("a beam looped back through mirrors stops at its own lamp, not through it",
       lamp1: {
         type: "lamp",
         position: { x: 5, y: 5.5, z: 0 },
-        config: { direction: "towards", activated: true },
+        config: { direction: "towards", disabled: false },
       },
       // towards -> right
       mirrorA: {
@@ -951,13 +946,12 @@ test("a beam looped back through mirrors stops at its own lamp, not through it",
       // lamp and runs on to the wall; if it correctly stops at the lamp, the
       // column is clear and the turtle walks the whole way down:
       turtle: {
-        type: "monster",
+        type: "turtle",
         position: { x: 7, y: 7, z: 0 },
         config: {
-          which: "turtle",
           movement: "forwards",
-          startDirection: "towards",
-          activated: "on",
+          direction: "towards",
+          disabled: false,
         },
       },
     },
@@ -969,7 +963,7 @@ test("a beam looped back through mirrors stops at its own lamp, not through it",
     frameCallbacks(gameState) {
       monsterMinY = Math.min(
         monsterMinY,
-        itemState<"monster">(gameState, "turtle").box.y,
+        itemState<"turtle">(gameState, "turtle").box.y,
       );
     },
   });
@@ -996,18 +990,17 @@ test("a monster partly in a beam slides out of it, and the beam reaches the wall
       lamp: {
         type: "lamp",
         position: { x: 7, y: 7, z: 0 },
-        config: { direction: "right", activated: true },
+        config: { direction: "right", disabled: false },
       },
       // starts overlapping the beam's row, walking towards the block and lamp:
       skiHead: {
-        type: "monster",
+        type: "skiHead",
         position: { x: 3.625, y: 6.375, z: 0 },
         config: {
-          which: "skiHead",
           style: "greenAndPink",
-          activated: "on",
+          disabled: false,
           movement: "back-forth",
-          startDirection: "left",
+          direction: "left",
         },
       },
     },
@@ -1015,7 +1008,7 @@ test("a monster partly in a beam slides out of it, and the beam reaches the wall
 
   playGameThrough(gameState, { until: 10_000 });
 
-  const { box: monsterBox } = itemState<"monster">(gameState, "skiHead");
+  const { box: monsterBox } = itemState<"skiHead">(gameState, "skiHead");
   const beams = beamsInRoom(gameState);
   expect({
     beamCount: beams.length,
@@ -1047,30 +1040,28 @@ test("a monster falling onto a light beam stands on it, walks, and falls onto th
       la: {
         type: "lamp",
         position: { x: 0, y: 7, z: 1 },
-        config: { direction: "left", activated: true },
+        config: { direction: "left", disabled: false },
       },
       // above the beam:
       m: {
-        type: "monster",
+        type: "skiHead",
         position: { x: 2, y: 7, z: 3 },
         config: {
-          which: "skiHead",
           style: "greenAndPink",
-          activated: "on",
+          disabled: false,
           movement: "back-forth",
-          startDirection: "left",
+          direction: "left",
         },
       },
       // stands still, its body stopping the beam just past the end of the blocks:
       m1: {
-        type: "monster",
+        type: "skiHead",
         position: { x: 6, y: 7, z: 0 },
         config: {
-          which: "skiHead",
           style: "greenAndPink",
-          activated: "off",
+          disabled: true,
           movement: "back-forth",
-          startDirection: "left",
+          direction: "left",
         },
       },
     },

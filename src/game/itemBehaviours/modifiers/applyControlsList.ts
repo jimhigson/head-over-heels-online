@@ -74,8 +74,8 @@ export const applyControlsList = <
         controllerTurnedOn: isOn,
       };
 
-      if ("activated" in newState && newState.activated === true) {
-        roomItem[itemBehaviourKey].onActivated(roomItem, room);
+      if ("disabled" in newState && newState.disabled === false) {
+        roomItem[itemBehaviourKey].onEnabled(roomItem, room);
       }
 
       //mark that we shouldn't flip this room item again:

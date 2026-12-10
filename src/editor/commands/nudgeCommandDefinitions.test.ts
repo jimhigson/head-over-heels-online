@@ -20,7 +20,7 @@ test("moving down is available with only a lift's top editor ghost selected", ()
         "lift" as EditorRoomItemId
       ] = {
         type: "lift",
-        config: { bottom: 0, top: 4 },
+        config: { direction: "up", bottom: 0, top: 4 },
         position: { x: 1, y: 1, z: 0 },
       };
       existingLayoutNode(draft.layout, testOpenRoomId).selection = [

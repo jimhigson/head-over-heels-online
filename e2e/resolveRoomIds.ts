@@ -11,7 +11,7 @@ export function* resolveRoomIds<RoomId extends string>(
   }: {
     /** Comma-separated list of room IDs or patterns with * wildcard (e.g., "blacktooth*,moonbase*") */
     rooms: string | undefined;
-    /** Filter to rooms containing a specific item type (e.g., "conveyor") or type[configProp=value] (e.g., "monster[which=skiHead]") */
+    /** Filter to rooms containing a specific item type (e.g., "conveyor") or type[configProp=value] (e.g., "skiHead[style=greenAndPink]") */
     roomsContaining: string | undefined;
   },
 ): Generator<RoomId> {

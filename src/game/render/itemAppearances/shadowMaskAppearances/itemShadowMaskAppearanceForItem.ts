@@ -5,7 +5,6 @@ import type {
   ItemInPlayConfig,
   ItemInPlayType,
 } from "../../../../model/itemInPlay/ItemInPlay";
-import type { MonsterJsonConfig } from "../../../../model/json/MonsterJsonConfig";
 import type {
   BaseAnimationIdWithPrefix,
   BaseTextureIdWithPrefix,
@@ -158,11 +157,8 @@ export type ItemShadowAppearanceOutsideView<T extends ItemInPlayType> =
 
 const itemShadowMaskAppearances: {
   // only sprites can be used as masks in pixi, so these appearances must return a single sprite (no containers etc)
-  // monster is a special case, since they all need their own, different masks.
-  [T in `monster.${MonsterJsonConfig["which"]}` | ItemInPlayType]?:
-    | ItemShadowAppearanceOutsideView<
-        T extends `monster.${string}` ? "monster" : T
-      >
+  [T in ItemInPlayType]?:
+    | ItemShadowAppearanceOutsideView<T>
     /** shadows are cast, but explicitly no mask - ie, the floor does not need a mask*/
     | "no-mask";
 } = {
@@ -289,12 +285,12 @@ const itemShadowMaskAppearances: {
     textureId: "shadowMask.ball",
   }),
 
-  "monster.dalek": shadowMaskStaticAppearance({
+  dalek: shadowMaskStaticAppearance({
     textureId: "shadowMask.dalek",
   }),
-  "monster.turtle": directionalShadowMaskAppearanceXy4("turtle"),
-  "monster.skiHead": directionalShadowMaskAppearanceXy4("skiHead"),
-  "monster.homingBot": shadowMaskStaticAppearance({
+  turtle: directionalShadowMaskAppearanceXy4("turtle"),
+  skiHead: directionalShadowMaskAppearanceXy4("skiHead"),
+  homingBot: shadowMaskStaticAppearance({
     textureId: "shadowMask.smallRound",
   }),
 
@@ -322,9 +318,6 @@ export const itemShadowMaskAppearanceForItem = <T extends ItemInPlayType>(
       return itemShadowMaskAppearances[
         item.config.which
       ] as ItemShadowAppearanceOutsideView<T>;
-    case "monster":
-      return itemShadowMaskAppearances[`monster.${item.config.which}`] as
-        ItemShadowAppearanceOutsideView<T> | undefined;
     case "floor":
       // no shadows on 'none' floors since there is nothing to cast on
       return item.config.floorType === "none" ? undefined : "no-mask";

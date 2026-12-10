@@ -80,24 +80,20 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "right",
+        direction: "right",
         style: "greenAndPink",
-        which: "skiHead",
       },
       position: { x: 2, y: 2, z: 0 },
-      type: "monster",
+      type: "skiHead",
     },
     m1: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "right",
-        which: "turtle",
+        direction: "right",
       },
       position: { x: 2, y: 7, z: 0 },
-      type: "monster",
+      type: "turtle",
     },
     w: {
       config: { direction: "right", tiles: ["plain", "plain", "armour"] },

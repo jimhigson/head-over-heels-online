@@ -175,7 +175,7 @@ describe("insertRoom with no existing doors", () => {
     expect(returnDoors[0].config.toRoom).toBe(testRoomId);
   });
 
-  test("a single door link is made without a redundant toDoor", () => {
+  test("a single door link is made without a redundant toItemId", () => {
     const state0 = stateWithFloor;
     const state1 = reduceLevelEditorActions(
       state0,
@@ -196,10 +196,10 @@ describe("insertRoom with no existing doors", () => {
     );
 
     // only one door links the two rooms, so the link resolves by direction
-    // alone and neither end carries a (redundant) toDoor
+    // alone and neither end carries a (redundant) toItemId
     expect(returnDoor.config.toRoom).toBe(testRoomId);
-    expect(outDoor.config.toDoor).toBeUndefined();
-    expect(returnDoor.config.toDoor).toBeUndefined();
+    expect(outDoor.config.toItemId).toBeUndefined();
+    expect(returnDoor.config.toItemId).toBeUndefined();
   });
 
   test("centres the door on an 8-unit wall with 3 units on each side", () => {
@@ -246,12 +246,12 @@ describe("insertRoom with existing door in that direction", () => {
       };
       draft.campaignInProgress.rooms[roomB].items[door2] = {
         type: "door",
-        config: { toRoom: testRoomId, direction: "right", toDoor: door1 },
+        config: { toRoom: testRoomId, direction: "right", toItemId: door1 },
         position: { x: 0, y: 4, z: 0 },
       };
       (
         draft.campaignInProgress.rooms[testRoomId].items[door1] as DoorItem
-      ).config.toDoor = door2;
+      ).config.toItemId = door2;
     },
   );
 
@@ -313,7 +313,7 @@ describe("insertRoom with existing door in that direction", () => {
     expect(forwardDoor).toBeDefined();
   });
 
-  test("splicing into a chain links by toRoom and clears now-redundant toDoors", () => {
+  test("splicing into a chain links by toRoom and clears now-redundant toItemIds", () => {
     const state1 = reduceLevelEditorActions(
       state0WithDoorToB,
       insertRoom({ direction: "left" }),
@@ -329,14 +329,14 @@ describe("insertRoom with existing door in that direction", () => {
     ] as DoorItem;
 
     // every segment of the spliced chain is a single link, so the doors' stale
-    // toDoors (from when they linked directly) are cleared and no redundant new
+    // toItemIds (from when they linked directly) are cleared and no redundant new
     // ones are added:
-    expect(currentDoor.config.toDoor).toBeUndefined();
-    expect(roomBDoor.config.toDoor).toBeUndefined();
+    expect(currentDoor.config.toItemId).toBeUndefined();
+    expect(roomBDoor.config.toItemId).toBeUndefined();
     expect(
       Object.values(newRoom.items)
         .filter((item): item is DoorItem => item.type === "door")
-        .every((door) => door.config.toDoor === undefined),
+        .every((door) => door.config.toItemId === undefined),
     ).toBe(true);
 
     // ...but the chain is still correctly connected through the new room:

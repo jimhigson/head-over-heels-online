@@ -19,8 +19,8 @@ export type DoorRef<RoomId extends string> = {
  * the doors in `toRoom` that a door leaving `fromRoom` in `sourceDirection` could
  * resolve to: doors whose `toRoom` points back to `fromRoom` and whose direction
  * is the opposite. Mirrors `findDestinationPortal`'s door matching, ignoring
- * `toDoor`. Shared by the editor (to decide when a `toDoor` is needed to
- * disambiguate a link) and the verifiers (to decide when a `toDoor` is
+ * `toItemId`. Shared by the editor (to decide when a `toItemId` is needed to
+ * disambiguate a link) and the verifiers (to decide when a `toItemId` is
  * redundant), so the two never disagree about it.
  */
 export const candidatePartnerDoors = <RoomId extends string>(
@@ -48,11 +48,11 @@ export const candidatePartnerDoors = <RoomId extends string>(
 
 /**
  * whether a door from `fromRoom` to `toRoom` leaving in `sourceDirection` needs
- * an explicit `toDoor` to pick its partner: true only when more than one door
+ * an explicit `toItemId` to pick its partner: true only when more than one door
  * comes back, so the link would otherwise be ambiguous. When exactly one (or
- * none) comes back a `toDoor` is redundant.
+ * none) comes back a `toItemId` is redundant.
  */
-export const doorLinkNeedsToDoor = <RoomId extends string>(
+export const doorLinkNeedsToItemId = <RoomId extends string>(
   rooms: Campaign<RoomId>["rooms"],
   fromRoom: RoomId,
   toRoom: RoomId,

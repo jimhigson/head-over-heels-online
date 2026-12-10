@@ -1,124 +1,66 @@
-import {
-  type LiftDirection,
-  liftDirections,
-} from "../model/json/ItemConfigMap";
+import { itemConfigEnumerableValues } from "../model/json/itemConfigEnumerableValues";
 import { getJsonItemTimes } from "../model/times";
 import {
   directionsXy4,
-  directionsXy8,
-  type DirectionXy8,
+  type DirectionXy4,
   type DirectionXyz8,
   oppositeDirection,
   tangentAxis,
 } from "../utils/vectors/vectors";
-import type { EditorJsonItemUnion } from "./editorTypes";
+import type {
+  EditorJsonItemUnion,
+  EditorJsonItemWithChangeableDirection,
+} from "./editorTypes";
 import { swapItemTimesXyInPlace } from "./swapItemTimesXyInPlace";
 
-export type ItemDirection =
-  | {
-      /**
-       * a direction on the xy plane, which turns with the item
-       */
-      type: "facingOnXyPlane";
-      /** which config field stores this item's facing */
-      field: "direction" | "startDirection";
-      /**
-       * the directions this item can face (4-way, or 8-way for sceneryPlayers, or
-       * for a conveyor longer than a block only its own and the opposite)
-       */
-      supported: readonly DirectionXy8[];
-      /** the direction the item currently faces */
-      current: DirectionXy8;
-    }
-  | {
-      /**
-       * up or down - a lift's start direction
-       */
-      type: "liftUpOrDown";
-      field: "startDirection";
-      supported: readonly LiftDirection[];
-      current: LiftDirection;
-    };
+/**
+ * whether the editor can set the item's config `direction`. Not a door's or a
+ * wall's, which face the way the edge of the room they are on does
+ */
+export const isDirectionalItem = (
+  item: EditorJsonItemUnion,
+): item is EditorJsonItemWithChangeableDirection =>
+  item.type !== "door" && item.type !== "wall" && "direction" in item.config;
 
 /**
- * describe how an item stores a settable direction - the monster's
- * `startDirection`, the lamp's beam `direction`, the conveyor's `direction`, the
- * lift's up or down `startDirection` - or undefined for item types with no
- * editable direction.
+ * the directions the editor can set the item's config `direction` to
  */
-export const directionForItem = (
-  item: EditorJsonItemUnion,
-): ItemDirection | undefined => {
-  if (item.type === "lift") {
-    return {
-      type: "liftUpOrDown",
-      field: "startDirection",
-      supported: liftDirections,
-      current: item.config.startDirection ?? "up",
-    };
-  }
-  if ("startDirection" in item.config) {
-    return {
-      type: "facingOnXyPlane",
-      field: "startDirection",
-      supported: item.type === "sceneryPlayer" ? directionsXy8 : directionsXy4,
-      current: item.config.startDirection,
-    };
-  }
-  if (item.type === "lamp") {
-    return {
-      type: "facingOnXyPlane",
-      field: "direction",
-      supported: directionsXy4,
-      current: item.config.direction,
-    };
-  }
+export const supportedDirectionsForItem = (
+  item: EditorJsonItemWithChangeableDirection,
+): readonly DirectionXyz8[] => {
   if (item.type === "conveyor") {
-    const {
-      config: { direction },
-    } = item;
+    const { direction } = item.config;
     const { x: timesX, y: timesY } = getJsonItemTimes(item);
     const reversedDirection = oppositeDirection(direction);
-    return {
-      type: "facingOnXyPlane",
-      field: "direction",
-      supported:
-        timesX === 1 && timesY === 1 ?
-          directionsXy4
-          // a longer run can only reverse and stay in the same footprint:
-        : directionsXy4.filter(
-            (candidate) =>
-              candidate === direction || candidate === reversedDirection,
-          ),
-      current: direction,
-    };
+    return timesX === 1 && timesY === 1 ?
+        directionsXy4
+        // a longer run can only reverse and stay in the same footprint:
+      : directionsXy4.filter(
+          (candidate) =>
+            candidate === direction || candidate === reversedDirection,
+        );
   }
-  return undefined;
+  // every other directional item's directions are listed with its config:
+  return itemConfigEnumerableValues[item.type].direction;
 };
 
 /**
- * set an item's direction, writing whichever config field it uses.
- * No-op for item types with no editable direction. The menu only offers
- * directions valid for the item, so writing past the per-item direction type
- * is safe. A conveyor turned onto the other axis takes its times with it.
+ * set an item's config `direction`. The menu only offers directions valid for
+ * the item, so writing past the per-item direction type is safe.
  */
 export const setItemDirectionInPlace = (
-  item: EditorJsonItemUnion,
+  item: EditorJsonItemWithChangeableDirection,
   direction: DirectionXyz8,
 ): void => {
-  const itemDirection = directionForItem(item);
-  if (itemDirection === undefined) {
-    return;
-  }
-  const maybeConveyorAxisBefore =
-    item.type === "conveyor" ? tangentAxis(item.config.direction) : undefined;
-  (item.config as Record<"direction" | "startDirection", DirectionXyz8>)[
-    itemDirection.field
-  ] = direction;
-  if (
-    item.type === "conveyor" &&
-    tangentAxis(item.config.direction) !== maybeConveyorAxisBefore
-  ) {
-    swapItemTimesXyInPlace(item);
+  if (item.type === "conveyor") {
+    //  A conveyor turned onto the other axis transposes its shape in xy
+    const conveyorAxisBefore = tangentAxis(item.config.direction);
+
+    item.config.direction = direction as DirectionXy4;
+    if (tangentAxis(item.config.direction) !== conveyorAxisBefore) {
+      swapItemTimesXyInPlace(item);
+    }
+  } else {
+    item.config.direction = direction;
   }
 };

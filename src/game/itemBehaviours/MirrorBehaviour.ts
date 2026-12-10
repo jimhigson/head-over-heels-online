@@ -2,7 +2,10 @@ import type { ItemInPlay } from "../../model/itemInPlay/ItemInPlay";
 import { flippedMirrorOrientation } from "../../model/MirrorOrientation";
 import { neverTime } from "../../utils/neverTime";
 import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
-import { switchMinTimeBetweenToggleMs } from "../physics/mechanicsConstants";
+import {
+  collisionOrders,
+  switchMinTimeBetweenToggleMs,
+} from "../physics/mechanicsConstants";
 import { shadowFullBlock } from "../render/shadows/shadowCastTextures";
 import { ItemBehaviour } from "./ItemBehaviour";
 
@@ -16,6 +19,8 @@ export class MirrorBehaviour extends ItemBehaviour {
       shadowCastTexture: shadowFullBlock,
     });
   }
+
+  override readonly collisionOrder = collisionOrders.toggledOnTouch;
 
   /**
    * mirrors flip like switches do - anything colliding with a mirror rotates

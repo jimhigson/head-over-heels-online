@@ -2,9 +2,12 @@ import createTransform from "redux-persist/es/createTransform";
 
 import type { EditorCampaign } from "../../editor/editorTypes";
 import { migrateModifiesToControlsInPlace } from "../../model/inPlaceMutators/migrateModifiesToControlsInPlace";
+import { migrateMonsterControlsInPlace } from "../../model/inPlaceMutators/migrateMonsterControlsInPlace";
+import { migrateRenamedConfigFieldsInPlace } from "../../model/inPlaceMutators/migrateRenamedConfigFieldsInPlace";
 import { migrateRoomIdInPlace } from "../../model/inPlaceMutators/migrateRoomIdInPlace";
 import { migrateSwitchSettingsInPlace } from "../../model/inPlaceMutators/migrateSwitchSettingsInPlace";
 import { migrateTeleporterActivationInPlace } from "../../model/inPlaceMutators/migrateTeleporterActivationInPlace";
+import { migrateVerticalLinkDirectionsInPlace } from "../../model/inPlaceMutators/migrateVerticalLinkDirectionsInPlace";
 import { valuesIter } from "../../utils/entries";
 
 /**
@@ -25,6 +28,9 @@ export const levelEditorCampaignMigrationTransform = createTransform<
       migrateTeleporterActivationInPlace(room);
       migrateSwitchSettingsInPlace(room);
       migrateModifiesToControlsInPlace(room);
+      migrateRenamedConfigFieldsInPlace(room);
+      migrateMonsterControlsInPlace(room);
+      migrateVerticalLinkDirectionsInPlace(room);
     }
     return storedCampaign;
   },

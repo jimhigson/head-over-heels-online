@@ -47,11 +47,6 @@ export const teleporterTargetRoom = <RoomId extends string>(
   config: TeleporterConfig<RoomId>,
 ): ExitGameRoomId | RoomId => config.toRoom ?? fromRoom;
 
-/** the `toItemId` of a teleporter, if it has one */
-export const teleporterToItemId = <RoomId extends string>(
-  config: TeleporterConfig<RoomId>,
-): string | undefined => ("toItemId" in config ? config.toItemId : undefined);
-
 /** ids of all teleporters (fixed and portable) in a room */
 export const teleportersInRoom = <RoomId extends string>(
   campaign: OptionallyNamedCampaign<RoomId>,

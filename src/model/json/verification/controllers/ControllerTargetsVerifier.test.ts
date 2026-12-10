@@ -11,13 +11,13 @@ const block = () => ({
   position: { x: 2, y: 2, z: 0 },
 });
 
-const monsterSwitch = (targets?: string[]) => ({
+const dalekSwitch = (targets?: string[]) => ({
   type: "switch" as const,
   config: {
     initiallyOn: true,
     controls: [
       {
-        expectType: "monster" as const,
+        expectType: "dalek" as "dalek",
         ...(targets === undefined ? {} : { itemIds: targets }),
       },
     ],
@@ -74,13 +74,13 @@ test("the fix removes the missing target, clearing the issue", () => {
 test("flags a modifier whose expectType doesn't match the target's type", () => {
   const roomA = newRoom();
   addItem(roomA, "blk", block());
-  addItem(roomA, "sw", monsterSwitch(["blk"]));
+  addItem(roomA, "sw", dalekSwitch(["blk"]));
 
   const [issue] = runCheck(controllerTargetsVerifier, campaignOf({ roomA }));
 
   expect(issue.issueData).toMatchObject({
     type: "expectTypeMismatch",
-    expectType: "monster",
+    expectType: "dalek",
     actualType: "block",
   });
 });
@@ -121,7 +121,7 @@ test("flags a switch whose only target is missing as also controlling nothing", 
 
 test("flags a switch with implicit targets when no item of its expectType is in the room", () => {
   const roomA = newRoom();
-  addItem(roomA, "sw", monsterSwitch());
+  addItem(roomA, "sw", dalekSwitch());
 
   const issueTypes = runCheck(
     controllerTargetsVerifier,

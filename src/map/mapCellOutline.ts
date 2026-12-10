@@ -128,7 +128,7 @@ export const mapCellOutline = <RoomId extends string>(
 ): MapCellOutline => {
   const floors = floorsInCell(roomJson, subRoomId);
   const isHigh = (cellSubRoomId: string) =>
-    roomVerticalLink(roomJson, "above", cellSubRoomId) !== undefined;
+    roomVerticalLink(roomJson, "up", cellSubRoomId) !== undefined;
   const high = isHigh(subRoomId);
 
   // a side opening onto a cell that is tall too is inside the tall box, so

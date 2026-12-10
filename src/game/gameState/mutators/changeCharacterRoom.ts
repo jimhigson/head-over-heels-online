@@ -153,8 +153,8 @@ const findDestinationPortal = <
         (i): i is ItemInPlay<"portal", RoomId, RoomItemId> =>
           i.type === "portal" &&
           i.config.toRoom === fromRoom.id &&
-          (sourcePortal.config.toDoor === undefined ||
-            i.jsonItemId === sourcePortal.config.toDoor) &&
+          (sourcePortal.config.toItemId === undefined ||
+            i.jsonItemId === sourcePortal.config.toItemId) &&
           // portal is going in the opposite direction - see for example the double-door transition
           // between #safari6triple and #safari7
           xyzEqual(

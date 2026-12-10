@@ -21,25 +21,23 @@ export const skiHeadsMeetingRoom = inferRoomJson({
     },
     skiHeadAway: {
       config: {
-        which: "skiHead",
         style: "greenAndPink",
-        startDirection: "away",
+        direction: "away",
         movement: "back-forth",
-        activated: "on",
+        disabled: false,
       },
       position: { x: 3, y: 2, z: 0 },
-      type: "monster",
+      type: "skiHead",
     },
     skiHeadTowards: {
       config: {
-        which: "skiHead",
         style: "greenAndPink",
-        startDirection: "towards",
+        direction: "towards",
         movement: "back-forth",
-        activated: "on",
+        disabled: false,
       },
       position: { x: 3, y: 3, z: 0 },
-      type: "monster",
+      type: "skiHead",
     },
     head: {
       config: { which: "head" },

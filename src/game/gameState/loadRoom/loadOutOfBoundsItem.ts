@@ -6,7 +6,7 @@ import {
 import { unitTimesConfig } from "../../../model/times";
 import { getBehaviourForItemTypeAndConfig } from "../../itemBehaviours/attachBehaviourToItem";
 import { blockSizePx } from "../../physics/mechanicsConstants";
-import { defaultBaseState } from "./itemDefaultStates";
+import { defaultBaseState } from "./itemDefaultState";
 
 const maximumBoundsDepth = -10 * blockSizePx.z;
 const boundsFloorXySize = blockSizePx.x * 14;

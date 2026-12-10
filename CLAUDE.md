@@ -106,9 +106,9 @@ What each type of item does is given by its behaviour - a stateless [Type Object
 narrowed using generics to return a single branch from the union depending on its parameters instead.
 * ticking: `tickItem` asks the behaviour for its `mechanicResults`, pushed onto a reused array (all gathered before any apply), and its standing-on and after-mechanics hooks
 * touching: `moveItem` calls only the mover's `onTouch(item, e, isMover)`; the base passes the touch on to the touched item, and an override chooses the order by when it calls `super`
-* monsters and moving platforms compose their behaviour from mixins chosen by config: a locomotion mixin (`locomotionMixins.ts`, by `config.movement`) and an activation mixin (`activationMixinFor.ts`, by `config.activated`)
+* monsters and moving platforms compose their behaviour from mixins chosen by config: a locomotion mixin (`locomotionMixins.ts`, by `config.movement`) and an activation mixin (`activationMixinFor.ts`, by `config.disabled`)
 * rendering stays with the render code (`createItemRenderer`, `appearanceForItem`, `createSoundRenderer`), keyed by item type; behaviours supply only per-type render data (shadow cast texture, casting while stood on, fixed z-index, shadow offset, near-corner exemption, cuboid warp...) - angle-aware where the camera matters - never stored on items
-* a new item type needs a behaviour in `itemBehaviourCache.ts` (its type requires one per item type) and, if it comes from json, a state builder in `itemDefaultStates.ts`
+* a new item type needs a behaviour in `itemBehaviourCache.ts` (its type requires one per item type) and, if it comes from json, a state builder in `itemInitialState.ts`
 
 ### Iterating room items
 When iterating over `RoomStateItems` (the `room.items` object), use the typed helpers from `src/model/RoomState.ts` instead of `objectValues()` directly:
@@ -386,6 +386,8 @@ if we know the value never changes
 * write numbers with separators for thousands. Ie, write 1_000, not 1000.
 
 * when asked to write a type for something, check if there already exists a well-defined type in the codebase for that thing, then import it and use it if it exists. Don't just write an inline copy of the value as a type. This is repetitive and adds no actual checking.
+
+* where a named type exists for a concept, use it - don't reach the same thing by indexing into a larger type (eg `JsonMovement`, not `EditorJsonItemWithMovement["config"]["movement"]`). An indexed path names where a value happens to be stored, not what it is, and is usually chosen to quieten one call site. A function's parameters describe what it takes; they don't patch over typing problems at its callers - fix those where they are
 
 * for string values, do not write `"foo" as const` - if this is required to apply narrowing, it is more intentional to write `"foo" as "foo"`
 

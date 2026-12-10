@@ -106,14 +106,14 @@ test("composes with a vertical link already on the whole-room ('*') cell", () =>
         id: "room_0" as EditorRoomId,
         meta: {
           nonContiguousRelationship: relationship,
-          subRooms: { "*": { above: { room: "room_2" as EditorRoomId } } },
+          subRooms: { "*": { up: { room: "room_2" as EditorRoomId } } },
         },
       } as unknown as EditorRoomJson,
     }),
   );
 
   const subRooms = result.rooms["room_0" as EditorRoomId].meta!.subRooms!;
-  expect(isWholeRoomSubRooms(subRooms) && subRooms["*"].above).toEqual({
+  expect(isWholeRoomSubRooms(subRooms) && subRooms["*"].up).toEqual({
     room: "room_2",
   });
   expect(

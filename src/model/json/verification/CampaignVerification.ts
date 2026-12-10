@@ -19,7 +19,7 @@ export type CampaignVerificationIssue<TErr, RoomId extends string> = {
   itemIds: string[];
   /** whether the problem can be auto-fixed by calling the verifier's `fix` */
   fixable: boolean;
-  /** when fixable, a short description of the fix (eg "remove toDoor from door a in room b"); otherwise an explanation of why it can't be auto-fixed */
+  /** when fixable, a short description of the fix (eg "remove toItemId from door a in room b"); otherwise an explanation of why it can't be auto-fixed */
   fixText: string;
   issueData: TErr;
   verifier: CampaignVerifier<TErr, RoomId>;

@@ -11,22 +11,22 @@ export class CybermanBehaviour extends MonsterBehaviour {
   }
 
   override isPushableBy<RoomId extends string, RoomItemId extends string>(
-    cyberman: ItemTypeUnion<"monster", RoomId, RoomItemId>,
+    cyberman: ItemTypeUnion<"cyberman", RoomId, RoomItemId>,
     pusher: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
     forceful: boolean,
-  ): cyberman is ItemTypeUnion<"monster", RoomId, RoomItemId> {
+  ): cyberman is ItemTypeUnion<"cyberman", RoomId, RoomItemId> {
     return (
       super.isPushableBy(cyberman, pusher, forceful) &&
       // can't push cybermen while they're charging:
-      cyberman.state.everActivated !== false
+      cyberman.state.everEnabled !== false
     );
   }
 
   /**
    * cybermen waking up switch off a toaster they are stood on
    */
-  override onActivated<RoomId extends string, RoomItemId extends string>(
-    cyberman: ItemTypeUnion<"monster", RoomId, RoomItemId>,
+  override onEnabled<RoomId extends string, RoomItemId extends string>(
+    cyberman: ItemTypeUnion<"cyberman", RoomId, RoomItemId>,
     room: Pick<RoomState<RoomId, RoomItemId>, "items">,
   ): void {
     const { standingOnItemId } = cyberman.state;

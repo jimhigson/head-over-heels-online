@@ -1,3 +1,7 @@
+import {
+  type DirectionZ,
+  oppositeDirectionZ,
+} from "../../../../utils/vectors/vectors";
 import type { OptionallyNamedCampaign } from "../../../modelTypes";
 import { roomVerticalLink } from "../../../RoomJson";
 import {
@@ -6,16 +10,12 @@ import {
   notAutoFixable,
 } from "../CampaignVerification";
 import { valueMd } from "../helpers/messageMarkdown";
-import {
-  oppositeVerticalDirection,
-  type VerticalDirection,
-  verticalLinks,
-} from "../helpers/verticalLinks";
+import { verticalLinks } from "../helpers/verticalLinks";
 
 type VerticalLinkOneWay<RoomId extends string> = {
   roomId: RoomId;
   cellId: string;
-  direction: VerticalDirection;
+  direction: DirectionZ;
   targetRoom: RoomId;
 };
 
@@ -33,7 +33,7 @@ export class VerticalLinkOneWayVerifier<
   ): Generator<CampaignVerificationIssue<VerticalLinkOneWay<RoomId>, RoomId>> {
     for (const { roomId, cellId, direction, link } of verticalLinks(campaign)) {
       const issueData = { roomId, cellId, direction, targetRoom: link.room };
-      const back = oppositeVerticalDirection(direction);
+      const back = oppositeDirectionZ(direction);
       if (!(link.room in campaign.rooms)) {
         yield {
           severity: "error",

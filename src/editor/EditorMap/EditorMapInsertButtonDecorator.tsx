@@ -17,7 +17,9 @@ import { directionXyz4Glyphs } from "../../utils/vectors/directionGlyphs";
 import { unitVectors } from "../../utils/vectors/unitVectors";
 import {
   addXyz,
+  type DirectionXy4,
   type DirectionXyz4,
+  type DirectionZ,
   xyzEqual,
 } from "../../utils/vectors/vectors";
 import type { EditorRoomId } from "../editorTypes";
@@ -56,7 +58,7 @@ const screenPositions: Record<DirectionXyz4, { x: number; y: number }> = {
 };
 
 const isXyConnected = (
-  direction: "away" | "left" | "right" | "towards",
+  direction: DirectionXy4,
   boundaries: Boundaries,
 ): boolean => boundaries[direction] === "doorway";
 
@@ -75,7 +77,7 @@ const hasRoomAtTarget = (
 export type ButtonMode = "add" | "door" | "floor" | "insert";
 
 const getXyButtonMode = (
-  direction: "away" | "left" | "right" | "towards",
+  direction: DirectionXy4,
   roomNode: RoomNode<EditorRoomId>,
   allGridPositions: SortedObjectOfRoomGridPositionSpecs<EditorRoomId>,
 ): ButtonMode => {
@@ -89,7 +91,7 @@ const getXyButtonMode = (
 };
 
 const getZButtonMode = (
-  direction: "down" | "up",
+  direction: DirectionZ,
   hasRoomVertically: boolean,
   roomNode: RoomNode<EditorRoomId>,
   allGridPositions: SortedObjectOfRoomGridPositionSpecs<EditorRoomId>,
@@ -214,11 +216,11 @@ const EditorMapInsertButtonDecorator = ({
   const { isCurrentSubRoom } = useIsCurrentCell(roomId, subRoomId);
   const hasRoomAbove = useEditorAppSelector(
     (state) =>
-      selectCursorSubRoomVerticalLink(state.levelEditor, "above") !== undefined,
+      selectCursorSubRoomVerticalLink(state.levelEditor, "up") !== undefined,
   );
   const hasRoomBelow = useEditorAppSelector(
     (state) =>
-      selectCursorSubRoomVerticalLink(state.levelEditor, "below") !== undefined,
+      selectCursorSubRoomVerticalLink(state.levelEditor, "down") !== undefined,
   );
 
   if (!isCurrentSubRoom) {

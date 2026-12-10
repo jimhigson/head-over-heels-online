@@ -56,14 +56,14 @@ export const migrateRoomVerticalLinks = (
     delete legacy.roomBelow;
     delete legacy.subRoomBelow;
 
-    const above =
+    const up =
       roomAbove === undefined ? undefined : (
         {
           room: roomAbove,
           ...(subRoomAbove !== undefined && { subRoom: subRoomAbove }),
         }
       );
-    const below =
+    const down =
       roomBelow === undefined ? undefined : (
         {
           room: roomBelow,
@@ -75,15 +75,15 @@ export const migrateRoomVerticalLinks = (
     if (subRooms !== undefined && !isWholeRoomSubRooms(subRooms)) {
       // a divided room: best-effort - put the single link on the origin cell
       const cell = findOriginCell(subRooms);
-      cell.above = above ?? cell.above;
-      cell.below = below ?? cell.below;
+      cell.up = up ?? cell.up;
+      cell.down = down ?? cell.down;
     } else {
       // an undivided room: hold the link on the whole-room ('*') form
       room.meta ??= {};
       room.meta.subRooms = {
         "*": {
-          ...(above !== undefined && { above }),
-          ...(below !== undefined && { below }),
+          ...(up !== undefined && { up }),
+          ...(down !== undefined && { down }),
         },
       };
     }

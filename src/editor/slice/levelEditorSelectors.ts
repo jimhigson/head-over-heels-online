@@ -5,6 +5,7 @@ import { roomVerticalLink } from "../../model/RoomJson";
 import type { EditorRootState } from "../../store/store";
 import { emptyArray } from "../../utils/empty";
 import { keysIter } from "../../utils/entries";
+import type { DirectionZ } from "../../utils/vectors/vectors";
 import type {
   EditorJsonItemUnion,
   EditorRoomId,
@@ -52,10 +53,10 @@ export const selectCurrentCommittedRoomJsonFromLevelEditorState = (
     selectCursorRoomIdFromLevelEditorState(state)
   ] as EditorRoomJson;
 
-/** the vertical (above/below) link of the current cursor sub-room, if any */
+/** the vertical (up/down) link of the current cursor sub-room, if any */
 export const selectCursorSubRoomVerticalLink = (
   state: LevelEditorState,
-  direction: "above" | "below",
+  direction: DirectionZ,
 ): { room: EditorRoomId; subRoom?: string } | undefined =>
   roomVerticalLink(
     selectCurrentCommittedRoomJsonFromLevelEditorState(state),

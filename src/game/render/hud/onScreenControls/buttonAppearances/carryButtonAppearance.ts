@@ -147,6 +147,19 @@ export const carryButtonAppearance: ButtonAppearance<
     deltaMS: tickContext.deltaMS,
   });
 
+  // the container is changed in place, so only new props need a new rendering.
+  // The carried renderer changes only with what is carried, or the room:
+  if (
+    previouslyRenderedProps !== undefined &&
+    !roomChanged &&
+    pressed === previouslyRenderedProps.pressed &&
+    hasBag === previouslyRenderedProps.hasBag &&
+    carrying === previouslyRenderedProps.carrying &&
+    disabled === previouslyRenderedProps.disabled
+  ) {
+    return "no-update";
+  }
+
   return {
     output: container,
     renderProps: {

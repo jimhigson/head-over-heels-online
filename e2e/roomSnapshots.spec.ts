@@ -42,7 +42,7 @@ import { test } from "./testUtils/test";
  * Environment variables for controlling screenshot tests:
  *
  * ROOMS              - Comma-separated list of room IDs or patterns with * wildcard (e.g., "blacktooth*,moonbase*")
- * ROOMS_CONTAINING   - Filter to rooms containing a specific item type (e.g., "conveyor") or type[configProp=value] (e.g., "monster[which=skiHead]")
+ * ROOMS_CONTAINING   - Filter to rooms containing a specific item type (e.g., "conveyor") or type[configProp=value] (e.g., "skiHead[style=greenAndPink]")
  * BATCH_COUNT        - Total number of parallel runners splitting the work (default: 1)
  * BATCH_NUMBER       - Which batch this runner processes, 0-indexed (default: 0)
  * PARALLEL_TESTS     - Number of parallel tests within this runner (default: 2, or 1 for small batches)
@@ -52,7 +52,7 @@ import { test } from "./testUtils/test";
  *
  * Examples:
  *   ROOMS=bookworld13,bookworld14 pnpm screenshot --update-snapshots
- *   ROOMS_CONTAINING=conveyor,monster[which=dalek] pnpm screenshot --update-snapshots
+ *   ROOMS_CONTAINING=conveyor,dalek pnpm screenshot --update-snapshots
  *   NO_UNCOLOURISED=1 pnpm screenshot
  */
 

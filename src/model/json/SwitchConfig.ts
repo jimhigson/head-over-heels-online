@@ -5,6 +5,72 @@ import type { Subset } from "../../utils/Subset";
 import type { DirectionXy4 } from "../../utils/vectors/vectors";
 import type { ItemState } from "../itemInPlay/ItemState";
 import type { ItemStateMap } from "../itemInPlay/ItemStateMap";
+import type {
+  DirectionalItemType,
+  ItemConfigFromEnumerableValues,
+  LocomotiveItemType,
+} from "./itemConfigEnumerableValues";
+import type { JsonItemConfig } from "./JsonItem";
+
+/**
+ * the self-moving item types whose config gives a direction, so a controller can turn them
+ */
+export type DirectionalLocomotiveItemType = Extract<
+  LocomotiveItemType,
+  DirectionalItemType
+>;
+
+type LocomotiveItemModification<
+  RoomId extends string,
+  RoomItemId extends string,
+  T extends LocomotiveItemType,
+> = {
+  expectType: T;
+  itemIds?: RoomItemId[];
+  /**
+   * shorthand for monsters/platforms disabled in the on setting and enabled in the off
+   * setting, or the reverse:
+   *   true: {trueState: {disabled: true}, falseState: {disabled: false, everEnabled: true}},
+   *   false: {trueState: {disabled: false, everEnabled: true}, falseState: {disabled: true}},
+   */
+  disabled?: boolean;
+  trueState?: Partial<
+    DistributedPick<
+      ItemState<T, RoomId, RoomItemId>,
+      "disabled" | "disappearing" | "everEnabled" | "expires"
+    >
+  >;
+  falseState?: Partial<
+    DistributedPick<
+      ItemState<T, RoomId, RoomItemId>,
+      "disabled" | "disappearing" | "everEnabled" | "expires"
+    >
+  >;
+};
+
+type DirectionalLocomotiveItemModification<
+  RoomId extends string,
+  RoomItemId extends string,
+> = LocomotiveItemModification<
+  RoomId,
+  RoomItemId,
+  DirectionalLocomotiveItemType
+> & {
+  /**
+   * shorthand for facing this direction in the on setting and the opposite
+   * direction in the off setting
+   */
+  facing?: DirectionXy4;
+};
+
+type NonDirectionalLocomotiveItemModification<
+  RoomId extends string,
+  RoomItemId extends string,
+> = LocomotiveItemModification<
+  RoomId,
+  RoomItemId,
+  Exclude<LocomotiveItemType, DirectionalLocomotiveItemType>
+>;
 
 // switches are 'on rails' with a fairly restricted range of things they can change for the sake of avoiding
 // errors in the json but this could be added to as needed. Technically, the engine can change any property
@@ -13,39 +79,8 @@ export type SwitchItemModificationUnion<
   RoomId extends string,
   RoomItemId extends string,
 > =
-  // ganged switches:
-  // test on:
-  //    * original/#blacktooth6
-  //    * sequel/turtle_dance
-  | {
-      expectType: "monster" | "movingPlatform";
-      itemIds?: RoomItemId[];
-      /**
-       * true is a shorthand for monsters/platforms that are activated by default:
-       *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
-       * false is shorthand for monsters/platforms that are deactivated by default:
-       *   {trueState: {activated: false}, falseState: {activated: true, everActivated:true}},
-       */
-      activates?: boolean;
-
-      /**
-       * shortcut - gives this direction for the on state and the opposite direction for the off state
-       */
-      switchedDirection?: DirectionXy4;
-
-      trueState?: Partial<
-        DistributedPick<
-          ItemState<"monster" | "movingPlatform", RoomId, RoomItemId>,
-          "activated" | "disappearing" | "everActivated" | "expires"
-        >
-      >;
-      falseState?: Partial<
-        DistributedPick<
-          ItemState<"monster" | "movingPlatform", RoomId, RoomItemId>,
-          "activated" | "disappearing" | "everActivated" | "expires"
-        >
-      >;
-    }
+  | DirectionalLocomotiveItemModification<RoomId, RoomItemId>
+  | NonDirectionalLocomotiveItemModification<RoomId, RoomItemId>
   // turning off disappearing blocks:
   | {
       // ganged switches:
@@ -91,12 +126,12 @@ export type SwitchItemModificationUnion<
       expectType: "button" | "switch" | "timer";
       itemIds?: RoomItemId[];
       /**
-       * true is a shorthand for disabling in the on setting:
-       *   {trueState: {disabled: true}, falseState: {disabled: false}},
-       * false is a shorthand for disabling in the off setting:
-       *   {trueState: {disabled: false}, falseState: {disabled: true}},
+       * shorthand for the controllers disabled in the on setting and enabled in the off
+       * setting, or the reverse:
+       *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+       *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
        */
-      disables?: boolean;
+      disabled?: boolean;
       trueState?: Partial<
         Pick<ItemStateMap<RoomId, RoomItemId>["switch"], "disabled">
       >;
@@ -108,29 +143,29 @@ export type SwitchItemModificationUnion<
       expectType: "charles";
       itemIds?: RoomItemId[];
       /**
-       * true is a shorthand for charles bots that are activated by default:
-       *   {trueState: {activated: true}, falseState: {activated: false}},
-       * false is shorthand for charles bots that are deactivated by default:
-       *   {trueState: {activated: false}, falseState: {activated: true}},
+       * shorthand for charles bots disabled in the on setting and enabled in the off
+       * setting, or the reverse:
+       *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+       *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
        */
-      activates?: boolean;
+      disabled?: boolean;
       trueState?: Partial<
-        Pick<ItemStateMap<RoomId, RoomItemId>["charles"], "activated">
+        Pick<ItemStateMap<RoomId, RoomItemId>["charles"], "disabled">
       >;
       falseState?: Partial<
-        Pick<ItemStateMap<RoomId, RoomItemId>["charles"], "activated">
+        Pick<ItemStateMap<RoomId, RoomItemId>["charles"], "disabled">
       >;
     }
   | {
       expectType: "conveyor";
       itemIds?: RoomItemId[];
       /**
-       * true is a shorthand for conveyors that the switch enables
-       *   {trueState: {disabled: false}, falseState: {disabled: true}},
-       * false is a shorthand for conveyors that the switch disables
-       *   {trueState: {disabled: true}, falseState: {disabled: false}},
+       * shorthand for conveyors disabled in the on setting and enabled in the off
+       * setting, or the reverse:
+       *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+       *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
        */
-      activates?: boolean;
+      disabled?: boolean;
       /**
        * true means the on setting reverses the conveyor (opposite of config direction),
        * false means the off setting reverses it.
@@ -158,12 +193,12 @@ export type SwitchItemModificationUnion<
       expectType: "deadlyBlock";
       itemIds?: RoomItemId[];
       /**
-       * true is a shorthand for deadly blocks that start disabled:
-       *   {trueState: {disabled: true}, falseState: {disabled: false}},
-       * false is a shorthand for deadly blocks that start enabled:
-       *   {trueState: {disabled: false}, falseState: {disabled: true}},
+       * shorthand for deadly blocks disabled in the on setting and enabled in the off
+       * setting, or the reverse:
+       *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+       *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
        */
-      disables?: boolean;
+      disabled?: boolean;
       trueState?: Partial<
         Pick<ItemState<"deadlyBlock", RoomId, RoomItemId>, "disabled">
       >;
@@ -191,24 +226,26 @@ export type SwitchItemModificationUnion<
       expectType: "lamp";
       itemIds?: RoomItemId[];
       /**
-       * true is a shorthand for lamps that start activated (shining):
-       *   {trueState: {activated: true}, falseState: {activated: false}},
-       * false is shorthand for lamps that start deactivated:
-       *   {trueState: {activated: false}, falseState: {activated: true}},
+       * shorthand for lamps disabled in the on setting and enabled in the off
+       * setting, or the reverse:
+       *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+       *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
        */
-      activates?: boolean;
+      disabled?: boolean;
       trueState?: Partial<
-        Pick<ItemStateMap<RoomId, RoomItemId>["lamp"], "activated">
+        Pick<ItemStateMap<RoomId, RoomItemId>["lamp"], "disabled">
       >;
       falseState?: Partial<
-        Pick<ItemStateMap<RoomId, RoomItemId>["lamp"], "activated">
+        Pick<ItemStateMap<RoomId, RoomItemId>["lamp"], "disabled">
       >;
     }
   | {
       expectType: "lift";
       itemIds?: RoomItemId[];
-      trueState: Partial<ItemStateMap<RoomId, RoomItemId>["lift"]>;
-      falseState: Partial<ItemStateMap<RoomId, RoomItemId>["lift"]>;
+      // the json patch names the direction; it becomes a unit vector when
+      // applied to the in-play state:
+      trueState: Partial<JsonItemConfig<"lift", RoomId, RoomItemId>>;
+      falseState: Partial<JsonItemConfig<"lift", RoomId, RoomItemId>>;
     }
   | {
       expectType: "mirror";
@@ -263,18 +300,15 @@ export type SwitchConfig<
   RoomId extends string,
   /** ids of items in this room */
   RoomItemId extends string,
-> = {
-  initiallyOn: boolean;
-  /** disabled switches can't be toggled until a controller enables them */
-  disabled?: boolean;
-} & (
-  | SwitchConfigForUserSettings
-  | SwitchInRoomConfig<
-      RoomId,
-      /** ids of items in this room */
-      RoomItemId
-    >
-);
+> = ItemConfigFromEnumerableValues<"switch"> &
+  (
+    | SwitchConfigForUserSettings
+    | SwitchInRoomConfig<
+        RoomId,
+        /** ids of items in this room */
+        RoomItemId
+      >
+  );
 
 type StoreActionName = "nextSpritesheetName";
 
@@ -300,14 +334,12 @@ export type ButtonConfig<
   RoomId extends string,
   /** ids of items in this room */
   RoomItemId extends string,
-> = {
-  /** disabled buttons can't be pressed until a controller enables them */
-  disabled?: boolean;
-} & (
-  | ButtonConfigForUserSettings
-  | ButtonInRoomConfig<
-      RoomId,
-      /** ids of items in this room */
-      RoomItemId
-    >
-);
+> = ItemConfigFromEnumerableValues<"button"> &
+  (
+    | ButtonConfigForUserSettings
+    | ButtonInRoomConfig<
+        RoomId,
+        /** ids of items in this room */
+        RoomItemId
+      >
+  );

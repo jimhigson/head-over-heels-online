@@ -36,13 +36,11 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "away",
-        which: "turtle",
+        direction: "away",
       },
       position: { x: 5, y: 1, z: 0 },
-      type: "monster",
+      type: "turtle",
     },
     pr: {
       config: { style: "sticks" },
