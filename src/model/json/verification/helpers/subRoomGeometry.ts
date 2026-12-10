@@ -4,17 +4,16 @@ import {
   type SubRoom,
   type SubRooms,
 } from "../../../RoomJson";
-import type { VerificationRoomId } from "../verificationTypes";
 
-export type DividedCellRef = {
+export type DividedCellRef<RoomId extends string> = {
   cellId: string;
-  cell: SubRoom<VerificationRoomId>;
+  cell: SubRoom<RoomId>;
 };
 
 /** the named sub-room cells of a divided room (nothing for undivided rooms) */
-export function* dividedCells(room: {
-  meta?: { subRooms?: SubRooms<VerificationRoomId> };
-}): Generator<DividedCellRef> {
+export function* dividedCells<RoomId extends string>(room: {
+  meta?: { subRooms?: SubRooms<RoomId> };
+}): Generator<DividedCellRef<RoomId>> {
   const subRooms = room.meta?.subRooms;
   if (subRooms === undefined || isWholeRoomSubRooms(subRooms)) {
     return;
@@ -25,16 +24,16 @@ export function* dividedCells(room: {
 }
 
 /** a cell whose `physicalPosition` has a zero or negative width/depth */
-export const cellHasInvertedExtent = (
-  cell: SubRoom<VerificationRoomId>,
+export const cellHasInvertedExtent = <RoomId extends string>(
+  cell: SubRoom<RoomId>,
 ): boolean => {
   const { from, to } = cell.physicalPosition;
   return from.x >= to.x || from.y >= to.y;
 };
 
 /** whether a floor square (x, y) falls inside a cell's `physicalPosition` */
-export const cellCoversSquare = (
-  cell: SubRoom<VerificationRoomId>,
+export const cellCoversSquare = <RoomId extends string>(
+  cell: SubRoom<RoomId>,
   x: number,
   y: number,
 ): boolean => {
@@ -43,9 +42,9 @@ export const cellCoversSquare = (
 };
 
 /** two cells one grid step apart (orthogonally) on the map */
-export const gridAdjacent = (
-  a: SubRoom<VerificationRoomId>,
-  b: SubRoom<VerificationRoomId>,
+export const gridAdjacent = <RoomId extends string>(
+  a: SubRoom<RoomId>,
+  b: SubRoom<RoomId>,
 ): boolean => {
   const dx = Math.abs(a.gridPosition.x - b.gridPosition.x);
   const dy = Math.abs(a.gridPosition.y - b.gridPosition.y);
@@ -61,9 +60,9 @@ const rangesOverlapStrict = (
 ): boolean => start1 < end2 && start2 < end1;
 
 /** two cells whose `physicalPosition` rectangles share an edge of positive length */
-export const physicallyAdjacent = (
-  a: SubRoom<VerificationRoomId>,
-  b: SubRoom<VerificationRoomId>,
+export const physicallyAdjacent = <RoomId extends string>(
+  a: SubRoom<RoomId>,
+  b: SubRoom<RoomId>,
 ): boolean => {
   const { from: af, to: at } = a.physicalPosition;
   const { from: bf, to: bt } = b.physicalPosition;

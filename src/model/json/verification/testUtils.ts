@@ -2,31 +2,30 @@ import type { PlanetName } from "../../../sprites/planets";
 import type { DirectionXy4, Xy, Xyz } from "../../../utils/vectors/vectors";
 import { addDoorToRoom } from "../../inPlaceMutators/addDoorToRoom";
 import { createNewRoom } from "../../inPlaceMutators/createNewRoom";
-import type { IndividualCharacterName } from "../../modelTypes";
+import type {
+  Campaign,
+  IndividualCharacterName,
+  OptionallyNamedCampaign,
+} from "../../modelTypes";
 import {
   type AllRoomSubRoom,
   isWholeRoomSubRooms,
+  type RoomJson,
   type SubRoom,
 } from "../../RoomJson";
 import type { ExitGameRoomId } from "../ItemConfigMap";
+import type { JsonItemUnion } from "../JsonItem";
 import type {
   CampaignVerificationIssue,
   CampaignVerifier,
 } from "./CampaignVerification";
 import { verificationGraph } from "./helpers/verificationGraph";
-import type {
-  VerificationCampaign,
-  VerificationJsonItemUnion,
-  VerificationRoomId,
-  VerificationRoomItemId,
-  VerificationRoomJson,
-} from "./verificationTypes";
 
 /** a fresh single-cell (or, with `gridPositions`, divided) room with full perimeter walls */
 export const newRoom = (
   opts: { size?: Xy; gridPositions?: Xy[] } = {},
-): VerificationRoomJson =>
-  createNewRoom<VerificationRoomId, VerificationRoomItemId>(
+): RoomJson<string, string> =>
+  createNewRoom<string, string>(
     opts.size ?? { x: 8, y: 8 },
     { hue: "cyan", shade: "basic" },
     "blacktooth",
@@ -35,45 +34,39 @@ export const newRoom = (
 
 /** add a door (cutting the wall) and return its generated id */
 export const addDoor = (
-  room: VerificationRoomJson,
+  room: RoomJson<string, string>,
   direction: DirectionXy4,
   config: {
-    toRoom: ExitGameRoomId | VerificationRoomId;
+    toRoom: ExitGameRoomId | string;
     toDoor?: string;
     toSubRoom?: string;
   },
   position: Xyz = { x: 0, y: 3, z: 0 },
-): VerificationRoomItemId =>
-  addDoorToRoom<VerificationRoomId, VerificationRoomItemId>(
-    room,
-    position,
-    direction,
-    {
-      toRoom: config.toRoom,
-      ...(config.toDoor !== undefined ? { toDoor: config.toDoor } : {}),
-      ...(config.toSubRoom !== undefined ?
-        { meta: { toSubRoom: config.toSubRoom } }
-      : {}),
-    },
-  );
+): string =>
+  addDoorToRoom<string, string>(room, position, direction, {
+    toRoom: config.toRoom,
+    ...(config.toDoor !== undefined ? { toDoor: config.toDoor } : {}),
+    ...(config.toSubRoom !== undefined ?
+      { meta: { toSubRoom: config.toSubRoom } }
+    : {}),
+  });
 
 /** put an arbitrary json item into a room under `id`, returning the id */
 export const addItem = (
-  room: VerificationRoomJson,
+  room: RoomJson<string, string>,
   id: string,
-  item: VerificationJsonItemUnion,
-): VerificationRoomItemId => {
-  const itemId = id as VerificationRoomItemId;
-  room.items[itemId] = item;
-  return itemId;
+  item: JsonItemUnion<string, string>,
+): string => {
+  room.items[id] = item;
+  return id;
 };
 
 /** add a player start for a character, returning its generated id */
 export const addPlayer = (
-  room: VerificationRoomJson,
+  room: RoomJson<string, string>,
   which: IndividualCharacterName,
   position: Xyz = { x: 1, y: 1, z: 0 },
-): VerificationRoomItemId =>
+): string =>
   addItem(room, `player_${which}`, {
     type: "player",
     position,
@@ -82,10 +75,10 @@ export const addPlayer = (
 
 /** add a crown pickup for a planet, returning its generated id */
 export const addCrown = (
-  room: VerificationRoomJson,
+  room: RoomJson<string, string>,
   planet: PlanetName,
   position: Xyz = { x: 1, y: 1, z: 0 },
-): VerificationRoomItemId =>
+): string =>
   addItem(room, `crown_${planet}`, {
     type: "pickup",
     position,
@@ -97,8 +90,8 @@ export const addCrown = (
  * `"*"` cell of an undivided room, creating the whole-room sub-rooms entry
  */
 export const setWholeRoomCell = (
-  room: VerificationRoomJson,
-  patch: Partial<AllRoomSubRoom<VerificationRoomId>>,
+  room: RoomJson<string, string>,
+  patch: Partial<AllRoomSubRoom<string>>,
 ): void => {
   const subRooms = room.meta?.subRooms;
   const existing =
@@ -113,9 +106,9 @@ export const setWholeRoomCell = (
  * `newRoom` with several `gridPositions`, whose cells are keyed "0", "1", …)
  */
 export const setSubRoomCell = (
-  room: VerificationRoomJson,
+  room: RoomJson<string, string>,
   cellId: string,
-  patch: Partial<SubRoom<VerificationRoomId>>,
+  patch: Partial<SubRoom<string>>,
 ): void => {
   const subRooms = room.meta?.subRooms;
   if (subRooms === undefined || isWholeRoomSubRooms(subRooms)) {
@@ -125,15 +118,15 @@ export const setSubRoomCell = (
 };
 
 export const campaignOf = (
-  rooms: Record<string, VerificationRoomJson>,
-): VerificationCampaign => ({
+  rooms: Record<string, RoomJson<string, string>>,
+): Campaign<string> => ({
   locator: { campaignName: "test", userId: "test", version: 0 },
-  rooms: rooms as VerificationCampaign["rooms"],
+  rooms: rooms as Campaign<string>["rooms"],
 });
 
 /** materialise a verifier's generator `check` into an array for assertions */
 export const runCheck = <TErr>(
-  verifier: CampaignVerifier<TErr>,
-  campaign: VerificationCampaign,
-): CampaignVerificationIssue<TErr>[] =>
+  verifier: CampaignVerifier<TErr, string>,
+  campaign: OptionallyNamedCampaign<string>,
+): CampaignVerificationIssue<TErr, string>[] =>
   verifier.check(campaign, verificationGraph(campaign)).toArray();

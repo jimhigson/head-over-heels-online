@@ -7,11 +7,10 @@ import {
 import type { RoomJson } from "../../../RoomJson";
 import { roomJsonItemsIterable } from "../../../RoomJsonItemIterators";
 import { completeTimesXy, wallTimes } from "../../../times";
-import type { VerificationRoomId } from "../verificationTypes";
 
-/** the campaign rooms carry plain-`string` item ids, so stay generic over them */
-type RoomWithItems<RoomItemId extends string> = Pick<
-  RoomJson<VerificationRoomId, RoomItemId>,
+/** stays generic over the room's id types, whichever campaign it comes from */
+type RoomWithItems<RoomId extends string, RoomItemId extends string> = Pick<
+  RoomJson<RoomId, RoomItemId>,
   "items"
 >;
 
@@ -19,8 +18,8 @@ type RoomWithItems<RoomItemId extends string> = Pick<
 export const doorWidth = 2;
 
 /** the set of "x,y" floor squares in a room (expanding floor `times`) */
-export const floorSquares = <RoomItemId extends string>(
-  room: RoomWithItems<RoomItemId>,
+export const floorSquares = <RoomId extends string, RoomItemId extends string>(
+  room: RoomWithItems<RoomId, RoomItemId>,
 ): Set<string> => {
   const squares = new Set<string>();
   for (const item of roomJsonItemsIterable(room)) {
@@ -44,8 +43,8 @@ type PerimeterCover = {
   length: number;
 };
 
-const wallAndDoorCovers = <RoomItemId extends string>(
-  room: RoomWithItems<RoomItemId>,
+const wallAndDoorCovers = <RoomId extends string, RoomItemId extends string>(
+  room: RoomWithItems<RoomId, RoomItemId>,
 ): PerimeterCover[] => {
   const covers: PerimeterCover[] = [];
   for (const item of roomJsonItemsIterable(room)) {
@@ -90,8 +89,11 @@ export type PerimeterEdge = { x: number; y: number; direction: DirectionXy4 };
  * every floor-square edge that borders empty space without a wall or door
  * covering it - ie the gaps in the room's perimeter
  */
-export const uncoveredPerimeterEdges = <RoomItemId extends string>(
-  room: RoomWithItems<RoomItemId>,
+export const uncoveredPerimeterEdges = <
+  RoomId extends string,
+  RoomItemId extends string,
+>(
+  room: RoomWithItems<RoomId, RoomItemId>,
 ): PerimeterEdge[] => {
   const floors = floorSquares(room);
   const covers = wallAndDoorCovers(room);
