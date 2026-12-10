@@ -5,10 +5,6 @@ import { CssUpscaleVariables } from "../../game/components/CssUpscaleVariables";
 import { isRoomStructureItemType } from "../../model/json/isRoomStructureItemType";
 import type { CampaignVerificationIssue } from "../../model/json/verification/CampaignVerification";
 import { fixAllVerificationIssues } from "../../model/json/verification/fixAllVerificationIssues";
-import type {
-  VerificationCampaign,
-  VerificationRoomJson,
-} from "../../model/json/verification/verificationTypes";
 import { roomJsonItemsIterable } from "../../model/RoomJsonItemIterators";
 import type { TextureTailwindClass } from "../../sprites/spritesheet/spritesheetData/TextureTailwindClass";
 import { editorStore, store, useEditorAppSelector } from "../../store/store";
@@ -18,7 +14,7 @@ import { Dialog } from "../../ui/Dialog";
 import { DialogHeader } from "../../ui/DialogHeader";
 import { DialogPortal } from "../../ui/DialogPortal";
 import { useKeyboardShortcut } from "../../ui/useKeyboardShortcut";
-import { entries } from "../../utils/entries";
+import { objectEntriesIter } from "../../utils/entries";
 import { twClass } from "../../utils/twClass.tsx" with { type: "macro" };
 import type {
   EditorCampaign,
@@ -42,7 +38,9 @@ const wholeCampaignHeading = "";
  * a room with nothing but walls, floors and doors carries no gameplay content,
  * so it is most likely a shell left over by mistake and safe to offer to delete
  */
-const isEmptyLeftoverRoom = (room: VerificationRoomJson): boolean =>
+const isEmptyLeftoverRoom = (
+  room: EditorCampaign["rooms"][EditorRoomId],
+): boolean =>
   roomJsonItemsIterable(room).every((item) =>
     isRoomStructureItemType(item.type),
   );
@@ -93,17 +91,14 @@ export const VerifyIssuesDialog = ({ onClose }: VerifyIssuesDialogProps) => {
     dialogEl,
   );
 
-  // the verifiers run on plain-string ids; cast across the brand boundary here
-  const openCampaign = (): VerificationCampaign =>
-    selectCurrentCampaignInProgress(
-      editorStore.getState(),
-    ) as VerificationCampaign;
-  const loadFixedCampaign = (campaign: VerificationCampaign) =>
-    store.dispatch(
-      campaignJsonAutoFixed({ campaign: campaign as EditorCampaign }),
-    );
+  const openCampaign = () =>
+    selectCurrentCampaignInProgress(editorStore.getState());
+  const loadFixedCampaign = (campaign: EditorCampaign) =>
+    store.dispatch(campaignJsonAutoFixed({ campaign }));
 
-  const applyFix = (issue: CampaignVerificationIssue<unknown>) => {
+  const applyFix = (
+    issue: CampaignVerificationIssue<unknown, EditorRoomId>,
+  ) => {
     loadFixedCampaign(issue.verifier.fix(openCampaign(), issue.issueData));
   };
 
@@ -111,8 +106,8 @@ export const VerifyIssuesDialog = ({ onClose }: VerifyIssuesDialogProps) => {
     loadFixedCampaign(fixAllVerificationIssues(openCampaign()).campaign);
   };
 
-  const goToRoom = (roomId: string, itemIds: string[]) => {
-    store.dispatch(changeToRoom(roomId as EditorRoomId));
+  const goToRoom = (roomId: EditorRoomId, itemIds: string[]) => {
+    store.dispatch(changeToRoom(roomId));
     if (itemIds.length > 0) {
       // select the items to update - safe because they live in the room we
       // just navigated to
@@ -129,14 +124,12 @@ export const VerifyIssuesDialog = ({ onClose }: VerifyIssuesDialogProps) => {
   };
 
   // confirm then delete a specific room - reuses the toolbar's delete-room flow
-  const deleteRoom = (roomId: string) =>
-    store.dispatch(confirmDeleteRoomThunk(roomId as EditorRoomId));
+  const deleteRoom = (roomId: EditorRoomId) =>
+    store.dispatch(confirmDeleteRoomThunk(roomId));
 
   // the open campaign, used to spot empty leftover rooms; reactive so the list
   // updates as rooms are fixed or deleted
-  const campaign = useEditorAppSelector(
-    selectCurrentCampaignInProgress,
-  ) as VerificationCampaign;
+  const campaign = useEditorAppSelector(selectCurrentCampaignInProgress);
 
   const fixableIssueCount = issues.filter((issue) => issue.fixable).length;
 
@@ -154,14 +147,15 @@ export const VerifyIssuesDialog = ({ onClose }: VerifyIssuesDialogProps) => {
           <DialogHeader>{issues.length} Issues</DialogHeader>
           <div class="flex flex-col pt-1 flex-grow text-multi-line overflow-y-auto scrollbar scrollbar-w1 scrollbar-thumb-lightGrey pr-1 gap-2">
             {issues.length === 0 && <AllIssuesFixed />}
-            {entries(issuesByRoom)
+            {objectEntriesIter(issuesByRoom)
+              .toArray()
               .sort(([a], [b]) =>
                 a === wholeCampaignHeading ? -1
                 : b === wholeCampaignHeading ? 1
                 : 0,
               )
               .map(([roomHeading, roomIssues]) => {
-                const roomId = roomIssues?.[0]?.roomId;
+                const roomId = roomIssues[0]?.roomId;
                 const room =
                   roomId !== undefined ? campaign.rooms[roomId] : undefined;
                 const emptyLeftover =
@@ -173,9 +167,7 @@ export const VerifyIssuesDialog = ({ onClose }: VerifyIssuesDialogProps) => {
                         {roomHeading}
                       </span>
                     )}
-                    {roomId !== undefined && (
-                      <RoomPreview roomId={roomId as EditorRoomId} />
-                    )}
+                    {roomId !== undefined && <RoomPreview roomId={roomId} />}
                     {emptyLeftover && roomId !== undefined && (
                       <div class="flex flex-col gap-half">
                         <div class="text-midGrey">
@@ -192,7 +184,7 @@ export const VerifyIssuesDialog = ({ onClose }: VerifyIssuesDialogProps) => {
                         </div>
                       </div>
                     )}
-                    {roomIssues?.map((issue, i) => {
+                    {roomIssues.map((issue, i) => {
                       const { roomId, itemIds } = issue;
                       return (
                         <div key={i} class="flex flex-col gap-half">
@@ -203,7 +195,7 @@ export const VerifyIssuesDialog = ({ onClose }: VerifyIssuesDialogProps) => {
                               : "text-shadow"
                             }
                           >
-                            {issue.verifier.name}
+                            {issue.verifier.verifierName}
                           </div>
                           <BlockyMarkdown class="text-midGrey">
                             {issue.msg}

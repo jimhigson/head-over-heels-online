@@ -12,7 +12,6 @@ import {
   campaignOf,
   newRoom,
 } from "./testUtils";
-import type { VerificationRoomId } from "./verificationTypes";
 import { verifyCampaign } from "./verifyCampaign";
 
 test("fixing a door to nowhere leaves no issues", () => {
@@ -61,12 +60,7 @@ test("fixing a door with no door back leaves no issues", () => {
     addCrown(start, planet, { x: 1 + index, y: 4, z: 0 });
   }
   addDoor(start, "left", { toRoom: exitGameRoomId }, { x: 8, y: 3, z: 0 });
-  addDoor(
-    start,
-    "away",
-    { toRoom: "other" as VerificationRoomId },
-    { x: 3, y: 8, z: 0 },
-  );
+  addDoor(start, "away", { toRoom: "other" }, { x: 3, y: 8, z: 0 });
 
   const { campaign } = fixAllVerificationIssues(campaignOf({ start, other }));
 
@@ -102,18 +96,8 @@ test.for<[string, string]>([
       addCrown(start, planet, { x: 1 + index, y: 4, z: 0 });
     }
     addDoor(start, "left", { toRoom: exitGameRoomId }, { x: 8, y: 3, z: 0 });
-    addDoor(
-      start,
-      "away",
-      { toRoom: toRoom as VerificationRoomId },
-      { x: 1, y: 8, z: 0 },
-    );
-    addDoor(
-      start,
-      "away",
-      { toRoom: toRoom as VerificationRoomId },
-      { x: 5, y: 8, z: 0 },
-    );
+    addDoor(start, "away", { toRoom }, { x: 1, y: 8, z: 0 });
+    addDoor(start, "away", { toRoom }, { x: 5, y: 8, z: 0 });
 
     const { campaign } = fixAllVerificationIssues(campaignOf({ start }));
 
@@ -138,18 +122,8 @@ test.for<[string, string]>([
       addCrown(start, planet, { x: 1 + index, y: 4, z: 0 });
     }
     addDoor(start, "left", { toRoom: exitGameRoomId }, { x: 8, y: 3, z: 0 });
-    addDoor(
-      start,
-      "away",
-      { toRoom: toRoom as VerificationRoomId },
-      { x: 3, y: 8, z: 0 },
-    );
-    addDoor(
-      start,
-      "towards",
-      { toRoom: toRoom as VerificationRoomId },
-      { x: 3, y: 0, z: 0 },
-    );
+    addDoor(start, "away", { toRoom }, { x: 3, y: 8, z: 0 });
+    addDoor(start, "towards", { toRoom }, { x: 3, y: 0, z: 0 });
 
     const { campaign } = fixAllVerificationIssues(campaignOf({ start }));
 

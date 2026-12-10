@@ -1,21 +1,19 @@
 import { entries } from "../../../../utils/entries";
 import type { DirectionXy4 } from "../../../../utils/vectors/vectors";
+import type { OptionallyNamedCampaign } from "../../../modelTypes";
 import { iterateRoomJsonItemsWithIds } from "../../../RoomJsonItemIterators";
 import {
   candidatePartnerDoors,
   type DoorRef as PartnerDoorRef,
 } from "../../candidatePartnerDoors";
-import { exitGameRoomId } from "../../ItemConfigMap";
-import type {
-  VerificationCampaign,
-  VerificationRoomId,
-  VerificationRoomItemId,
-} from "../verificationTypes";
+import { type ExitGameRoomId, exitGameRoomId } from "../../ItemConfigMap";
 
-export type DoorRef = PartnerDoorRef<VerificationRoomId>;
+export type DoorRef<RoomId extends string> = PartnerDoorRef<RoomId>;
 
 /** every door in the campaign, as DoorRefs */
-export function* allDoors(campaign: VerificationCampaign): Generator<DoorRef> {
+export function* allDoors<RoomId extends string>(
+  campaign: OptionallyNamedCampaign<RoomId>,
+): Generator<DoorRef<RoomId>> {
   for (const [roomId, room] of entries(campaign.rooms)) {
     for (const [doorId, door] of iterateRoomJsonItemsWithIds(
       room.items,
@@ -33,49 +31,49 @@ export function* allDoors(campaign: VerificationCampaign): Generator<DoorRef> {
  * `findDestinationPortal`'s door-matching predicate (changeCharacterRoom.ts),
  * json-side, ignoring `toDoor`.
  */
-export const candidatePartners = (
-  campaign: VerificationCampaign,
-  fromRoom: VerificationRoomId,
-  toRoom: VerificationRoomId,
+export const candidatePartners = <RoomId extends string>(
+  campaign: OptionallyNamedCampaign<RoomId>,
+  fromRoom: RoomId,
+  toRoom: ExitGameRoomId | RoomId,
   sourceDirection: DirectionXy4,
-): DoorRef[] =>
+): DoorRef<RoomId>[] =>
   candidatePartnerDoors(campaign.rooms, fromRoom, toRoom, sourceDirection);
 
 /** every door in `toRoom` that links back to `fromRoom`, in any direction */
-export const doorsBackTo = (
-  campaign: VerificationCampaign,
-  fromRoom: VerificationRoomId,
-  toRoom: VerificationRoomId,
-): DoorRef[] => {
+export const doorsBackTo = <RoomId extends string>(
+  campaign: OptionallyNamedCampaign<RoomId>,
+  fromRoom: RoomId,
+  toRoom: RoomId,
+): DoorRef<RoomId>[] => {
   if (!(toRoom in campaign.rooms)) {
     return [];
   }
   return iterateRoomJsonItemsWithIds(campaign.rooms[toRoom].items, "door")
     .filter(([, door]) => door.config.toRoom === fromRoom)
-    .map(([doorId, door]): DoorRef => ({
+    .map(([doorId, door]): DoorRef<RoomId> => ({
       roomId: toRoom,
-      doorId: doorId as VerificationRoomItemId,
+      doorId,
       door,
     }))
     .toArray();
 };
 
-export type DoorPartnerResolution =
+export type DoorPartnerResolution<RoomId extends string> =
   | { kind: "ambiguous"; count: number }
   | { kind: "exitGame" }
   | { kind: "missingRoom" }
   | { kind: "none" }
-  | { kind: "unambiguous"; partner: DoorRef };
+  | { kind: "unambiguous"; partner: DoorRef<RoomId> };
 
 /**
  * the door a door connects to, honouring `toDoor` when set, otherwise the unique
  * opposite-direction door back. Distinguishes exit-game / missing-room / no-partner
  * / ambiguous (toDoor unset and >1 candidate) / unambiguous.
  */
-export const resolveDoorPartner = (
-  campaign: VerificationCampaign,
-  ref: DoorRef,
-): DoorPartnerResolution => {
+export const resolveDoorPartner = <RoomId extends string>(
+  campaign: OptionallyNamedCampaign<RoomId>,
+  ref: DoorRef<RoomId>,
+): DoorPartnerResolution<RoomId> => {
   const {
     config: { toRoom, toDoor, direction },
   } = ref.door;
@@ -110,17 +108,17 @@ export const resolveDoorPartner = (
  * other door between the two rooms is already accounted for. This is what lets
  * an otherwise-ambiguous broken link be repaired to a single door.
  */
-export const unclaimedPartners = (
-  campaign: VerificationCampaign,
-  ref: DoorRef,
-): DoorRef[] => {
+export const unclaimedPartners = <RoomId extends string>(
+  campaign: OptionallyNamedCampaign<RoomId>,
+  ref: DoorRef<RoomId>,
+): DoorRef<RoomId>[] => {
   const { roomId, doorId, door } = ref;
   const {
     config: { toRoom, direction },
   } = door;
   const candidates = candidatePartners(campaign, roomId, toRoom, direction);
 
-  const claimed = new Set<VerificationRoomItemId>();
+  const claimed = new Set<string>();
   for (const [siblingId, sibling] of iterateRoomJsonItemsWithIds(
     campaign.rooms[roomId].items,
     "door",
@@ -130,7 +128,7 @@ export const unclaimedPartners = (
     }
     const resolved = resolveDoorPartner(campaign, {
       roomId,
-      doorId: siblingId as VerificationRoomItemId,
+      doorId: siblingId,
       door: sibling,
     });
     if (resolved.kind === "unambiguous" && resolved.partner.roomId === toRoom) {
@@ -152,10 +150,10 @@ export const unclaimedPartners = (
  * 2. otherwise the single candidate no correctly-resolving sibling already
  *    claims (sequel_23's room_52 ↔ room_3).
  */
-export const inferredPartner = (
-  campaign: VerificationCampaign,
-  ref: DoorRef,
-): DoorRef | undefined => {
+export const inferredPartner = <RoomId extends string>(
+  campaign: OptionallyNamedCampaign<RoomId>,
+  ref: DoorRef<RoomId>,
+): DoorRef<RoomId> | undefined => {
   const { doorId, door } = ref;
   const candidates = candidatePartners(
     campaign,
