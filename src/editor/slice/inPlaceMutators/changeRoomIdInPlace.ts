@@ -8,7 +8,8 @@ import { layoutNodesOfType } from "../PaneLayout";
 
 /**
  * give a room another id, following it everywhere it is referred to: other
- * rooms' links to it, the selection, open rooms, room history and undo history
+ * rooms' links to it, the selection, open rooms, room history, undo history
+ * and the tool
  */
 export const changeRoomIdInPlace = (
   state: LevelEditorState,
@@ -83,5 +84,17 @@ export const changeRoomIdInPlace = (
   if (state.history[prevRoomId]) {
     state.history[newRoomId] = state.history[prevRoomId];
     delete state.history[prevRoomId];
+  }
+
+  const { tool } = state;
+  if (tool.type === "targets" && tool.roomId === prevRoomId) {
+    tool.roomId = newRoomId;
+  }
+  if (tool.type === "item") {
+    for (const { config } of tool.items) {
+      if ("toRoom" in config && config.toRoom === prevRoomId) {
+        config.toRoom = newRoomId;
+      }
+    }
   }
 };

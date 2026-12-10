@@ -13,7 +13,7 @@ import {
   type XyzBox,
 } from "../../../utils/vectors/vectors";
 import type { EditorUnionOfAllItemInPlayTypes } from "../../editorTypes";
-import type { Tool } from "../interactivity/Tool";
+import type { ToolHandler } from "../interactivity/toolHandlers/ToolHandler";
 
 /**
  * the box an item draws into, or undefined when it draws nothing that can be
@@ -134,7 +134,10 @@ export type PointerItemMaybeIntersection =
  */
 export const pointIntersectsItemAABB = (
   pointerXy: Xy,
-  tool: Tool,
+  /**
+   * the handler of the tool doing the pointing
+   */
+  toolHandler: ToolHandler,
   item: EditorUnionOfAllItemInPlayTypes,
   cameraAngle: Xy,
   /** the drawn extents, from the editor's room renderer */
@@ -149,16 +152,12 @@ export const pointIntersectsItemAABB = (
     return "intersects-rendered";
   }
 
-  // can place items on walls above where they render, to allow items to be placed high in levels:
-  // however, this is a lower precedence than if the pointer is also over something visible
-  const allowOutsideRender = tool.type === "item" && item.type === "wall";
-
-  if (allowOutsideRender) {
-    // a wall's physical box reaches up out of the room, so pointing high on it
-    // still lands on the wall:
-    if (pointIntersectsAABB(pointerXy, item.state.box, cameraAngle)) {
-      return "intersects-unrendered";
-    }
+  // if the tool allows it, return with the lowest precedence of "intersects-unrendered"
+  if (
+    toolHandler.allowsPointingToItemOutsideRendered(item) &&
+    pointIntersectsAABB(pointerXy, item.state.box, cameraAngle)
+  ) {
+    return "intersects-unrendered";
   }
 
   return "non-intersecting";

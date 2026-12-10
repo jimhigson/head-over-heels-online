@@ -9,6 +9,8 @@ import type {
   EditorUnionOfAllItemInPlayTypes,
 } from "../../editorTypes";
 import type { Tool } from "../interactivity/Tool";
+import { ItemToolHandler } from "../interactivity/toolHandlers/ItemToolHandler";
+import { PointerToolHandler } from "../interactivity/toolHandlers/PointerToolHandler";
 import {
   blockJsonItemId,
   blockPositionBlocks,
@@ -51,6 +53,7 @@ describe("at the base camera angle", () => {
         scrXy: projectFaceCentre(block, { x: 0, y: 0, z: 1 }, cameraAngleBase),
         room,
         tool: pointerTool,
+        toolHandler: new PointerToolHandler(),
         gridResolution: 1,
         cameraAngle: cameraAngleBase,
         roomRenderer,
@@ -69,6 +72,7 @@ describe("at the base camera angle", () => {
         scrXy: { x: 1_000, y: 1_000 },
         room,
         tool: pointerTool,
+        toolHandler: new PointerToolHandler(),
         gridResolution: 1,
         cameraAngle: cameraAngleBase,
         roomRenderer,
@@ -89,6 +93,7 @@ describe("at every camera angle", () => {
           scrXy: projectFaceCentre(block, { x: 0, y: 0, z: 1 }, cameraAngle),
           room,
           tool: pointerTool,
+          toolHandler: new PointerToolHandler(),
           gridResolution: 1,
           cameraAngle,
           roomRenderer: { renderBoxes: renderBoxesForRoom(room, cameraAngle) },
@@ -116,6 +121,7 @@ describe("at every camera angle", () => {
             scrXy: projectFaceCentre(block, face, cameraAngle),
             room,
             tool: pointerTool,
+            toolHandler: new PointerToolHandler(),
             gridResolution: 1,
             cameraAngle,
             roomRenderer,
@@ -138,6 +144,7 @@ describe("at every camera angle", () => {
           scrXy: { x: 1_000, y: 1_000 },
           room,
           tool: pointerTool,
+          toolHandler: new PointerToolHandler(),
           gridResolution: 1,
           cameraAngle,
           roomRenderer: { renderBoxes: renderBoxesForRoom(room, cameraAngle) },
@@ -194,6 +201,7 @@ describe("with a preview overriding a committed wall", () => {
         scrXy: highAboveWall(overridden, wallHiddenAtCameraAngle),
         room,
         tool: doorTool,
+        toolHandler: new ItemToolHandler(),
         gridResolution: 1,
         cameraAngle: wallHiddenAtCameraAngle,
         roomRenderer: {
@@ -222,6 +230,7 @@ describe("with a preview overriding a committed wall", () => {
         ),
         room,
         tool: doorTool,
+        toolHandler: new ItemToolHandler(),
         gridResolution: 1,
         cameraAngle: wallDrawnAtCameraAngle,
         roomRenderer: { renderBoxes },
@@ -259,6 +268,7 @@ describe("with a preview overriding a committed wall", () => {
           scrXy,
           room,
           tool: doorTool,
+          toolHandler: new ItemToolHandler(),
           gridResolution: 1,
           cameraAngle: wallHiddenAtCameraAngle,
           roomRenderer: {
@@ -278,6 +288,7 @@ describe("with a preview overriding a committed wall", () => {
           scrXy,
           room,
           tool: doorTool,
+          toolHandler: new ItemToolHandler(),
           gridResolution: 1,
           cameraAngle: wallHiddenAtCameraAngle,
           roomRenderer: {

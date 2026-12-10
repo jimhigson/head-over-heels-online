@@ -2,7 +2,7 @@ import type { PayloadAction, SliceCaseReducers } from "@reduxjs/toolkit";
 
 import { exitGameRoomId } from "../../../model/json/ItemConfigMap";
 import type { LevelEditorState } from "../levelEditorSlice";
-import { clearContextMenuXyInPlace } from "./contextMenuReducers";
+import { clearContextMenuInPlace } from "./contextMenuReducers";
 import { mutateSelectedItemsInPlace } from "./mutateSelectedItemsInPlace";
 
 export const doorGameEndReducers = {
@@ -26,6 +26,6 @@ export const doorGameEndReducers = {
         }
       },
     );
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
   },
 } satisfies SliceCaseReducers<LevelEditorState>;

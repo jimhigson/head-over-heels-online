@@ -119,7 +119,7 @@ What each type of item does is given by its behaviour - a stateless [Type Object
 narrowed using generics to return a single branch from the union depending on its parameters instead.
 * ticking: `tickItem` asks the behaviour for its `mechanicResults`, pushed onto a reused array (all gathered before any apply), and its standing-on and after-mechanics hooks
 * touching: `moveItem` calls only the mover's `onTouch(item, e, isMover)`; the base passes the touch on to the touched item, and an override chooses the order by when it calls `super`
-* monsters and moving platforms compose their behaviour from mixins chosen by config: a locomotion mixin (`locomotionMixins.ts`, by `config.movement`) and an activation mixin (`activationMixinFor.ts`, by `config.disabled`)
+* monsters and moving platforms compose their behaviour from mixins chosen by config: a locomotion mixin (`locomotionMixins.ts`, by `config.locomotion`) and an activation mixin (`activationMixinFor.ts`, by `config.disabled`)
 * rendering stays with the render code (`createItemRenderer`, `appearanceForItem`, `createSoundRenderer`), keyed by item type; behaviours supply only per-type render data (shadow cast texture, casting while stood on, fixed z-index, shadow offset, near-corner exemption, cuboid warp...) - angle-aware where the camera matters - never stored on items
 * a new item type needs a behaviour in `itemBehaviourCache.ts` (its type requires one per item type) and, if it comes from json, a state builder in `itemInitialState.ts`
 
@@ -315,6 +315,10 @@ const foo = maybeFoo!;
 union, called with an emitter's json): a production check would only satisfy the typechecker, so cast to the known
 member - optionally behind a dev-only throw, as above - never a run-time check that ships
 
+* campaign and room json is assumed valid at run time - the game never guards against invalid data (wrong item types
+in ids, missing fields). Validation belongs in the campaign verifier; game code casts to what valid data guarantees. ESPECIALLY, NEVER validate the campaign per-frame, it must be assumed to be correct, and needing
+to narrow ts types is no reason to add checks for campaign validity.
+
 * if a value's typescript type is not nullable, do not add checks for it being null/undefined, even explicit checks like using `?.`
 if unsure if the type is nullable, assume that it is not nullable (or undefinable) and let the typecheck inform you later
 
@@ -330,9 +334,6 @@ Keep shapes uniform: one consistent set of fields, always present.
 instead of `any`
 
 ### comments
-
-* never use comments or tests names such as "works as before" - the reader some time from now will now know the history of how
-things used to work. Describe always the current state of how things work, not the state in relation to some forgotten past state.
 
 * never write 'historian' comments - comments are for describing the current state of things, and should NOT be written in contrast to how things used to be. This is IRRELEVANT and CONFUSING to the reader.
 
@@ -420,7 +421,7 @@ if we know the value never changes
 
 * when asked to write a type for something, check if there already exists a well-defined type in the codebase for that thing, then import it and use it if it exists. Don't just write an inline copy of the value as a type. This is repetitive and adds no actual checking.
 
-* where a named type exists for a concept, use it - don't reach the same thing by indexing into a larger type (eg `JsonMovement`, not `EditorJsonItemWithMovement["config"]["movement"]`). An indexed path names where a value happens to be stored, not what it is, and is usually chosen to quieten one call site. A function's parameters describe what it takes; they don't patch over typing problems at its callers - fix those where they are
+* where a named type exists for a concept, use it - don't reach the same thing by indexing into a larger type (eg `JsonLocomotion`, not `EditorJsonItemWithLocomotion["config"]["locomotion"]`). An indexed path names where a value happens to be stored, not what it is, and is usually chosen to quieten one call site. A function's parameters describe what it takes; they don't patch over typing problems at its callers - fix those where they are
 
 * for string values, do not write `"foo" as const` - if this is required to apply narrowing, it is more intentional to write `"foo" as "foo"`
 
@@ -539,6 +540,12 @@ Better: "The performance impact of doing it this way is x" - a factual statement
 
  ## Tests
  When writing unit tests, do not put a top-level `describe` at the top of the file that wraps all tests. This is redundant since the test runner will give the test suite name anyway.
+
+* never use comments or tests names such as "works as before" - the reader some time from now will now know the history of how
+things used to work. Describe always the current state of how things work, not the state in relation to some forgotten past state.
+
+* in tests, don't gather data by transforming it into objects and arrays, then one big `expect` at the end. This is too indirect, and it is
+better to test several things directly with multiple `expect`. The exception is if this would explode to >8 expect statements.
 
 Never padd off a test as 'flaky' as an excuse - a 'flaky' test is a broken test. End of.
 
