@@ -15,9 +15,9 @@ const items = {
     config: { toRoom: "room_3" },
   },
   skiHead1: {
-    type: "monster",
+    type: "skiHead",
     position: { x: 2, y: 2, z: 1 },
-    config: { which: "skiHead" },
+    config: { style: "greenAndPink" },
   },
   wall: {
     type: "wall",
@@ -29,8 +29,8 @@ const items = {
 test.for<[string, UnknownRecord]>([
   ["door1", { door1: items.door1 }],
   ["door*", { door1: items.door1, door2: items.door2 }],
-  ["[type=monster]", { skiHead1: items.skiHead1 }],
-  ["[config.which=skiHead]", { skiHead1: items.skiHead1 }],
+  ["[type=skiHead]", { skiHead1: items.skiHead1 }],
+  ["[config.style=greenAndPink]", { skiHead1: items.skiHead1 }],
   [
     "[type=door].config.toRoom",
     { "door1.config.toRoom": "room_2", "door2.config.toRoom": "room_3" },

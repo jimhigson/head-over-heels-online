@@ -6,7 +6,7 @@ const attributeSelectorRegex = /^\[(?<propertyPath>[\w.]+)=(?<value>[^\]]+)\]$/;
  *  - `door1` - exactly that key
  *  - `*` - any key
  *  - `door*` - any key starting `door`
- *  - `[type=door]`, `[config.which=skiHead]` - any key whose value has that
+ *  - `[type=door]`, `[config.style=greenAndPink]` - any key whose value has that
  *    (possibly nested) property, compared as a string
  */
 export const matchesJsonPatternPart = (

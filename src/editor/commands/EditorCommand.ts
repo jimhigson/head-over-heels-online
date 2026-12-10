@@ -54,20 +54,6 @@ export type ActionCommand = EditorCommandPresentation & {
   action: () => EditorCommandDispatchable;
 };
 
-/** chooses between values, shown as a switch */
-export type SettingCommand<TValue extends string> = {
-  type: "setting";
-  label: string;
-  /** in the order the switch cycles them */
-  values: readonly TValue[];
-  valueLabels?: readonly string[];
-  /**
-   * undefined when the items it applies to have a mix of values
-   */
-  value: TValue | undefined;
-  action: (value: TValue) => EditorCommandDispatchable;
-};
-
 /** a command for the toolbar, menus and keyboard */
 export type EditorCommand = ActionCommand | ItemToolCommand;
 

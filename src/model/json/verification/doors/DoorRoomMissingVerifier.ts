@@ -111,7 +111,7 @@ export class DoorRoomMissingVerifier<
         );
       }
       door.config.toRoom = newRoomId;
-      delete door.config.toDoor;
+      delete door.config.toItemId;
       delete door.config.meta;
       addReturnDoorInPlace({
         rooms: draft.rooms,

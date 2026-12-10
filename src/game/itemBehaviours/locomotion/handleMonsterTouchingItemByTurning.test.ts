@@ -10,7 +10,7 @@ import type { GameState } from "../../gameState/GameState";
 import type { ItemTouchEvent } from "../../physics/handleTouch/ItemTouchEvent";
 import { attachBehaviourToItem } from "../attachBehaviourToItem";
 
-type TestMonster = ItemInPlay<"monster", string, string>;
+type TestMonster = ItemInPlay<"monkey", string, string>;
 
 /**
  * a patrolling monster mid-walk, with a solid item overlapping it such that the
@@ -22,16 +22,15 @@ const touchEvent = (
   /** the monster's box; the obstacle sits at a fixed position */
   monsterBox: { x: number; y: number },
 ): ItemTouchEvent<string, string, TestMonster> => {
-  const movingItem = attachBehaviourToItem<"monster", string, string>({
+  const movingItem = attachBehaviourToItem<"monkey", string, string>({
     id: "testMonster",
-    type: "monster",
+    type: "monkey",
     config: {
-      which: "monkey",
       movement: "patrol-randomly-xy4",
-      activated: "on",
+      disabled: false,
     },
     state: {
-      activated: true,
+      disabled: false,
       durationOfTouch: Number.POSITIVE_INFINITY,
       facing: {
         x: Math.sign(walking.x),

@@ -1,70 +1,94 @@
+import type { PersistedState } from "redux-persist";
 import type { OverrideProperties } from "type-fest";
 
+import type { SavedCharacterRooms } from "../../game/gameState/saving/SavedGameState";
+import { fineXyzToBlockXyz } from "../../game/render/projections";
 import type {
   ItemInPlay,
   ItemInPlayConfig,
-} from "../../../model/itemInPlay/ItemInPlay";
+} from "../../model/itemInPlay/ItemInPlay";
 import {
   isFreeItem,
   type UnionOfAllItemInPlayTypes,
-} from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
-import type { ItemState } from "../../../model/itemInPlay/ItemState";
-import type { HeelsAbilities } from "../../../model/itemInPlay/ItemStateMap";
+} from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
+import type { ItemState } from "../../model/itemInPlay/ItemState";
+import type { HeelsAbilities } from "../../model/itemInPlay/ItemStateMap";
 import {
   type LegacyWallConfig,
   migrateWallConfigInPlace,
   migrateWallTilesInPlace,
-} from "../../../model/migrations/1/1";
+} from "../../model/migrations/1/1";
 import {
   migrateControllerConfigInPlace,
   migrateControllerStateInPlace,
   migrateSwitchSettingsInPlace,
   migrateTeleporterActivationConfigInPlace,
   migrateTeleporterActivationInPlace,
-} from "../../../model/migrations/2/2";
+} from "../../model/migrations/2/2";
 import {
   migrateConfigModifiesToControlsInPlace,
   migrateModifiesToControlsInPlace,
-} from "../../../model/migrations/3/3";
-import type { CharacterName } from "../../../model/modelTypes";
-import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
-import type { Progression } from "../../../model/RoomState";
-import { completeTimesXyz } from "../../../model/times";
-import { valuesIter } from "../../../utils/entries";
-import { neverTime } from "../../../utils/neverTime";
-import { unitVectors } from "../../../utils/vectors/unitVectors";
+} from "../../model/migrations/3/3";
+import {
+  migrateActivatedToDisabledInPlace,
+  migrateControllerMonsterControlsInPlace,
+  migrateControlsDisabledInPlace,
+  migrateEmitsRenamedFieldsInPlace,
+  migrateItemJsonRenamedFieldsInPlace,
+  migrateMonsterControlsInPlace,
+  migrateRenamedConfigFieldsInPlace,
+  migrateTeleporterLiberationConfigInPlace,
+  migrateTeleporterLiberationInPlace,
+  migrateVerticalLinkDirectionsInPlace,
+} from "../../model/migrations/4/4";
+import type { CharacterName } from "../../model/modelTypes";
+import { roomItemsIterable } from "../../model/roomItemsInPlayIterators";
+import type { Progression, RoomStateItems } from "../../model/RoomState";
+import { completeTimesXyz } from "../../model/times";
+import { valuesIter } from "../../utils/entries";
+import { neverTime } from "../../utils/neverTime";
+import { unitVectors } from "../../utils/vectors/unitVectors";
 import {
   alongAxisOfDirectionXy,
   boxWithSize,
-  type Direction8Xyz,
+  type DirectionXyz8,
   doorAlongAxis,
   originXy,
+  unitVector,
   unitXyz,
   type Xyz,
   type XyzBox,
-} from "../../../utils/vectors/vectors";
-import { fineXyzToBlockXyz } from "../../render/projections";
-import type { SavedCharacterRooms } from "./SavedGameState";
+} from "../../utils/vectors/vectors";
+import {
+  addTypeToCampaignLocatorInPlace,
+  type StoredCampaignLocator,
+} from "../addTypeToCampaignLocatorInPlace";
+import {
+  type LegacyPickupsSavedGame,
+  movePickupsCollectedToGameInPlayInPlace,
+} from "../movePickupsCollectedToGameInPlayInPlace";
+import { savesInReincarnationChain } from "../savesInReincarnationChain";
 
 /**
  * a direction as an old save could hold it (a friendly name) or as the in-play
  * model now holds it (a unit vector) - old saves are normalised to vectors
  */
-type MaybeNamedDirection = Direction8Xyz | Xyz;
+type NamedDirectionOrVector = DirectionXyz8 | Xyz;
 
-const asDirectionVector = (direction: MaybeNamedDirection): Xyz =>
+const asDirectionVector = (direction: NamedDirectionOrVector): Xyz =>
   typeof direction === "string" ? unitVectors[direction] : direction;
 
 /**
- * in-place: convert a config/state's direction-ish field from name to vector.
+ * in-place: convert a config/state's direction-ish field from name to vector,
+ * does nothing if already a vector
  *
  * Needed for saves from v26 (released July 2026) and earlier.
  */
 const vectoriseInPlace = <F extends string>(
-  holder: Partial<Record<F, MaybeNamedDirection>>,
+  holder: Partial<Record<F, NamedDirectionOrVector>>,
   field: F,
 ): void => {
-  const value: MaybeNamedDirection | undefined = holder[field];
+  const value: NamedDirectionOrVector | undefined = holder[field];
   if (typeof value === "string") {
     holder[field] = unitVectors[value];
   }
@@ -77,7 +101,7 @@ type LegacyFloorConfig = OverrideProperties<
      * saves from before floors carried this field omit it (derived on load);
      * saves from before directions were vectorised carry side names
      */
-    doorExpandedSides?: Array<MaybeNamedDirection>;
+    doorExpandedSides?: Array<NamedDirectionOrVector>;
   }
 >;
 
@@ -152,13 +176,12 @@ const migrateSceneryPlayerInPlace = (
 ): void => {
   // Needed for saves from v26 (released July 2026) and earlier.
   vectoriseInPlace(
-    sceneryPlayer.config as { startDirection?: MaybeNamedDirection },
-    "startDirection",
+    sceneryPlayer.config as { direction?: NamedDirectionOrVector },
+    "direction",
   );
   // saves from before scenery players held a facing vector omit it; they
   // face their configured start direction:
-  sceneryPlayer.state.visualFacingVector ??=
-    sceneryPlayer.config.startDirection;
+  sceneryPlayer.state.visualFacingVector ??= sceneryPlayer.config.direction;
 };
 
 /**
@@ -216,8 +239,7 @@ const migrateJoystickVotesInPlace = (
 };
 
 /**
- * saves from before Heels held what to pick up next omit it, and their
- * carried item still marks it.
+ * saves from before Heels held what to pick up next omit it.
  *
  * Needed for saves from v27 (released August 2026) and earlier.
  */
@@ -225,20 +247,26 @@ const migrateHeelsAbilitiesInPlace = (
   heelsAbilities: HeelsAbilities<string, string>,
 ): void => {
   heelsAbilities.wouldPickUpNextItemId ??= null;
-  if (heelsAbilities.carrying !== null) {
-    deleteWouldPickUpNextInPlace(heelsAbilities.carrying);
-    migrateLiftVelInPlace(heelsAbilities.carrying);
-    migrateJoystickVotesInPlace(heelsAbilities.carrying);
-    completeConfigTimesInPlace(heelsAbilities.carrying);
-    // heels can carry a scenery player:
-    if (heelsAbilities.carrying.type === "sceneryPlayer") {
-      migrateSceneryPlayerInPlace(heelsAbilities.carrying);
-    }
-    if (heelsAbilities.carrying.type === "portableTeleporter") {
-      migrateTeleporterActivationConfigInPlace(heelsAbilities.carrying.config);
+};
+
+/**
+ * every item in the room, and the one Heels is carrying, which is kept in the
+ * state of whoever carries it
+ */
+function* itemsIncludingCarried(
+  roomItems: RoomStateItems<string, string>,
+): Generator<UnionOfAllItemInPlayTypes<string, string>> {
+  for (const item of roomItemsIterable(roomItems)) {
+    yield item;
+    const maybeCarried =
+      item.type === "heels" ? item.state.carrying
+      : item.type === "headOverHeels" ? item.state.heels.carrying
+      : null;
+    if (maybeCarried !== null) {
+      yield maybeCarried;
     }
   }
-};
+}
 
 /**
  * saves from before `state.box` carried `state.position` + a root `aabb`;
@@ -285,10 +313,17 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
     migrateWallTilesInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateTeleporterActivationInPlace(room.roomJson);
+    migrateTeleporterLiberationInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateSwitchSettingsInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateModifiesToControlsInPlace(room.roomJson);
+    // Needed for saves from v27 (released August 2026) and earlier.
+    migrateRenamedConfigFieldsInPlace(room.roomJson);
+    // Needed for saves from v27 (released August 2026) and earlier.
+    migrateMonsterControlsInPlace(room.roomJson);
+    // Needed for saves from v27 (released August 2026) and earlier.
+    migrateVerticalLinkDirectionsInPlace(room.roomJson);
 
     // saves from before change-tracking was a progression count omit these:
     //
@@ -300,13 +335,27 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
     // Needed for saves from v27 (released August 2026) and earlier.
     room.roomFrameStartTime ??= room.roomTime;
 
-    for (const item of roomItemsIterable(room.items)) {
+    for (const item of itemsIncludingCarried(room.items)) {
       migrateItemBoxInPlace(item as LegacyBoxCarrier);
       // Needed for saves from v26 (released July 2026) and earlier.
       item.state.movedOrResizedOnProgression ??= 0 as Progression;
       deleteWouldPickUpNextInPlace(item);
       migrateLiftVelInPlace(item);
       migrateJoystickVotesInPlace(item);
+      if (
+        item.type === "switch" ||
+        item.type === "button" ||
+        item.type === "timer"
+      ) {
+        // fields are renamed within `controls` and their states, so those
+        // are named first:
+        //
+        // Needed for saves from v27 (released August 2026) and earlier.
+        migrateControllerConfigInPlace(item.config);
+        migrateConfigModifiesToControlsInPlace(item.config);
+      }
+      // Needed for saves from v27 (released August 2026) and earlier.
+      migrateItemJsonRenamedFieldsInPlace(item);
       // no released save needs this - only dev builds before v27 wrote names
       if (item.hintShadowDirections !== undefined) {
         item.hintShadowDirections =
@@ -346,22 +395,40 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           break;
         case "doorFrame":
         case "doorLegs":
-        case "lamp":
+          // Needed for saves from v26 (released July 2026) and earlier.
+          vectoriseInPlace(
+            item.config as { direction?: NamedDirectionOrVector },
+            "direction",
+          );
+          break;
         case "firedDoughnut":
           // Needed for saves from v26 (released July 2026) and earlier.
           vectoriseInPlace(
-            item.config as { direction?: MaybeNamedDirection },
+            item.config as { direction?: NamedDirectionOrVector },
             "direction",
           );
+          // doughnuts the player fired were saved without a direction:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.config.direction ??= unitVector(item.state.vels.fired);
+          break;
+        case "lamp":
+          // Needed for saves from v26 (released July 2026) and earlier.
+          vectoriseInPlace(
+            item.config as { direction?: NamedDirectionOrVector },
+            "direction",
+          );
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateActivatedToDisabledInPlace(item.state);
           break;
         case "conveyor": {
           // Needed for saves from v26 (released July 2026) and earlier.
           vectoriseInPlace(
-            item.config as { direction: MaybeNamedDirection },
+            item.config as { direction: NamedDirectionOrVector },
             "direction",
           );
           vectoriseInPlace(
-            item.state as { direction: MaybeNamedDirection },
+            item.state as { direction: NamedDirectionOrVector },
             "direction",
           );
           // conveyors no longer keep this in state:
@@ -370,29 +437,62 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           delete (item.state as { moving?: boolean }).moving;
           break;
         }
-        case "monster":
+        case "bubbleRobot":
+        case "computerBot":
+        case "cyberman":
+        case "dalek":
+        case "elephant":
+        case "elephantHead":
+        case "emperor":
+        case "emperorsGuardian":
+        case "helicopterBug":
+        case "homingBot":
+        case "monkey":
+        case "skiHead":
+        case "turtle":
           // Needed for saves from v26 (released July 2026) and earlier.
           vectoriseInPlace(
-            item.config as { startDirection?: MaybeNamedDirection },
-            "startDirection",
+            item.config as { direction?: NamedDirectionOrVector },
+            "direction",
           );
           // saves from before these were initialised omit them:
           //
           // Needed for saves from v27 (released August 2026) and earlier.
           item.state.durationOfTouch ??= 0;
           item.state.busyLickingDoughnutsOffFace ??= false;
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateActivatedToDisabledInPlace(item.state);
           break;
         case "movingPlatform":
           // Needed for saves from v26 (released July 2026) and earlier.
           vectoriseInPlace(
-            item.config as { startDirection?: MaybeNamedDirection },
-            "startDirection",
+            item.config as { direction?: NamedDirectionOrVector },
+            "direction",
           );
           // saves from before these were initialised omit them:
           //
           // Needed for saves from v27 (released August 2026) and earlier.
           item.state.durationOfTouch ??= 0;
           item.state.timeOfLastDirectionChange ??= Number.NEGATIVE_INFINITY;
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateActivatedToDisabledInPlace(item.state);
+          break;
+        case "charles":
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateActivatedToDisabledInPlace(item.state);
+          break;
+        case "lift":
+          // a lift's state copies its config:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          vectoriseInPlace(
+            item.config as { direction: NamedDirectionOrVector },
+            "direction",
+          );
+          vectoriseInPlace(
+            item.state as { direction: NamedDirectionOrVector },
+            "direction",
+          );
           break;
         case "sceneryPlayer":
           migrateSceneryPlayerInPlace(item);
@@ -401,6 +501,7 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
         case "portableTeleporter":
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateTeleporterActivationConfigInPlace(item.config);
+          migrateTeleporterLiberationConfigInPlace(item.config);
           break;
         case "head":
           migratePlayableStateInPlace(item.state);
@@ -411,10 +512,9 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           // Needed for saves from v27 (released August 2026) and earlier.
           item.state.disabled ??= false;
           // Needed for saves from v27 (released August 2026) and earlier.
-          migrateControllerConfigInPlace(item.config);
-          // Needed for saves from v27 (released August 2026) and earlier.
-          migrateConfigModifiesToControlsInPlace(item.config);
           migrateControllerStateInPlace(item.state);
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateControllerMonsterControlsInPlace(item.config, room.roomJson);
           break;
         case "button":
           // used to be optional, now required
@@ -422,20 +522,29 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           // Needed for saves from v27 (released August 2026) and earlier.
           item.state.disabled ??= false;
           // Needed for saves from v27 (released August 2026) and earlier.
-          migrateControllerConfigInPlace(item.config);
-          // Needed for saves from v27 (released August 2026) and earlier.
-          migrateConfigModifiesToControlsInPlace(item.config);
+          migrateControllerMonsterControlsInPlace(item.config, room.roomJson);
           break;
         case "timer":
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateActivatedToDisabledInPlace(item.state);
           // a timer's state copies its config:
           //
           // Needed for saves from v27 (released August 2026) and earlier.
-          migrateControllerConfigInPlace(item.config);
           migrateControllerConfigInPlace(item.state);
           migrateControllerStateInPlace(item.state);
           // Needed for saves from v27 (released August 2026) and earlier.
-          migrateConfigModifiesToControlsInPlace(item.config);
           migrateConfigModifiesToControlsInPlace(item.state);
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateControlsDisabledInPlace(item.state);
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateControllerMonsterControlsInPlace(item.config, room.roomJson);
+          migrateControllerMonsterControlsInPlace(item.state, room.roomJson);
+          break;
+        case "emitter":
+          // an emitter's state copies its config:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateEmitsRenamedFieldsInPlace(item.state.emits);
           break;
         case "heels":
           migratePlayableStateInPlace(item.state);
@@ -451,4 +560,48 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
       completeConfigTimesInPlace(item);
     }
   }
+};
+
+/**
+ * a save as the last release (v27) wrote it
+ */
+type V27SavedGame = LegacyPickupsSavedGame & {
+  gameState: { characterRooms: SavedCharacterRooms<string> };
+  gameInPlay: {
+    campaignLocator?: StoredCampaignLocator;
+    reincarnationPoint?: V27SavedGame;
+  };
+};
+
+/**
+ * move pickupsCollected from each save's gameState to its gameInPlay, and bring
+ * its rooms up to the current item formats, so a save never needs migrating as
+ * a game is loaded from it. Also give campaign locators their type.
+ *
+ * Needed for saves from v27 (released August 2026) and earlier.
+ */
+export const migrateSavedGamesTo28 = (
+  state: PersistedState,
+): PersistedState => {
+  if (!state) {
+    return state;
+  }
+  const { saves, lastSavedCampaignLocator } = state as unknown as {
+    saves: Record<string, V27SavedGame>;
+    lastSavedCampaignLocator?: StoredCampaignLocator;
+  };
+  if (lastSavedCampaignLocator !== undefined) {
+    addTypeToCampaignLocatorInPlace(lastSavedCampaignLocator);
+  }
+  for (const save of valuesIter(saves)) {
+    for (const chainedSave of savesInReincarnationChain(save)) {
+      movePickupsCollectedToGameInPlayInPlace(chainedSave);
+      migrateSavedCharacterRoomsInPlace(chainedSave.gameState.characterRooms);
+      const { campaignLocator } = chainedSave.gameInPlay;
+      if (campaignLocator !== undefined) {
+        addTypeToCampaignLocatorInPlace(campaignLocator);
+      }
+    }
+  }
+  return state;
 };

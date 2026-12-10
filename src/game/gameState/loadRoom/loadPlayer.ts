@@ -21,7 +21,7 @@ import { boxWithSize, originXyz } from "../../../utils/vectors/vectors";
 import { headOrHeelsAabb } from "../../collision/boundingBoxes";
 import { getBehaviourForItemTypeAndConfig } from "../../itemBehaviours/attachBehaviourToItem";
 import { originalGameStartingLives } from "../../physics/mechanicsConstants";
-import { defaultBaseState, defaultFreeItemState } from "./itemDefaultStates";
+import { defaultBaseState, defaultFreeItemState } from "./itemDefaultState";
 import { positionCentredInBlock } from "./positionCentredInBlock";
 
 export const defaultPlayableRootAttributes = {

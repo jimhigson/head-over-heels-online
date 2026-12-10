@@ -6,7 +6,7 @@ import type { EditorRoomItemId } from "../../editorTypes";
 import { selectCurrentCommittedRoomJsonFromLevelEditorState } from "../levelEditorSelectors";
 import {
   setSelectedItemsInRoom,
-  setSelectedMonstersMovement,
+  setSelectedItemsMovement,
 } from "../levelEditorSlice";
 import {
   editorStateWithOneRoomWithNoItems,
@@ -19,12 +19,11 @@ const state0MonsterAndBlock = produce(
   (draft) => {
     const { items } = draft.campaignInProgress.rooms[testRoomId];
     items["monkey" as EditorRoomItemId] = {
-      type: "monster",
+      type: "monkey",
       config: {
-        which: "monkey",
         movement: "patrol-randomly-xy4",
-        startDirection: "towards",
-        activated: "on",
+        direction: "towards",
+        disabled: false,
       },
       position: { x: 0, y: 0, z: 0 },
     };
@@ -43,7 +42,7 @@ const state1MovementSet = reduceLevelEditorActions(
       (jsonItemId) => ({ jsonItemId, whichEditorGhost: undefined }),
     ),
   }),
-  setSelectedMonstersMovement({
+  setSelectedItemsMovement({
     movement: "towards-on-shortest-axis-xy4",
     timestamp: 0,
   }),
@@ -53,21 +52,20 @@ const setMovement =
   selectCurrentCommittedRoomJsonFromLevelEditorState(state1MovementSet).items;
 
 test("sets the movement on a selected monster", () => {
-  expect(setMovement["monkey" as EditorRoomItemId]).toEqual<
-    JsonItem<"monster">
-  >({
-    type: "monster",
-    config: {
-      which: "monkey",
-      movement: "towards-on-shortest-axis-xy4",
-      startDirection: "towards",
-      activated: "on",
+  expect(setMovement["monkey" as EditorRoomItemId]).toEqual<JsonItem<"monkey">>(
+    {
+      type: "monkey",
+      config: {
+        movement: "towards-on-shortest-axis-xy4",
+        direction: "towards",
+        disabled: false,
+      },
+      position: { x: 0, y: 0, z: 0 },
     },
-    position: { x: 0, y: 0, z: 0 },
-  });
+  );
 });
 
-test("leaves non-monster items in the selection untouched", () => {
+test("leaves items without a movement in the selection untouched", () => {
   expect(setMovement["block" as EditorRoomItemId]).toEqual<JsonItem<"block">>({
     type: "block",
     config: { style: "artificial" },

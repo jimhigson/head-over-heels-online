@@ -9,14 +9,14 @@ A pattern picks out values in a json tree. It is a list of parts, separated by `
 | `*`                      | any key                                                     |
 | `door*`                  | any key starting `door`                                     |
 | `[type=door]`            | any key whose value has that property, compared as a string |
-| `[config.which=skiHead]` | the same, for a nested property                             |
+| `[config.style=greenAndPink]` | the same, for a nested property                             |
 
 Dots inside `[…]` belong to the property, not the pattern, so
-`[config.which=skiHead].position` has two parts.
+`[config.style=greenAndPink].position` has two parts.
 
 Examples, over a room's items:
 
 - `door1` - the item `door1`
 - `[type=door]` - every door
 - `*.position` - every item's position
-- `[config.which=skiHead].position` - the position of the item whose `config.which` is `skiHead`
+- `[config.style=greenAndPink].position` - the position of every item whose `config.style` is `greenAndPink`

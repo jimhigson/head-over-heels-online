@@ -1,102 +1,30 @@
-import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
+import {
+  itemBehaviourKey,
+  type ItemBehaviourKey,
+} from "../../model/itemInPlay/ItemInPlay";
+import type { UnionOfAllItemInPlayTypes } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import { boxOverlapVolume, type XyzBox } from "../../utils/vectors/vectors";
 import type { CollideableItem } from "../collision/aabbCollision";
 
-export type SortableObstacle = CollideableItem & {
-  type: ItemInPlayType;
-};
+export type SortableObstacle = CollideableItem &
+  Pick<UnionOfAllItemInPlayTypes, ItemBehaviourKey>;
 
 /**
  * When hitting two items simultaneously, the order for which to collide with first.
  * Lower is sooner.
  */
-const typeOrderPreference: Record<ItemInPlayType, number> = {
-  // least impactful to touch:
-  stopAutowalk: 5,
-  portal: 5,
-  wall: 5,
-  blocker: 5,
-  doorLegs: 5,
-  sceneryPlayer: 5,
-  bubbles: 5, // actually never solid so won't collide
-
-  // the game plays better when switches are easier to touch than the blocks they control (eg, pen3)
-  switch: 10,
-  button: 10,
-  // mirrors flip on touch like switches, so are preferentially touched over plain blocks:
-  mirror: 10,
-
-  // putting doorframe earlier than wall would make doorways easier to walk into
-  // (since hitting both a doorframe and wall simultaneously would preferentially
-  // collide with the doorframe) - but it also means that when sliding down walls,
-  // it is possible to stand on top of the doorframe
-  doorFrame: 15,
-
-  // balls can be more impactful, but by putting them before block,
-  // it is easier to knock balls off of towers in rooms like egyptus8,
-  // which is fun!
-  ball: 18,
-
-  block: 20,
-  barrier: 20,
-  lamp: 20,
-  // only monsters can touch light beams:
-  lightBeam: 20,
-  floor: 20,
-  hushPuppy: 20,
-  teleporter: 20,
-  portableTeleporter: 20,
-
-  lift: 30,
-  movingPlatform: 30,
-  pushableBlock: 30,
-  portableBlock: 30,
-  sceneryCrown: 30,
-  slidingBlock: 30,
-  spring: 30,
-
-  joystick: 40,
-  charles: 40,
-  conveyor: 40,
-
-  head: 50,
-  heels: 50,
-  headOverHeels: 50,
-
-  pickup: 80,
-
-  firedDoughnut: 90,
-
-  // slightly preferential to deadly blocks
-  // since they are safe to touch from the sides
-  // (in original game they are the same - deadly from any direction)
-  spikes: 98,
-
-  // deadly items are the most impactful to touch
-  slidingDeadly: 100,
-  moveableDeadly: 100,
-  deadlyBlock: 100,
-  monster: 100,
-
-  // things that are not actually possible to touch
-  floatingText: 200,
-  particle: 200,
-  editorGhost: 200,
-  emitter: 200,
-  timer: 200,
-  soundEffect: 200,
-  outOfBounds: 200,
-};
 
 export const collisionsPriorityComparator = <I extends SortableObstacle>(
   a: I,
   b: I,
 ): number => {
-  return typeOrderPreference[a.type] - typeOrderPreference[b.type];
+  return (
+    a[itemBehaviourKey].collisionOrder - b[itemBehaviourKey].collisionOrder
+  );
 };
 
 /**
- * the order to handle the obstacles in: by type priority, then by how much the
+ * the order to handle the obstacles in: by collision order, then by how much the
  * subject overlaps them, then by id
  */
 const compareObstaclesAboutPriorityAndOverlap = <I extends SortableObstacle>(

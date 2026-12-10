@@ -13,9 +13,12 @@ import { TextContainer } from "../../game/render/text/TextContainer";
 import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
 import { isControllerJsonItem } from "../../model/json/ControllerJsonItem";
 import { getControlledItemIdsForControllerItem } from "../../model/json/getControlledItemIdsForControllerItem";
+import { getTypeOrValue } from "../../model/json/getTypeOrValue";
 import { exitGameRoomId } from "../../model/json/ItemConfigMap";
-import { typeOrString } from "../../model/json/typeOrString";
-import type { JsonMovement } from "../../model/json/utilityJsonConfigTypes";
+import type {
+  Disabled,
+  JsonMovement,
+} from "../../model/json/utilityJsonConfigTypes";
 import { blockstackPixiPalettes } from "../../sprites/palette/spritesheetPixiPalettes";
 import { editorStore, store } from "../../store/store";
 import { valuesIter } from "../../utils/entries";
@@ -29,11 +32,7 @@ import {
   nonZeroVectorClosestDirectionXy4,
   type Xy,
 } from "../../utils/vectors/vectors";
-import type {
-  EditorItemInPlayUnion,
-  EditorRoomId,
-  EditorUnionOfAllItemInPlayTypes,
-} from "../editorTypes";
+import type { EditorItemInPlayUnion, EditorRoomId } from "../editorTypes";
 import { editorUiScale } from "../editorUiScale";
 import type { EditorViewport } from "../RoomEditingArea/viewport/EditorViewport";
 import {
@@ -125,9 +124,9 @@ const movementPatternAnnotationText = (
   /**
    * the apparent start direction, as given by {@link apparentDirection}
    */
-  startDirection: Xy,
+  direction: Xy,
 ) => {
-  const { x, y } = startDirection;
+  const { x, y } = direction;
 
   switch (movement) {
     case "back-forth":
@@ -179,13 +178,6 @@ const movementPatternAnnotationText = (
   }
   // something we didn't write one for yet
   return "";
-};
-
-const isWakingMonster = (item: EditorUnionOfAllItemInPlayTypes) => {
-  return (
-    item.type === "monster" &&
-    typeOrString(item.config.activated) === "after-player-near"
-  );
 };
 
 /** adds annotations on top of the normal item renderer, for items
@@ -245,6 +237,18 @@ class EditorAnnotationsRenderer<
   #initAnnotations() {
     const item = this.renderContext.item as unknown as EditorItemInPlayUnion<T>;
     const { cameraAngle } = this.renderContext.general;
+
+    if (
+      // only some items have disabled; it is undefined for others:
+      getTypeOrValue((item.config as { disabled?: Disabled }).disabled) ===
+      "until-player-near"
+    ) {
+      this.#addTextAnnotation({
+        annotationText: "wake",
+        tint: monsterWakesColour,
+        yAdj: -12,
+      });
+    }
 
     switch (item.type) {
       case "pickup":
@@ -381,51 +385,26 @@ class EditorAnnotationsRenderer<
       case "lift":
         this.#addTextAnnotation({
           annotationText:
-            directionXyz4Glyphs[item.config.startDirection ?? "up"],
+            directionXyz4Glyphs[item.config.direction.z > 0 ? "up" : "down"],
           yAdj: -12,
         });
         break;
 
       case "movingPlatform":
+      case "turtle":
+      case "skiHead":
         {
           const {
-            config: { movement, startDirection },
+            config: { movement, direction },
           } = item;
 
           this.#addTextAnnotation({
             annotationText: movementPatternAnnotationText(
-              typeOrString(movement),
-              apparentDirection(startDirection, cameraAngle),
+              getTypeOrValue(movement),
+              apparentDirection(direction, cameraAngle),
             ),
             yAdj: -12,
           });
-        }
-        break;
-
-      case "monster":
-        {
-          const { config } = item;
-
-          switch (true) {
-            case config.which === "cyberman" &&
-              typeOrString(config.activated) === "after-player-near":
-              this.#addTextAnnotation({
-                annotationText: "wake",
-                tint: monsterWakesColour,
-                yAdj: -12,
-              });
-              break;
-
-            case config.which === "turtle" || config.which === "skiHead":
-              this.#addTextAnnotation({
-                annotationText: movementPatternAnnotationText(
-                  config.movement,
-                  apparentDirection(config.startDirection, cameraAngle),
-                ),
-                yAdj: -12,
-              });
-              break;
-          }
         }
         break;
     }
@@ -655,7 +634,11 @@ class EditorAnnotationsRenderer<
         : pointerHoverFilter
       : isSelected ? selectedFilter
       : showControlHighlight() ? controlHighlightFilter
-      : isWakingMonster(item) ? monsterWakesFilter
+      : (
+        getTypeOrValue((item.config as { disabled?: Disabled }).disabled) ===
+        "until-player-near"
+      ) ?
+        monsterWakesFilter
       : noFilters;
   }
 

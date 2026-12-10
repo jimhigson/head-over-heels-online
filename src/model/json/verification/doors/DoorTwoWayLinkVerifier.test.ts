@@ -13,13 +13,13 @@ test("flags a crossed two-way link", () => {
   const d1 = addDoor(
     roomA,
     "left",
-    { toRoom: "roomB", toDoor: p1 },
+    { toRoom: "roomB", toItemId: p1 },
     { x: 8, y: 1, z: 0 },
   );
   // p1 names d2 instead of d1 - the pair is crossed
   const partner = roomB.items[p1];
   if (partner.type === "door") {
-    partner.config.toDoor = d2;
+    partner.config.toItemId = d2;
   }
 
   const issues = runCheck(doorTwoWayLinkVerifier, campaignOf({ roomA, roomB }));

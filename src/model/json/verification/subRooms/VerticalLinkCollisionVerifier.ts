@@ -1,18 +1,16 @@
+import type { DirectionZ } from "../../../../utils/vectors/vectors";
 import {
   type CampaignVerificationIssue,
   type CampaignVerifier,
   notAutoFixable,
 } from "../CampaignVerification";
 import { valueMd } from "../helpers/messageMarkdown";
-import {
-  type VerticalDirection,
-  verticalLinks,
-} from "../helpers/verticalLinks";
+import { verticalLinks } from "../helpers/verticalLinks";
 import type { VerifiableCampaign } from "../VerifiableCampaign";
 
 type VerticalLinkCollision<RoomId extends string> = {
   roomId: RoomId;
-  direction: VerticalDirection;
+  direction: DirectionZ;
   targetRoom: RoomId;
   cellIds: string[];
 };

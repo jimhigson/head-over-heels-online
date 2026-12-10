@@ -2,7 +2,7 @@ import { consolidateItemsMap } from "../../../consolidateItems/consolidateItems"
 import { nextItemIdSet } from "../../../model/inPlaceMutators/nextItemId";
 import {
   candidatePartnerDoors,
-  doorLinkNeedsToDoor,
+  doorLinkNeedsToItemId,
 } from "../../../model/json/candidatePartnerDoors";
 import { roomGridPositions } from "../../../model/map/roomGridPositions";
 import { dropRedundantToSubRoomInPlace } from "../../../model/map/toSubRoomRedundancy";
@@ -201,7 +201,7 @@ type OutwardDoorLink = {
 
 /**
  * every door link leading out of the rooms being merged, paired before the
- * merge, while each is still unambiguous (or named by a `toDoor`)
+ * merge, while each is still unambiguous (or named by a `toItemId`)
  */
 const outwardDoorLinks = (
   state: LevelEditorState,
@@ -213,7 +213,7 @@ const outwardDoorLinks = (
     iterateRoomJsonItemsWithIds(room.items, "door")
       .flatMap(([doorId, door]): OutwardDoorLink[] => {
         const {
-          config: { toRoom, toDoor, direction },
+          config: { toRoom, toItemId, direction },
         } = door;
         if (layoutRoomIds.has(toRoom) || !(toRoom in rooms)) {
           return emptyArray;
@@ -225,7 +225,7 @@ const outwardDoorLinks = (
           direction,
         );
         const partnerDoorId =
-          toDoor ??
+          toItemId ??
           (candidates.length === 1 ? candidates[0].doorId : undefined);
         return partnerDoorId === undefined ? emptyArray : (
             [
@@ -245,7 +245,7 @@ const outwardDoorLinks = (
 
 /**
  * merging rooms that each linked once to the same room leaves several links
- * between the merged room and it - so name each pair's partners with `toDoor`
+ * between the merged room and it - so name each pair's partners with `toItemId`
  * wherever more than one door now comes back, then drop any `toSubRoom` that
  * names no more than the partner door already implies
  */
@@ -270,18 +270,18 @@ const disambiguateOutwardDoorLinksInPlace = (
     if (door?.type !== "door" || partnerDoor?.type !== "door") {
       continue;
     }
-    if (doorLinkNeedsToDoor(rooms, mergedRoomId, toRoomId, direction)) {
-      door.config.toDoor = partnerDoorId;
+    if (doorLinkNeedsToItemId(rooms, mergedRoomId, toRoomId, direction)) {
+      door.config.toItemId = partnerDoorId;
     }
     if (
-      doorLinkNeedsToDoor(
+      doorLinkNeedsToItemId(
         rooms,
         toRoomId,
         mergedRoomId,
         oppositeDirection(direction),
       )
     ) {
-      partnerDoor.config.toDoor = mergedDoorId;
+      partnerDoor.config.toItemId = mergedDoorId;
     }
     // with its partner named, a door may imply its sub-room by itself:
     dropRedundantToSubRoomInPlace(rooms, mergedRoomId, door);
@@ -361,7 +361,7 @@ const removeInternalDoorsAndUpdateExternal = (
     delete cursorRoom.items[doorId];
   }
 
-  // the merged room's own doors keep their toDoor: those name doors in the
+  // the merged room's own doors keep their toItemId: those name doors in the
   // rooms they lead to, none of which were merged (those doors were removed)
 
   for (const [roomId, room] of entries(state.campaignInProgress.rooms)) {
@@ -386,16 +386,16 @@ const removeInternalDoorsAndUpdateExternal = (
         }
       }
 
-      // only a door into a merged room needs its toDoor following, by that
+      // only a door into a merged room needs its toItemId following, by that
       // room's renames - a door to anywhere else names a door that stayed put:
       const remapped =
-        item.config.toDoor === undefined ?
+        item.config.toItemId === undefined ?
           undefined
         : reIdMaps
             .get(leadsToRoomId)
-            ?.get(item.config.toDoor as EditorRoomItemId);
+            ?.get(item.config.toItemId as EditorRoomItemId);
       if (remapped !== undefined) {
-        item.config.toDoor = remapped;
+        item.config.toItemId = remapped;
       }
     }
   }
@@ -593,8 +593,8 @@ const generateSubRooms = (
 };
 
 type VerticalLink = {
-  above?: { room: EditorRoomId; subRoom?: string };
-  below?: { room: EditorRoomId; subRoom?: string };
+  up?: { room: EditorRoomId; subRoom?: string };
+  down?: { room: EditorRoomId; subRoom?: string };
 };
 
 /**
@@ -616,15 +616,15 @@ const collectVerticalLinks = (
     }
 
     if (isWholeRoomSubRooms(subRooms)) {
-      const { above, below } = subRooms["*"];
-      if (above ?? below) {
-        collected.set(base.toString(), { above, below });
+      const { up, down } = subRooms["*"];
+      if (up ?? down) {
+        collected.set(base.toString(), { up, down });
       }
     } else {
       let offset = 0;
-      for (const { above, below } of valuesIter(subRooms)) {
-        if (above ?? below) {
-          collected.set((base + offset).toString(), { above, below });
+      for (const { up, down } of valuesIter(subRooms)) {
+        if (up ?? down) {
+          collected.set((base + offset).toString(), { up, down });
         }
         offset++;
       }
@@ -768,16 +768,16 @@ export const coalesceRoomsInPlace = (state: LevelEditorState): void => {
   removeInternalWalls(cursorRoom, internal);
 
   const mergedSubRooms = generateSubRooms(cells);
-  for (const [subRoomId, { above, below }] of verticalLinks) {
+  for (const [subRoomId, { up, down }] of verticalLinks) {
     const cell = mergedSubRooms[subRoomId];
     if (cell === undefined) {
       continue;
     }
-    if (above !== undefined) {
-      cell.above = above;
+    if (up !== undefined) {
+      cell.up = up;
     }
-    if (below !== undefined) {
-      cell.below = below;
+    if (down !== undefined) {
+      cell.down = down;
     }
   }
   cursorRoom.meta ??= {};
@@ -802,7 +802,7 @@ export const coalesceRoomsInPlace = (state: LevelEditorState): void => {
     }
 
     for (const holder of roomVerticalLinkHolders(room as EditorRoomJson)) {
-      for (const link of [holder.above, holder.below]) {
+      for (const link of [holder.up, holder.down]) {
         if (link === undefined) {
           continue;
         }

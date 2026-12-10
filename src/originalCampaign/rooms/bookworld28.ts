@@ -130,29 +130,25 @@ export const room = inferRoomJson({
       type: "floor",
     },
     l: {
-      config: { bottom: 0, top: 16 },
+      config: { bottom: 0, direction: "up", top: 16 },
       position: { x: 3, y: 3, z: 3 },
       type: "lift",
     },
     m: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "away",
-        which: "turtle",
+        direction: "away",
       },
       position: { x: 7, y: 0, z: 1 },
-      type: "monster",
+      type: "turtle",
     },
     m1: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "towards",
-        which: "turtle",
+        direction: "towards",
       },
       position: { x: 0, y: 6.875, z: 1 },
-      type: "monster",
+      type: "turtle",
     },
     w: {
       config: {
@@ -235,7 +231,7 @@ export const room = inferRoomJson({
   meta: {
     subRooms: {
       left: {
-        above: { room: "bookworld29" },
+        up: { room: "bookworld29" },
         gridPosition: { x: 0, y: 0 },
         physicalPosition: { from: { x: 0, y: 0 }, to: { x: 8, y: 8 } },
       },

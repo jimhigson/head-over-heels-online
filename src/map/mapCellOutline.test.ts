@@ -27,7 +27,7 @@ const cell = (gridPosition: Xy, above: boolean) => ({
     from: { x: gridPosition.x * 8, y: gridPosition.y * 8 },
     to: { x: (gridPosition.x + 1) * 8, y: (gridPosition.y + 1) * 8 },
   },
-  ...(above && { above: { room: "roomAbove" } }),
+  ...(above && { up: { room: "roomAbove" } }),
 });
 
 const room = (
@@ -94,7 +94,7 @@ test("a room with a room above is drawn tall, with its back walls and edges", ()
     outlines(
       room(
         { f: floor({ x: 0, y: 0 }, { x: 8, y: 8 }) },
-        { "*": { above: { room: "roomAbove" } } },
+        { "*": { up: { room: "roomAbove" } } },
       ),
     ),
   ).toEqual({ "*": highWalledCell });
@@ -112,7 +112,7 @@ test("a tall room's wall with a door in it is drawn with the doorway", () => {
             config: { direction: "away", toRoom: nowhereRoomId },
           },
         },
-        { "*": { above: { room: "roomAbove" } } },
+        { "*": { up: { room: "roomAbove" } } },
       ),
     ),
   ).toEqual({ "*": { ...highWalledCell, awayWall: "doorway" } });

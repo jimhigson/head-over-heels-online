@@ -37,52 +37,46 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-diagonal",
-        which: "dalek",
       },
       position: { x: 0, y: 5, z: 0 },
-      type: "monster",
+      type: "dalek",
     },
     m1: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
-        startDirection: "right",
-        which: "cyberman",
+        direction: "right",
       },
       position: { x: 7, y: 1, z: 1 },
-      type: "monster",
+      type: "cyberman",
     },
     m2: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
-        startDirection: "right",
-        which: "cyberman",
+        direction: "right",
       },
       position: { x: 7, y: 2, z: 1 },
-      type: "monster",
+      type: "cyberman",
     },
     m3: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
-        startDirection: "right",
-        which: "cyberman",
+        direction: "right",
       },
       position: { x: 7, y: 3, z: 1 },
-      type: "monster",
+      type: "cyberman",
     },
     m4: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
-        startDirection: "right",
-        which: "cyberman",
+        direction: "right",
       },
       position: { x: 7, y: 4, z: 1 },
-      type: "monster",
+      type: "cyberman",
     },
     w: {
       config: {

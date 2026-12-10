@@ -24,7 +24,6 @@ describe("itemConfigMapPattern", { timeout }, () => {
       "itemConfigMapPattern",
       "BlockConfig",
     );
-    // EmptyObject from type-fest resolves to Record<string, any> in our flattener
-    expect(blockResult).toBe("Record<string, any>");
+    expect(blockResult).toBe("Record<string, never>");
   });
 });

@@ -5,7 +5,7 @@ import { DoorAmbiguousLinkVerifier } from "./DoorAmbiguousLinkVerifier";
 
 const doorAmbiguousLinkVerifier = new DoorAmbiguousLinkVerifier();
 
-test("flags a no-toDoor door with two matching doors back", () => {
+test("flags a no-toItemId door with two matching doors back", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   const doorId = addDoor(roomA, "left", {
@@ -22,7 +22,7 @@ test("flags a no-toDoor door with two matching doors back", () => {
   expect(issues.map((issue) => issue.itemIds)).toEqual([[doorId]]);
 });
 
-test("accepts when a toDoor disambiguates", () => {
+test("accepts when a toItemId disambiguates", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   addDoor(roomB, "right", { toRoom: "roomA" });
@@ -31,7 +31,7 @@ test("accepts when a toDoor disambiguates", () => {
   });
   addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: back,
+    toItemId: back,
   });
 
   expect(

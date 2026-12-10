@@ -56,7 +56,7 @@ test("accepts a 12×12 room as one map cell", () => {
 
 test("flags an oversized room with only a whole-room sub-room", () => {
   const roomA = newRoom({ size: { x: 14, y: 8 } });
-  setWholeRoomCell(roomA, { above: { room: "roomB" } });
+  setWholeRoomCell(roomA, { up: { room: "roomB" } });
 
   expect(
     runCheck(subRoomsFitFloorVerifier, campaignOf({ roomA })),
@@ -113,11 +113,11 @@ test("fix splits an uneven span into near-equal sub-rooms", () => {
 
 test("fix moves whole-room links onto the first sub-room", () => {
   const roomA = newRoom({ size: { x: 14, y: 8 } });
-  setWholeRoomCell(roomA, { above: { room: "roomB" } });
+  setWholeRoomCell(roomA, { up: { room: "roomB" } });
 
   expect(
     subRoomById(fixAll(campaignOf({ roomA })).rooms.roomA, "0"),
-  ).toMatchObject({ above: { room: "roomB" } });
+  ).toMatchObject({ up: { room: "roomB" } });
 });
 
 test("fix leaves nothing for the check to flag", () => {
@@ -150,13 +150,13 @@ const twoWideRoomsJoinedByTwoDoors = () => {
   const nearDoorA = addDoor(
     roomA,
     "left",
-    { toRoom: "roomB", toDoor: nearDoorB },
+    { toRoom: "roomB", toItemId: nearDoorB },
     { x: 14, y: 0, z: 0 },
   );
   const farDoorA = addDoor(
     roomA,
     "left",
-    { toRoom: "roomB", toDoor: farDoorB },
+    { toRoom: "roomB", toItemId: farDoorB },
     { x: 14, y: 6, z: 0 },
   );
   for (const [doorB, doorA] of [
@@ -165,7 +165,7 @@ const twoWideRoomsJoinedByTwoDoors = () => {
   ]) {
     const partnerDoor = roomB.items[doorB];
     if (partnerDoor.type === "door") {
-      partnerDoor.config.toDoor = doorA;
+      partnerDoor.config.toItemId = doorA;
     }
   }
   return campaignOf({ roomA, roomB });
@@ -209,13 +209,13 @@ test("fix divides the floor afresh between sub-rooms that form a grid, keeping t
   });
   setSubRoomCell(roomA, "0", {
     physicalPosition: { from: { x: 0, y: 0 }, to: { x: 4, y: 8 } },
-    above: { room: "roomB" },
+    up: { room: "roomB" },
   });
 
   expect(subRoomById(fixAll(campaignOf({ roomA })).rooms.roomA, "0")).toEqual({
     gridPosition: { x: 0, y: 0 },
     physicalPosition: { from: { x: 0, y: 0 }, to: { x: 8, y: 8 } },
-    above: { room: "roomB" },
+    up: { room: "roomB" },
   });
 });
 

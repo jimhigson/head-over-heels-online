@@ -44,8 +44,9 @@ export const completeTimesXy = (xy: Partial<Xyz> = unitXyz): Xy => {
 
 /**
  * for a json item, get the times in terms of a complete xyz vector,
- * no matter what type it is - this is a complete function that handles
- * all items
+ * no matter what type it is.
+ *
+ * Complete function that handles all items
  */
 export const getJsonItemTimes = (item: JsonItemUnion): Xyz => {
   type ItemConfigMaybeWithMultiplication = {

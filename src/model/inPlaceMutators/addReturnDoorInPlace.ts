@@ -2,7 +2,7 @@ import { keys } from "../../utils/entries";
 import { oppositeDirection, type Xyz } from "../../utils/vectors/vectors";
 import {
   candidatePartnerDoors,
-  doorLinkNeedsToDoor,
+  doorLinkNeedsToItemId,
 } from "../json/candidatePartnerDoors";
 import type { JsonItem } from "../json/JsonItem";
 import { typePrefix } from "../json/typePrefix";
@@ -113,10 +113,10 @@ export const addReturnDoorInPlace = <
 
   toRoomJson.items[returnDoorId] = returnDoorItemJson;
 
-  // only name a partner with `toDoor` where the link would otherwise be
+  // only name a partner with `toItemId` where the link would otherwise be
   // ambiguous (more than one door comes back)
-  if (doorLinkNeedsToDoor(rooms, toRoomId, fromRoomId, returnDoorDirection)) {
-    returnDoorItemJson.config.toDoor = outgoingDoorId;
+  if (doorLinkNeedsToItemId(rooms, toRoomId, fromRoomId, returnDoorDirection)) {
+    returnDoorItemJson.config.toItemId = outgoingDoorId;
     // the existing pair is now ambiguous too:
     if (
       existingReturnDoors.length === 1 &&
@@ -124,16 +124,16 @@ export const addReturnDoorInPlace = <
     ) {
       const [existingReturnDoor] = existingReturnDoors;
       const [existingOutgoingDoor] = existingOutgoingDoors;
-      existingReturnDoor.door.config.toDoor ??= existingOutgoingDoor.doorId;
-      existingOutgoingDoor.door.config.toDoor ??= existingReturnDoor.doorId;
+      existingReturnDoor.door.config.toItemId ??= existingOutgoingDoor.doorId;
+      existingOutgoingDoor.door.config.toItemId ??= existingReturnDoor.doorId;
     }
   } else {
-    delete returnDoorItemJson.config.toDoor;
+    delete returnDoorItemJson.config.toItemId;
   }
-  if (doorLinkNeedsToDoor(rooms, fromRoomId, toRoomId, outgoingDirection)) {
-    outgoingDoor.config.toDoor = returnDoorId;
+  if (doorLinkNeedsToItemId(rooms, fromRoomId, toRoomId, outgoingDirection)) {
+    outgoingDoor.config.toItemId = returnDoorId;
   } else {
-    delete outgoingDoor.config.toDoor;
+    delete outgoingDoor.config.toItemId;
   }
 
   // the pair now finds each other, so may imply the sub-rooms by themselves:

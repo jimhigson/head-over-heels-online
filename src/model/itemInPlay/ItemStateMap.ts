@@ -1,8 +1,15 @@
-import type { EmptyObject, Merge, SetProperty, Simplify } from "type-fest";
+import type {
+  EmptyObject,
+  Merge,
+  OverrideProperties,
+  SetProperty,
+  Simplify,
+} from "type-fest";
 
 import type { SceneryName } from "../../sprites/planets";
 import type { Xy, Xyz } from "../../utils/vectors/vectors";
-import type { ItemConfigMap, LiftDirection } from "../json/ItemConfigMap";
+import type { ItemConfigMap } from "../json/ItemConfigMap";
+import type { MonsterItemType } from "../json/MonsterItemType";
 import type { MirrorOrientation } from "../MirrorOrientation";
 import type { ItemInPlayConfig } from "./ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "./ItemInPlayNarrowedUnions";
@@ -258,14 +265,15 @@ type ItemWithMovementState = {
   timeOfLastDirectionChange: number;
   facing: Xyz; // used for moving platforms
   /**
-   * activated for us is a boolean, not the many-states from the json config, ie it is stateful
-   * on if the item is currently activated (so they can render differently)
+   * disabled in state is a simple boolean, not the multiple-options from the json config
+   * that describes when the item is on or off
    */
-  activated: boolean;
-  /** if this item has ever been activated, in the lifetime of the room. Charging cybermen will
+  disabled: boolean;
+  /**
+   * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
    * have this flag as false so long as they are charging
    */
-  everActivated: boolean;
+  everEnabled: boolean;
   vels: {
     // for movable blocks that function as movable platforms, these are treated as 'walking':
     walking: Xyz;
@@ -305,13 +313,18 @@ export type LiftState<
   RoomItemId extends string,
 > = Simplify<
   {
-    direction: LiftDirection;
     vels: {
       lift: Xyz;
     };
-  } & Omit<
+  } & OverrideProperties<
     ItemConfigMap<RoomId, RoomItemId, SceneryName>["lift"],
-    "startDirection"
+    {
+      /**
+       * the way the lift is going, as a unit vector straight up or down
+       * (not a DirectionZ string like in the config)
+       */
+      direction: Xyz;
+    }
   >
 >;
 
@@ -361,8 +374,10 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
   ball: SlidingItemState<RoomItemId>;
 
   lamp: {
-    /** if true, the lamp is shining (emitting its light beam) */
-    activated: boolean;
+    /**
+     * if true, the lamp is not shining (emitting its light beam)
+     */
+    disabled: boolean;
     /**
      * the first segment of the beam this lamp is currently emitting - the head
      * of a linked list chained through each segment's `next`. Undefined when the
@@ -402,7 +417,6 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     flippedAtRoomTime?: number;
   };
 
-  monster: MonsterState<RoomItemId>;
   pickup: FreeItemState<RoomItemId>;
   lift: LiftState<RoomId, RoomItemId>; // copying the config into the state means that these settings are mutable at run-time. eg, by switches;
   firedDoughnut: {
@@ -450,7 +464,7 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
   >;
   charles: FreeItemState<RoomItemId> & {
     facing: Xy;
-    activated?: boolean;
+    disabled?: boolean;
   };
 
   scroll: FreeItemState<RoomItemId>;
@@ -468,4 +482,6 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     /** if the sound was already played, don't play it again on room being rendered a second time */
     played: boolean;
   };
+} & {
+  [T in MonsterItemType]: MonsterState<RoomItemId>;
 };

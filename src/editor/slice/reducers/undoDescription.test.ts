@@ -46,7 +46,7 @@ const baseRoom: EditorRoomJson = {
   color: { hue: "cyan", shade: "basic" },
   items: {
     [id("pi1")]: item("pickup", { gives: "bag" }),
-    [id("m1")]: item("monster", { which: "dalek" }),
+    [id("m1")]: item("dalek"),
   },
 };
 
@@ -117,7 +117,7 @@ describe("describeRoomJsonEdit", () => {
       ...baseRoom,
       items: {
         [id("pi1")]: item("pickup", { gives: "hooter" }),
-        [id("m1")]: item("monster", { which: "elephant" }),
+        [id("m1")]: item("dalek", { disabled: true }),
       },
     };
     const result = describeRoomJsonEdit(baseRoom, next);

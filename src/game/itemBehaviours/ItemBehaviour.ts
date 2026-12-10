@@ -18,7 +18,11 @@ import type { Xy, Xyz } from "../../utils/vectors/vectors";
 import type { GameState } from "../gameState/GameState";
 import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
 import type { MechanicResult } from "../physics/MechanicResult";
-import { defaultItemMass } from "../physics/mechanicsConstants";
+import {
+  collisionOrders,
+  defaultItemMass,
+  tickOrders,
+} from "../physics/mechanicsConstants";
 import type { ShadowCastSpriteOptions } from "../render/ShadowCastSpriteOptions";
 import type { DrawOrderComparable } from "../render/sortZ/DrawOrderComparable";
 
@@ -38,6 +42,10 @@ export type ItemBehaviourConstructorOptions = {
    * @see ItemBehaviour.snagsHelpfulMovement
    */
   snagsHelpfulMovement?: boolean;
+  /**
+   * @see ItemBehaviour.collisionOrder
+   */
+  collisionOrder?: number;
 
   //  ____________________________________________________
   //  gameplay: what the item does to playables and other items
@@ -110,6 +118,7 @@ export class ItemBehaviour {
 
   constructor({
     snagsHelpfulMovement = false,
+    collisionOrder = collisionOrders.plainSolid,
     collisionDoesNotStopAutowalk = false,
     fixedZIndex,
     isExemptFromNearCornerOffset = false,
@@ -129,6 +138,7 @@ export class ItemBehaviour {
     this.#mass = mass;
     this.#shadowCastTexture = shadowCastTexture;
     this.collisionDoesNotStopAutowalk = collisionDoesNotStopAutowalk;
+    this.collisionOrder = collisionOrder;
     this.fixedZIndex = fixedZIndex;
     this.isExemptFromNearCornerOffset = isExemptFromNearCornerOffset;
     this.snagsHelpfulMovement = snagsHelpfulMovement;
@@ -170,6 +180,19 @@ export class ItemBehaviour {
   readonly snagsHelpfulMovement: boolean;
 
   /**
+   * when an item hits several at once, the order it collides with them in -
+   * lower is sooner. Less impactful items go first so that they 'protect'
+   * against more impactful ones
+   */
+  readonly collisionOrder: number;
+
+  /**
+   * the order items are ticked in - lower is sooner. Eg, nothing can move a
+   * lift, so lifts go first to push everything else before it moves
+   */
+  readonly tickOrder: number = tickOrders.default;
+
+  /**
    * whether a playable touching this item keeps autowalking. Touching nearly
    * anything ends an autowalk, so a playable can't get stuck autowalking into
    * an item it can't push. Only items a playable always touches while passing
@@ -181,6 +204,11 @@ export class ItemBehaviour {
    * extra height (px) when jumping off this item (eg springs)
    */
   readonly jumpBoostPx: number = 0;
+
+  /**
+   * whether light beams are solid to this item, so it won't walk into light
+   */
+  readonly isBlockedByLightBeam: boolean = false;
 
   /**
    * Whether the toucher (or anything, if none given) passes through this
@@ -372,9 +400,9 @@ export class ItemBehaviour {
   ): void {}
 
   /**
-   * this item has just been switched on, by itself or by a modifier
+   * this item has just been enabled, by itself or by a modifier
    */
-  onActivated<RoomId extends string, RoomItemId extends string>(
+  onEnabled<RoomId extends string, RoomItemId extends string>(
     _item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
     _room: Pick<RoomState<RoomId, RoomItemId>, "items">,
   ): void {}

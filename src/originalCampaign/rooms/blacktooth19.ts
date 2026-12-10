@@ -44,7 +44,7 @@ export const room = inferRoomJson({
       type: "floor",
     },
     l: {
-      config: { bottom: 0, top: 7 },
+      config: { bottom: 0, direction: "up", top: 7 },
       position: { x: 1, y: 2, z: 0 },
       type: "lift",
     },

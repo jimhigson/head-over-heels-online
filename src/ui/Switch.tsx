@@ -136,7 +136,7 @@ export const Switch = ({
   );
 };
 
-export type SwitchNProps<TValue extends number | string> = {
+export type SwitchNProps<TValue extends boolean | number | string> = {
   /**
    * undefined for no value, shown as a '-'
    */
@@ -173,7 +173,7 @@ const settingSoundIds = [
   "setting3",
 ] as const satisfies readonly ExportedSoundId[];
 
-export const SwitchN = <TValue extends number | string>({
+export const SwitchN = <TValue extends boolean | number | string>({
   class: className,
   value,
   onChange,

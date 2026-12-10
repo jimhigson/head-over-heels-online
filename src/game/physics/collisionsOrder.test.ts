@@ -1,13 +1,18 @@
 import { describe, expect, test } from "vitest";
 
-import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
+import { itemBehaviourKey } from "../../model/itemInPlay/ItemInPlay";
+import { unitXyz } from "../../utils/vectors/vectors";
+import { getBehaviourForItemTypeAndConfig } from "../itemBehaviours/attachBehaviourToItem";
 import {
   type SortableObstacle,
   sortObstaclesAboutPriorityAndOverlapInPlace,
 } from "./collisionsOrder";
 
-const lowBlock = {
-  type: "block" as ItemInPlayType,
+const lowBlock: SortableObstacle = {
+  [itemBehaviourKey]: getBehaviourForItemTypeAndConfig("block", {
+    style: "organic",
+    times: unitXyz,
+  }),
   id: "lowBlock",
   state: { box: { x: 1, y: 0, z: 0, xd: 1, yd: 1, zd: 1 } },
 };
@@ -16,12 +21,16 @@ const lowBlock = {
 // the other way to how much they are overlapped, so only overlap can put the
 // block beside first:
 const blockBehind: SortableObstacle = {
-  type: "pushableBlock",
+  [itemBehaviourKey]: getBehaviourForItemTypeAndConfig("pushableBlock", {
+    times: unitXyz,
+  }),
   id: "blockBehind",
   state: { box: { x: 48, y: 112, z: 0, xd: 16, yd: 16, zd: 12 } },
 };
 const blockBeside: SortableObstacle = {
-  type: "pushableBlock",
+  [itemBehaviourKey]: getBehaviourForItemTypeAndConfig("pushableBlock", {
+    times: unitXyz,
+  }),
   id: "blockBeside",
   state: { box: { x: 64, y: 112, z: 0, xd: 16, yd: 16, zd: 12 } },
 };
@@ -34,7 +43,10 @@ describe("blocks protext from monsters by colliding first", () => {
   const monsterAndBlock: SortableObstacle[] = [
     lowBlock,
     {
-      type: "monster",
+      [itemBehaviourKey]: getBehaviourForItemTypeAndConfig("dalek", {
+        movement: "patrol-randomly-diagonal",
+        times: unitXyz,
+      }),
       id: "monster",
       state: { box: { x: 0, y: 0, z: 0, xd: 1, yd: 1, zd: 1 } }, // next to the low block
     },

@@ -238,7 +238,7 @@ test("the crosshair is centred on a two-block-high monster's bottom block", () =
 test("the crosshair centres on a lift's editor ghost when the editor ghost is its target", () => {
   const lift: EditorJsonItem<"lift"> = {
     type: "lift",
-    config: { bottom: 0, top: 4 },
+    config: { direction: "up", bottom: 0, top: 4 },
     position: { x: 2, y: 2, z: 0 },
   };
   const liftRoomJson: EditorRoomJson = {

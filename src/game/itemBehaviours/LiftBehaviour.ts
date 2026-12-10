@@ -5,6 +5,7 @@ import {
 } from "../../model/itemInPlay/ItemInPlay";
 import type { RoomState } from "../../model/RoomState";
 import { veryClose } from "../../utils/epsilon";
+import { unitVectors } from "../../utils/vectors/unitVectors";
 import {
   dotProductXyz,
   originXyz,
@@ -15,9 +16,11 @@ import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
 import type { MechanicResult } from "../physics/MechanicResult";
 import {
   blockSizePx,
+  collisionOrders,
   liftMass,
   maxLiftAcc,
   maxLiftSpeed,
+  tickOrders,
 } from "../physics/mechanicsConstants";
 import { mtvWriteInto } from "../physics/mtv";
 import { shadowLift } from "../render/shadows/shadowCastTextures";
@@ -44,11 +47,11 @@ const targetSpeedFor = (
   z: number,
   lowestZ: number,
   highestZ: number,
-  direction: "down" | "up",
+  direction: Xyz,
 ): number => {
   const distanceToTarget = Math.max(
     0,
-    direction === "up" ? highestZ - z : z - lowestZ,
+    direction.z > 0 ? highestZ - z : z - lowestZ,
   );
   return Math.max(
     epsilonVelocity,
@@ -63,19 +66,15 @@ const targetSpeedFor = (
  */
 const easedVelocity = (
   targetSpeed: number,
-  direction: "down" | "up",
+  direction: Xyz,
   currentVelocity: number,
   deltaMS: number,
-): number => {
-  const sign = direction === "up" ? 1 : -1;
-  return (
-    sign *
-    Math.max(
-      -maxLiftSpeed,
-      Math.min(targetSpeed, currentVelocity * sign + maxLiftAcc * deltaMS),
-    )
+): number =>
+  direction.z *
+  Math.max(
+    -maxLiftSpeed,
+    Math.min(targetSpeed, currentVelocity * direction.z + maxLiftAcc * deltaMS),
   );
-};
 
 export class LiftBehaviour extends ItemBehaviour {
   constructor() {
@@ -84,6 +83,10 @@ export class LiftBehaviour extends ItemBehaviour {
       castsShadowWhileStoodOn: true,
     });
   }
+
+  override readonly collisionOrder = collisionOrders.moveable;
+
+  override readonly tickOrder = tickOrders.lift;
 
   override mass(): number {
     return liftMass;
@@ -163,16 +166,16 @@ export class LiftBehaviour extends ItemBehaviour {
       throw new Error("velocity is NaN");
     }
 
-    const mewDirection: "down" | "up" =
-      z <= lowestZ ? "up"
-      : z >= highestZ ? "down"
+    const newDirection =
+      z <= lowestZ ? unitVectors.up
+      : z >= highestZ ? unitVectors.down
       : direction;
 
     into.push({
       movementType: "vel",
       vels: { lift: { x: 0, y: 0, z: velocity } },
       stateDelta: {
-        direction: mewDirection,
+        direction: newDirection,
       },
     });
   }

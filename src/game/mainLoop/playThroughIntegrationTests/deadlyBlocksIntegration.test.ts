@@ -130,7 +130,7 @@ test("switch disables a deadly block, player walks over it safely", () => {
         config: {
           type: "in-room",
           initiallyOn: false,
-          controls: [{ expectType: "deadlyBlock", disables: true }],
+          controls: [{ expectType: "deadlyBlock", disabled: true }],
         },
       },
       deadlyBlock: {

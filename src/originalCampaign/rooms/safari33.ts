@@ -35,17 +35,15 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy4",
-        which: "elephant",
       },
       position: { x: 4, y: 4, z: 0 },
-      type: "monster",
+      type: "elephant",
     },
     pu: { config: {}, position: { x: 2, y: 1, z: 0 }, type: "pushableBlock" },
     t: {
       config: {
-        activatedIfPlanetLiberated: "safari",
+        disabledUntilPlanetLiberated: "safari",
         times: { x: 2, y: 2 },
         toRoom: "safari1",
       },
@@ -103,6 +101,6 @@ export const room = inferRoomJson({
       type: "wall",
     },
   },
-  meta: { subRooms: { "*": { above: { room: "safari36" } } } },
+  meta: { subRooms: { "*": { up: { room: "safari36" } } } },
   planet: "safari",
 }) satisfies RoomJson<OriginalCampaignRoomId, string, "safari">;

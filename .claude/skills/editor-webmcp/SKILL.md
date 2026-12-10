@@ -50,7 +50,7 @@ The level editor registers webmcp tools in every build, dev and production. This
 | `*` | any key |
 | `door*` | any key starting `door` |
 | `[type=door]` | any key whose value has `type` `door` |
-| `[config.which=skiHead]` | the same, with a dotted (nested) property |
+| `[config.style=greenAndPink]` | the same, with a dotted (nested) property |
 
 Results are `{ path: value }`, the path being dotted from the items object, so ids always come back. Examples:
 
@@ -59,7 +59,7 @@ Results are `{ path: value }`, the path being dotted from the items object, so i
 | one item | `door1` |
 | all doors | `[type=door]` |
 | where every door leads | `[type=door].config.toRoom` |
-| a kind of monster | `[config.which=skiHead]` |
+| a kind of monster | `[type=skiHead]` |
 | every item's position | `*.position` |
 | items sitting above the floor | `[position.z=1]` |
 | a door's destination, by id prefix | `door*.config.toRoom` |

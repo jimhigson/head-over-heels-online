@@ -167,7 +167,7 @@ export const migrateRoomIdInPlace = (room: LegacyRoomJsonWithId): void => {
  * `activatedIfPlanetLiberated` could hold it: the condition named as a path
  * into the game's store
  */
-export type LegacyTeleporterActivationConfig = {
+export type LegacyTeleporterActivationConfig = UnknownRecord & {
   activatedOnStoreValue?: `planetsLiberated.${PlanetName}`;
   activatedIfPlanetLiberated?: PlanetName;
 };

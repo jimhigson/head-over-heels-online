@@ -1,5 +1,4 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { Writable } from "type-fest";
 
 import type { BooleanAction } from "../../../game/input/actions";
 import type {
@@ -11,10 +10,7 @@ import {
   type KeyAssignmentPresetName,
   keyAssignmentPresets,
 } from "../../../game/input/keyAssignmentPresets";
-import {
-  type ItemInPlayType,
-  itemInPlayTypes,
-} from "../../../model/itemInPlay/ItemInPlay";
+import type { ItemInPlayType } from "../../../model/itemInPlay/ItemInPlay";
 import { type ResolutionName, resolutionNames } from "../../../originalGame";
 import {
   type SpritesheetName,
@@ -202,17 +198,21 @@ export const userSettingsSlice = createSlice({
         current,
       );
     },
+    /**
+     * show the bounding boxes of items of these types, and no others
+     */
+    setShowBoundingBoxTypes(
+      state,
+      { payload: itemTypes }: PayloadAction<ItemInPlayType[]>,
+    ) {
+      state.userSettings.displaySettings.showBoundingBoxTypes = itemTypes;
+    },
     setShowBoundingBoxType(
       state,
       {
         payload: { itemType, value },
-      }: PayloadAction<{ itemType?: ItemInPlayType; value: boolean }>,
+      }: PayloadAction<{ itemType: ItemInPlayType; value: boolean }>,
     ) {
-      if (itemType === undefined) {
-        state.userSettings.displaySettings.showBoundingBoxTypes =
-          value ? (itemInPlayTypes as Writable<typeof itemInPlayTypes>) : [];
-        return;
-      }
       const current =
         state.userSettings.displaySettings.showBoundingBoxTypes ?? [];
       const index = current.indexOf(itemType);
@@ -364,6 +364,7 @@ export const {
   setGameSpeed,
   setOnScreenControls,
   setShowBoundingBoxType,
+  setShowBoundingBoxTypes,
   setShowShadowMasks,
   setSpritesheetName,
   toggleUserSetting,

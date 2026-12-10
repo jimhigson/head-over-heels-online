@@ -1,4 +1,5 @@
 import type { Xyz } from "../../utils/vectors/vectors";
+import type { WithoutPlaceholders } from "./ConfigFromEnumerableValues";
 
 export const blockStyles = ["organic", "artificial", "book", "tower"] as const;
 export type BlockStyle = (typeof blockStyles)[number];
@@ -18,30 +19,43 @@ export type JsonMovement =
   | "towards-analogue"
   | "towards-on-shortest-axis-xy4"
   | "towards-tripped-on-axis-xy4"
-  | "unmoving"
-  | { type: "towards-analogue"; walkTowardsRadius: number }
+  | { type: "towards-analogue"; walkTowardsRadius?: number }
   // same as patrol-randomly-xy4 but sometimes walks backwards - kind of because
   // it is funny really to see the big head computer robots doing this
   | "patrol-randomly-xy4-and-reverse"
   | "patrol-randomly-xy8"
   // special case for emperor's guardian - runs away if you have the first 4 crowns
   | "towards-analogue-unless-planet-crowns"
-  | { type: "towards-analogue-unless-planet-crowns"; walkTowardsRadius: number }
+  | {
+      type: "towards-analogue-unless-planet-crowns";
+      walkTowardsRadius?: number;
+    }
   // turns towards the player while staying still (elephant heads in the remake)
   | "turn-to-player";
 
-type MovementActivated =
-  // on and off potentially overridable switchable in item state in-game using switches
-  | "off"
-  | "on"
+/**
+ * legal values for disabled property for some items, in the order the editor
+ * lists them
+ */
+export const disabledValues = [
+  // disabled or not (absent: not), potentially overridable (switchable) in item state in-game using switches
+  false,
   // wakes up once when the player is near and does not turn off if they move away
-  | "after-player-near"
+  "until-player-near",
+  // the same, within a given radius:
+  { type: "until-player-near", wakeIfNearRadius: "$number" },
   // ie, moving blocks that start when you stand on them
-  | "on-stand";
+  "until-stand",
+  true,
+] as const;
+export type Disabled = WithoutPlaceholders<(typeof disabledValues)[number]>;
 
-// to validate a union as a subset of JsonMovement
-export type MovementsSubset<U extends JsonMovement> = U;
-export type ActivatedWhenSubset<U extends MovementActivated> = U;
+export const booleanValues = [false, true] as const;
+
+/**
+ * a boolean that may be left out, meaning false
+ */
+export const optionalBooleanValues = [undefined, ...booleanValues] as const;
 
 export type ConsolidatableConfig = {
   times?: Partial<Xyz>;

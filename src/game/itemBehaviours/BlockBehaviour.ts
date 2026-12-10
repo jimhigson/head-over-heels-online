@@ -1,4 +1,5 @@
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
+import { tickOrders } from "../physics/mechanicsConstants";
 import {
   shadowFullBlock,
   shadowSmallRound,
@@ -9,6 +10,8 @@ export class BlockBehaviour extends ItemBehaviour {
   constructor() {
     super();
   }
+
+  override readonly tickOrder = tickOrders.plainSolid;
 
   override shadowCastTexture<RoomId extends string, RoomItemId extends string>(
     block: ItemTypeUnion<"block", RoomId, RoomItemId>,

@@ -46,7 +46,7 @@ const key = (ref: { roomId: string; doorId: string }): string =>
 
 /**
  * A3b: two-way doors that each resolve unambiguously to a partner, but not to
- * each other. Detection only - which `toDoor`s to rewrite is ambiguous (and can
+ * each other. Detection only - which `toItemId`s to rewrite is ambiguous (and can
  * cycle), so it's fixed by hand.
  */
 export class DoorTwoWayLinkVerifier<
@@ -71,7 +71,7 @@ export class DoorTwoWayLinkVerifier<
         itemIds: [ref.doorId],
         msg: `Doors ‘${itemIdMd(ref.doorId)}’ in ‘${valueMd(ref.roomId)}’ and ‘${itemIdMd(partner.doorId)}’ in ‘${valueMd(partner.roomId)}’ link to partners, but not to each other`,
         fixable: false,
-        fixText: `Make doors ‘${ref.doorId}’ and ‘${partner.doorId}’ name each other (or remove the crossed toDoor)`,
+        fixText: `Make doors ‘${ref.doorId}’ and ‘${partner.doorId}’ name each other (or remove the crossed toItemId)`,
         issueData: {
           roomId: ref.roomId,
           doorId: ref.doorId,

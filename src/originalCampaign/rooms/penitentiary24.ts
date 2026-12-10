@@ -15,7 +15,7 @@ export const room = inferRoomJson({
       type: "floor",
     },
     l: {
-      config: { bottom: 0, top: 6 },
+      config: { bottom: 0, direction: "up", top: 6 },
       position: { x: 4, y: 3, z: 0 },
       type: "lift",
     },
@@ -81,6 +81,6 @@ export const room = inferRoomJson({
       type: "wall",
     },
   },
-  meta: { subRooms: { "*": { below: { room: "penitentiary23" } } } },
+  meta: { subRooms: { "*": { down: { room: "penitentiary23" } } } },
   planet: "penitentiary",
 }) satisfies RoomJson<OriginalCampaignRoomId, string, "penitentiary">;

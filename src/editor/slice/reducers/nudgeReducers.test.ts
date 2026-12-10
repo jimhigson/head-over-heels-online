@@ -41,12 +41,11 @@ const stateWithSelectedMonkey: LevelEditorState = produce(
       [otherMonkeyId, 5],
     ] as const) {
       room.items[id] = {
-        type: "monster",
+        type: "monkey",
         position: { x, y: 1, z: 0 },
         config: {
-          which: "monkey",
-          activated: "off",
-          startDirection: "towards",
+          disabled: true,
+          direction: "towards",
           movement: "patrol-randomly-xy4",
         },
       };
@@ -162,7 +161,7 @@ test("nudging a selected lift editor ghost down moves its lift's end, not the li
       room.items[liftId] = {
         type: "lift",
         position: { x: 1, y: 1, z: 0 },
-        config: { bottom: 0, top: 4 },
+        config: { direction: "up", bottom: 0, top: 4 },
       };
       existingLayoutNode(draft.layout, testOpenRoomId).selection = [
         { jsonItemId: liftId, whichEditorGhost: "liftTop" },
@@ -180,7 +179,7 @@ test("nudging a selected lift editor ghost down moves its lift's end, not the li
   ).toEqual({
     type: "lift",
     position: { x: 1, y: 1, z: 0 },
-    config: { bottom: 0, top: 3 },
+    config: { bottom: 0, direction: "up", top: 3 },
   });
 });
 

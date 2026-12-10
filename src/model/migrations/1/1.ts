@@ -18,10 +18,10 @@ import {
 } from "../../../utils/vectors/vectors";
 import { nextItemIdInItems } from "../../inPlaceMutators/nextItemId";
 import { rotatingSceneryTiles } from "../../inPlaceMutators/rotatingSceneryTiles";
-import type { MonsterWhich } from "../../json/MonsterJsonConfig";
 import { typePrefix } from "../../json/typePrefix";
 import { completeTimesXyz } from "../../times";
 import type { CampaignToMigrate } from "../CampaignToMigrate";
+import type { LegacyMonsterKind } from "../legacyMonsterKinds";
 import type { RoomToMigrate } from "../RoomToMigrate";
 
 /**
@@ -499,7 +499,7 @@ export const migrateOffGridPositionsInPlace = (
  * start direction
  */
 type LegacyMonsterConfig = {
-  which: MonsterWhich;
+  which: LegacyMonsterKind;
   activated: unknown;
   startDirection?: DirectionXy4;
 };
@@ -541,7 +541,7 @@ export const migrateWhilePlayerNearInPlace = (
  * the monsters that gained a start direction in v25 - until then they started
  * facing towards
  */
-const monstersWithoutStartDirection = new Set<MonsterWhich>([
+const monstersWithoutStartDirection = new Set<LegacyMonsterKind>([
   "computerBot",
   "monkey",
 ]);

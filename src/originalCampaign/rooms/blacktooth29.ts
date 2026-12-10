@@ -19,19 +19,17 @@ export const room = inferRoomJson({
       type: "floor",
     },
     l: {
-      config: { bottom: 0, top: 11 },
+      config: { bottom: 0, direction: "up", top: 11 },
       position: { x: 0, y: 7, z: 7 },
       type: "lift",
     },
     m: {
       config: {
-        activated: "on",
         movement: "towards-on-shortest-axis-xy4",
-        startDirection: "towards",
-        which: "cyberman",
+        direction: "towards",
       },
       position: { x: 5, y: 6, z: 0 },
-      type: "monster",
+      type: "cyberman",
     },
     w: {
       config: {
@@ -86,6 +84,6 @@ export const room = inferRoomJson({
       type: "wall",
     },
   },
-  meta: { subRooms: { "*": { above: { room: "blacktooth30" } } } },
+  meta: { subRooms: { "*": { up: { room: "blacktooth30" } } } },
   planet: "blacktooth",
 }) satisfies RoomJson<OriginalCampaignRoomId, string, "blacktooth">;

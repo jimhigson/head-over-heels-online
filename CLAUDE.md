@@ -54,7 +54,7 @@ My name is Jim Higson and my tag on github is jimhigson
 * optional new properties mean that old rooms created in the editor will still comply
 ## item State
 * the item state is the values in an item that can change during gameplay
-* new properties in state should not be optional if they always have a value, preferring one-time migration on load (inc testing) over optionality that applies to every use of the value. `src/game/gameState/saving/migrateSavedCharacterRoomsInPlace.ts` handles the migration of room/item state
+* new properties in state should not be optional if they always have a value, preferring one-time migration on load (inc testing) over optionality that applies to every use of the value. `src/persistMigrations/savedGames/28.ts` handles the migration of room/item state
 
 ## Campaigns:
 * the player can play the original campaign, a sequel, or
@@ -109,13 +109,13 @@ What each type of item does is given by its behaviour - a stateless [Type Object
 * symbols don't serialise, so saved games have no behaviours: `loadGameState` re-attaches them with `attachBehaviourToItem` to every room item and Heels' carried item. Code that works on a saved copy (eg `createSavedGame`) must not use behaviours
 * behaviours form a class hierarchy (eg `ItemBehaviour` → `FreeItemBehaviour` → `LocomotiveBehaviour` → `MonsterBehaviour` → `CybermanBehaviour`); subclasses narrow item params with the generated `ItemTypeUnion` types. Types that behave the same share one instance
 * capabilities are behaviour fields and methods - `isNonSolid`, `isStandable`, `isDeadly`, `isPushableBy`, `isHeavy`... - not functions branching on item type
-* to narrow to a type, compare inline (`item.type === "monster"`) - the type is the union's discriminant, so this narrows as well as a guard function would. Only where the type genuinely varies at run time: where the code already knows the type (eg an item just loaded from json of a known type), cast instead - never branch or throw on a type that can't differ. However, if the types can be improved, to avoid the need for the cast, that is better still. Eg, a function that returns a very wide union can be
+* to narrow to a type, compare inline (`item.type === "skiHead"`) - the type is the union's discriminant, so this narrows as well as a guard function would. Only where the type genuinely varies at run time: where the code already knows the type (eg an item just loaded from json of a known type), cast instead - never branch or throw on a type that can't differ. However, if the types can be improved, to avoid the need for the cast, that is better still. Eg, a function that returns a very wide union can be
 narrowed using generics to return a single branch from the union depending on its parameters instead.
 * ticking: `tickItem` asks the behaviour for its `mechanicResults`, pushed onto a reused array (all gathered before any apply), and its standing-on and after-mechanics hooks
 * touching: `moveItem` calls only the mover's `onTouch(item, e, isMover)`; the base passes the touch on to the touched item, and an override chooses the order by when it calls `super`
-* monsters and moving platforms compose their behaviour from mixins chosen by config: a locomotion mixin (`locomotionMixins.ts`, by `config.movement`) and an activation mixin (`activationMixinFor.ts`, by `config.activated`)
+* monsters and moving platforms compose their behaviour from mixins chosen by config: a locomotion mixin (`locomotionMixins.ts`, by `config.movement`) and an activation mixin (`activationMixinFor.ts`, by `config.disabled`)
 * rendering stays with the render code (`createItemRenderer`, `appearanceForItem`, `createSoundRenderer`), keyed by item type; behaviours supply only per-type render data (shadow cast texture, casting while stood on, fixed z-index, shadow offset, near-corner exemption, cuboid warp...) - angle-aware where the camera matters - never stored on items
-* a new item type needs a behaviour in `itemBehaviourCache.ts` (its type requires one per item type) and, if it comes from json, a state builder in `itemDefaultStates.ts`
+* a new item type needs a behaviour in `itemBehaviourCache.ts` (its type requires one per item type) and, if it comes from json, a state builder in `itemInitialState.ts`
 
 ### Iterating room items
 When iterating over `RoomStateItems` (the `room.items` object), use the typed helpers from `src/model/RoomState.ts` instead of `objectValues()` directly:
@@ -430,6 +430,8 @@ if we know the value never changes
 * write numbers with separators for thousands. Ie, write 1_000, not 1000.
 
 * when asked to write a type for something, check if there already exists a well-defined type in the codebase for that thing, then import it and use it if it exists. Don't just write an inline copy of the value as a type. This is repetitive and adds no actual checking.
+
+* where a named type exists for a concept, use it - don't reach the same thing by indexing into a larger type (eg `JsonMovement`, not `EditorJsonItemWithMovement["config"]["movement"]`). An indexed path names where a value happens to be stored, not what it is, and is usually chosen to quieten one call site. A function's parameters describe what it takes; they don't patch over typing problems at its callers - fix those where they are
 
 * for string values, do not write `"foo" as const` - if this is required to apply narrowing, it is more intentional to write `"foo" as "foo"`
 

@@ -35,29 +35,25 @@ export const room = inferRoomJson({
       type: "floor",
     },
     l: {
-      config: { bottom: -7, top: 6 },
+      config: { bottom: -7, direction: "up", top: 6 },
       position: { x: 3, y: 3, z: 0 },
       type: "lift",
     },
     m: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "left",
-        which: "turtle",
+        direction: "left",
       },
       position: { x: 0, y: 0, z: 1 },
-      type: "monster",
+      type: "turtle",
     },
     m1: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "right",
-        which: "turtle",
+        direction: "right",
       },
       position: { x: 7, y: 7, z: 1 },
-      type: "monster",
+      type: "turtle",
     },
     w: {
       config: { direction: "right", tiles: ["book", "book", "cowboy"] },
@@ -122,7 +118,7 @@ export const room = inferRoomJson({
     },
   },
   meta: {
-    subRooms: { "*": { below: { room: "bookworld28", subRoom: "left" } } },
+    subRooms: { "*": { down: { room: "bookworld28", subRoom: "left" } } },
   },
   planet: "bookworld",
 }) satisfies RoomJson<OriginalCampaignRoomId, string, "bookworld">;

@@ -47,13 +47,13 @@ export const changeRoomIdInPlace = (
         item.config.toRoom = newRoomId;
       });
 
-    // update above/below and non-contiguous-relationship room references
+    // update up/down and non-contiguous-relationship room references
     for (const holder of roomVerticalLinkHolders(room)) {
-      if (holder.above?.room === prevRoomId) {
-        holder.above.room = newRoomId;
+      if (holder.up?.room === prevRoomId) {
+        holder.up.room = newRoomId;
       }
-      if (holder.below?.room === prevRoomId) {
-        holder.below.room = newRoomId;
+      if (holder.down?.room === prevRoomId) {
+        holder.down.room = newRoomId;
       }
       if (holder.nonContiguousRelationship?.with.room === prevRoomId) {
         holder.nonContiguousRelationship.with.room = newRoomId;

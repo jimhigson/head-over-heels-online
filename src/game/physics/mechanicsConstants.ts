@@ -1,7 +1,6 @@
 import { blockSizePx } from "../../model/blockSizePx";
 import { defaultRoomHeightBlocks } from "../../model/defaultRoomHeightBlocks";
 import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
-import type { JsonItemConfig } from "../../model/json/JsonItem";
 import type { CharacterName } from "../../model/modelTypes";
 import { zxSpectrumFrameRate } from "../../originalGame";
 import { wallTileSize } from "../../sprites/spritesheet/spritesheetData/textureSizes";
@@ -54,6 +53,77 @@ export const terminalVelocityPixPerMs = {
 export const maxLiftAcc = fallG * 0.1;
 export const maxLiftSpeed = terminalVelocityPixPerMs.fall * 0.85;
 
+/**
+ * the collision orders items' behaviours take - lower is collided with sooner
+ */
+export const collisionOrders = {
+  /**
+   * least impactful to touch
+   */
+  leastImpactful: 5,
+  /**
+   * the game plays better when switches are easier to touch than the blocks
+   * they control (eg, pen3)
+   */
+  toggledOnTouch: 10,
+  /**
+   * putting doorframe earlier than wall would make doorways easier to walk into
+   * (since hitting both a doorframe and wall simultaneously would preferentially
+   * collide with the doorframe) - but it also means that when sliding down walls,
+   * it is possible to stand on top of the doorframe
+   */
+  doorFrame: 15,
+  /**
+   * balls can be more impactful, but by putting them before block,
+   * it is easier to knock balls off of towers in rooms like egyptus8,
+   * which is fun!
+   */
+  knockable: 18,
+  /**
+   * plain solid items with no impact on touching them, eg blocks, floors and lamps
+   */
+  plainSolid: 20,
+  /**
+   * moved by pushing, carrying or their own power
+   */
+  moveable: 30,
+  /**
+   * conveyors and joysticks, and charles, who joysticks steer
+   */
+  movementControl: 40,
+  playable: 50,
+  collectable: 80,
+  projectile: 90,
+  /**
+   * slightly preferential to deadly blocks
+   * since they are safe to touch from the sides
+   * (in original game they are the same - deadly from any direction)
+   */
+  deadlyFromAbove: 98,
+  /**
+   * deadly items are the most impactful to touch
+   */
+  deadly: 100,
+  /**
+   * things that are not actually possible to touch
+   */
+  untouchable: 200,
+} as const;
+
+/**
+ * the tick orders items' behaviours take - lower is ticked sooner
+ */
+export const tickOrders = {
+  /** ticked first of all - can push anything without slowing down: */
+  lift: -4,
+  playable: -3,
+  monster: -2,
+  /** everything without a tick order of its own: */
+  default: 0,
+  /** plain solid items, eg blocks, walls and floors - ticked last of all: */
+  plainSolid: 1,
+} as const;
+
 /** relative masses, for pushing and for recoil when jumping */
 export const defaultItemMass = 1;
 export const heavyItemMass = 4;
@@ -104,14 +174,7 @@ const originalMoveSpeedMultiples = {
   firedDoughnut: 2,
   movingPlatform: 1,
   floatingText: 1,
-} as const satisfies Partial<
-  Record<
-    | CharacterName
-    | ItemInPlayType
-    | JsonItemConfig<"monster", string, string>["which"],
-    number
-  >
->;
+} as const satisfies Partial<Record<CharacterName | ItemInPlayType, number>>;
 
 export const originalMoveSpeedPixPerMs = transformObject(
   originalMoveSpeedMultiples,

@@ -13,11 +13,10 @@ import { findPointerPointingAt } from "./findPointerPointingAt";
 import { itemToolPutDownLocation } from "./itemToolPutDownLocation";
 
 const monkey: ItemTool = {
-  type: "monster",
+  type: "monkey",
   config: {
-    which: "monkey",
-    activated: "off",
-    startDirection: "towards",
+    disabled: true,
+    direction: "towards",
     movement: "patrol-randomly-xy4",
   },
 };

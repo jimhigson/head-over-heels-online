@@ -36,11 +36,11 @@ export const removeInboundRoomReferencesInPlace = (
     }
 
     for (const holder of roomVerticalLinkHolders(room)) {
-      if (holder.above?.room === deletedRoomId) {
-        delete holder.above;
+      if (holder.up?.room === deletedRoomId) {
+        delete holder.up;
       }
-      if (holder.below?.room === deletedRoomId) {
-        delete holder.below;
+      if (holder.down?.room === deletedRoomId) {
+        delete holder.down;
       }
       if (holder.nonContiguousRelationship?.with.room === deletedRoomId) {
         delete holder.nonContiguousRelationship;

@@ -180,17 +180,15 @@ Very high block`,
       />
     ),
   },
-  "monster.dalek": {
+  dalek: {
     label: "Mojo (dalek)",
-    synonyms: ["robot"],
+    synonyms: ["monster", "robot"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "dalek",
         config: {
-          which: "dalek",
           movement: "patrol-randomly-diagonal",
-          activated: "on",
         },
       },
     ],
@@ -204,18 +202,16 @@ patrols randomly in a diagonal pattern`,
       />
     ),
   },
-  "monster.cyberman": {
+  cyberman: {
     label: "Guard (cyberman)",
-    synonyms: ["robot", "soldier"],
+    synonyms: ["monster", "robot", "soldier"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "cyberman",
         config: {
-          which: "cyberman",
-          activated: "on",
           movement: "towards-on-shortest-axis-xy4",
-          startDirection: "towards",
+          direction: "towards",
         },
       },
     ],
@@ -232,18 +228,17 @@ place on a toaster to make a charging guard`,
       />
     ),
   },
-  "monster.skiHead": {
+  skiHead: {
     label: "Ski-head monster",
+    synonyms: ["monster"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "skiHead",
         config: {
-          which: "skiHead",
           style: "greenAndPink",
-          activated: "on",
           movement: "back-forth",
-          startDirection: "towards",
+          direction: "towards",
         },
       },
     ],
@@ -257,15 +252,14 @@ or can be set to *patrol clockwise*`,
       />
     ),
   },
-  "monster.helicopterBug": {
+  helicopterBug: {
     label: "Helicopter bug",
+    synonyms: ["monster"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "helicopterBug",
         config: {
-          which: "helicopterBug",
-          activated: "on",
           movement: "patrol-randomly-xy8",
         },
       },
@@ -276,17 +270,16 @@ or can be set to *patrol clockwise*`,
       />
     ),
   },
-  "monster.turtle": {
+  turtle: {
     label: "Turtle",
+    synonyms: ["monster"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "turtle",
         config: {
-          which: "turtle",
-          activated: "on",
           movement: "clockwise",
-          startDirection: "towards",
+          direction: "towards",
         },
       },
     ],
@@ -298,15 +291,14 @@ plods along in a clockwise pattern`,
       />
     ),
   },
-  "monster.homingBot": {
+  homingBot: {
     label: "Homing bot",
+    synonyms: ["monster"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "homingBot",
         config: {
-          which: "homingBot",
-          activated: "on",
           movement: "towards-tripped-on-axis-xy4",
         },
       },
@@ -319,16 +311,15 @@ detects a player in a straight line on an axis and rushes towards them`,
       />
     ),
   },
-  "monster.computerBot": {
+  computerBot: {
     label: "Computer bot",
+    synonyms: ["monster"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "computerBot",
         config: {
-          which: "computerBot",
-          activated: "on",
-          startDirection: "towards",
+          direction: "towards",
           movement: "patrol-randomly-xy4-and-reverse",
         },
       },
@@ -341,15 +332,14 @@ usually patrols randomly, but can be programmed to move towards the player`,
       />
     ),
   },
-  "monster.bubbleRobot": {
+  bubbleRobot: {
     label: "Bubble bot",
+    synonyms: ["monster"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "bubbleRobot",
         config: {
-          which: "bubbleRobot",
-          activated: "on",
           movement: "patrol-randomly-xy8",
         },
       },
@@ -365,16 +355,15 @@ fast and dangerous`,
       />
     ),
   },
-  "monster.monkey": {
+  monkey: {
     label: "Monkey",
+    synonyms: ["monster"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "monkey",
         config: {
-          which: "monkey",
-          activated: "on",
-          startDirection: "towards",
+          direction: "towards",
           movement: "patrol-randomly-xy4",
         },
       },
@@ -385,15 +374,14 @@ fast and dangerous`,
       />
     ),
   },
-  "monster.elephant": {
+  elephant: {
     label: "Elephant",
+    synonyms: ["monster"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "elephant",
         config: {
-          which: "elephant",
-          activated: "on",
           movement: "patrol-randomly-xy4",
         },
       },
@@ -404,17 +392,16 @@ fast and dangerous`,
       />
     ),
   },
-  "monster.elephantHead": {
+  elephantHead: {
     label: "Elephant head",
+    synonyms: ["monster"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "elephantHead",
         config: {
-          which: "elephantHead",
-          activated: "on",
           movement: "turn-to-player",
-          startDirection: "towards",
+          direction: "towards",
         },
       },
     ],
@@ -428,16 +415,14 @@ Stationary, but deadly`,
       />
     ),
   },
-  "monster.emperorsGuardian": {
+  emperorsGuardian: {
     label: "Emperor's guardian",
-    synonyms: ["boss"],
+    synonyms: ["monster", "boss"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "emperorsGuardian",
         config: {
-          which: "emperorsGuardian",
-          activated: "on",
           movement: "towards-analogue-unless-planet-crowns",
         },
       },
@@ -458,15 +443,14 @@ does not *like doughnuts*
       />
     ),
   },
-  "monster.emperor": {
+  emperor: {
     label: "Emperor",
+    synonyms: ["monster"],
     type: "itemTool",
     items: [
       {
-        type: "monster",
+        type: "emperor",
         config: {
-          which: "emperor",
-          activated: "on",
           movement: "towards-analogue",
         },
       },
@@ -674,7 +658,7 @@ deadly to touch`,
     items: [
       {
         type: "lamp",
-        config: { direction: "towards", activated: true },
+        config: { direction: "towards" },
       },
     ],
     tooltipContent: `## Lamp
@@ -965,7 +949,7 @@ Why are the books slippery?`,
     label: "Lift",
     synonyms: ["elevator"],
     type: "itemTool",
-    items: [{ type: "lift", config: { top: 11, bottom: 0 } }],
+    items: [{ type: "lift", config: { top: 11, bottom: 0, direction: "up" } }],
     toolbarClass: "inline relative",
     icon: (
       <>
@@ -1065,8 +1049,7 @@ Why are the books slippery?`,
         type: "movingPlatform",
         config: {
           movement: "clockwise",
-          activated: "on",
-          startDirection: "towards",
+          direction: "towards",
         },
       },
     ],
@@ -1164,7 +1147,7 @@ This is where head will start the game`,
     items: [
       {
         type: "sceneryPlayer",
-        config: { which: "head", startDirection: "towards" },
+        config: { which: "head", direction: "towards" },
       },
     ],
     tooltipContent: `## NPC head
@@ -1183,7 +1166,7 @@ stand around not doing much`,
     items: [
       {
         type: "sceneryPlayer",
-        config: { which: "heels", startDirection: "towards" },
+        config: { which: "heels", direction: "towards" },
       },
     ],
     tooltipContent: `## NPC heels
@@ -1202,7 +1185,7 @@ stand around not doing much`,
     items: [
       {
         type: "sceneryPlayer",
-        config: { which: "headOverHeels", startDirection: "towards" },
+        config: { which: "headOverHeels", direction: "towards" },
       },
     ],
     tooltipContent: `## NPC head over heels

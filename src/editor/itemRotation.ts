@@ -6,6 +6,7 @@ import { unitVectors } from "../utils/vectors/unitVectors";
 import {
   addXyz,
   alongAxisOfDirectionXy,
+  isDirectionXy8,
   originXyz,
   perpendicularAxisXy,
   rotateDirectionXy4,
@@ -19,7 +20,11 @@ import type {
   EditorJsonItemUnion,
   EditorRoomJson,
 } from "./editorTypes";
-import { directionForItem, setItemDirectionInPlace } from "./itemDirection";
+import {
+  isDirectionalItem,
+  setItemDirectionInPlace,
+  supportedDirectionsForItem,
+} from "./itemDirection";
 import type { ItemToolItems } from "./RoomEditingArea/interactivity/Tool";
 import { swapItemTimesXyInPlace } from "./swapItemTimesXyInPlace";
 
@@ -48,25 +53,25 @@ const rotateFacingInPlace = (
     item.config.direction = rotateDirectionXy4(item.config.direction, sense);
     return;
   }
-  const itemDirection = directionForItem(item);
+  if (!isDirectionalItem(item)) {
+    return;
+  }
+  const { direction } = item.config;
   // only directions on the floor's plane turn with the item:
-  if (itemDirection?.type !== "facingOnXyPlane") {
+  if (!isDirectionXy8(direction)) {
     return;
   }
   // turn by one step of the item's own granularity: scenery players face all
   // eight directions so turn 45° (one octant); 4-way items turn 90° (two):
-  const octants = itemDirection.supported.length === 8 ? 1 : 2;
-  setItemDirectionInPlace(
-    item,
-    rotateDirectionXy8(itemDirection.current, sense, octants),
-  );
+  const octants = supportedDirectionsForItem(item).length === 8 ? 1 : 2;
+  setItemDirectionInPlace(item, rotateDirectionXy8(direction, sense, octants));
 };
 
 const hasFacing = (item: EditorJsonItemUnion): boolean =>
   item.type === "mirror" ||
   item.type === "barrier" ||
   item.type === "conveyor" ||
-  directionForItem(item)?.type === "facingOnXyPlane";
+  (isDirectionalItem(item) && isDirectionXy8(item.config.direction));
 
 /**
  * whether the item covers more than one block in x or y - so a quarter-turn

@@ -14,7 +14,7 @@ type CharlesRenderProps = {
   /** whether the directional sprite is drawn horizontally flipped */
   flipX: boolean;
   controlledByJoystick: boolean;
-  activated: boolean;
+  disabled: boolean;
 };
 
 export const charlesAppearance: ItemAppearance<
@@ -30,7 +30,7 @@ export const charlesAppearance: ItemAppearance<
   currentRendering,
 }) => {
   const {
-    state: { facing, activated = true },
+    state: { facing, disabled = false },
   } = item;
   const currentlyRenderedProps = currentRendering?.renderProps;
 
@@ -52,7 +52,7 @@ export const charlesAppearance: ItemAppearance<
       currentlyRenderedProps.resolvedFacingArtIndexXy4 ||
     flipX !== currentlyRenderedProps.flipX ||
     controlledByJoystick !== currentlyRenderedProps.controlledByJoystick ||
-    activated !== currentlyRenderedProps.activated;
+    disabled !== currentlyRenderedProps.disabled;
 
   if (!render) {
     return "no-update";
@@ -67,7 +67,7 @@ export const charlesAppearance: ItemAppearance<
           `charles.d${resolvedFacingArtIndexXy4}`,
           isReflection,
           false,
-          !activated,
+          disabled,
           false,
         ),
         flipX,
@@ -78,7 +78,7 @@ export const charlesAppearance: ItemAppearance<
           controlledByJoystick ? "headlessBase.all" : "headlessBase",
           isReflection,
           false,
-          !activated,
+          disabled,
           false,
         ),
         flipX,
@@ -89,7 +89,7 @@ export const charlesAppearance: ItemAppearance<
       resolvedFacingArtIndexXy4,
       flipX,
       controlledByJoystick,
-      activated,
+      disabled,
     },
   };
 };

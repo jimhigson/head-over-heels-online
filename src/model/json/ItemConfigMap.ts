@@ -1,33 +1,21 @@
-import type { DistributedOmit } from "type-fest";
+import type { DistributedOmit, EmptyObject } from "type-fest";
 
-import type { ExportedSoundId } from "../../_generated/sfxdex/soundIds";
 import type { MarkdownPageName } from "../../manual/pages";
 import type { PlanetName, SceneryName } from "../../sprites/planets";
 import type { Subset } from "../../utils/Subset";
 import type { WritableNonEmptyTuple } from "../../utils/types/WritableNonEmptyTuple";
-import type {
-  AxisXy,
-  DirectionXy4,
-  DirectionXy8,
-  DirectionXyz4,
-  Xy,
-  Xyz,
-} from "../../utils/vectors/vectors";
-import type { Disappear } from "../Disappear";
-import type { MirrorOrientation } from "../MirrorOrientation";
-import type { CharacterName, IndividualCharacterName } from "../modelTypes";
+import type { Xy, Xyz } from "../../utils/vectors/vectors";
+import type { ItemConfigFromEnumerableValues } from "./itemConfigEnumerableValues";
 import type { JsonItemUnion } from "./JsonItem";
-import type { MonsterJsonConfig } from "./MonsterJsonConfig";
+import type { MonsterItemType } from "./MonsterItemType";
 import type {
   ButtonConfig,
   SwitchConfig,
   SwitchItemModificationUnion,
 } from "./SwitchConfig";
 import type {
-  ActivatedWhenSubset,
   BlockStyle,
   ConsolidatableConfig,
-  MovementsSubset,
 } from "./utilityJsonConfigTypes";
 import type { WallJsonConfig } from "./WallJsonConfig";
 
@@ -70,7 +58,6 @@ type EmittableItemType =
   | "charles"
   | "firedDoughnut"
   | "floatingText"
-  | "monster"
   | "moveableDeadly"
   | "movingPlatform"
   | "pickup"
@@ -81,7 +68,8 @@ type EmittableItemType =
   | "sceneryPlayer"
   | "slidingBlock"
   | "slidingDeadly"
-  | "spring";
+  | "spring"
+  | MonsterItemType;
 
 export type EmittableItemJson = Extract<
   JsonItemUnion,
@@ -128,12 +116,8 @@ export type EmitterEmits =
   CyclicEmits | EmittableItemRecipe | ProbabilisticEmits;
 
 export const portableBlockStyles = ["cube", "drum", "sticks"] as const;
-type PortableBlockStyle = (typeof portableBlockStyles)[number];
 export const deadlyBlockStyles = ["volcano", "toaster"] as const;
 export type DeadlyBlockStyle = (typeof deadlyBlockStyles)[number];
-
-export const liftDirections = ["up", "down"] as const satisfies DirectionXyz4[];
-export type LiftDirection = (typeof liftDirections)[number];
 
 export type FloorType = "deadly" | "none" | "standable";
 
@@ -154,20 +138,13 @@ export type DoorConfig<RoomId extends string> = {
    * since the game can choose the door facing the right way from the destination room.
    * only give this if there are multiple doors in the same direction between the two
    * rooms */
-  toDoor?: string;
-  // the direction this door takes the character when they walk through it
-  direction: DirectionXy4;
+  toItemId?: string;
   meta?: {
     toSubRoom?: string;
   };
-};
+} & ItemConfigFromEnumerableValues<"door">;
 
 type TeleporterConfig<RoomId extends string> = ConsolidatableConfig & {
-  /**
-   * the teleporter only works once this planet has been liberated (its crown
-   * collected); always works when not given
-   */
-  activatedIfPlanetLiberated?: PlanetName;
   /**
    * an item in the destination room this teleporter should go to - the
    * player will be moved to atop this item
@@ -183,7 +160,7 @@ type TeleporterConfig<RoomId extends string> = ConsolidatableConfig & {
    * give the position or the item.
    **/
   toRoom?: ExitGameRoomId | RoomId;
-};
+} & ItemConfigFromEnumerableValues<"teleporter">;
 
 /**
  * floor xy is optional, left out is a unit-size floor, like
@@ -224,73 +201,49 @@ export type ItemConfigMap<
      * if given, will delay starting until this time
      */
     appearanceRoomTime?: number;
-    /** if true, lines oscillate horizontally as they rise */
-    sway?: boolean;
-  };
+  } & ItemConfigFromEnumerableValues<"floatingText">;
 
   floor: FloorConfig<ScN>;
   wall: WallJsonConfig<ScN>;
   teleporter: TeleporterConfig<RoomId>;
   portableTeleporter: TeleporterConfig<RoomId>;
-  barrier: ConsolidatableConfig & {
-    // the axis the barrier runs along
-    axis: AxisXy;
-    // barriers can only disappear on touch:
-    disappearing?: Subset<Disappear, { on: "touch" }>;
-  };
-  block:
+  barrier: ConsolidatableConfig & ItemConfigFromEnumerableValues<"barrier">;
+  block: (
     | (ConsolidatableConfig & {
         style: Exclude<BlockStyle, "tower">;
-        // barriers can only disappear on stand (never touch):
-        disappearing?: Subset<Disappear, { on: "stand" }>;
       })
     // towers are cylindrical and only stack vertically so they don't
     // distort too badly under animated camera angle transition
     | {
         style: "tower";
         times?: { z?: number };
-        disappearing?: Subset<Disappear, { on: "stand" }>;
-      };
-  deadlyBlock: ConsolidatableConfig & {
-    style: DeadlyBlockStyle;
-    disabled?: boolean;
-  };
+      }
+  ) &
+    ItemConfigFromEnumerableValues<"block">;
+  deadlyBlock: ConsolidatableConfig &
+    ItemConfigFromEnumerableValues<"deadlyBlock">;
   spikes: ConsolidatableConfig;
-  moveableDeadly: {
-    // these can move (fall, be pushed etc) and are deadly
-    style: "deadFish";
-  };
-  slidingDeadly: {
-    // these can move (fall, be pushed etc) and are deadly
-    style: "spikyBall";
-    // should this sprite (initially at rest) be on frame 1 or 2? allows some variation
-    startingPhase: 1 | 2;
-  };
+  moveableDeadly: ItemConfigFromEnumerableValues<"moveableDeadly">;
+  slidingDeadly: ItemConfigFromEnumerableValues<"slidingDeadly">;
   // a run of conveyor tiles may only repeat along the axis the belt runs on:
   // away/towards run on y, left/right run on x
   conveyor: {
     /** speed multiplier — undefined is treated as 1 (original game speed) */
     speed?: number;
-    disabled?: boolean;
-    // conveyors can only disappear on stand (never touch):
-    disappearing?: Subset<Disappear, { on: "stand" }>;
-  } & (
-    | { direction: "away" | "towards"; times?: { y?: number } }
-    | { direction: "left" | "right"; times?: { x?: number } }
-  );
+  } & ItemConfigFromEnumerableValues<"conveyor"> &
+    (
+      | { direction: "away" | "towards"; times?: { y?: number } }
+      | { direction: "left" | "right"; times?: { x?: number } }
+    );
   hushPuppy: ConsolidatableConfig;
   pickup: PickupConfig;
-  player: {
-    which: IndividualCharacterName;
-  };
+  player: ItemConfigFromEnumerableValues<"player">;
   /** non-playable but looks like the playable char - for the final room */
-  sceneryPlayer: {
-    which: CharacterName;
-    startDirection: DirectionXy8;
-  };
-  sceneryCrown: {
-    planet: PlanetName;
-  };
+  sceneryPlayer: ItemConfigFromEnumerableValues<"sceneryPlayer">;
+  /**
+   * the crowns in the final room - these are for decoration and can't be collected
+   */
+  sceneryCrown: ItemConfigFromEnumerableValues<"sceneryCrown">;
   emitter: {
     /**
      * what does this emitter emit? Could be (potentially) any free item. Can
@@ -330,34 +283,17 @@ export type ItemConfigMap<
      */
     times?: Partial<Xyz>;
 
-    /** if true, only emits while the currently selected player overlaps the emitter's bounds; timing resets on each entry */
-    whenPlayerInside?: boolean;
-
     /**
      * offset in blocks applied to the emission position
      */
     offset?: Partial<Xyz>;
-
-    /** The sound to play on emit, undefined to use the default sound, or null for no sound */
-    sound?: ExportedSoundId | null;
-  };
-  firedDoughnut: {
-    // if the doughnut is given via json, can be used to give its direction
-    // of travel.
-    direction?: DirectionXy8;
-  };
+  } & ItemConfigFromEnumerableValues<"emitter">;
+  firedDoughnut: ItemConfigFromEnumerableValues<"firedDoughnut">;
   lift: {
     top: number;
     bottom: number;
-    /**
-     * which way the lift starts going - defaults to 'up' if not given
-     */
-    startDirection?: LiftDirection;
-  };
-  bubbles: {
-    // actually not using any other styles, the game looks better with just white,
-    // could remove this:
-    style: "white";
+  } & ItemConfigFromEnumerableValues<"lift">;
+  bubbles: ItemConfigFromEnumerableValues<"bubbles"> & {
     /**
      * it is the bubbles that play the sound when something is fading
      * out, not the item itself. This property helps us know which sound
@@ -369,62 +305,29 @@ export type ItemConfigMap<
       | { type: "hushPuppy" }
       | { type: "pickup"; gives: PickupConfig["gives"] };
   };
-  lamp: {
-    /** the direction the lamp shines its light beam in, when activated */
-    direction: DirectionXy4;
-    /**
-     * if the lamp starts activated (shining) when the room loads.
-     * undefined is treated as true
-     */
-    activated?: boolean;
+  // emits a beam of light along an axis when activated
+  lamp: ItemConfigFromEnumerableValues<"lamp"> & {
     /**
      * lamps can be stacked to double/triple height - a beam is then emitted
      * from every block of the stack
      */
     times?: { z: number };
   };
-  mirror: {
-    /** the initial orientation of the mirror's plane */
-    orientation: MirrorOrientation;
+  // reflects light beams; sits at 45° to the orthogonal axes
+  mirror: ItemConfigFromEnumerableValues<"mirror"> & {
     /**
      * mirrors can be stacked to double/triple height - the whole stack is
      * one pane that flips together
      */
     times?: { z: number };
   };
-  monster: MonsterJsonConfig;
-  portableBlock: {
-    style: PortableBlockStyle;
-  };
-  charles: {
-    activated?: boolean;
-  };
-  movingPlatform: {
-    // in the source, called its locomotion - see JsonMovement:
-    movement:
-      | { type: "towards-analogue"; walkTowardsRadius: number }
-      | MovementsSubset<"back-forth" | "clockwise" | "towards-analogue">;
-    /* if this item starts initially activated */
-    activated: ActivatedWhenSubset<
-      // off : needs to be turned on by a switch
-      | "off"
-      // on : already moving when enter room
-      | "on"
-      // turns on when stood on
-      | "on-stand"
-    >;
-    startDirection: DirectionXy4;
-  };
-  slidingBlock: {
-    // non-deadly sliding puck - eg the arrows in the centre of the moonbase
-    // in the middle of the teleporter rooms
-    style: "book" | "puck";
-  };
-  book: {
-    // books are like pushableBlocks, but have orientation and are only sometimes movable.
-    // almost all are x-aligned
-    slider?: boolean;
-  };
+  portableBlock: ItemConfigFromEnumerableValues<"portableBlock">;
+  charles: ItemConfigFromEnumerableValues<"charles">;
+  movingPlatform: ItemConfigFromEnumerableValues<"movingPlatform">;
+  slidingBlock: ItemConfigFromEnumerableValues<"slidingBlock">;
+  ball: EmptyObject;
+  pushableBlock: EmptyObject;
+  spring: EmptyObject;
   switch: SwitchConfig<
     RoomId,
     /** ids of items in this room */
@@ -443,15 +346,12 @@ export type ItemConfigMap<
      */
     controls?: RoomItemId[];
   };
-  timer: {
+  // periodically toggles switch-style modifications on other items
+  timer: ItemConfigFromEnumerableValues<"timer"> & {
     period: number;
     delay?: number;
-    initiallyOn: boolean;
-    /**
-     * If true, the timer will start deactivated until a controller enables it.
-     * Default is false (activated on load)
-     */
-    disabled?: boolean;
     controls: Array<SwitchItemModificationUnion<RoomId, RoomItemId>>;
   };
+} & {
+  [T in MonsterItemType]: ItemConfigFromEnumerableValues<T>;
 };

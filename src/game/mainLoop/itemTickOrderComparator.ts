@@ -1,19 +1,5 @@
-import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
+import { itemBehaviourKey } from "../../model/itemInPlay/ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
-
-const scores: Partial<Record<ItemInPlayType, number>> = {
-  // lower number = processed first
-  lift: -4, // <- highest priority - can push anything without slowing down
-  head: -3,
-  heels: -3,
-  monster: -2,
-
-  // everything else goes here
-  block: 1, // <- lowest priority
-  deadlyBlock: 1, // <- lowest priority
-  wall: 1, // <- lowest priority
-  floor: 1, // <- lowest priority
-};
 
 /**
  * it matters what order items are processed in - for example, lifts move but nothing can move a lift, so
@@ -23,9 +9,4 @@ const scores: Partial<Record<ItemInPlayType, number>> = {
 export const itemTickOrderComparator = (
   a: UnionOfAllItemInPlayTypes,
   b: UnionOfAllItemInPlayTypes,
-) => {
-  const aScore = scores[a.type] ?? 0;
-  const bScore = scores[b.type] ?? 0;
-
-  return aScore - bScore;
-};
+) => a[itemBehaviourKey].tickOrder - b[itemBehaviourKey].tickOrder;

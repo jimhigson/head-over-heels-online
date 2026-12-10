@@ -37,7 +37,10 @@ const doughnutAllMonsters = (page: Page) =>
     for (const item of Object.values(room.items)) {
       // the emperor's guardian is immune to doughnuts, so the doughnutted
       // state (and its recoloured sprites) can never exist for it:
-      if (item.type === "monster" && item.config.which !== "emperorsGuardian") {
+      if (
+        "busyLickingDoughnutsOffFace" in item.state &&
+        item.type !== "emperorsGuardian"
+      ) {
         item.state.busyLickingDoughnutsOffFace = true;
       }
     }

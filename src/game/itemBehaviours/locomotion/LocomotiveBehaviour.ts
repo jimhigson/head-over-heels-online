@@ -1,11 +1,11 @@
 import type { Constructor } from "type-fest";
 
+import type { ItemTypeUnion } from "../../../_generated/types/ItemInPlayUnion";
 import {
   itemBehaviourKey,
-  type ItemInPlay,
   type ItemInPlayType,
 } from "../../../model/itemInPlay/ItemInPlay";
-import type {} from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
+import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValues";
 import type { RoomState } from "../../../model/RoomState";
 import { originXyz } from "../../../utils/vectors/vectors";
 import type { GameState } from "../../gameState/GameState";
@@ -16,23 +16,18 @@ import {
 } from "../../physics/MechanicResult";
 import { FreeItemBehaviour } from "../freeItem/FreeItemBehaviour";
 
-export type LocomotiveItemType = "monster" | "movingPlatform";
-
 /**
  * an item that moves itself, in the pattern of its config's `movement`
  */
-export type LocomotiveItem<RoomId extends string, RoomItemId extends string> =
-  | ItemInPlay<"monster", RoomId, RoomItemId>
-  | ItemInPlay<"movingPlatform", RoomId, RoomItemId>;
+export type LocomotiveItem<
+  RoomId extends string,
+  RoomItemId extends string,
+> = ItemTypeUnion<LocomotiveItemType, RoomId, RoomItemId>;
 
 export const notWalking = Object.freeze({
   movementType: "vel",
   vels: { walking: originXyz },
-} as const satisfies MechanicResult<
-  "monster",
-  string,
-  string
-> satisfies MechanicResult<"movingPlatform", string, string>);
+} as const satisfies MechanicResult<LocomotiveItemType, string, string>);
 
 /**
  * a locomotive behaviour class that a mixin can extend. TypeScript requires a
@@ -48,9 +43,9 @@ export type LocomotiveMixin = <B extends LocomotiveBehaviourClass>(
 ) => B;
 
 /**
- * free items that move themselves, once activated. How they move (their
- * locomotion) and what activates them are given by mixins, chosen by their
- * config's `movement` and `activated`
+ * free items that move themselves, once enabled. How they move (their
+ * locomotion) and what enables them are given by mixins, chosen by their
+ * config's `movement` and `disabled`
  */
 export class LocomotiveBehaviour extends FreeItemBehaviour {
   override mechanicResults<RoomId extends string, RoomItemId extends string>(
@@ -69,28 +64,29 @@ export class LocomotiveBehaviour extends FreeItemBehaviour {
       deltaMS,
     );
 
-    if (
-      (
-        activationMechanicResult as MechanicResult<
-          "monster",
-          RoomId,
-          RoomItemId
-        >
-      ).stateDelta?.activated === true
-    ) {
-      this.onActivated(locomotiveItem, room);
+    if (activationMechanicResult.stateDelta?.disabled === false) {
+      this.onEnabled(locomotiveItem, room);
     }
 
     into.push(
       activationMechanicResult,
-      (
-        !locomotiveItem.state.activated ||
-          (locomotiveItem.type === "monster" &&
-            locomotiveItem.state.busyLickingDoughnutsOffFace)
-      ) ?
-        notWalking
-      : this.locomote(locomotiveItem, room, gameState, deltaMS),
+      this.isHeldStill(locomotiveItem) ? notWalking : (
+        this.locomote(locomotiveItem, room, gameState, deltaMS)
+      ),
     );
+  }
+
+  /**
+   * whether the item stands still this tick, rather than moving under its
+   * locomotion.
+   *
+   * Trivial for this class, but subclasses can override it to implement additional
+   * rules for holding the item still
+   */
+  protected isHeldStill<RoomId extends string, RoomItemId extends string>(
+    locomotiveItem: LocomotiveItem<RoomId, RoomItemId>,
+  ): boolean {
+    return locomotiveItem.state.disabled;
   }
 
   override onTouch<RoomId extends string, RoomItemId extends string>(
@@ -119,8 +115,8 @@ export class LocomotiveBehaviour extends FreeItemBehaviour {
   }
 
   /**
-   * whether this tick (de)activates the item. Changes nothing: an activation
-   * mixin gives the item what activates it
+   * whether this tick enables or disables the item. Changes nothing: an
+   * activation mixin gives the item what enables it
    */
   protected activate<RoomId extends string, RoomItemId extends string>(
     _locomotiveItem: LocomotiveItem<RoomId, RoomItemId>,
@@ -132,7 +128,7 @@ export class LocomotiveBehaviour extends FreeItemBehaviour {
   }
 
   /**
-   * this tick's movement, while activated. Stands still: a locomotion mixin
+   * this tick's movement, while enabled. Stands still: a locomotion mixin
    * gives the item its way of moving
    */
   protected locomote<RoomId extends string, RoomItemId extends string>(

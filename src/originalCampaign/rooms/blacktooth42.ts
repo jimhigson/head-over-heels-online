@@ -25,14 +25,12 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "back-forth",
-        startDirection: "towards",
+        direction: "towards",
         style: "greenAndPink",
-        which: "skiHead",
       },
       position: { x: 3, y: 1, z: 0 },
-      type: "monster",
+      type: "skiHead",
     },
     sg: { config: {}, position: { x: 1, y: 1, z: 0 }, type: "spring" },
     w: {

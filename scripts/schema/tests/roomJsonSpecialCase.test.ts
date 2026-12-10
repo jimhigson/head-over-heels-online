@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { wallTiles } from "../../../src/sprites/planets";
+import { valuesIter } from "../../../src/utils/entries";
 import { flattenFixture } from "./testHelper.js";
 import { timeout } from "./timeout.js";
 
@@ -29,8 +31,20 @@ describe("roomJsonSpecialCase", () => {
       expect(result).toContain('type: "conveyor"');
       expect(result).toContain('type: "block"');
       expect(result).toContain("toRoom: string");
-      // wall tiles are a non-empty tuple, with the scenery's tile names as any
-      expect(result).toContain("tiles: [any, ...any[]]");
+      // a wall's tiles are a non-empty tuple of any scenery's tile
+      const wallTilesType =
+        /type: "wall";(?:(?!type: ).)*?tiles: \[\s*\((?<firstTileUnion>[^)]*)\),\s*\.\.\.\((?<otherTilesUnion>[^)]*)\)\[\],?\s*\]/s;
+      expect(result).toMatch(wallTilesType);
+      const { firstTileUnion, otherTilesUnion } =
+        wallTilesType.exec(result)!.groups!;
+      expect(otherTilesUnion).toEqual(firstTileUnion);
+      const flattenedTileNames = new Set(
+        firstTileUnion.matchAll(/"([^"]+)"/g).map(([, tileName]) => tileName),
+      );
+      const allSceneriesTileNames = new Set(
+        valuesIter(wallTiles).flatMap((tiles) => tiles),
+      );
+      expect(flattenedTileNames).toEqual(allSceneriesTileNames);
       // Remove speed check - it's not in the test fixture
       // expect(result).toContain("speed?: number");
       expect(result).toContain("style:");

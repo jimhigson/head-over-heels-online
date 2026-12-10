@@ -437,9 +437,8 @@ const Cheats = <RoomId extends string>(_emptyProps: EmptyObject) => {
                 data-test-id="cheats-summon-monster-dalek"
                 class={cheatsButtonClasses}
                 onClick={(e) => {
-                  summonItem("monster", {
-                    which: "dalek",
-                    activated: "on",
+                  summonItem("dalek", {
+                    disabled: false,
                     movement: "patrol-randomly-diagonal",
                   });
                   (e?.currentTarget as HTMLElement | undefined)?.blur();
@@ -453,11 +452,10 @@ const Cheats = <RoomId extends string>(_emptyProps: EmptyObject) => {
                 data-test-id="cheats-summon-monster-turtle"
                 class={cheatsButtonClasses}
                 onClick={(e) => {
-                  summonItem("monster", {
-                    which: "turtle",
-                    activated: "on",
+                  summonItem("turtle", {
+                    disabled: false,
                     movement: "clockwise",
-                    startDirection: "towards",
+                    direction: "towards",
                   });
                   (e?.currentTarget as HTMLElement | undefined)?.blur();
                 }}
@@ -470,11 +468,10 @@ const Cheats = <RoomId extends string>(_emptyProps: EmptyObject) => {
                 data-test-id="cheats-summon-monster-skiHead"
                 class={cheatsButtonClasses}
                 onClick={(e) => {
-                  summonItem("monster", {
-                    which: "skiHead",
-                    activated: "on",
+                  summonItem("skiHead", {
+                    disabled: false,
                     movement: "clockwise",
-                    startDirection: "towards",
+                    direction: "towards",
                     style:
                       Math.random() > 0.5 ? "greenAndPink" : "starsAndStripes",
                   });
@@ -489,9 +486,8 @@ const Cheats = <RoomId extends string>(_emptyProps: EmptyObject) => {
                 data-test-id="cheats-summon-monster-emperorsGuardian"
                 class={cheatsButtonClasses}
                 onClick={(e) => {
-                  summonItem("monster", {
-                    which: "emperorsGuardian",
-                    activated: "on",
+                  summonItem("emperorsGuardian", {
+                    disabled: false,
                     movement: "towards-analogue-unless-planet-crowns",
                   });
                   (e?.currentTarget as HTMLElement | undefined)?.blur();

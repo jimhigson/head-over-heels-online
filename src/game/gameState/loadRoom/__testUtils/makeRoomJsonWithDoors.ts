@@ -52,7 +52,7 @@ export const makeRoomJsonWithDoors = (
       direction,
       {
         toRoom: "otherRoom",
-        toDoor: "d",
+        toItemId: "d",
       },
     );
   }

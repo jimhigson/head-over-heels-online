@@ -3,7 +3,9 @@ import { epsilon, veryClose } from "../epsilon";
 
 export const directionsXy4 = ["away", "towards", "left", "right"] as const;
 export type DirectionXy4 = (typeof directionsXy4)[number];
-export const directionsXyz4 = [...directionsXy4, "up", "down"] as const;
+export const directionsZ = ["up", "down"] as const;
+export type DirectionZ = (typeof directionsZ)[number];
+export const directionsXyz4 = [...directionsXy4, ...directionsZ] as const;
 export type DirectionXyz4 = (typeof directionsXyz4)[number];
 
 export const directionsXyDiagonal = [
@@ -18,7 +20,14 @@ export const directionsXy8 = [
   ...directionsXyDiagonal,
 ] as const;
 export type DirectionXy8 = (typeof directionsXy8)[number];
-export type DirectionXyz8 = "down" | "up" | DirectionXy8;
+export type DirectionXyz8 = DirectionXy8 | DirectionZ;
+
+/**
+ * Direction lies on the xy plane? - ie not 'up' or 'down'
+ */
+export const isDirectionXy8 = (
+  direction: DirectionXyz8,
+): direction is DirectionXy8 => direction !== "up" && direction !== "down";
 
 export const tangentAxis = (direction: DirectionXy4): AxisXy =>
   direction === "away" || direction === "towards" ? "y" : "x";
@@ -38,14 +47,14 @@ export const oppositeDirection = (direction: DirectionXy4): DirectionXy4 =>
   : direction === "left" ? "right"
   : "left";
 
+export const oppositeDirectionZ = (direction: DirectionZ): DirectionZ =>
+  direction === "up" ? "down" : "up";
+
 /**
  * doors sit along the axis perpendicular to their direction
  */
 export const doorAlongAxis = (doorDirection: DirectionXy4): AxisXy =>
   perpendicularAxisXy(tangentAxis(doorDirection));
-
-type DirectionZ = "down" | "up";
-export type Direction8Xyz = DirectionXy8 | DirectionZ;
 
 export type Xy = {
   x: number;
