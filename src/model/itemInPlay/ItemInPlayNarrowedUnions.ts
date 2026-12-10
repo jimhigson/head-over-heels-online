@@ -49,7 +49,7 @@ export type InRoomModifierItem<
   RoomItemId extends string,
 > = Extract<
   ByConfig<UnionOfAllItemInPlayTypes<RoomId, RoomItemId>>,
-  { config: { modifies: unknown } }
+  { config: { controls: unknown } }
 >;
 
 /**
@@ -62,7 +62,7 @@ export const isInRoomModifierItem = <
   RoomItemId extends string,
 >(
   item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
-): item is InRoomModifierItem<RoomId, RoomItemId> => "modifies" in item.config;
+): item is InRoomModifierItem<RoomId, RoomItemId> => "controls" in item.config;
 
 /**
  * items that slide when pushed - their state has a sliding velocity

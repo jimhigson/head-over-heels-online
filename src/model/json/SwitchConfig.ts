@@ -19,7 +19,7 @@ export type SwitchItemModificationUnion<
   //    * sequel/turtle_dance
   | {
       expectType: "monster" | "movingPlatform";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       /**
        * true is a shorthand for monsters/platforms that are activated by default:
        *   {trueState: {activated: true, everActivated:true}, falseState: {activated:false}},
@@ -54,13 +54,13 @@ export type SwitchItemModificationUnion<
       //    * original/#moonbase13
       //    * sequel/turtle_dance
       expectType: "switch";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       /** this switch will flip the other switch when it is flipped */
       flip: true;
     }
   | {
       expectType: "block";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       /**
        * if true, equivalent to the on state not disappearing, the off state disappearing on stand
        * if false, equivalent to the on state disappearing on stand, the off state not disappearing
@@ -69,7 +69,7 @@ export type SwitchItemModificationUnion<
     }
   | {
       expectType: "block";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       trueState: Subset<
         Partial<ItemState<"block", RoomId, RoomItemId>>,
         {
@@ -89,7 +89,7 @@ export type SwitchItemModificationUnion<
     }
   | {
       expectType: "button" | "switch" | "timer";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       /**
        * true is a shorthand for disabling in the on setting:
        *   {trueState: {disabled: true}, falseState: {disabled: false}},
@@ -106,7 +106,7 @@ export type SwitchItemModificationUnion<
     }
   | {
       expectType: "charles";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       /**
        * true is a shorthand for charles bots that are activated by default:
        *   {trueState: {activated: true}, falseState: {activated: false}},
@@ -123,7 +123,7 @@ export type SwitchItemModificationUnion<
     }
   | {
       expectType: "conveyor";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       /**
        * true is a shorthand for conveyors that the switch enables
        *   {trueState: {disabled: false}, falseState: {disabled: true}},
@@ -156,7 +156,7 @@ export type SwitchItemModificationUnion<
     }
   | {
       expectType: "deadlyBlock";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       /**
        * true is a shorthand for deadly blocks that start disabled:
        *   {trueState: {disabled: true}, falseState: {disabled: false}},
@@ -173,13 +173,13 @@ export type SwitchItemModificationUnion<
     }
   | {
       expectType: "emitter";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       trueState: Partial<ItemStateMap<RoomId, RoomItemId>["emitter"]>;
       falseState: Partial<ItemStateMap<RoomId, RoomItemId>["emitter"]>;
     }
   | {
       expectType: "joystick";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       trueState: Partial<
         Pick<ItemStateMap<RoomId, RoomItemId>["joystick"], "controls">
       >;
@@ -189,7 +189,7 @@ export type SwitchItemModificationUnion<
     }
   | {
       expectType: "lamp";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       /**
        * true is a shorthand for lamps that start activated (shining):
        *   {trueState: {activated: true}, falseState: {activated: false}},
@@ -206,13 +206,13 @@ export type SwitchItemModificationUnion<
     }
   | {
       expectType: "lift";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       trueState: Partial<ItemStateMap<RoomId, RoomItemId>["lift"]>;
       falseState: Partial<ItemStateMap<RoomId, RoomItemId>["lift"]>;
     }
   | {
       expectType: "mirror";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       /**
        * the way the mirror turns (90°, to its other orientation) every time
        * its controller changes setting
@@ -221,7 +221,7 @@ export type SwitchItemModificationUnion<
     }
   | {
       expectType: "teleporter";
-      targets?: RoomItemId[];
+      itemIds?: RoomItemId[];
       trueState: Subset<
         Partial<ItemStateMap<RoomId, RoomItemId>["teleporter"]>,
         {
@@ -249,7 +249,7 @@ export type SwitchInRoomConfig<
    */
   type?: "in-room" | undefined;
   // list of all items (de)activated by this switch
-  modifies: Array<SwitchItemModificationUnion<RoomId, RoomItemId>>;
+  controls: Array<SwitchItemModificationUnion<RoomId, RoomItemId>>;
 };
 
 type SwitchConfigForUserSettings = {
@@ -293,7 +293,7 @@ type ButtonInRoomConfig<
    * also used if undefined
    */
   type?: "in-room" | undefined;
-  modifies: Array<SwitchItemModificationUnion<RoomId, RoomItemId>>;
+  controls: Array<SwitchItemModificationUnion<RoomId, RoomItemId>>;
 };
 
 export type ButtonConfig<

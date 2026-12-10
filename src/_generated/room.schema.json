@@ -245,13 +245,13 @@
                       {
                         "additionalProperties": false,
                         "properties": {
+                          "controls": {
+                            "$ref": "#/definitions/controls_4a0167"
+                          },
                           "disabled": {
                             "description": "disabled buttons can't be pressed until a controller enables them",
                             "enum": [false, true],
                             "type": "boolean"
-                          },
-                          "modifies": {
-                            "$ref": "#/definitions/modifies_549c58"
                           },
                           "type": {
                             "const": "in-room",
@@ -259,7 +259,7 @@
                             "type": "string"
                           }
                         },
-                        "required": ["modifies"],
+                        "required": ["controls"],
                         "type": "object"
                       },
                       {
@@ -1393,6 +1393,9 @@
                       {
                         "additionalProperties": false,
                         "properties": {
+                          "controls": {
+                            "$ref": "#/definitions/controls_4a0167"
+                          },
                           "disabled": {
                             "description": "disabled switches can't be toggled until a controller enables them",
                             "enum": [false, true],
@@ -1401,16 +1404,13 @@
                           "initiallyOn": {
                             "type": "boolean"
                           },
-                          "modifies": {
-                            "$ref": "#/definitions/modifies_549c58"
-                          },
                           "type": {
                             "const": "in-room",
                             "description": "this switch targets items in the room. This is the default, so also used if undefined",
                             "type": "string"
                           }
                         },
-                        "required": ["initiallyOn", "modifies"],
+                        "required": ["initiallyOn", "controls"],
                         "type": "object"
                       },
                       {
@@ -1473,6 +1473,9 @@
                   "config": {
                     "additionalProperties": false,
                     "properties": {
+                      "controls": {
+                        "$ref": "#/definitions/controls_4a0167"
+                      },
                       "delay": {
                         "type": "number"
                       },
@@ -1484,14 +1487,11 @@
                       "initiallyOn": {
                         "type": "boolean"
                       },
-                      "modifies": {
-                        "$ref": "#/definitions/modifies_549c58"
-                      },
                       "period": {
                         "type": "number"
                       }
                     },
-                    "required": ["period", "initiallyOn", "modifies"],
+                    "required": ["period", "initiallyOn", "controls"],
                     "type": "object"
                   },
                   "position": {
@@ -2149,12 +2149,402 @@
       },
       "type": "object"
     },
+    "controls_0044fa": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/controls_block_1afc36"
+        },
+        {
+          "$ref": "#/definitions/controls_block_aba1db"
+        },
+        {
+          "$ref": "#/definitions/controls_efc19b"
+        },
+        {
+          "$ref": "#/definitions/controls_charles_f7b329"
+        },
+        {
+          "$ref": "#/definitions/controls_conveyor_2ccf5d"
+        },
+        {
+          "$ref": "#/definitions/controls_deadlyBlock_a6d126"
+        },
+        {
+          "$ref": "#/definitions/controls_emitter_3698e9"
+        },
+        {
+          "$ref": "#/definitions/controls_joystick_fff611"
+        },
+        {
+          "$ref": "#/definitions/controls_lamp_a97413"
+        },
+        {
+          "$ref": "#/definitions/controls_lift_50126f"
+        },
+        {
+          "$ref": "#/definitions/controls_mirror_88b89f"
+        },
+        {
+          "$ref": "#/definitions/controls_2d50ad"
+        },
+        {
+          "$ref": "#/definitions/controls_switch_fc8540"
+        },
+        {
+          "$ref": "#/definitions/controls_teleporter_e00b8d"
+        }
+      ]
+    },
+    "controls_2d50ad": {
+      "additionalProperties": false,
+      "properties": {
+        "activates": {
+          "$ref": "#/definitions/activates_2719bf"
+        },
+        "expectType": {
+          "$ref": "#/definitions/expectType_b858ac"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_a0ee15"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "switchedDirection": {
+          "$ref": "#/definitions/switchedDirection_e0175c"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_a0ee15"
+        }
+      },
+      "required": ["expectType"],
+      "type": "object"
+    },
+    "controls_4a0167": {
+      "items": {
+        "$ref": "#/definitions/controls_0044fa"
+      },
+      "type": "array"
+    },
+    "controls_block_1afc36": {
+      "additionalProperties": false,
+      "properties": {
+        "expectType": {
+          "const": "block",
+          "type": "string"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "makesStable": {
+          "description": "if true, equivalent to the on state not disappearing, the off state disappearing on stand if false, equivalent to the on state disappearing on stand, the off state not disappearing",
+          "type": "boolean"
+        }
+      },
+      "required": ["expectType", "makesStable"],
+      "type": "object"
+    },
+    "controls_block_aba1db": {
+      "additionalProperties": false,
+      "properties": {
+        "expectType": {
+          "const": "block",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_48a29c"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/trueState_315e58"
+        }
+      },
+      "required": ["expectType", "trueState", "falseState"],
+      "type": "object"
+    },
+    "controls_charles_f7b329": {
+      "additionalProperties": false,
+      "properties": {
+        "activates": {
+          "$ref": "#/definitions/activates_0c071d"
+        },
+        "expectType": {
+          "const": "charles",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/charles_config_0580b2"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/charles_config_0580b2"
+        }
+      },
+      "required": ["expectType"],
+      "type": "object"
+    },
+    "controls_conveyor_2ccf5d": {
+      "additionalProperties": false,
+      "properties": {
+        "activates": {
+          "$ref": "#/definitions/activates_f2fe30"
+        },
+        "expectType": {
+          "const": "conveyor",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_6946ed"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reverses": {
+          "$ref": "#/definitions/reverses_a748e7"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_6946ed"
+        }
+      },
+      "required": ["expectType"],
+      "type": "object"
+    },
+    "controls_deadlyBlock_a6d126": {
+      "additionalProperties": false,
+      "properties": {
+        "disables": {
+          "$ref": "#/definitions/disables_0c3d49"
+        },
+        "expectType": {
+          "const": "deadlyBlock",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_1c4a37"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_1c4a37"
+        }
+      },
+      "required": ["expectType"],
+      "type": "object"
+    },
+    "controls_efc19b": {
+      "additionalProperties": false,
+      "properties": {
+        "disables": {
+          "$ref": "#/definitions/disables_6988e1"
+        },
+        "expectType": {
+          "$ref": "#/definitions/expectType_860230"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_77eb53"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_77eb53"
+        }
+      },
+      "required": ["expectType"],
+      "type": "object"
+    },
+    "controls_emitter_3698e9": {
+      "additionalProperties": false,
+      "properties": {
+        "expectType": {
+          "const": "emitter",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_23a25b"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_23a25b"
+        }
+      },
+      "required": ["expectType", "trueState", "falseState"],
+      "type": "object"
+    },
     "controls_fba182": {
       "description": "item ids of all the items (probably Charles) that this joystick controls. if omitted, the joystick controls every charles in its room — which is how the original game always behaved.",
       "items": {
         "type": "string"
       },
       "type": "array"
+    },
+    "controls_joystick_fff611": {
+      "additionalProperties": false,
+      "properties": {
+        "expectType": {
+          "const": "joystick",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_934b86"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_934b86"
+        }
+      },
+      "required": ["expectType", "trueState", "falseState"],
+      "type": "object"
+    },
+    "controls_lamp_a97413": {
+      "additionalProperties": false,
+      "properties": {
+        "activates": {
+          "$ref": "#/definitions/activates_ae1075"
+        },
+        "expectType": {
+          "const": "lamp",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_ee25b2"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_ee25b2"
+        }
+      },
+      "required": ["expectType"],
+      "type": "object"
+    },
+    "controls_lift_50126f": {
+      "additionalProperties": false,
+      "properties": {
+        "expectType": {
+          "const": "lift",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_1b41f8"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_1b41f8"
+        }
+      },
+      "required": ["expectType", "trueState", "falseState"],
+      "type": "object"
+    },
+    "controls_mirror_88b89f": {
+      "additionalProperties": false,
+      "properties": {
+        "expectType": {
+          "const": "mirror",
+          "type": "string"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rotates": {
+          "$ref": "#/definitions/rotates_743480"
+        }
+      },
+      "required": ["expectType", "rotates"],
+      "type": "object"
+    },
+    "controls_switch_fc8540": {
+      "additionalProperties": false,
+      "properties": {
+        "expectType": {
+          "const": "switch",
+          "type": "string"
+        },
+        "flip": {
+          "const": true,
+          "description": "this switch will flip the other switch when it is flipped",
+          "type": "boolean"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["expectType", "flip"],
+      "type": "object"
+    },
+    "controls_teleporter_e00b8d": {
+      "additionalProperties": false,
+      "properties": {
+        "expectType": {
+          "const": "teleporter",
+          "type": "string"
+        },
+        "falseState": {
+          "$ref": "#/definitions/falseState_3e7d23"
+        },
+        "itemIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trueState": {
+          "$ref": "#/definitions/falseState_3e7d23"
+        }
+      },
+      "required": ["expectType", "trueState", "falseState"],
+      "type": "object"
     },
     "cyclic_cycle_c418bf": {
       "anyOf": [
@@ -2847,396 +3237,6 @@
     "maximum_b7473b": {
       "description": "how many total should this emitter emit? Null for no limit",
       "type": ["null", "number"]
-    },
-    "modifies_3c9dfb": {
-      "anyOf": [
-        {
-          "$ref": "#/definitions/modifies_block_d938fa"
-        },
-        {
-          "$ref": "#/definitions/modifies_block_ed0b86"
-        },
-        {
-          "$ref": "#/definitions/modifies_586cdd"
-        },
-        {
-          "$ref": "#/definitions/modifies_charles_9debd0"
-        },
-        {
-          "$ref": "#/definitions/modifies_conveyor_6d245d"
-        },
-        {
-          "$ref": "#/definitions/modifies_deadlyBlock_82bc61"
-        },
-        {
-          "$ref": "#/definitions/modifies_emitter_54b09b"
-        },
-        {
-          "$ref": "#/definitions/modifies_joystick_60c362"
-        },
-        {
-          "$ref": "#/definitions/modifies_lamp_fe7f52"
-        },
-        {
-          "$ref": "#/definitions/modifies_lift_0aee38"
-        },
-        {
-          "$ref": "#/definitions/modifies_mirror_0f31b3"
-        },
-        {
-          "$ref": "#/definitions/modifies_7fb86a"
-        },
-        {
-          "$ref": "#/definitions/modifies_switch_51e1a5"
-        },
-        {
-          "$ref": "#/definitions/modifies_teleporter_1b8cf1"
-        }
-      ]
-    },
-    "modifies_549c58": {
-      "items": {
-        "$ref": "#/definitions/modifies_3c9dfb"
-      },
-      "type": "array"
-    },
-    "modifies_586cdd": {
-      "additionalProperties": false,
-      "properties": {
-        "disables": {
-          "$ref": "#/definitions/disables_6988e1"
-        },
-        "expectType": {
-          "$ref": "#/definitions/expectType_860230"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_77eb53"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/falseState_77eb53"
-        }
-      },
-      "required": ["expectType"],
-      "type": "object"
-    },
-    "modifies_7fb86a": {
-      "additionalProperties": false,
-      "properties": {
-        "activates": {
-          "$ref": "#/definitions/activates_2719bf"
-        },
-        "expectType": {
-          "$ref": "#/definitions/expectType_b858ac"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_a0ee15"
-        },
-        "switchedDirection": {
-          "$ref": "#/definitions/switchedDirection_e0175c"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/falseState_a0ee15"
-        }
-      },
-      "required": ["expectType"],
-      "type": "object"
-    },
-    "modifies_block_d938fa": {
-      "additionalProperties": false,
-      "properties": {
-        "expectType": {
-          "const": "block",
-          "type": "string"
-        },
-        "makesStable": {
-          "description": "if true, equivalent to the on state not disappearing, the off state disappearing on stand if false, equivalent to the on state disappearing on stand, the off state not disappearing",
-          "type": "boolean"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "required": ["expectType", "makesStable"],
-      "type": "object"
-    },
-    "modifies_block_ed0b86": {
-      "additionalProperties": false,
-      "properties": {
-        "expectType": {
-          "const": "block",
-          "type": "string"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_48a29c"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/trueState_315e58"
-        }
-      },
-      "required": ["expectType", "trueState", "falseState"],
-      "type": "object"
-    },
-    "modifies_charles_9debd0": {
-      "additionalProperties": false,
-      "properties": {
-        "activates": {
-          "$ref": "#/definitions/activates_0c071d"
-        },
-        "expectType": {
-          "const": "charles",
-          "type": "string"
-        },
-        "falseState": {
-          "$ref": "#/definitions/charles_config_0580b2"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/charles_config_0580b2"
-        }
-      },
-      "required": ["expectType"],
-      "type": "object"
-    },
-    "modifies_conveyor_6d245d": {
-      "additionalProperties": false,
-      "properties": {
-        "activates": {
-          "$ref": "#/definitions/activates_f2fe30"
-        },
-        "expectType": {
-          "const": "conveyor",
-          "type": "string"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_6946ed"
-        },
-        "reverses": {
-          "$ref": "#/definitions/reverses_a748e7"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/falseState_6946ed"
-        }
-      },
-      "required": ["expectType"],
-      "type": "object"
-    },
-    "modifies_deadlyBlock_82bc61": {
-      "additionalProperties": false,
-      "properties": {
-        "disables": {
-          "$ref": "#/definitions/disables_0c3d49"
-        },
-        "expectType": {
-          "const": "deadlyBlock",
-          "type": "string"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_1c4a37"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/falseState_1c4a37"
-        }
-      },
-      "required": ["expectType"],
-      "type": "object"
-    },
-    "modifies_emitter_54b09b": {
-      "additionalProperties": false,
-      "properties": {
-        "expectType": {
-          "const": "emitter",
-          "type": "string"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_23a25b"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/falseState_23a25b"
-        }
-      },
-      "required": ["expectType", "trueState", "falseState"],
-      "type": "object"
-    },
-    "modifies_joystick_60c362": {
-      "additionalProperties": false,
-      "properties": {
-        "expectType": {
-          "const": "joystick",
-          "type": "string"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_934b86"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/falseState_934b86"
-        }
-      },
-      "required": ["expectType", "trueState", "falseState"],
-      "type": "object"
-    },
-    "modifies_lamp_fe7f52": {
-      "additionalProperties": false,
-      "properties": {
-        "activates": {
-          "$ref": "#/definitions/activates_ae1075"
-        },
-        "expectType": {
-          "const": "lamp",
-          "type": "string"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_ee25b2"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/falseState_ee25b2"
-        }
-      },
-      "required": ["expectType"],
-      "type": "object"
-    },
-    "modifies_lift_0aee38": {
-      "additionalProperties": false,
-      "properties": {
-        "expectType": {
-          "const": "lift",
-          "type": "string"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_1b41f8"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/falseState_1b41f8"
-        }
-      },
-      "required": ["expectType", "trueState", "falseState"],
-      "type": "object"
-    },
-    "modifies_mirror_0f31b3": {
-      "additionalProperties": false,
-      "properties": {
-        "expectType": {
-          "const": "mirror",
-          "type": "string"
-        },
-        "rotates": {
-          "$ref": "#/definitions/rotates_743480"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "required": ["expectType", "rotates"],
-      "type": "object"
-    },
-    "modifies_switch_51e1a5": {
-      "additionalProperties": false,
-      "properties": {
-        "expectType": {
-          "const": "switch",
-          "type": "string"
-        },
-        "flip": {
-          "const": true,
-          "description": "this switch will flip the other switch when it is flipped",
-          "type": "boolean"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "required": ["expectType", "flip"],
-      "type": "object"
-    },
-    "modifies_teleporter_1b8cf1": {
-      "additionalProperties": false,
-      "properties": {
-        "expectType": {
-          "const": "teleporter",
-          "type": "string"
-        },
-        "falseState": {
-          "$ref": "#/definitions/falseState_3e7d23"
-        },
-        "targets": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "trueState": {
-          "$ref": "#/definitions/falseState_3e7d23"
-        }
-      },
-      "required": ["expectType", "trueState", "falseState"],
-      "type": "object"
     },
     "monster_activated_76ef71": {
       "anyOf": [
