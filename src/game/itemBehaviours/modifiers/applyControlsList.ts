@@ -8,11 +8,11 @@ import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
 import type { RoomState } from "../../../model/RoomState";
 import { getNewStateForControlledItem } from "./getNewStateForControlledItem";
 
-export const applyModifiesList = <
+export const applyControlsList = <
   RoomId extends string,
   RoomItemId extends string,
 >(
-  modifiesList: SwitchItemModificationUnion<RoomId, RoomItemId>[],
+  modifications: SwitchItemModificationUnion<RoomId, RoomItemId>[],
   /**
    * whether the instigator is turning on
    */
@@ -24,20 +24,20 @@ export const applyModifiesList = <
   // mark that we shouldn't flip this switch again:
   visited.add(instigator);
 
-  for (const modifiesItem of modifiesList) {
+  for (const modification of modifications) {
     // loop here because there could be multiple items with the same jsonItemId
     for (const roomItem of roomItemsIterable(room.items)) {
-      const { targets } = modifiesItem;
+      const { itemIds } = modification;
 
-      if (roomItem.type !== modifiesItem.expectType) {
+      if (roomItem.type !== modification.expectType) {
         continue;
       }
 
       if (
         !roomItem.jsonItemId ||
-        // it is ok for targets to be undefined, in which case all items of the expected
+        // it is ok for itemIds to be undefined, in which case all items of the expected
         // type are impacted by the switch.
-        (targets !== undefined && !targets.includes(roomItem.jsonItemId))
+        (itemIds !== undefined && !itemIds.includes(roomItem.jsonItemId))
       ) {
         // skip items that are not targeted by this switch
         continue;
@@ -50,7 +50,7 @@ export const applyModifiesList = <
       }
 
       // only flips chain on, so only they can loop:
-      if ("flip" in modifiesItem && visited.has(roomItem)) {
+      if ("flip" in modification && visited.has(roomItem)) {
         continue;
       }
 
@@ -60,7 +60,7 @@ export const applyModifiesList = <
       >;
 
       const newState = getNewStateForControlledItem(
-        modifiesItem,
+        modification,
         isOn,
         roomItem,
         room.roomTime,
@@ -84,7 +84,7 @@ export const applyModifiesList = <
       // the modified item reacts in turn - eg a switch flipping its own targets:
       roomItem[itemBehaviourKey].onModified(
         roomItem,
-        modifiesItem,
+        modification,
         room,
         visited,
       );
