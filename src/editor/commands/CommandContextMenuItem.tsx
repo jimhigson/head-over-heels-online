@@ -5,7 +5,7 @@ import type { EditorCommand, SettingCommand } from "./EditorCommand";
 import { runCommand } from "./runCommand";
 import { selectCommandIsAvailable } from "./selectCommandIsAvailable";
 
-export type CommandContextMenuItemProps<TValue extends string> = {
+export type CommandContextMenuItemProps<TValue extends boolean | string> = {
   command: EditorCommand | SettingCommand<TValue>;
 };
 
@@ -13,18 +13,18 @@ export type CommandContextMenuItemProps<TValue extends string> = {
  * a command in a right-click menu, left out while it isn't available. A
  * setting shows as a switch, changed in place with the menu left open
  */
-export const CommandContextMenuItem = <TValue extends string>({
+export const CommandContextMenuItem = <TValue extends boolean | string>({
   command,
 }: CommandContextMenuItemProps<TValue>) =>
   command.type === "setting" ?
     <SettingCommandMenuItem command={command} />
   : <AvailableCommandMenuItem command={command} />;
 
-type SettingCommandMenuItemProps<TValue extends string> = {
+type SettingCommandMenuItemProps<TValue extends boolean | string> = {
   command: SettingCommand<TValue>;
 };
 
-const SettingCommandMenuItem = <TValue extends string>({
+const SettingCommandMenuItem = <TValue extends boolean | string>({
   command: { label, values, valueLabels, value, action },
 }: SettingCommandMenuItemProps<TValue>) => {
   const change = (newValue: TValue) => editorStore.dispatch(action(newValue));

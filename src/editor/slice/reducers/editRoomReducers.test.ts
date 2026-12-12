@@ -782,7 +782,7 @@ describe("undo descriptions for JSON edits", () => {
         config: {
           which: "dalek",
           movement: "patrol-randomly-diagonal",
-          activated: "on",
+          disabled: false,
         },
         position: { x: 3, y: 3, z: 0 },
       };

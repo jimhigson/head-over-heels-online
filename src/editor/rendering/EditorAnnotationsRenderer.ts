@@ -13,8 +13,8 @@ import { TextContainer } from "../../game/render/text/TextContainer";
 import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
 import { isControllerJsonItem } from "../../model/json/ControllerJsonItem";
 import { getControlledItemIdsForControllerItem } from "../../model/json/getControlledItemIdsForControllerItem";
+import { getTypeOrValue } from "../../model/json/getTypeOrValue";
 import { exitGameRoomId } from "../../model/json/ItemConfigMap";
-import { typeOrString } from "../../model/json/typeOrString";
 import type { JsonMovement } from "../../model/json/utilityJsonConfigTypes";
 import { blockstackPixiPalettes } from "../../sprites/palette/spritesheetPixiPalettes";
 import { editorStore, store } from "../../store/store";
@@ -184,7 +184,7 @@ const movementPatternAnnotationText = (
 const isWakingMonster = (item: EditorUnionOfAllItemInPlayTypes) => {
   return (
     item.type === "monster" &&
-    typeOrString(item.config.activated) === "after-player-near"
+    getTypeOrValue(item.config.disabled) === "until-player-near"
   );
 };
 
@@ -394,7 +394,7 @@ class EditorAnnotationsRenderer<
 
           this.#addTextAnnotation({
             annotationText: movementPatternAnnotationText(
-              typeOrString(movement),
+              getTypeOrValue(movement),
               apparentDirection(startDirection, cameraAngle),
             ),
             yAdj: -12,
@@ -408,7 +408,7 @@ class EditorAnnotationsRenderer<
 
           switch (true) {
             case config.which === "cyberman" &&
-              typeOrString(config.activated) === "after-player-near":
+              getTypeOrValue(config.disabled) === "until-player-near":
               this.#addTextAnnotation({
                 annotationText: "wake",
                 tint: monsterWakesColour,

@@ -72,7 +72,6 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "clockwise",
         startDirection: "right",
         which: "turtle",

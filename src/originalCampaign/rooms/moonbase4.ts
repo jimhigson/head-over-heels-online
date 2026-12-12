@@ -95,7 +95,6 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy4-and-reverse",
         startDirection: "towards",
         which: "computerBot",
@@ -105,7 +104,6 @@ export const room = inferRoomJson({
     },
     m1: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy4-and-reverse",
         startDirection: "towards",
         which: "computerBot",

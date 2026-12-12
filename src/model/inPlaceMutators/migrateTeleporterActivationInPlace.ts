@@ -4,12 +4,12 @@ import type { AnyRoomJson } from "../RoomJson";
 
 /**
  * a teleporter's config as campaigns and saves made before
- * `activatedIfPlanetLiberated` could hold it: the condition named as a path
+ * `disabledUntilPlanetLiberated` could hold it: the condition named as a path
  * into the game's store
  */
 export type LegacyTeleporterActivationConfig = {
   activatedOnStoreValue?: `planetsLiberated.${PlanetName}`;
-  activatedIfPlanetLiberated?: PlanetName;
+  disabledUntilPlanetLiberated?: PlanetName;
 };
 
 const legacyActivationPrefix = "planetsLiberated.";
@@ -26,7 +26,7 @@ export const migrateTeleporterActivationConfigInPlace = (
   if (activatedOnStoreValue === undefined) {
     return;
   }
-  config.activatedIfPlanetLiberated = activatedOnStoreValue.slice(
+  config.disabledUntilPlanetLiberated = activatedOnStoreValue.slice(
     legacyActivationPrefix.length,
   ) as PlanetName;
   delete config.activatedOnStoreValue;
@@ -35,7 +35,7 @@ export const migrateTeleporterActivationConfigInPlace = (
 /**
  * migrate every teleporter (fixed or portable) of a room json
  *
- * Needed for campaigns authored before `activatedIfPlanetLiberated`, loaded
+ * Needed for campaigns authored before `disabledUntilPlanetLiberated`, loaded
  * from the db or kept in the editor.
  *
  * Needed for saves from v27 (released August 2026) and earlier.

@@ -58,7 +58,7 @@ type MonsterRenderProps = {
   resolvedFacingArtIndexXy4?: DirectionIndexXy4;
   /** whether the directional sprite is drawn horizontally flipped */
   flipX?: boolean;
-  activated: boolean;
+  disabled: boolean;
   busyLickingDoughnutsOffFace: boolean;
 };
 
@@ -81,7 +81,7 @@ const maybeAddBob = (
 
   const isBobbingMonster = isStacked || which === "helicopterBug";
 
-  if (isBobbingMonster && state.activated) {
+  if (isBobbingMonster && !state.disabled) {
     const nervousStyle = which === "computerBot" || which === "helicopterBug";
     const bobPeriod = nervousStyle ? bobPeriodNervous : bobPeriodSlow;
 
@@ -122,12 +122,12 @@ export const monsterAppearance: ItemAppearance<
   const { config, state, hash } = item;
   const currentlyRenderedProps = currentRendering?.renderProps;
 
-  const { activated, busyLickingDoughnutsOffFace } = state;
+  const { disabled, busyLickingDoughnutsOffFace } = state;
 
   const { spritesheetForCurrentRoom: spritesheet } = spritesheets;
 
   // every sampled id takes the suffix for the monster's current variant state,
-  // so each draw passes (isReflection, busyLickingDoughnutsOffFace, !activated)
+  // so each draw passes (isReflection, busyLickingDoughnutsOffFace, disabled)
 
   switch (config.which) {
     case "skiHead":
@@ -153,7 +153,7 @@ export const monsterAppearance: ItemAppearance<
 
       const render =
         currentlyRenderedProps === undefined ||
-        activated !== currentlyRenderedProps.activated ||
+        disabled !== currentlyRenderedProps.disabled ||
         busyLickingDoughnutsOffFace !==
           currentlyRenderedProps.busyLickingDoughnutsOffFace ||
         resolvedFacingArtIndexXy4 !==
@@ -168,7 +168,7 @@ export const monsterAppearance: ItemAppearance<
       const renderProps: MonsterRenderProps = {
         resolvedFacingArtIndexXy4,
         flipX,
-        activated,
+        disabled,
         busyLickingDoughnutsOffFace,
       };
 
@@ -186,7 +186,7 @@ export const monsterAppearance: ItemAppearance<
                 ),
                 isReflection,
                 busyLickingDoughnutsOffFace,
-                !activated,
+                disabled,
                 false,
               ),
               flipX,
@@ -203,7 +203,7 @@ export const monsterAppearance: ItemAppearance<
                 `elephant.d${resolvedFacingArtIndexXy4}`,
                 isReflection,
                 busyLickingDoughnutsOffFace,
-                !activated,
+                disabled,
                 false,
               ),
               flipX,
@@ -213,7 +213,7 @@ export const monsterAppearance: ItemAppearance<
           };
         case "turtle": {
           // directional, anim:
-          const animate = activated && !busyLickingDoughnutsOffFace;
+          const animate = !disabled && !busyLickingDoughnutsOffFace;
           return {
             output:
               animate ?
@@ -222,7 +222,7 @@ export const monsterAppearance: ItemAppearance<
                     `${config.which}.d${resolvedFacingArtIndexXy4}`,
                     isReflection,
                     busyLickingDoughnutsOffFace,
-                    !activated,
+                    disabled,
                     false,
                   ),
                   flipX,
@@ -235,7 +235,7 @@ export const monsterAppearance: ItemAppearance<
                     `${config.which}.d${resolvedFacingArtIndexXy4}.1`,
                     isReflection,
                     busyLickingDoughnutsOffFace,
-                    !activated,
+                    disabled,
                     false,
                   ),
                   flipX,
@@ -248,7 +248,7 @@ export const monsterAppearance: ItemAppearance<
           // directional, animated, stacked
           return {
             output:
-              state.activated || state.busyLickingDoughnutsOffFace ?
+              !state.disabled || state.busyLickingDoughnutsOffFace ?
                 maybeAddBob(
                   item,
                   room,
@@ -258,7 +258,7 @@ export const monsterAppearance: ItemAppearance<
                         `${config.which}.d${resolvedFacingArtIndexXy4}`,
                         isReflection,
                         busyLickingDoughnutsOffFace,
-                        !activated,
+                        disabled,
                         false,
                       ),
                       flipX,
@@ -269,7 +269,7 @@ export const monsterAppearance: ItemAppearance<
                         "bubbles.jetpack",
                         isReflection,
                         busyLickingDoughnutsOffFace,
-                        !activated,
+                        disabled,
                         false,
                       ),
                       paused,
@@ -284,7 +284,7 @@ export const monsterAppearance: ItemAppearance<
                     `${config.which}.d${resolvedFacingArtIndexXy4}`,
                     isReflection,
                     busyLickingDoughnutsOffFace,
-                    !activated,
+                    disabled,
                     false,
                   ),
                   flipX,
@@ -307,7 +307,7 @@ export const monsterAppearance: ItemAppearance<
                     `${config.which}.d${resolvedFacingArtIndexXy4}`,
                     isReflection,
                     busyLickingDoughnutsOffFace,
-                    !activated,
+                    disabled,
                     false,
                   ),
                   flipX,
@@ -318,7 +318,7 @@ export const monsterAppearance: ItemAppearance<
                     `headlessBase.flash`,
                     isReflection,
                     busyLickingDoughnutsOffFace,
-                    !activated,
+                    disabled,
                     false,
                   ),
                   // by playing once, the enemy's base flashes only when it has
@@ -350,7 +350,7 @@ export const monsterAppearance: ItemAppearance<
         currentlyRenderedProps === undefined ||
         busyLickingDoughnutsOffFace !==
           currentlyRenderedProps.busyLickingDoughnutsOffFace ||
-        activated !== currentlyRenderedProps.activated ||
+        disabled !== currentlyRenderedProps.disabled ||
         walking !== currentlyRenderedProps.walking ||
         flipX !== currentlyRenderedProps.flipX;
 
@@ -361,13 +361,13 @@ export const monsterAppearance: ItemAppearance<
       return {
         spritesheet,
         output: createSprite(
-          activated && !busyLickingDoughnutsOffFace ?
+          !disabled && !busyLickingDoughnutsOffFace ?
             {
               animationId: variantTextureId(
                 walking ? "headlessBase.flash" : "headlessBase.scan",
                 isReflection,
                 busyLickingDoughnutsOffFace,
-                !activated,
+                disabled,
                 false,
               ),
               flipX,
@@ -378,7 +378,7 @@ export const monsterAppearance: ItemAppearance<
                 `headlessBase`,
                 isReflection,
                 busyLickingDoughnutsOffFace,
-                !activated,
+                disabled,
                 false,
               ),
               flipX,
@@ -386,7 +386,7 @@ export const monsterAppearance: ItemAppearance<
             },
         ),
         renderProps: {
-          activated,
+          disabled,
           busyLickingDoughnutsOffFace,
           walking,
           flipX,
@@ -409,7 +409,7 @@ export const monsterAppearance: ItemAppearance<
         currentlyRenderedProps === undefined ||
         busyLickingDoughnutsOffFace !==
           currentlyRenderedProps.busyLickingDoughnutsOffFace ||
-        activated !== currentlyRenderedProps.activated ||
+        disabled !== currentlyRenderedProps.disabled ||
         flipX !== currentlyRenderedProps.flipX;
 
       if (!render) {
@@ -419,7 +419,7 @@ export const monsterAppearance: ItemAppearance<
       }
 
       const renderProps: MonsterRenderProps = {
-        activated,
+        disabled,
         busyLickingDoughnutsOffFace,
         flipX,
       };
@@ -428,7 +428,7 @@ export const monsterAppearance: ItemAppearance<
       switch (config.which) {
         case "helicopterBug":
         case "dalek": {
-          const animate = activated && !busyLickingDoughnutsOffFace;
+          const animate = !disabled && !busyLickingDoughnutsOffFace;
           // not directional, animated
           return {
             output: maybeAddBob(
@@ -443,7 +443,7 @@ export const monsterAppearance: ItemAppearance<
                       : "helicopterBug",
                       isReflection,
                       busyLickingDoughnutsOffFace,
-                      !activated,
+                      disabled,
                       false,
                     ),
                     flipX,
@@ -456,7 +456,7 @@ export const monsterAppearance: ItemAppearance<
                       `${config.which}.1`,
                       isReflection,
                       busyLickingDoughnutsOffFace,
-                      !activated,
+                      disabled,
                       false,
                     ),
                     flipX,
@@ -477,13 +477,13 @@ export const monsterAppearance: ItemAppearance<
               room,
               createStackedSprites({
                 top:
-                  activated && !busyLickingDoughnutsOffFace ?
+                  !disabled && !busyLickingDoughnutsOffFace ?
                     {
                       animationId: variantTextureId(
                         "bubbles.blueGreen",
                         isReflection,
                         busyLickingDoughnutsOffFace,
-                        !activated,
+                        disabled,
                         false,
                       ),
                       startFramePhase: hash,
@@ -495,7 +495,7 @@ export const monsterAppearance: ItemAppearance<
                         "bubbles.blueGreen.1",
                         isReflection,
                         busyLickingDoughnutsOffFace,
-                        !activated,
+                        disabled,
                         false,
                       ),
                       spritesheet,
@@ -505,7 +505,7 @@ export const monsterAppearance: ItemAppearance<
                     "headlessBase",
                     isReflection,
                     busyLickingDoughnutsOffFace,
-                    !activated,
+                    disabled,
                     false,
                   ),
                   flipX,
@@ -526,7 +526,7 @@ export const monsterAppearance: ItemAppearance<
               room,
               createStackedSprites({
                 top:
-                  activated && !busyLickingDoughnutsOffFace ?
+                  !disabled && !busyLickingDoughnutsOffFace ?
                     {
                       // the guardian is doughnut-immune, so it never takes
                       // the doughnutted recolour:
@@ -534,7 +534,7 @@ export const monsterAppearance: ItemAppearance<
                         `emperorsGuardian`,
                         isReflection,
                         false,
-                        !activated,
+                        disabled,
                         false,
                       ),
                       spritesheet,
@@ -544,19 +544,19 @@ export const monsterAppearance: ItemAppearance<
                         `emperorsGuardian.1`,
                         isReflection,
                         false,
-                        !activated,
+                        disabled,
                         false,
                       ),
                       spritesheet,
                     },
                 bottom:
-                  activated && !busyLickingDoughnutsOffFace ?
+                  !disabled && !busyLickingDoughnutsOffFace ?
                     {
                       animationId: variantTextureId(
                         "bubbles.cold",
                         isReflection,
                         busyLickingDoughnutsOffFace,
-                        !activated,
+                        disabled,
                         false,
                       ),
                       spritesheet,
@@ -567,7 +567,7 @@ export const monsterAppearance: ItemAppearance<
                         "bubbles.cold.1",
                         isReflection,
                         busyLickingDoughnutsOffFace,
-                        !activated,
+                        disabled,
                         false,
                       ),
                       spritesheet,
@@ -581,13 +581,13 @@ export const monsterAppearance: ItemAppearance<
         case "emperor":
           return {
             output: createSprite(
-              activated && !busyLickingDoughnutsOffFace ?
+              !disabled && !busyLickingDoughnutsOffFace ?
                 {
                   animationId: variantTextureId(
                     "bubbles.cold",
                     isReflection,
                     busyLickingDoughnutsOffFace,
-                    !activated,
+                    disabled,
                     false,
                   ),
                   spritesheet,
@@ -598,7 +598,7 @@ export const monsterAppearance: ItemAppearance<
                     "bubbles.cold.1",
                     isReflection,
                     busyLickingDoughnutsOffFace,
-                    !activated,
+                    disabled,
                     false,
                   ),
                   spritesheet,

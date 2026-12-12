@@ -24,7 +24,7 @@ const state0MonsterAndBlock = produce(
         which: "monkey",
         movement: "patrol-randomly-xy4",
         startDirection: "towards",
-        activated: "on",
+        disabled: false,
       },
       position: { x: 0, y: 0, z: 0 },
     };
@@ -61,7 +61,7 @@ test("sets the movement on a selected monster", () => {
       which: "monkey",
       movement: "towards-on-shortest-axis-xy4",
       startDirection: "towards",
-      activated: "on",
+      disabled: false,
     },
     position: { x: 0, y: 0, z: 0 },
   });

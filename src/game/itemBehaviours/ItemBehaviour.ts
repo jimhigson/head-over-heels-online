@@ -372,9 +372,9 @@ export class ItemBehaviour {
   ): void {}
 
   /**
-   * this item has just been switched on, by itself or by a modifier
+   * this item has just been enabled, by itself or by a modifier
    */
-  onActivated<RoomId extends string, RoomItemId extends string>(
+  onEnabled<RoomId extends string, RoomItemId extends string>(
     _item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
     _room: Pick<RoomState<RoomId, RoomItemId>, "items">,
   ): void {}

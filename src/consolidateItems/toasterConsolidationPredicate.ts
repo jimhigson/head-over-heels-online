@@ -1,5 +1,5 @@
+import { getTypeOrValue } from "../model/json/getTypeOrValue";
 import type { JsonItemUnion } from "../model/json/JsonItem";
-import { typeOrString } from "../model/json/typeOrString";
 import { getJsonItemTimes } from "../model/times";
 
 export const makeToasterConsolidationPredicate = (
@@ -8,7 +8,7 @@ export const makeToasterConsolidationPredicate = (
   const sleepingMonsters = Object.values(allItems).filter(
     (item) =>
       item.type === "monster" &&
-      typeOrString(item.config.activated) === "after-player-near",
+      getTypeOrValue(item.config.disabled) === "until-player-near",
   );
 
   return (item: JsonItemUnion): boolean => {

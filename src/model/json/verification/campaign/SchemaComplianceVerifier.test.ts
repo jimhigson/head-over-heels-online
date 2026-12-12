@@ -23,7 +23,7 @@ const without = (config: UnknownRecord, key: string): UnknownRecord => {
 
 const computerBotConfig = {
   which: "computerBot",
-  activated: "off",
+  disabled: true,
   movement: "patrol-randomly-xy4-and-reverse",
   startDirection: "away",
 };
@@ -174,24 +174,6 @@ test("a computerBot missing its startDirection is fixable to the first allowed d
       msg: "Missing value: *items\\.m\\.config\\.startDirection*",
       instancePath: "/items/m/config/startDirection",
       enumValue: "towards",
-    }),
-  ]);
-});
-
-test("a computerBot missing its activated flag is fixable to the first allowed value", () => {
-  const campaign = campaignWithItem({
-    type: "monster",
-    config: without(computerBotConfig, "activated"),
-    position: { x: 6, y: 7, z: 2 },
-  } as JsonItemUnion<string, string>);
-
-  const issues = runCheck(schemaComplianceVerifier, campaign);
-
-  expect(issues).toEqual([
-    missingEnumIssue({
-      msg: "Missing value: *items\\.m\\.config\\.activated*",
-      instancePath: "/items/m/config/activated",
-      enumValue: "on",
     }),
   ]);
 });

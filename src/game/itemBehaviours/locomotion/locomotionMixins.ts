@@ -1,5 +1,5 @@
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
-import type { TypeOrString } from "../../../model/json/typeOrString";
+import type { TypeOrValue } from "../../../model/json/getTypeOrValue";
 import { characterNames } from "../../../model/modelTypes";
 import type { RoomState } from "../../../model/RoomState";
 import { selectHasAllPlanetCrowns } from "../../../store/slices/gameMenus/gameMenusSelectors";
@@ -62,7 +62,7 @@ const rushTripThreshold = blockSizePx.x / 2;
 /**
  * the item's locomotion, as named by its config's `movement`
  */
-export type Locomotion = TypeOrString<
+export type Locomotion = TypeOrValue<
   LocomotiveItem<string, string>["config"]["movement"]
 >;
 
@@ -586,13 +586,13 @@ const TurnsOnTouchMixin =
           state: {
             box,
             vels: { walking },
-            activated,
+            disabled,
             facing,
           },
           hash: itemHash,
         } = locomotiveItem;
 
-        if (!activated) {
+        if (disabled) {
           return;
         }
 

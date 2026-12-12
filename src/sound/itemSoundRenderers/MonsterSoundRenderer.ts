@@ -130,7 +130,7 @@ export class MonsterSoundRenderer implements ItemSoundRenderer<"monster"> {
     const {
       state: {
         facing,
-        activated,
+        disabled,
         busyLickingDoughnutsOffFace,
         vels: { walking },
       },
@@ -145,11 +145,11 @@ export class MonsterSoundRenderer implements ItemSoundRenderer<"monster"> {
     }
 
     if (this.#ambientBracketed) {
-      const online = activated && !busyLickingDoughnutsOffFace;
+      const online = !disabled && !busyLickingDoughnutsOffFace;
       this.#ambientBracketed.tick(online);
     }
 
-    this.#activatedBracketed.tick(activated);
+    this.#activatedBracketed.tick(!disabled);
 
     const isWalking = !xyzEqual(walking, originXyz);
     if (this.#movingBracketed) {

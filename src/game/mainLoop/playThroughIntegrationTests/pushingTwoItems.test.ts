@@ -372,7 +372,7 @@ describedForAllFrameRates((frameRate) => {
         position: { x: 3.875, y: 3.875, z: 0 },
         config: {
           which: "elephantHead",
-          activated: "on",
+          disabled: false,
           movement: "turn-to-player",
           startDirection: "towards",
         },
@@ -447,7 +447,7 @@ describedForAllFrameRates((frameRate) => {
         position: { x: 3.875, y: 3.875, z: 0 },
         config: {
           which: "elephantHead",
-          activated: "on",
+          disabled: false,
           movement: "turn-to-player",
           startDirection: "towards",
         },
@@ -531,7 +531,7 @@ describedForAllFrameRates((frameRate) => {
         position: { x: 7.125, y: 3.875, z: 0 },
         config: {
           which: "elephantHead",
-          activated: "on",
+          disabled: false,
           movement: "turn-to-player",
           startDirection: "towards",
         },
@@ -696,7 +696,7 @@ describedForAllFrameRates((frameRate) => {
             position: { x: 3.875, y: 3.875, z: 0 },
             config: {
               which: "elephantHead",
-              activated: "on",
+              disabled: false,
               movement: "turn-to-player",
               startDirection: "towards",
             },

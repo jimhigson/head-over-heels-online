@@ -20,8 +20,8 @@ export class MonsterBehaviour extends LocomotiveBehaviour {
   override isDeadly<RoomId extends string, RoomItemId extends string>(
     monster: ItemTypeUnion<"monster", RoomId, RoomItemId>,
   ): monster is ItemTypeUnion<"monster", RoomId, RoomItemId> {
-    // deactivated monsters are harmless:
-    return monster.state.activated;
+    // disabled monsters are harmless:
+    return !monster.state.disabled;
   }
 
   override onTouch<RoomId extends string, RoomItemId extends string>(

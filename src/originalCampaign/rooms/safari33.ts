@@ -35,7 +35,6 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy4",
         which: "elephant",
       },
@@ -45,7 +44,7 @@ export const room = inferRoomJson({
     pu: { config: {}, position: { x: 2, y: 1, z: 0 }, type: "pushableBlock" },
     t: {
       config: {
-        activatedIfPlanetLiberated: "safari",
+        disabledUntilPlanetLiberated: "safari",
         times: { x: 2, y: 2 },
         toRoom: "safari1",
       },

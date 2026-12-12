@@ -153,7 +153,7 @@ test.for<{
       type: "monster",
       config: {
         which: "turtle",
-        activated: "off",
+        disabled: true,
         movement: "back-forth",
         startDirection: "away",
       },
@@ -166,13 +166,13 @@ test.for<{
       type: "monster",
       config: {
         which: "cyberman",
-        activated: "on",
+        disabled: false,
         // this monster should stay where it is:
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "away",
       },
     },
-    // an activated monster can not be picked up (player will lose a life instead)
+    // an enabled monster can not be picked up (player will lose a life instead)
     expectedPortable: false,
   },
 ])(

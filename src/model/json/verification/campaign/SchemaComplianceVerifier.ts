@@ -170,7 +170,6 @@ const enumAt = (
  */
 const preferredEnumDefaults: UnknownRecord = {
   startDirection: "towards",
-  activated: "on",
 };
 
 /** the value to fill an enum property with: its well-known default if allowed, else the first */

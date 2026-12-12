@@ -375,21 +375,21 @@ export const textureForItem = (
     case "lamp":
       switch (item.config.direction) {
         case "left":
-          return (item.config.activated ?? true) ?
-              twClass("texture-lamp_on_d0")
-            : twClass("texture-lamp_off_d0");
+          return item.config.disabled ?
+              twClass("texture-lamp_off_d0")
+            : twClass("texture-lamp_on_d0");
         case "away":
-          return (item.config.activated ?? true) ?
-              twClass("texture-lamp_on_d2")
-            : twClass("texture-lamp_off_d2");
+          return item.config.disabled ?
+              twClass("texture-lamp_off_d2")
+            : twClass("texture-lamp_on_d2");
         case "towards":
-          return (item.config.activated ?? true) ?
-              twClass("texture-lamp_on_d6")
-            : twClass("texture-lamp_off_d6");
+          return item.config.disabled ?
+              twClass("texture-lamp_off_d6")
+            : twClass("texture-lamp_on_d6");
         case "right":
-          return (item.config.activated ?? true) ?
-              twClass("texture-lamp_on_d4")
-            : twClass("texture-lamp_off_d4");
+          return item.config.disabled ?
+              twClass("texture-lamp_off_d4")
+            : twClass("texture-lamp_on_d4");
         default:
           item.config.direction satisfies never;
       }

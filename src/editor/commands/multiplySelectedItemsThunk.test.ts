@@ -28,7 +28,7 @@ const monkey: EditorJsonItemUnion = {
   position: { x: 1, y: 1, z: 0 },
   config: {
     which: "monkey",
-    activated: "off",
+    disabled: true,
     startDirection: "towards",
     movement: "patrol-randomly-xy4",
   },

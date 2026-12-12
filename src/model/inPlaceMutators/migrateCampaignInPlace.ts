@@ -1,5 +1,6 @@
 import { valuesIter } from "../../utils/entries";
 import type { AnyRoomJson } from "../RoomJson";
+import { migrateDisabledOverActivatedInPlace } from "./migrateDisabledOverActivatedInPlace";
 import { migrateModifiesToControlsInPlace } from "./migrateModifiesToControlsInPlace";
 import { migrateRoomIdInPlace } from "./migrateRoomIdInPlace";
 import { migrateSwitchSettingsInPlace } from "./migrateSwitchSettingsInPlace";
@@ -26,5 +27,6 @@ export const migrateCampaignInPlace = (campaign: {
     migrateTeleporterActivationInPlace(room);
     migrateSwitchSettingsInPlace(room);
     migrateModifiesToControlsInPlace(room);
+    migrateDisabledOverActivatedInPlace(room);
   }
 };

@@ -76,7 +76,6 @@ export const room = inferRoomJson({
     },
     mp: {
       config: {
-        activated: "on",
         movement: "clockwise",
         startDirection: "away",
       },
@@ -85,7 +84,6 @@ export const room = inferRoomJson({
     },
     mp1: {
       config: {
-        activated: "on",
         movement: "clockwise",
         startDirection: "right",
       },

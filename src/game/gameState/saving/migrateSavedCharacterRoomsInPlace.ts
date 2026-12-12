@@ -1,6 +1,13 @@
 import type { OverrideProperties } from "type-fest";
 
 import {
+  migrateActivatedToDisabledInPlace,
+  migrateControlsDisabledInPlace,
+  migrateDisabledOverActivatedInPlace,
+  migrateEmitsDisabledInPlace,
+  migrateItemJsonDisabledInPlace,
+} from "../../../model/inPlaceMutators/migrateDisabledOverActivatedInPlace";
+import {
   migrateConfigModifiesToControlsInPlace,
   migrateModifiesToControlsInPlace,
 } from "../../../model/inPlaceMutators/migrateModifiesToControlsInPlace";
@@ -232,6 +239,8 @@ const migrateHeelsAbilitiesInPlace = (
     migrateLiftVelInPlace(heelsAbilities.carrying);
     migrateJoystickVotesInPlace(heelsAbilities.carrying);
     completeConfigTimesInPlace(heelsAbilities.carrying);
+    // Needed for saves from v27 (released August 2026) and earlier.
+    migrateItemJsonDisabledInPlace(heelsAbilities.carrying);
     // heels can carry a scenery player:
     if (heelsAbilities.carrying.type === "sceneryPlayer") {
       migrateSceneryPlayerInPlace(heelsAbilities.carrying);
@@ -291,6 +300,8 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
     migrateSwitchSettingsInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateModifiesToControlsInPlace(room.roomJson);
+    // Needed for saves from v27 (released August 2026) and earlier.
+    migrateDisabledOverActivatedInPlace(room.roomJson);
 
     // saves from before change-tracking was a progression count omit these:
     //
@@ -309,6 +320,8 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
       deleteWouldPickUpNextInPlace(item);
       migrateLiftVelInPlace(item);
       migrateJoystickVotesInPlace(item);
+      // Needed for saves from v27 (released August 2026) and earlier.
+      migrateItemJsonDisabledInPlace(item);
       // no released save needs this - only dev builds before v27 wrote names
       if (item.hintShadowDirections !== undefined) {
         item.hintShadowDirections =
@@ -348,13 +361,21 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           break;
         case "doorFrame":
         case "doorLegs":
-        case "lamp":
         case "firedDoughnut":
           // Needed for saves from v26 (released July 2026) and earlier.
           vectoriseInPlace(
             item.config as { direction?: MaybeNamedDirection },
             "direction",
           );
+          break;
+        case "lamp":
+          // Needed for saves from v26 (released July 2026) and earlier.
+          vectoriseInPlace(
+            item.config as { direction?: MaybeNamedDirection },
+            "direction",
+          );
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateActivatedToDisabledInPlace(item.state);
           break;
         case "conveyor": {
           // Needed for saves from v26 (released July 2026) and earlier.
@@ -383,6 +404,8 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           // Needed for saves from v27 (released August 2026) and earlier.
           item.state.durationOfTouch ??= 0;
           item.state.busyLickingDoughnutsOffFace ??= false;
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateActivatedToDisabledInPlace(item.state);
           break;
         case "movingPlatform":
           // Needed for saves from v26 (released July 2026) and earlier.
@@ -395,6 +418,12 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           // Needed for saves from v27 (released August 2026) and earlier.
           item.state.durationOfTouch ??= 0;
           item.state.timeOfLastDirectionChange ??= Number.NEGATIVE_INFINITY;
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateActivatedToDisabledInPlace(item.state);
+          break;
+        case "charles":
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateActivatedToDisabledInPlace(item.state);
           break;
         case "sceneryPlayer":
           migrateSceneryPlayerInPlace(item);
@@ -438,6 +467,14 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateConfigModifiesToControlsInPlace(item.config);
           migrateConfigModifiesToControlsInPlace(item.state);
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateControlsDisabledInPlace(item.state);
+          break;
+        case "emitter":
+          // an emitter's state copies its config:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          migrateEmitsDisabledInPlace(item.state.emits);
           break;
         case "heels":
           migratePlayableStateInPlace(item.state);

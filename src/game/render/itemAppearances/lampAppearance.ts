@@ -9,7 +9,7 @@ import { createSprite } from "../createSprite";
 import type { ItemAppearance } from "./ItemAppearance";
 
 type LampRenderProps = {
-  activated: boolean;
+  disabled: boolean;
   /** the directional sprite resolves per camera angle */
   cameraQuarterAngle: Xy;
 };
@@ -18,7 +18,7 @@ export const lampAppearance: ItemAppearance<"lamp", LampRenderProps> = ({
   renderContext: {
     isReflection,
     item: {
-      state: { activated },
+      state: { disabled },
       config: { direction, times },
     },
     general: { spritesheets, cameraAngle },
@@ -30,7 +30,7 @@ export const lampAppearance: ItemAppearance<"lamp", LampRenderProps> = ({
 
   const render =
     currentlyRenderedProps === undefined ||
-    activated !== currentlyRenderedProps.activated ||
+    disabled !== currentlyRenderedProps.disabled ||
     !xyEqual(cameraQuarterAngle, currentlyRenderedProps.cameraQuarterAngle);
 
   if (!render) {
@@ -50,7 +50,7 @@ export const lampAppearance: ItemAppearance<"lamp", LampRenderProps> = ({
   return {
     output: createSprite({
       textureId: variantTextureId(
-        `lamp.${activated ? "on" : "off"}.d${resolvedFacingArtIndexXy4}`,
+        `lamp.${disabled ? "off" : "on"}.d${resolvedFacingArtIndexXy4}`,
         isReflection,
         false,
         false,
@@ -60,9 +60,9 @@ export const lampAppearance: ItemAppearance<"lamp", LampRenderProps> = ({
       // stacked to double/triple height when the lamp has times.z:
       times,
       cameraQuarterAngle,
-      // deactivated lamps don't render in the deactivated palette, they have separate 'off' sprites:
+      // disabled lamps don't render in the disabled palette, they have separate 'off' sprites:
       spritesheet: spritesheets.spritesheetForCurrentRoom,
     }),
-    renderProps: { activated, cameraQuarterAngle },
+    renderProps: { disabled, cameraQuarterAngle },
   };
 };

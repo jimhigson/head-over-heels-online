@@ -28,10 +28,10 @@ const touchEvent = (
     config: {
       which: "monkey",
       movement: "patrol-randomly-xy4",
-      activated: "on",
+      disabled: false,
     },
     state: {
-      activated: true,
+      disabled: false,
       durationOfTouch: Number.POSITIVE_INFINITY,
       facing: {
         x: Math.sign(walking.x),

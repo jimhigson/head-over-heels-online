@@ -24,7 +24,7 @@ const rotatableItems: ReadonlyArray<[string, EditorJsonItemUnion]> = [
     "lamp",
     {
       type: "lamp",
-      config: { direction: "towards", activated: true },
+      config: { direction: "towards", disabled: false },
       position: at0,
     },
   ],
@@ -34,7 +34,7 @@ const rotatableItems: ReadonlyArray<[string, EditorJsonItemUnion]> = [
       type: "monster",
       config: {
         which: "cyberman",
-        activated: "on",
+        disabled: false,
         movement: "towards-on-shortest-axis-xy4",
         startDirection: "towards",
       },
@@ -47,7 +47,7 @@ const rotatableItems: ReadonlyArray<[string, EditorJsonItemUnion]> = [
       type: "movingPlatform",
       config: {
         movement: "back-forth",
-        activated: "on",
+        disabled: false,
         startDirection: "away",
       },
       position: at0,

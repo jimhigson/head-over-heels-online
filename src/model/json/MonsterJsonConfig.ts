@@ -1,9 +1,6 @@
 import type { DirectionXy4 } from "../../utils/vectors/vectors";
-import type { TypeOrString } from "./typeOrString";
-import type {
-  ActivatedWhenSubset,
-  JsonMovement,
-} from "./utilityJsonConfigTypes";
+import type { TypeOrValue } from "./getTypeOrValue";
+import type { Disabled, JsonMovement } from "./utilityJsonConfigTypes";
 
 /**
  * the movements each monster is allowed - the single source of truth, from which
@@ -77,21 +74,57 @@ export type MonsterMovement<W extends MonsterWhich> =
  * object forms its type allows in configs
  */
 export const monsterMovementNames = monsterMovements as {
-  [W in MonsterWhich]: readonly TypeOrString<MonsterMovement<W>>[];
+  [W in MonsterWhich]: readonly TypeOrValue<MonsterMovement<W>>[];
+};
+
+/**
+ * the `disabled` values each monster's config allows - the single source of
+ * truth, from which the per-monster `disabled` types below are derived
+ */
+const monsterDisabledValues = {
+  bubbleRobot: [false, true],
+  computerBot: [false, true],
+  dalek: [false, true],
+  elephant: [false, true],
+  elephantHead: [false, true],
+  emperor: [false, true],
+  emperorsGuardian: [false, true],
+  helicopterBug: [false, true],
+  homingBot: [false, true],
+  monkey: [false, true],
+  skiHead: [false, true],
+  turtle: [false, true],
+  cyberman: [
+    // false (the default): walking around normally
+    false,
+    // can wake up from charging:
+    "until-player-near" as
+      | "until-player-near"
+      | { type: "until-player-near"; wakeIfNearRadius: number },
+    // true: charging and does not wake up when approached
+    true,
+  ],
+} as const satisfies {
+  [W in MonsterWhich]: readonly ({ type: Disabled } | Disabled)[];
+};
+
+/**
+ * the `disabled` values valid for a given monster
+ */
+export type MonsterDisabled<W extends MonsterWhich> =
+  (typeof monsterDisabledValues)[W][number];
+
+/**
+ * `monsterDisabledValues` typed as it is at run time: names only, never the
+ * object forms its type allows in configs
+ */
+export const monsterDisabledValueNames = monsterDisabledValues as {
+  [W in MonsterWhich]: readonly TypeOrValue<MonsterDisabled<W>>[];
 };
 
 export type CybermanConfig = {
   which: "cyberman";
-  activated:
-    | { type: "after-player-near"; wakeIfNearRadius: number }
-    | ActivatedWhenSubset<
-        // walking around normally
-        | "on"
-        // can wake up from charging:
-        | "after-player-near"
-        // charging and does not wake up when approached:
-        | "off"
-      >;
+  disabled?: MonsterDisabled<"cyberman">;
   movement: MonsterMovement<"cyberman">;
   startDirection: DirectionXy4;
 };
@@ -100,60 +133,60 @@ export type MonsterJsonConfig =
   | {
       which: "bubbleRobot";
       movement: MonsterMovement<"bubbleRobot">;
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"bubbleRobot">;
     }
   | {
       which: "computerBot";
       movement: MonsterMovement<"computerBot">;
       startDirection: DirectionXy4;
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"computerBot">;
     }
   | {
       which: "dalek";
       movement: MonsterMovement<"dalek">;
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"dalek">;
     }
   | {
       which: "elephant";
       movement: MonsterMovement<"elephant">;
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"elephant">;
     }
   | {
       which: "elephantHead";
       movement: MonsterMovement<"elephantHead">;
       startDirection: DirectionXy4;
       // is always unmoving:
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"elephantHead">;
     }
   | {
       which: "emperor";
       movement: MonsterMovement<"emperor">;
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"emperor">;
     }
   | {
       which: "emperorsGuardian";
       movement: MonsterMovement<"emperorsGuardian">;
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"emperorsGuardian">;
     }
   | {
       which: "helicopterBug";
       movement: MonsterMovement<"helicopterBug">;
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"helicopterBug">;
     }
   | {
       which: "homingBot";
       movement: MonsterMovement<"homingBot">;
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"homingBot">;
     }
   | {
       which: "monkey";
       movement: MonsterMovement<"monkey">;
       startDirection: DirectionXy4;
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"monkey">;
     }
   | {
       which: "skiHead";
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"skiHead">;
       movement: MonsterMovement<"skiHead">;
       startDirection: DirectionXy4;
       style: "greenAndPink" | "starsAndStripes";
@@ -162,6 +195,6 @@ export type MonsterJsonConfig =
       which: "turtle";
       movement: MonsterMovement<"turtle">;
       startDirection: DirectionXy4;
-      activated: ActivatedWhenSubset<"off" | "on">;
+      disabled?: MonsterDisabled<"turtle">;
     }
   | CybermanConfig;

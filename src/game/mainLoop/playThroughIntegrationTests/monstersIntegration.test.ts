@@ -36,7 +36,7 @@ test.each(["head", "heels"] as const)(
           position: { x: 0, y: 3, z: 0 },
           config: {
             which: "homingBot",
-            activated: "on",
+            disabled: false,
             movement: "towards-tripped-on-axis-xy4",
           },
         },
@@ -73,7 +73,7 @@ test("monsters don't fall out of rooms via the doorways", () => {
         config: {
           which: "skiHead",
           startDirection: "towards",
-          activated: "on",
+          disabled: false,
           movement: "back-forth",
           style: "greenAndPink",
         },
@@ -97,7 +97,7 @@ test("monsters don't fall out of rooms via the doorways", () => {
   expect(monsterPosition?.y).toBeGreaterThan(0); //didn't leave through the door
 });
 
-test("activated:after-player-near", () => {
+test("disabled:until-player-near", () => {
   const gameState = setUpBasicGame({
     firstRoomItems: {
       heels: {
@@ -120,7 +120,7 @@ test("activated:after-player-near", () => {
         position: { x: 4, y: 2, z: 1 },
         config: {
           which: "cyberman",
-          activated: "after-player-near",
+          disabled: "until-player-near",
           movement: "towards-on-shortest-axis-xy4",
           startDirection: "left",
         },
@@ -132,7 +132,7 @@ test("activated:after-player-near", () => {
         config: {
           type: "in-room",
           initiallyOn: false,
-          controls: [{ expectType: "monster", activates: false }],
+          controls: [{ expectType: "monster", disabled: true }],
         },
       },
     },
@@ -147,7 +147,7 @@ test("activated:after-player-near", () => {
 
   // should have stayed in the same place (player didn't go near)
   expect(itemState(gameState, "monster").box).toEqual(monsterStartPosition);
-  expect(itemState<"monster">(gameState, "monster").activated).toBe(false);
+  expect(itemState<"monster">(gameState, "monster").disabled).toBe(true);
 
   playGameThrough(gameState, {
     setupInitialInput(mockInputStateTracker) {
@@ -161,18 +161,18 @@ test("activated:after-player-near", () => {
     },
   });
 
-  expect(itemState<"monster">(gameState, "monster").activated).toBe(true);
+  expect(itemState<"monster">(gameState, "monster").disabled).toBe(false);
 
   playGameThrough(gameState, {
     until(gameState) {
-      // until hit the switch and monster is no longer activated:
+      // until hit the switch and monster is disabled again:
       const updatedState = itemState<"monster">(gameState, "monster");
-      return !updatedState.activated;
+      return updatedState.disabled;
     },
   });
 
-  // move back right towards the monster but shouldn't reactivate it now:
-  // - the "after-player-near" is a one-time event only
+  // move back right towards the monster but shouldn't re-enable it now:
+  // - the "until-player-near" is a one-time event only
   playGameThrough(gameState, {
     setupInitialInput(mockInputStateTracker) {
       mockInputStateTracker.mockDirectionPressed = "right";
@@ -180,15 +180,15 @@ test("activated:after-player-near", () => {
     until: 5_000,
   });
 
-  expect(itemState<"monster">(gameState, "monster").activated).toBe(false);
+  expect(itemState<"monster">(gameState, "monster").disabled).toBe(true);
 });
 
 test.for([
-  { activated: "after-player-near", wakes: true },
-  { activated: "off", wakes: false },
+  { disabled: "until-player-near", wakes: true },
+  { disabled: true, wakes: false },
 ] as const)(
-  "a cyberman set to activate $activated, approached by the player, wakes and disables the toaster it stands on: $wakes",
-  ({ activated, wakes }) => {
+  "a cyberman set disabled $disabled, approached by the player, wakes and disables the toaster it stands on: $wakes",
+  ({ disabled, wakes }) => {
     const gameState = setUpBasicGame({
       firstRoomItems: {
         heels: {
@@ -210,7 +210,7 @@ test.for([
           position: { x: 4, y: 2, z: 1 },
           config: {
             which: "cyberman",
-            activated,
+            disabled,
             movement: "towards-on-shortest-axis-xy4",
             startDirection: "left",
           },
@@ -227,31 +227,31 @@ test.for([
     });
 
     expect({
-      activated: itemState<"monster">(gameState, "monster").activated,
+      disabled: itemState<"monster">(gameState, "monster").disabled,
       toasterDisabled: itemState<"deadlyBlock">(gameState, "toaster").disabled,
-    }).toEqual({ activated: wakes, toasterDisabled: wakes });
+    }).toEqual({ disabled: !wakes, toasterDisabled: wakes });
   },
 );
 
 test.for([
   // default radius, 3 blocks:
-  { activated: "after-player-near", passAt: 2, wakes: true },
+  { disabled: "until-player-near", passAt: 2, wakes: true },
   // exactly on the edge of the square:
-  { activated: "after-player-near", passAt: 3, wakes: true },
-  { activated: "after-player-near", passAt: 4, wakes: false },
+  { disabled: "until-player-near", passAt: 3, wakes: true },
+  { disabled: "until-player-near", passAt: 4, wakes: false },
   {
-    activated: { type: "after-player-near", wakeIfNearRadius: 5 },
+    disabled: { type: "until-player-near", wakeIfNearRadius: 5 },
     passAt: 4,
     wakes: true,
   },
   {
-    activated: { type: "after-player-near", wakeIfNearRadius: 5 },
+    disabled: { type: "until-player-near", wakeIfNearRadius: 5 },
     passAt: 6,
     wakes: false,
   },
 ] as const)(
-  "a cyberman set to activate $activated, walked past $passAt blocks away, wakes: $wakes",
-  ({ activated, passAt, wakes }) => {
+  "a cyberman set disabled $disabled, walked past $passAt blocks away, wakes: $wakes",
+  ({ disabled, passAt, wakes }) => {
     const gameState = setUpBasicGame({
       firstRoomItems: {
         heels: {
@@ -264,7 +264,7 @@ test.for([
           position: { x: 4, y: 0, z: 0 },
           config: {
             which: "cyberman",
-            activated,
+            disabled,
             movement: "towards-on-shortest-axis-xy4",
             startDirection: "left",
           },
@@ -279,7 +279,7 @@ test.for([
     });
 
     const hasWoken: UntilFunction = (gameState) =>
-      itemState<"monster">(gameState, "monster").activated;
+      !itemState<"monster">(gameState, "monster").disabled;
     const hasWalkedPast = hasCollided("heels", "end");
 
     playGameThrough(gameState, {
@@ -309,7 +309,7 @@ test.for([
     wakes: false,
   },
 ] as const)(
-  "a cyberman set to activate after-player-near, walked past diagonally just $across the corner of its square, wakes: $wakes",
+  "a cyberman set disabled until-player-near, walked past diagonally just $across the corner of its square, wakes: $wakes",
   ({ heelsStart, end, wakes }) => {
     const gameState = setUpBasicGame({
       firstRoomItems: {
@@ -323,7 +323,7 @@ test.for([
           position: { x: 5, y: 5, z: 0 },
           config: {
             which: "cyberman",
-            activated: "after-player-near",
+            disabled: "until-player-near",
             movement: "towards-on-shortest-axis-xy4",
             startDirection: "left",
           },
@@ -338,7 +338,7 @@ test.for([
     });
 
     const hasWoken: UntilFunction = (gameState) =>
-      itemState<"monster">(gameState, "monster").activated;
+      !itemState<"monster">(gameState, "monster").disabled;
     const hasWalkedPast = hasCollided("heels", "end");
 
     playGameThrough(gameState, {
@@ -382,7 +382,7 @@ test.for([
           position: { x: 4, y: 0, z: 0 },
           config: {
             which: "helicopterBug",
-            activated: "on",
+            disabled: false,
             movement,
           },
         },
@@ -442,7 +442,7 @@ test.for([
           position: { x: 5, y: 5, z: 0 },
           config: {
             which: "helicopterBug",
-            activated: "on",
+            disabled: false,
             movement: "towards-analogue",
           },
         },
@@ -497,13 +497,13 @@ test.for(["cyberman", "dalek"] as const)(
             which === "cyberman" ?
               {
                 which: "cyberman",
-                activated: "off",
+                disabled: true,
                 movement: "towards-on-shortest-axis-xy4",
                 startDirection: "left",
               }
             : {
                 which: "dalek",
-                activated: "off",
+                disabled: true,
                 movement: "patrol-randomly-diagonal",
               },
         },
@@ -513,7 +513,7 @@ test.for(["cyberman", "dalek"] as const)(
           config: {
             type: "in-room",
             initiallyOn: false,
-            controls: [{ expectType: "monster", activates: true }],
+            controls: [{ expectType: "monster", disabled: false }],
           },
         },
       },
@@ -524,7 +524,7 @@ test.for(["cyberman", "dalek"] as const)(
         mockInputStateTracker.mockDirectionPressed = "left";
       },
       until(gameState) {
-        return itemState<"monster">(gameState, "monster").activated;
+        return !itemState<"monster">(gameState, "monster").disabled;
       },
     });
 
@@ -569,7 +569,7 @@ test.for([1, 2] as const)(
           config: {
             which: "skiHead",
             style: "greenAndPink",
-            activated: "on",
+            disabled: false,
             movement: "forwards",
             startDirection: "left",
           },
@@ -631,7 +631,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 1, y: 3.5, z: 0 },
           config: {
             which: "turtle",
-            activated: "on",
+            disabled: false,
             movement: "back-forth",
             startDirection: "left",
           },

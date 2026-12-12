@@ -28,7 +28,7 @@ const [monster] = loadItemFromJson(
     config: {
       which: "dalek",
       movement: "patrol-randomly-diagonal",
-      activated: "on",
+      disabled: false,
     },
     position: originXyz,
   },

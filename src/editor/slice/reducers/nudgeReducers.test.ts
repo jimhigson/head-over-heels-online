@@ -45,7 +45,7 @@ const stateWithSelectedMonkey: LevelEditorState = produce(
         position: { x, y: 1, z: 0 },
         config: {
           which: "monkey",
-          activated: "off",
+          disabled: true,
           startDirection: "towards",
           movement: "patrol-randomly-xy4",
         },

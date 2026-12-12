@@ -1392,7 +1392,7 @@ test("ignores non-consolidatable items", () => {
       type: "monster",
       config: {
         which: "dalek",
-        activated: "on",
+        disabled: false,
         movement: "patrol-randomly-diagonal",
       },
       position: { x: 0, y: 0, z: 1 },
@@ -1436,7 +1436,7 @@ test("ignores non-consolidatable items", () => {
     {
       type: "monster",
       config: {
-        activated: "on",
+        disabled: false,
         movement: "patrol-randomly-diagonal",
         which: "dalek",
       },
@@ -2087,7 +2087,7 @@ test("consolidateItems does not mutate input", () => {
       type: "monster",
       config: {
         which: "dalek",
-        activated: "on",
+        disabled: false,
         movement: "patrol-randomly-diagonal",
       },
       position: { x: 3, y: 3, z: 0 },

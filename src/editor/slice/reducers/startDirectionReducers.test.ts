@@ -22,7 +22,7 @@ const state0PlatformPlayerAndBlock = produce(
       type: "movingPlatform",
       config: {
         movement: "back-forth",
-        activated: "on",
+        disabled: false,
         startDirection: "away",
       },
       position: { x: 0, y: 0, z: 0 },
@@ -56,7 +56,7 @@ const setDirection =
 test("sets the start direction on a movingPlatform", () => {
   expect(setDirection["platform" as EditorRoomItemId]).toEqual({
     type: "movingPlatform",
-    config: { movement: "back-forth", activated: "on", startDirection: "left" },
+    config: { movement: "back-forth", disabled: false, startDirection: "left" },
     position: { x: 0, y: 0, z: 0 },
   });
 });
@@ -81,7 +81,7 @@ const state0Lamp = produce(editorStateWithOneRoomWithNoItems, (draft) => {
   draft.campaignInProgress.rooms[testRoomId].items["lamp" as EditorRoomItemId] =
     {
       type: "lamp",
-      config: { direction: "towards", activated: true },
+      config: { direction: "towards", disabled: false },
       position: { x: 0, y: 0, z: 0 },
     };
 });
@@ -103,7 +103,7 @@ const lampSetDirection = selectCurrentCommittedRoomJsonFromLevelEditorState(
 test("sets a lamp's beam direction (its `direction` field, not startDirection)", () => {
   expect(lampSetDirection["lamp" as EditorRoomItemId]).toEqual({
     type: "lamp",
-    config: { direction: "left", activated: true },
+    config: { direction: "left", disabled: false },
     position: { x: 0, y: 0, z: 0 },
   });
 });

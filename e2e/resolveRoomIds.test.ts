@@ -40,7 +40,7 @@ const mockRooms = {
         config: {
           which: "dalek",
           movement: "patrol-randomly-diagonal",
-          activated: "on",
+          disabled: false,
         },
       },
     },
@@ -54,7 +54,7 @@ const mockRooms = {
         position: { x: 0, y: 0, z: 0 },
         config: {
           which: "skiHead",
-          activated: "on",
+          disabled: false,
           movement: "back-forth",
           startDirection: "towards",
           style: "greenAndPink",
@@ -66,7 +66,7 @@ const mockRooms = {
         config: {
           which: "dalek",
           movement: "patrol-randomly-diagonal",
-          activated: "on",
+          disabled: false,
         },
       },
     },
@@ -91,7 +91,7 @@ const mockRooms = {
         position: { x: 0, y: 0, z: 0 },
         config: {
           movement: "back-forth",
-          activated: "on",
+          disabled: false,
           startDirection: "towards",
         },
       },
@@ -106,7 +106,7 @@ const mockRooms = {
         position: { x: 0, y: 0, z: 0 },
         config: {
           which: "skiHead",
-          activated: "on",
+          disabled: false,
           movement: "back-forth",
           startDirection: "towards",
           style: "greenAndPink",

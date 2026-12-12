@@ -18,14 +18,14 @@ export class CybermanBehaviour extends MonsterBehaviour {
     return (
       super.isPushableBy(cyberman, pusher, forceful) &&
       // can't push cybermen while they're charging:
-      cyberman.state.everActivated !== false
+      cyberman.state.everEnabled !== false
     );
   }
 
   /**
    * cybermen waking up switch off a toaster they are stood on
    */
-  override onActivated<RoomId extends string, RoomItemId extends string>(
+  override onEnabled<RoomId extends string, RoomItemId extends string>(
     cyberman: ItemTypeUnion<"monster", RoomId, RoomItemId>,
     room: Pick<RoomState<RoomId, RoomItemId>, "items">,
   ): void {

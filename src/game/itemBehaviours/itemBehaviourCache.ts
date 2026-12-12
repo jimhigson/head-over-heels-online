@@ -5,8 +5,8 @@
  */
 
 import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
+import { getTypeOrValue } from "../../model/json/getTypeOrValue";
 import type { MonsterWhich } from "../../model/json/MonsterJsonConfig";
-import { typeOrString } from "../../model/json/typeOrString";
 import { emptyObject } from "../../utils/empty";
 import { entries } from "../../utils/entries";
 import {
@@ -41,8 +41,8 @@ import { LampBehaviour } from "./LampBehaviour";
 import { LiftBehaviour } from "./LiftBehaviour";
 import { LightBeamBehaviour } from "./LightBeamBehaviour";
 import {
-  type Activation,
   activationMixinFor,
+  type Disabled,
 } from "./locomotion/activationMixinFor";
 import {
   type Locomotion,
@@ -90,8 +90,8 @@ type MultiBehaviourItemType = "monster" | "movingPlatform" | "pickup";
  * identifies one behaviour: an item type, plus whatever config chooses between its behaviours
  */
 type ItemBehaviourCacheKey =
-  | `monster/${MonsterWhich}/${Locomotion}/${Activation}`
-  | `movingPlatform/${Locomotion}/${Activation}`
+  | `monster/${MonsterWhich}/${Locomotion}/${Disabled}`
+  | `movingPlatform/${Locomotion}/${Disabled}`
   | `pickup/${PickupGives}`
   | Exclude<ItemInPlayType, MultiBehaviourItemType>;
 
@@ -240,25 +240,26 @@ const itemBehaviourCache = (
 ): ItemBehaviour => {
   if (type === "monster") {
     const { which } = config;
-    const movement = typeOrString(config.movement);
-    const activated = typeOrString(config.activated);
+    const movement = getTypeOrValue(config.movement);
+    // absent is false, so both share a behaviour:
+    const disabled = getTypeOrValue(config.disabled ?? false);
     return behaviours.getOrInsertComputed(
-      `monster/${which}/${movement}/${activated}`,
+      `monster/${which}/${movement}/${disabled}`,
       () => {
         const [MonsterClass, options] = monsterBehaviourRecipes[which];
-        return new (activationMixinFor(activated)(
+        return new (activationMixinFor(disabled)(
           locomotionMixins[movement](MonsterClass),
         ))(options);
       },
     );
   }
   if (type === "movingPlatform") {
-    const movement = typeOrString(config.movement);
-    const { activated } = config;
+    const movement = getTypeOrValue(config.movement);
+    const { disabled = false } = config;
     return behaviours.getOrInsertComputed(
-      `movingPlatform/${movement}/${activated}`,
+      `movingPlatform/${movement}/${disabled}`,
       () =>
-        new (activationMixinFor(activated)(
+        new (activationMixinFor(disabled)(
           locomotionMixins[movement](MovingPlatformBehaviour),
         ))(),
     );
