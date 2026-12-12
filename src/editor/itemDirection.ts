@@ -1,18 +1,34 @@
-import {
-  type LiftDirection,
-  liftDirections,
-} from "../model/json/ItemConfigMap";
+import type { LiftDirection } from "../model/json/ItemConfigMap";
+import type { JsonItemUnion } from "../model/json/JsonItem";
+import { monsterStartDirectionValues } from "../model/json/MonsterJsonConfig";
+import { startDirectionValuesByItemType } from "../model/json/startDirectionValuesByItemType";
 import { getJsonItemTimes } from "../model/times";
 import {
   directionsXy4,
-  directionsXy8,
   type DirectionXy8,
   type DirectionXyz8,
   oppositeDirection,
   tangentAxis,
 } from "../utils/vectors/vectors";
-import type { EditorJsonItemUnion } from "./editorTypes";
+import type {
+  EditorJsonItemUnion,
+  EditorRoomId,
+  EditorRoomItemId,
+} from "./editorTypes";
 import { swapItemTimesXyInPlace } from "./swapItemTimesXyInPlace";
+
+/**
+ * an item whose start direction is given by its type alone
+ */
+type StartDirectionItem = JsonItemUnion<
+  EditorRoomId,
+  EditorRoomItemId,
+  keyof typeof startDirectionValuesByItemType
+>;
+
+const isStartDirectionItem = (
+  item: EditorJsonItemUnion,
+): item is StartDirectionItem => item.type in startDirectionValuesByItemType;
 
 export type ItemDirection =
   | {
@@ -53,15 +69,23 @@ export const directionForItem = (
     return {
       type: "liftUpOrDown",
       field: "startDirection",
-      supported: liftDirections,
+      supported: startDirectionValuesByItemType.lift,
       current: item.config.startDirection ?? "up",
     };
   }
-  if ("startDirection" in item.config) {
+  if (isStartDirectionItem(item)) {
     return {
       type: "facingOnXyPlane",
       field: "startDirection",
-      supported: item.type === "sceneryPlayer" ? directionsXy8 : directionsXy4,
+      supported: startDirectionValuesByItemType[item.type],
+      current: item.config.startDirection,
+    };
+  }
+  if (item.type === "monster" && "startDirection" in item.config) {
+    return {
+      type: "facingOnXyPlane",
+      field: "startDirection",
+      supported: monsterStartDirectionValues[item.config.which],
       current: item.config.startDirection,
     };
   }

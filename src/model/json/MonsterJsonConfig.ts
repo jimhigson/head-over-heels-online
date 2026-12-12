@@ -1,4 +1,4 @@
-import type { DirectionXy4 } from "../../utils/vectors/vectors";
+import { directionsXy4, type DirectionXy4 } from "../../utils/vectors/vectors";
 import type { TypeOrValue } from "./getTypeOrValue";
 import type { Disabled, JsonMovement } from "./utilityJsonConfigTypes";
 
@@ -122,11 +122,32 @@ export const monsterDisabledValueNames = monsterDisabledValues as {
   [W in MonsterWhich]: readonly TypeOrValue<MonsterDisabled<W>>[];
 };
 
+/**
+ * the `startDirection` values each monster's config allows - the single source
+ * of truth, from which the per-monster `startDirection` types below are
+ * derived. Monsters not listed have no start direction
+ */
+export const monsterStartDirectionValues = {
+  computerBot: directionsXy4,
+  elephantHead: directionsXy4,
+  monkey: directionsXy4,
+  skiHead: directionsXy4,
+  turtle: directionsXy4,
+  cyberman: directionsXy4,
+} as const satisfies { [W in MonsterWhich]?: readonly DirectionXy4[] };
+
+/**
+ * the `startDirection` values valid for a given monster
+ */
+export type MonsterStartDirection<
+  W extends keyof typeof monsterStartDirectionValues,
+> = (typeof monsterStartDirectionValues)[W][number];
+
 export type CybermanConfig = {
   which: "cyberman";
   disabled?: MonsterDisabled<"cyberman">;
   movement: MonsterMovement<"cyberman">;
-  startDirection: DirectionXy4;
+  startDirection: MonsterStartDirection<"cyberman">;
 };
 
 export type MonsterJsonConfig =
@@ -138,7 +159,7 @@ export type MonsterJsonConfig =
   | {
       which: "computerBot";
       movement: MonsterMovement<"computerBot">;
-      startDirection: DirectionXy4;
+      startDirection: MonsterStartDirection<"computerBot">;
       disabled?: MonsterDisabled<"computerBot">;
     }
   | {
@@ -154,7 +175,7 @@ export type MonsterJsonConfig =
   | {
       which: "elephantHead";
       movement: MonsterMovement<"elephantHead">;
-      startDirection: DirectionXy4;
+      startDirection: MonsterStartDirection<"elephantHead">;
       // is always unmoving:
       disabled?: MonsterDisabled<"elephantHead">;
     }
@@ -181,20 +202,20 @@ export type MonsterJsonConfig =
   | {
       which: "monkey";
       movement: MonsterMovement<"monkey">;
-      startDirection: DirectionXy4;
+      startDirection: MonsterStartDirection<"monkey">;
       disabled?: MonsterDisabled<"monkey">;
     }
   | {
       which: "skiHead";
       disabled?: MonsterDisabled<"skiHead">;
       movement: MonsterMovement<"skiHead">;
-      startDirection: DirectionXy4;
+      startDirection: MonsterStartDirection<"skiHead">;
       style: "greenAndPink" | "starsAndStripes";
     }
   | {
       which: "turtle";
       movement: MonsterMovement<"turtle">;
-      startDirection: DirectionXy4;
+      startDirection: MonsterStartDirection<"turtle">;
       disabled?: MonsterDisabled<"turtle">;
     }
   | CybermanConfig;

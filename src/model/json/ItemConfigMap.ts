@@ -13,12 +13,13 @@ import type {
   Xy,
   Xyz,
 } from "../../utils/vectors/vectors";
-import type { Disappear } from "../Disappear";
 import type { MirrorOrientation } from "../MirrorOrientation";
 import type { CharacterName, IndividualCharacterName } from "../modelTypes";
 import type { DisabledOf } from "./disabledValuesByItemType";
+import type { DisappearingOf } from "./disappearOnValuesByItemType";
 import type { JsonItemUnion } from "./JsonItem";
 import type { MonsterJsonConfig } from "./MonsterJsonConfig";
+import type { StartDirectionOf } from "./startDirectionValuesByItemType";
 import type {
   ButtonConfig,
   SwitchConfig,
@@ -236,20 +237,20 @@ export type ItemConfigMap<
     // the axis the barrier runs along
     axis: AxisXy;
     // barriers can only disappear on touch:
-    disappearing?: Subset<Disappear, { on: "touch" }>;
+    disappearing?: DisappearingOf<"barrier">;
   };
   block:
     | (ConsolidatableConfig & {
         style: Exclude<BlockStyle, "tower">;
         // barriers can only disappear on stand (never touch):
-        disappearing?: Subset<Disappear, { on: "stand" }>;
+        disappearing?: DisappearingOf<"block">;
       })
     // towers are cylindrical and only stack vertically so they don't
     // distort too badly under animated camera angle transition
     | {
         style: "tower";
         times?: { z?: number };
-        disappearing?: Subset<Disappear, { on: "stand" }>;
+        disappearing?: DisappearingOf<"block">;
       };
   deadlyBlock: ConsolidatableConfig & {
     style: DeadlyBlockStyle;
@@ -273,7 +274,7 @@ export type ItemConfigMap<
     speed?: number;
     disabled?: DisabledOf<"conveyor">;
     // conveyors can only disappear on stand (never touch):
-    disappearing?: Subset<Disappear, { on: "stand" }>;
+    disappearing?: DisappearingOf<"conveyor">;
   } & (
     | { direction: "away" | "towards"; times?: { y?: number } }
     | { direction: "left" | "right"; times?: { x?: number } }
@@ -286,7 +287,7 @@ export type ItemConfigMap<
   /** non-playable but looks like the playable char - for the final room */
   sceneryPlayer: {
     which: CharacterName;
-    startDirection: DirectionXy8;
+    startDirection: StartDirectionOf<"sceneryPlayer">;
   };
   sceneryCrown: {
     planet: PlanetName;
@@ -352,7 +353,7 @@ export type ItemConfigMap<
     /**
      * which way the lift starts going - defaults to 'up' if not given
      */
-    startDirection?: LiftDirection;
+    startDirection?: StartDirectionOf<"lift">;
   };
   bubbles: {
     // actually not using any other styles, the game looks better with just white,
@@ -408,7 +409,7 @@ export type ItemConfigMap<
       | MovementsSubset<"back-forth" | "clockwise" | "towards-analogue">;
     /* if this item starts disabled */
     disabled?: DisabledOf<"movingPlatform">;
-    startDirection: DirectionXy4;
+    startDirection: StartDirectionOf<"movingPlatform">;
   };
   slidingBlock: {
     // non-deadly sliding puck - eg the arrows in the centre of the moonbase

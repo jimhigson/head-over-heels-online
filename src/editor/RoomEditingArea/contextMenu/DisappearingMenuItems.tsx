@@ -1,16 +1,21 @@
 import { useEditorAppSelector } from "../../../store/store";
 import { CommandContextMenuItem } from "../../commands/CommandContextMenuItem";
 import {
+  isDisappearable,
+  supportedDisappearOnValues,
+} from "../../itemDisappearing";
+import {
   selectCurrentCommittedRoomJson,
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
   setSelectedItemsDisappearing,
 } from "../../slice/levelEditorSlice";
 
 /**
- * Add or remove "disappear on stand" for the selection. Shown only when every
- * selected item can disappear on stand (blocks and conveyors). Offers "add" when
- * not all already disappear and "remove" when any do - matching the other toggle
- * menus, which list the state(s) the selection isn't uniformly already in.
+ * Add or remove disappearing for the selection, eg "disappear on stand". Shown
+ * only when every selected item can disappear on the same thing. Offers "add"
+ * when not all already disappear on it and "remove" when any disappear -
+ * matching the other toggle menus, which list the state(s) the selection isn't
+ * uniformly already in.
  */
 export const DisappearingMenuItems = () => {
   const selectedJsonItemIds = useEditorAppSelector(
@@ -22,35 +27,51 @@ export const DisappearingMenuItems = () => {
     .map((id) => roomJson.items[id])
     .filter((item) => item !== undefined);
 
-  // only blocks and conveyors can disappear on stand:
-  if (
-    items.length === 0 ||
-    !items.every((item) => item.type === "block" || item.type === "conveyor")
-  ) {
+  const disappearableItems = items.filter(isDisappearable);
+
+  // only show when every selected item can disappear:
+  if (items.length === 0 || disappearableItems.length !== items.length) {
     return null;
   }
 
-  const disappears = (item: (typeof items)[number]) =>
-    (item.type === "block" || item.type === "conveyor") &&
-    item.config.disappearing !== undefined;
+  const [firstDisappearableItem] = disappearableItems;
+  // what every selected item can disappear on:
+  const disappearOnOptions = supportedDisappearOnValues(
+    firstDisappearableItem,
+  ).filter((on) =>
+    disappearableItems.every((item) =>
+      supportedDisappearOnValues(item).includes(on),
+    ),
+  );
 
-  const allDisappear = items.every(disappears);
-  const noneDisappear = !items.some(disappears);
+  if (disappearOnOptions.length === 0) {
+    return null;
+  }
+
+  const noneDisappear = !disappearableItems.some(
+    (item) => item.config.disappearing !== undefined,
+  );
 
   return (
     <>
-      {!allDisappear && (
-        <CommandContextMenuItem
-          command={{
-            type: "action",
-            label: "Disappear on stand",
-            action: () =>
-              setSelectedItemsDisappearing({
-                disappearing: true,
-                timestamp: Date.now(),
-              }),
-          }}
-        />
+      {disappearOnOptions.map(
+        (on) =>
+          !disappearableItems.every(
+            (item) => item.config.disappearing?.on === on,
+          ) && (
+            <CommandContextMenuItem
+              key={on}
+              command={{
+                type: "action",
+                label: `Disappear on ${on}`,
+                action: () =>
+                  setSelectedItemsDisappearing({
+                    disappearing: { on },
+                    timestamp: Date.now(),
+                  }),
+              }}
+            />
+          ),
       )}
       {!noneDisappear && (
         <CommandContextMenuItem
@@ -59,7 +80,7 @@ export const DisappearingMenuItems = () => {
             label: "Don't disappear",
             action: () =>
               setSelectedItemsDisappearing({
-                disappearing: false,
+                disappearing: undefined,
                 timestamp: Date.now(),
               }),
           }}
