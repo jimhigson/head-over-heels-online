@@ -203,6 +203,10 @@ export const itemConfigEnumerableValues = {
      * The sound to play on emit, undefined to use the default sound, or null for no sound
      */
     sound: [undefined, null, ...exportedSoundIds],
+    /**
+     * disabled emitters don't emit until a controller enables them
+     */
+    disabled: optionalBooleanValues,
   },
   firedDoughnut: {
     // the direction of travel
@@ -213,6 +217,10 @@ export const itemConfigEnumerableValues = {
      * which way the lift starts going
      */
     direction: directionsZ,
+    /**
+     * disabled lifts don't move until a controller enables them
+     */
+    disabled: optionalBooleanValues,
   },
   bubbles: {
     // actually not using any other styles, the game looks better with just white,
@@ -291,7 +299,12 @@ export const itemConfigEnumerableValues = {
   ball: emptyObject,
   floor: emptyObject,
   hushPuppy: emptyObject,
-  joystick: emptyObject,
+  joystick: {
+    /**
+     * disabled joysticks don't control anything until a controller enables them
+     */
+    disabled: optionalBooleanValues,
+  },
   pickup: emptyObject,
   portableTeleporter: emptyObject,
   pushableBlock: emptyObject,

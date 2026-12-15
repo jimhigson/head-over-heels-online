@@ -17,6 +17,7 @@ import {
 } from "../physics/mechanicsConstants";
 import { mtv } from "../physics/mtv";
 import { recordActedOnBy } from "../physics/recordActedOnBy";
+import { DisabledStateMixin } from "./DisabledStateMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
 /**
@@ -24,7 +25,7 @@ import { ItemBehaviour } from "./ItemBehaviour";
  */
 const joystickLatencyMs = 1;
 
-export class JoystickBehaviour extends ItemBehaviour {
+export class JoystickBehaviour extends DisabledStateMixin(ItemBehaviour) {
   constructor() {
     super({
       snagsHelpfulMovement: true,
@@ -48,8 +49,14 @@ export class JoystickBehaviour extends ItemBehaviour {
         box: joystickBox,
         // use controls from state so it can be changed in-game:
         controls,
+        disabled,
       },
     } = joystickItem;
+
+    // disabled joysticks can't be pushed, so control nothing:
+    if (disabled) {
+      return;
+    }
 
     // calculate the vector of the joystick moving out of the moving item,
     // which is the direction the joystick is being pushed in
