@@ -7,6 +7,7 @@ import {
 import { item } from "../../../_testUtils/characterState";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
+import { isSwitchedOn } from "../../../_testUtils/playThroughUntilHelpers";
 import type { FrameRateSpec } from "../../../_testUtils/testFrameRates";
 import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
 import { collision2Items } from "../../collision/aabbCollision";
@@ -84,6 +85,147 @@ test("emitter respects period and maximum", () => {
     frameRate: fineFrameRate,
   });
   expect(countEmittedItems(gameState)).toBe(3);
+});
+
+test("a disabled emitter doesn't emit", () => {
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      heels: {
+        type: "player",
+        position: { x: 4, y: 4, z: 0 },
+        config: { which: "heels" },
+      },
+      emitter: {
+        type: "emitter",
+        position: { x: 0, y: 0, z: 10 },
+        config: {
+          emits: {
+            type: "portableBlock",
+            config: { style: "cube" },
+          },
+          period: 500,
+          maximum: 3,
+          disabled: true,
+        },
+      },
+    },
+  });
+
+  playGameThrough(gameState, {
+    forTime: 2_000,
+    failAfter: (gameState) => countEmittedItems(gameState) > 0,
+  });
+});
+
+test("an emitter enabled by a switch starts emitting", () => {
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      heels: {
+        type: "player",
+        position: { x: 4, y: 4, z: 0 },
+        config: { which: "heels" },
+      },
+      emitter: {
+        type: "emitter",
+        position: { x: 0, y: 0, z: 10 },
+        config: {
+          emits: {
+            type: "portableBlock",
+            config: { style: "cube" },
+          },
+          period: 200,
+          maximum: null,
+          disabled: true,
+        },
+      },
+      // falls onto the controller, switching it on:
+      ball: {
+        type: "ball",
+        position: { x: 6, y: 6, z: 5 },
+        config: {},
+      },
+      controller: {
+        type: "switch",
+        position: { x: 6, y: 6, z: 0 },
+        config: {
+          type: "in-room",
+          initiallyOn: false,
+          controls: [
+            { expectType: "emitter", disabled: false, itemIds: ["emitter"] },
+          ],
+        },
+      },
+    },
+  });
+
+  playGameThrough(gameState, {
+    until: isSwitchedOn("controller"),
+    failAfter: (gameState) =>
+      countEmittedItems(gameState) > 0 || gameState.gameTime > 3_000,
+  });
+
+  playGameThrough(gameState, {
+    until: (gameState) => countEmittedItems(gameState) > 0,
+    failAfter: 2_000,
+  });
+});
+
+test("an emitter disabled by a switch stops emitting", () => {
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      heels: {
+        type: "player",
+        position: { x: 4, y: 4, z: 0 },
+        config: { which: "heels" },
+      },
+      emitter: {
+        type: "emitter",
+        position: { x: 0, y: 0, z: 10 },
+        config: {
+          emits: {
+            type: "portableBlock",
+            config: { style: "cube" },
+          },
+          period: 200,
+          maximum: null,
+        },
+      },
+      // falls onto the controller, switching it on:
+      ball: {
+        type: "ball",
+        position: { x: 6, y: 6, z: 5 },
+        config: {},
+      },
+      controller: {
+        type: "switch",
+        position: { x: 6, y: 6, z: 0 },
+        config: {
+          type: "in-room",
+          initiallyOn: false,
+          controls: [
+            { expectType: "emitter", disabled: true, itemIds: ["emitter"] },
+          ],
+        },
+      },
+    },
+  });
+
+  playGameThrough(gameState, {
+    until: (gameState) => countEmittedItems(gameState) > 0,
+    failAfter: isSwitchedOn("controller"),
+  });
+
+  playGameThrough(gameState, {
+    until: isSwitchedOn("controller"),
+    failAfter: 3_000,
+  });
+
+  const emittedWhenDisabled = countEmittedItems(gameState);
+  playGameThrough(gameState, {
+    forTime: 2_000,
+    failAfter: (gameState) =>
+      countEmittedItems(gameState) !== emittedWhenDisabled,
+  });
 });
 
 test("emitter stops emitting when emitted items stack up and block it", () => {

@@ -2090,6 +2090,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -2139,6 +2140,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {
@@ -2190,6 +2192,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 1,
           "z": 0,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -2239,6 +2242,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 1,
           "z": 0,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -2288,6 +2292,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {
@@ -2339,6 +2344,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -2388,6 +2394,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -2437,6 +2444,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": -1,
           "z": 0,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {
@@ -3070,6 +3078,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "z": 120,
           "zd": 12,
         },
+        "disabled": false,
         "disappearing": null,
         "emits": {
           "config": {
@@ -3126,6 +3135,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "z": 72,
           "zd": 12,
         },
+        "disabled": false,
         "disappearing": null,
         "emits": {
           "config": {
@@ -3799,6 +3809,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "controls": [
           "ch1",
         ],
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "lastPushDirection": {
@@ -3849,6 +3860,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "controls": [
           "ch2",
         ],
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "lastPushDirection": {
@@ -4238,6 +4250,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 0,
           "z": -1,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -4296,6 +4309,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 0,
           "z": 1,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {
@@ -4356,6 +4370,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 0,
           "z": 1,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -4414,6 +4429,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 0,
           "z": -1,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -4472,6 +4488,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 0,
           "z": -1,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -9723,6 +9740,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "zd": 1.1999999999999993,
         },
         "delay": 2000,
+        "disabled": false,
         "disappearing": null,
         "emits": {
           "config": {

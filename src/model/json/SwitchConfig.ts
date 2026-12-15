@@ -209,17 +209,37 @@ export type SwitchItemModificationUnion<
   | {
       expectType: "emitter";
       itemIds?: RoomItemId[];
-      trueState: Partial<ItemStateMap<RoomId, RoomItemId>["emitter"]>;
-      falseState: Partial<ItemStateMap<RoomId, RoomItemId>["emitter"]>;
+      /**
+       * shorthand for emitters disabled in the on setting and enabled in the off
+       * setting, or the reverse:
+       *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+       *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+       */
+      disabled?: boolean;
+      trueState?: Partial<ItemStateMap<RoomId, RoomItemId>["emitter"]>;
+      falseState?: Partial<ItemStateMap<RoomId, RoomItemId>["emitter"]>;
     }
   | {
       expectType: "joystick";
       itemIds?: RoomItemId[];
-      trueState: Partial<
-        Pick<ItemStateMap<RoomId, RoomItemId>["joystick"], "controls">
+      /**
+       * shorthand for joysticks disabled in the on setting and enabled in the off
+       * setting, or the reverse:
+       *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+       *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+       */
+      disabled?: boolean;
+      trueState?: Partial<
+        Pick<
+          ItemStateMap<RoomId, RoomItemId>["joystick"],
+          "controls" | "disabled"
+        >
       >;
-      falseState: Partial<
-        Pick<ItemStateMap<RoomId, RoomItemId>["joystick"], "controls">
+      falseState?: Partial<
+        Pick<
+          ItemStateMap<RoomId, RoomItemId>["joystick"],
+          "controls" | "disabled"
+        >
       >;
     }
   | {
@@ -242,10 +262,17 @@ export type SwitchItemModificationUnion<
   | {
       expectType: "lift";
       itemIds?: RoomItemId[];
+      /**
+       * shorthand for lifts disabled in the on setting and enabled in the off
+       * setting, or the reverse:
+       *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+       *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+       */
+      disabled?: boolean;
       // the json patch names the direction; it becomes a unit vector when
       // applied to the in-play state:
-      trueState: Partial<JsonItemConfig<"lift", RoomId, RoomItemId>>;
-      falseState: Partial<JsonItemConfig<"lift", RoomId, RoomItemId>>;
+      trueState?: Partial<JsonItemConfig<"lift", RoomId, RoomItemId>>;
+      falseState?: Partial<JsonItemConfig<"lift", RoomId, RoomItemId>>;
     }
   | {
       expectType: "mirror";

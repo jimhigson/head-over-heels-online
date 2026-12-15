@@ -7,8 +7,13 @@ import {
 } from "../../../_testUtils/basicRoom";
 import { itemState } from "../../../_testUtils/characterState";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
+import type { MockInputStateTracker } from "../../../_testUtils/MockInputStateTracker";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
-import type { SwitchConfig } from "../../../model/json/SwitchConfig";
+import { isSwitchedOn } from "../../../_testUtils/playThroughUntilHelpers";
+import type {
+  SwitchConfig,
+  SwitchItemModificationUnion,
+} from "../../../model/json/SwitchConfig";
 import type { MirrorOrientation } from "../../../model/MirrorOrientation";
 
 beforeEach(() => {
@@ -100,6 +105,99 @@ test("a switch can enable a switch that starts disabled", () => {
   });
 
   expect(itemState<"switch">(gameState, "targetSwitch").disabled).toBe(false);
+});
+
+test.for<{
+  control: SwitchItemModificationUnion<TestRoomId, string>;
+  target: ItemsInTestRoomJson[string];
+}>([
+  {
+    control: { expectType: "emitter", disabled: false, itemIds: ["target"] },
+    target: {
+      type: "emitter",
+      position: { x: 2, y: 2, z: 5 },
+      config: {
+        emits: { type: "portableBlock", config: { style: "cube" } },
+        period: 500,
+        maximum: 1,
+        disabled: true,
+      },
+    },
+  },
+  {
+    control: { expectType: "joystick", disabled: false, itemIds: ["target"] },
+    target: {
+      type: "joystick",
+      position: { x: 2, y: 2, z: 0 },
+      config: { disabled: true },
+    },
+  },
+  {
+    control: { expectType: "lift", disabled: false, itemIds: ["target"] },
+    target: {
+      type: "lift",
+      position: { x: 2, y: 2, z: 0 },
+      config: { bottom: 0, top: 2, direction: "up", disabled: true },
+    },
+  },
+])(
+  "a switch can enable a $control.expectType that starts disabled",
+  ({ control, target }) => {
+    const gameState = setUpBallDroppedOntoController(
+      { type: "in-room", initiallyOn: false, controls: [control] },
+      { target },
+    );
+
+    playGameThrough(gameState, {
+      until: isSwitchedOn("controller"),
+      failAfter: 3_000,
+    });
+
+    expect(
+      itemState<"emitter" | "joystick" | "lift">(gameState, "target").disabled,
+    ).toBe(false);
+  },
+);
+
+test("a joystick disabled while it is being pushed is no longer pushed", () => {
+  const gameState = setUpBallDroppedOntoController(
+    {
+      type: "in-room",
+      initiallyOn: false,
+      controls: [
+        { expectType: "joystick", disabled: true, itemIds: ["joystick"] },
+      ],
+    },
+    {
+      joystick: {
+        type: "joystick",
+        position: { x: 1, y: 0, z: 0 },
+        config: {},
+      },
+    },
+  );
+
+  // heels walks into the joystick, and keeps pushing it
+  const setupInitialInput = (mockInputStateTracker: MockInputStateTracker) => {
+    mockInputStateTracker.mockDirectionPressed = "left";
+  };
+  playGameThrough(gameState, {
+    setupInitialInput,
+    until: (gameState) =>
+      itemState<"joystick">(gameState, "joystick").lastPushDirection !==
+      undefined,
+    failAfter: 3_000,
+  });
+  playGameThrough(gameState, {
+    setupInitialInput,
+    until: isSwitchedOn("controller"),
+    failAfter: 3_000,
+  });
+  playGameThrough(gameState, { setupInitialInput, forTime: 100 });
+
+  expect(
+    itemState<"joystick">(gameState, "joystick").lastPushDirection,
+  ).toBeUndefined();
 });
 
 test("a disabled switch can't be toggled", () => {

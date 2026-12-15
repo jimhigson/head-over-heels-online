@@ -93,6 +93,128 @@ describe("lifts", () => {
     );
   });
 
+  test("a disabled lift stays where it is", () => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        // load needs a playable somewhere; kept well away from the lift
+        heels: {
+          type: "player",
+          config: { which: "heels" },
+          position: { x: 7, y: 7, z: 0 },
+        },
+        lift: {
+          type: "lift",
+          config: { bottom: 0, top: 6, direction: "up", disabled: true },
+          position: { x: 0, y: 0, z: 0 },
+        },
+      },
+    });
+
+    playGameThrough(gameState, {
+      forTime: 2_000,
+      failAfter: (gameState) => itemState<"lift">(gameState, "lift").box.z > 0,
+    });
+  });
+
+  test("a lift enabled by a switch starts moving", () => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        // load needs a playable somewhere; kept well away from the lift
+        heels: {
+          type: "player",
+          config: { which: "heels" },
+          position: { x: 7, y: 0, z: 0 },
+        },
+        lift: {
+          type: "lift",
+          config: { bottom: 0, top: 6, direction: "up", disabled: true },
+          position: { x: 0, y: 0, z: 0 },
+        },
+        // falls onto the controller, switching it on:
+        ball: {
+          type: "ball",
+          position: { x: 6, y: 6, z: 5 },
+          config: {},
+        },
+        controller: {
+          type: "switch",
+          position: { x: 6, y: 6, z: 0 },
+          config: {
+            type: "in-room",
+            initiallyOn: false,
+            controls: [
+              { expectType: "lift", disabled: false, itemIds: ["lift"] },
+            ],
+          },
+        },
+      },
+    });
+
+    playGameThrough(gameState, {
+      until: isSwitchedOn("controller"),
+      failAfter: (gameState) =>
+        itemState<"lift">(gameState, "lift").box.z > 0 ||
+        gameState.gameTime > 3_000,
+    });
+
+    playGameThrough(gameState, {
+      until: (gameState) => itemState<"lift">(gameState, "lift").box.z > 0,
+      failAfter: 2_000,
+    });
+  });
+
+  test("a lift disabled by a switch stops moving", () => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        // load needs a playable somewhere; kept well away from the lift
+        heels: {
+          type: "player",
+          config: { which: "heels" },
+          position: { x: 7, y: 0, z: 0 },
+        },
+        lift: {
+          type: "lift",
+          config: { bottom: 0, top: 6, direction: "up" },
+          position: { x: 0, y: 0, z: 0 },
+        },
+        // falls onto the controller, switching it on:
+        ball: {
+          type: "ball",
+          position: { x: 6, y: 6, z: 5 },
+          config: {},
+        },
+        controller: {
+          type: "switch",
+          position: { x: 6, y: 6, z: 0 },
+          config: {
+            type: "in-room",
+            initiallyOn: false,
+            controls: [
+              { expectType: "lift", disabled: true, itemIds: ["lift"] },
+            ],
+          },
+        },
+      },
+    });
+
+    playGameThrough(gameState, {
+      until: (gameState) => itemState<"lift">(gameState, "lift").box.z > 0,
+      failAfter: isSwitchedOn("controller"),
+    });
+
+    playGameThrough(gameState, {
+      until: isSwitchedOn("controller"),
+      failAfter: 3_000,
+    });
+
+    const zWhenDisabled = itemState<"lift">(gameState, "lift").box.z;
+    playGameThrough(gameState, {
+      forTime: 2_000,
+      failAfter: (gameState) =>
+        itemState<"lift">(gameState, "lift").box.z !== zWhenDisabled,
+    });
+  });
+
   test("a lift configured to start going down descends first", () => {
     const gameState = setUpBasicGame({
       firstRoomItems: {

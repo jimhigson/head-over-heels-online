@@ -345,7 +345,7 @@ export type ItemConfigMap<
      * how the original game always behaved.
      */
     controls?: RoomItemId[];
-  };
+  } & ItemConfigFromEnumerableValues<"joystick">;
   // periodically toggles switch-style modifications on other items
   timer: ItemConfigFromEnumerableValues<"timer"> & {
     period: number;
