@@ -24,6 +24,7 @@ import {
 } from "../physics/mechanicsConstants";
 import { mtvWriteInto } from "../physics/mtv";
 import { shadowLift } from "../render/shadows/shadowCastTextures";
+import { DisabledStateMixin } from "./DisabledStateMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
 const blockHeight = blockSizePx.z;
@@ -76,7 +77,7 @@ const easedVelocity = (
     Math.min(targetSpeed, currentVelocity * direction.z + maxLiftAcc * deltaMS),
   );
 
-export class LiftBehaviour extends ItemBehaviour {
+export class LiftBehaviour extends DisabledStateMixin(ItemBehaviour) {
   constructor() {
     super({
       shadowCastTexture: shadowLift,
@@ -127,7 +128,8 @@ export class LiftBehaviour extends ItemBehaviour {
   }
 
   /**
-   * moves up and down between its bottom and top, easing at each end
+   * moves up and down between its bottom and top, easing at each end. Disabled
+   * lifts stay where they are
    */
   override mechanicResults<RoomId extends string, RoomItemId extends string>(
     {
@@ -137,6 +139,7 @@ export class LiftBehaviour extends ItemBehaviour {
         top,
         box: { z },
         vels,
+        disabled,
       },
     }: ItemTypeUnion<"lift", RoomId, RoomItemId>,
     _room: RoomState<RoomId, RoomItemId>,
@@ -144,6 +147,11 @@ export class LiftBehaviour extends ItemBehaviour {
     deltaMS: number,
     into: Array<MechanicResult<ItemInPlayType, RoomId, RoomItemId>>,
   ): void {
+    if (disabled) {
+      into.push(liftStationary);
+      return;
+    }
+
     const lowestZ = bottom * blockHeight;
     const highestZ = top * blockHeight;
 

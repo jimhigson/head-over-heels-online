@@ -5,10 +5,11 @@ import type { GameState } from "../../gameState/GameState";
 import type { MechanicResult } from "../../physics/MechanicResult";
 import { collisionOrders } from "../../physics/mechanicsConstants";
 import { nonRenderingItemFixedZIndex } from "../../render/sortZ/fixedZIndexes";
+import { DisabledStateMixin } from "../DisabledStateMixin";
 import { ItemBehaviour } from "../ItemBehaviour";
 import { emitting } from "./emitting";
 
-export class EmitterBehaviour extends ItemBehaviour {
+export class EmitterBehaviour extends DisabledStateMixin(ItemBehaviour) {
   constructor() {
     super({
       fixedZIndex: nonRenderingItemFixedZIndex,
@@ -25,6 +26,8 @@ export class EmitterBehaviour extends ItemBehaviour {
     deltaMS: number,
     _into: Array<MechanicResult<ItemInPlayType, RoomId, RoomItemId>>,
   ): void {
-    emitting(emitter, room, gameState, deltaMS);
+    if (!emitter.state.disabled) {
+      emitting(emitter, room, gameState, deltaMS);
+    }
   }
 }

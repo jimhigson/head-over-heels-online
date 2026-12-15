@@ -423,8 +423,18 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           //
           // Needed for saves from v27 (released August 2026) and earlier.
           delete (item.state as { moving?: boolean }).moving;
+          // used to be optional, now required
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.state.disabled ??= false;
           break;
         }
+        case "deadlyBlock":
+          // used to be optional, now required
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.state.disabled ??= false;
+          break;
         case "bubbleRobot":
         case "computerBot":
         case "cyberman":
@@ -468,6 +478,10 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
         case "charles":
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateActivatedToDisabledInPlace(item.state);
+          // used to be optional, now required
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.state.disabled ??= false;
           break;
         case "lift":
           // a lift's state copies its config:
@@ -481,6 +495,10 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
             item.state as { direction: NamedDirectionOrVector },
             "direction",
           );
+          // saves from before lifts could be disabled omit it:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.state.disabled ??= false;
           break;
         case "sceneryPlayer":
           migrateSceneryPlayerInPlace(item);
@@ -531,6 +549,16 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           //
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateEmitsRenamedFieldsInPlace(item.state.emits);
+          // saves from before emitters could be disabled omit it:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.state.disabled ??= false;
+          break;
+        case "joystick":
+          // saves from before joysticks could be disabled omit it:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.state.disabled ??= false;
           break;
         case "heels":
           migratePlayableStateInPlace(item.state);
