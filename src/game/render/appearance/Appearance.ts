@@ -1,7 +1,7 @@
 import type { Container } from "pixi.js";
 
 export type AppearanceRendering<
-  RenderProps extends object,
+  RenderProps extends number | object,
   Output extends Container = Container,
 > = {
   /**
@@ -17,7 +17,7 @@ export type AppearanceRendering<
 };
 
 export type AppearanceReturn<
-  RenderProps extends object,
+  RenderProps extends number | object,
   Output extends Container = Container,
 > =
   // output is optional, to explicitly say not to render anything, and remove any current rendering
@@ -30,7 +30,7 @@ export type AppearanceReturn<
 export type AppearanceOptions<
   RenderContext extends object,
   TickContext extends object,
-  RP extends object,
+  RP extends number | object,
   RenderTarget extends Container = Container,
 > = {
   /**
@@ -56,7 +56,7 @@ export type AppearanceOptions<
 export type Appearance<
   RenderContext extends object,
   TickContext extends object,
-  RP extends object,
+  RP extends number | object,
   RenderTarget extends Container = Container,
 > = (
   options: AppearanceOptions<RenderContext, TickContext, RP, RenderTarget>,
