@@ -153,7 +153,7 @@ test.for<{
       type: "turtle",
       config: {
         disabled: true,
-        movement: "back-forth",
+        locomotion: "back-forth",
         direction: "away",
       },
     },
@@ -166,7 +166,7 @@ test.for<{
       config: {
         disabled: false,
         // this monster should stay where it is:
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "away",
       },
     },

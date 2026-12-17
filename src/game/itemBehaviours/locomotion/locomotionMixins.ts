@@ -1,7 +1,7 @@
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { TypeOrValue } from "../../../model/json/getTypeOrValue";
-import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValues";
-import type { JsonMovement } from "../../../model/json/utilityJsonConfigTypes";
+import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValuesTable";
+import type { JsonLocomotion } from "../../../model/json/utilityJsonConfigTypes";
 import { characterNames } from "../../../model/modelTypes";
 import type { RoomState } from "../../../model/RoomState";
 import { selectHasAllPlanetCrowns } from "../../../store/slices/gameMenus/gameMenusSelectors";
@@ -60,9 +60,9 @@ const turnAroundTime = 150;
 const rushTripThreshold = blockSizePx.x / 2;
 
 /**
- * the item's locomotion, as named by its config's `movement`
+ * the item's locomotion, as named by its state's `locomotion`
  */
-export type Locomotion = TypeOrValue<JsonMovement>;
+export type Locomotion = TypeOrValue<JsonLocomotion>;
 
 const walkTowardAnalogueIfInSquare = <
   RoomId extends string,
@@ -74,8 +74,7 @@ const walkTowardAnalogueIfInSquare = <
   opposite: boolean,
 ): MechanicResult<LocomotiveItemType, RoomId, RoomItemId> => {
   const {
-    config: { movement },
-    state: { box: moverBox, standingOnItemId },
+    state: { locomotion, box: moverBox, standingOnItemId },
   } = locomotiveItem;
 
   if (standingOnItemId === null) {
@@ -93,8 +92,9 @@ const walkTowardAnalogueIfInSquare = <
   const rampWidth = blockSizePx.x * 0.5;
 
   const walkTowardsRadius =
-    (typeof movement === "string" ? undefined : movement.walkTowardsRadius) ??
-    defaultWalkTowardsRadiusBlocks;
+    (typeof locomotion === "string" ? undefined : (
+      locomotion.walkTowardsRadius
+    )) ?? defaultWalkTowardsRadiusBlocks;
 
   // walks while the player's centre is inside an axis-aligned square around
   // the mover's centre, reaching out walkTowardsRadius blocks:

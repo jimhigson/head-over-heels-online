@@ -5,14 +5,11 @@ import type { PlanetName, SceneryName } from "../../sprites/planets";
 import type { Subset } from "../../utils/Subset";
 import type { WritableNonEmptyTuple } from "../../utils/types/WritableNonEmptyTuple";
 import type { Xy, Xyz } from "../../utils/vectors/vectors";
-import type { ItemConfigFromEnumerableValues } from "./itemConfigEnumerableValues";
+import type { ItemConfigFromEnumerableValues } from "./itemConfigEnumerableValuesTable";
 import type { JsonItemUnion } from "./JsonItem";
 import type { MonsterItemType } from "./MonsterItemType";
-import type {
-  ButtonConfig,
-  SwitchConfig,
-  SwitchItemModificationUnion,
-} from "./SwitchConfig";
+import type { ButtonConfig, SwitchConfig } from "./SwitchConfig";
+import type { SwitchItemModificationUnion } from "./SwitchItemModificationUnion";
 import type {
   BlockStyle,
   ConsolidatableConfig,
@@ -251,10 +248,6 @@ export type ItemConfigMap<
      * pseudo-randomly
      */
     emits: EmitterEmits;
-    /**
-     * how long between emissions?
-     */
-    period: number;
 
     /**
      * how long to delay until the first emitting?
@@ -263,11 +256,6 @@ export type ItemConfigMap<
      * undefined is treated the same as 0
      */
     delay?: number;
-
-    /**
-     * how many total should this emitter emit? Null for no limit
-     */
-    maximum: null | number;
 
     /**
      * How many items emitted from this emitter can be in the room at once?
@@ -289,10 +277,7 @@ export type ItemConfigMap<
     offset?: Partial<Xyz>;
   } & ItemConfigFromEnumerableValues<"emitter">;
   firedDoughnut: ItemConfigFromEnumerableValues<"firedDoughnut">;
-  lift: {
-    top: number;
-    bottom: number;
-  } & ItemConfigFromEnumerableValues<"lift">;
+  lift: ItemConfigFromEnumerableValues<"lift">;
   bubbles: ItemConfigFromEnumerableValues<"bubbles"> & {
     /**
      * it is the bubbles that play the sound when something is fading

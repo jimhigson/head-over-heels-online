@@ -357,6 +357,13 @@ export type Xyz = {
   z: number;
 };
 
+export const isXyz = (value: unknown): value is Xyz =>
+  typeof value === "object" &&
+  value !== null &&
+  "x" in value &&
+  "y" in value &&
+  "z" in value;
+
 /**
  * an axis-aligned box in world space: a position (the near corner - the
  * fields of {@link Xyz}, so a box is assignable anywhere a position is

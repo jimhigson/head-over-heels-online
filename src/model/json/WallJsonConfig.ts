@@ -1,7 +1,7 @@
 import type { SceneryName, Wall } from "../../sprites/planets";
 import type { WritableNonEmptyTuple } from "../../utils/types/WritableNonEmptyTuple";
 import type { Xy, Xyz } from "../../utils/vectors/vectors";
-import type { ItemConfigFromEnumerableValues } from "./itemConfigEnumerableValues";
+import type { ItemConfigFromEnumerableValues } from "./itemConfigEnumerableValuesTable";
 
 /**
  * the json config for a wall.

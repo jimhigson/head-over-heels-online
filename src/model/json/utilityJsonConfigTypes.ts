@@ -1,15 +1,12 @@
 import type { Xyz } from "../../utils/vectors/vectors";
-import type { WithoutPlaceholders } from "./ConfigFromEnumerableValues";
 
 export const blockStyles = ["organic", "artificial", "book", "tower"] as const;
 export type BlockStyle = (typeof blockStyles)[number];
 
 /**
- * how a monster or moving platform moves itself, from its config's `movement`.
- * In the source this is called the item's locomotion - the json keeps
- * `movement` so existing rooms and saves stay valid
+ * how a monster or moving platform moves itself, from its config's `locomotion`
  */
-export type JsonMovement =
+export type JsonLocomotion =
   | "anticlockwise"
   | "back-forth"
   | "clockwise"
@@ -34,21 +31,16 @@ export type JsonMovement =
   | "turn-to-player";
 
 /**
- * legal values for disabled property for some items, in the order the editor
- * lists them
+ * what wakes a monster or moving platform that starts disabled, from its
+ * config's `wakesOn`
  */
-export const disabledValues = [
-  // disabled or not (absent: not), potentially overridable (switchable) in item state in-game using switches
-  false,
+export type WakesOn =
   // wakes up once when the player is near and does not turn off if they move away
-  "until-player-near",
+  | "player-near"
   // the same, within a given radius:
-  { type: "until-player-near", wakeIfNearRadius: "$number" },
+  | { type: "player-near"; radius?: number }
   // ie, moving blocks that start when you stand on them
-  "until-stand",
-  true,
-] as const;
-export type Disabled = WithoutPlaceholders<(typeof disabledValues)[number]>;
+  | "stand";
 
 export const booleanValues = [false, true] as const;
 

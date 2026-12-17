@@ -34,6 +34,12 @@ test("lamps can only be enabled or disabled", () => {
   >();
 });
 
+test("teleporters can only be enabled or disabled", () => {
+  expectTypeOf<
+    JsonItemConfig<"teleporter", RoomId>["disabled"]
+  >().toEqualTypeOf<boolean | undefined>();
+});
+
 test("switches can only be enabled or disabled", () => {
   expectTypeOf<JsonItemConfig<"switch", RoomId>["disabled"]>().toEqualTypeOf<
     boolean | undefined
@@ -52,18 +58,21 @@ test("timers can only be enabled or disabled", () => {
   >();
 });
 
-test("moving platforms can also be disabled until stood on", () => {
+test("moving platforms can wake when stood on", () => {
   expectTypeOf<
-    JsonItemConfig<"movingPlatform", RoomId>["disabled"]
-  >().toEqualTypeOf<"until-stand" | boolean | undefined>();
+    JsonItemConfig<"movingPlatform", RoomId>["wakesOn"]
+  >().toEqualTypeOf<"stand" | undefined>();
 });
 
-test("cybermen can also be disabled until the player is near, optionally with a radius", () => {
+test("cybermen can wake when the player is near, optionally with a radius", () => {
+  expectTypeOf<JsonItemConfig<"cyberman", RoomId>["wakesOn"]>().toEqualTypeOf<
+    "player-near" | { type: "player-near"; radius?: number } | undefined
+  >();
+});
+
+test("cybermen can only be enabled or disabled", () => {
   expectTypeOf<JsonItemConfig<"cyberman", RoomId>["disabled"]>().toEqualTypeOf<
-    | "until-player-near"
-    | { type: "until-player-near"; wakeIfNearRadius?: number }
-    | boolean
-    | undefined
+    boolean | undefined
   >();
 });
 
@@ -149,13 +158,13 @@ test("conveyors can disappear on stand", () => {
 
 test("bubbleRobots patrol randomly 8 ways", () => {
   expectTypeOf<
-    JsonItemConfig<"bubbleRobot", RoomId>["movement"]
+    JsonItemConfig<"bubbleRobot", RoomId>["locomotion"]
   >().toEqualTypeOf<"patrol-randomly-xy8">();
 });
 
 test("computerBots patrol randomly 4 ways and reverse, or come towards on the shortest axis", () => {
   expectTypeOf<
-    JsonItemConfig<"computerBot", RoomId>["movement"]
+    JsonItemConfig<"computerBot", RoomId>["locomotion"]
   >().toEqualTypeOf<
     "patrol-randomly-xy4-and-reverse" | "towards-on-shortest-axis-xy4"
   >();
@@ -163,24 +172,24 @@ test("computerBots patrol randomly 4 ways and reverse, or come towards on the sh
 
 test("daleks patrol randomly diagonally", () => {
   expectTypeOf<
-    JsonItemConfig<"dalek", RoomId>["movement"]
+    JsonItemConfig<"dalek", RoomId>["locomotion"]
   >().toEqualTypeOf<"patrol-randomly-diagonal">();
 });
 
 test("elephants patrol randomly 4 ways", () => {
   expectTypeOf<
-    JsonItemConfig<"elephant", RoomId>["movement"]
+    JsonItemConfig<"elephant", RoomId>["locomotion"]
   >().toEqualTypeOf<"patrol-randomly-xy4">();
 });
 
 test("elephantHeads turn to the player", () => {
   expectTypeOf<
-    JsonItemConfig<"elephantHead", RoomId>["movement"]
+    JsonItemConfig<"elephantHead", RoomId>["locomotion"]
   >().toEqualTypeOf<"turn-to-player">();
 });
 
 test("emperors come towards, optionally within a radius", () => {
-  expectTypeOf<JsonItemConfig<"emperor", RoomId>["movement"]>().toEqualTypeOf<
+  expectTypeOf<JsonItemConfig<"emperor", RoomId>["locomotion"]>().toEqualTypeOf<
     | "towards-analogue"
     | { type: "towards-analogue"; walkTowardsRadius?: number }
   >();
@@ -188,7 +197,7 @@ test("emperors come towards, optionally within a radius", () => {
 
 test("emperorsGuardians come towards unless the player has the planet crowns, optionally within a radius", () => {
   expectTypeOf<
-    JsonItemConfig<"emperorsGuardian", RoomId>["movement"]
+    JsonItemConfig<"emperorsGuardian", RoomId>["locomotion"]
   >().toEqualTypeOf<
     | "towards-analogue-unless-planet-crowns"
     | {
@@ -200,7 +209,7 @@ test("emperorsGuardians come towards unless the player has the planet crowns, op
 
 test("helicopterBugs come towards, optionally within a radius, or patrol randomly 8 ways", () => {
   expectTypeOf<
-    JsonItemConfig<"helicopterBug", RoomId>["movement"]
+    JsonItemConfig<"helicopterBug", RoomId>["locomotion"]
   >().toEqualTypeOf<
     | "patrol-randomly-xy8"
     | "towards-analogue"
@@ -210,31 +219,31 @@ test("helicopterBugs come towards, optionally within a radius, or patrol randoml
 
 test("homingBots come towards once tripped on an axis", () => {
   expectTypeOf<
-    JsonItemConfig<"homingBot", RoomId>["movement"]
+    JsonItemConfig<"homingBot", RoomId>["locomotion"]
   >().toEqualTypeOf<"towards-tripped-on-axis-xy4">();
 });
 
 test("monkeys patrol randomly 4 ways, or come towards on the shortest axis", () => {
-  expectTypeOf<JsonItemConfig<"monkey", RoomId>["movement"]>().toEqualTypeOf<
+  expectTypeOf<JsonItemConfig<"monkey", RoomId>["locomotion"]>().toEqualTypeOf<
     "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4"
   >();
 });
 
 test("skiHeads go back and forth, clockwise or forwards", () => {
-  expectTypeOf<JsonItemConfig<"skiHead", RoomId>["movement"]>().toEqualTypeOf<
+  expectTypeOf<JsonItemConfig<"skiHead", RoomId>["locomotion"]>().toEqualTypeOf<
     "back-forth" | "clockwise" | "forwards"
   >();
 });
 
 test("turtles go back and forth, clockwise, anticlockwise or forwards", () => {
-  expectTypeOf<JsonItemConfig<"turtle", RoomId>["movement"]>().toEqualTypeOf<
+  expectTypeOf<JsonItemConfig<"turtle", RoomId>["locomotion"]>().toEqualTypeOf<
     "anticlockwise" | "back-forth" | "clockwise" | "forwards"
   >();
 });
 
 test("cybermen come towards on the shortest axis", () => {
   expectTypeOf<
-    JsonItemConfig<"cyberman", RoomId>["movement"]
+    JsonItemConfig<"cyberman", RoomId>["locomotion"]
   >().toEqualTypeOf<"towards-on-shortest-axis-xy4">();
 });
 

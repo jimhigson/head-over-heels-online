@@ -7,8 +7,7 @@ export const makeToasterConsolidationPredicate = (
 ) => {
   const sleepingMonsters = Object.values(allItems).filter(
     ({ config }) =>
-      "disabled" in config &&
-      getTypeOrValue(config.disabled) === "until-player-near",
+      "wakesOn" in config && getTypeOrValue(config.wakesOn) === "player-near",
   );
 
   return (item: JsonItemUnion): boolean => {

@@ -35,7 +35,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "patrol-randomly-diagonal",
+        locomotion: "patrol-randomly-diagonal",
       },
       position: { x: 3, y: 7, z: 0 },
       type: "dalek",

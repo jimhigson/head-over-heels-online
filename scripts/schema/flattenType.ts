@@ -28,10 +28,31 @@ export class TypeFlattener {
   #typeDefinitions: string[] = [];
   #typeChecker: TypeChecker;
   #project: Project;
+  #locationOfUndeclaredProperties: Node;
 
-  constructor(typeChecker: TypeChecker, project: Project) {
+  constructor(
+    typeChecker: TypeChecker,
+    project: Project,
+    /**
+     * where to read the types of properties with no declaration of their own
+     * (eg those of a mapped type keyed by a list of names), whose types don't
+     * depend on where they are read
+     */
+    locationOfUndeclaredProperties: Node,
+  ) {
     this.#typeChecker = typeChecker;
     this.#project = project;
+    this.#locationOfUndeclaredProperties = locationOfUndeclaredProperties;
+  }
+
+  /**
+   * the type of a property, read at its declaration where it has one
+   */
+  #typeOfProperty(prop: MorphSymbol, propDeclaration: Node | undefined): Type {
+    return this.#typeChecker.getTypeOfSymbolAtLocation(
+      prop,
+      propDeclaration ?? this.#locationOfUndeclaredProperties,
+    );
   }
 
   public reset() {
@@ -49,7 +70,10 @@ export class TypeFlattener {
    * of declarations with no jsdoc of their own in ts-morph, eg the object
    * literal properties a mapped type is derived from
    */
-  #jsDocCommentOf(prop: MorphSymbol, propDeclaration: Node): string {
+  #jsDocCommentOf(
+    prop: MorphSymbol,
+    propDeclaration: Node | undefined,
+  ): string {
     const jsDocNodes =
       Node.isJSDocable(propDeclaration) ? propDeclaration.getJsDocs() : [];
     const commentText =
@@ -140,7 +164,8 @@ export class TypeFlattener {
         return `Record<string, ${valueType}>`;
       }
 
-      return "Record<string, any>";
+      // an object with no fields allows none:
+      return "Record<string, never>";
     }
 
     const propertyDefinitions: string[] = [];
@@ -165,20 +190,12 @@ export class TypeFlattener {
         // Use better property type resolution
         const propDeclaration =
           prop.getValueDeclaration() ?? prop.getDeclarations()[0];
-        if (!propDeclaration) {
-          propertyDefinitions.push(`  ${propKey}: any;`);
-          continue;
-        }
 
-        // Get the type at the property's location for better accuracy
-        const propType = this.#typeChecker.getTypeOfSymbolAtLocation(
-          prop,
-          propDeclaration,
-        );
+        const propType = this.#typeOfProperty(prop, propDeclaration);
 
         // Check if property is optional
         const hasQuestionToken =
-          propDeclaration &&
+          propDeclaration !== undefined &&
           "hasQuestionToken" in propDeclaration &&
           typeof (
             propDeclaration as unknown as { hasQuestionToken?: () => boolean }
@@ -499,18 +516,11 @@ export class TypeFlattener {
                                   continue;
                                 }
 
-                                const propDeclaration =
+                                const propType = this.#typeOfProperty(
+                                  prop,
                                   prop.getValueDeclaration() ??
-                                  prop.getDeclarations()[0];
-                                if (!propDeclaration) {
-                                  continue;
-                                }
-
-                                const propType =
-                                  this.#typeChecker.getTypeOfSymbolAtLocation(
-                                    prop,
-                                    propDeclaration,
-                                  );
+                                    prop.getDeclarations()[0],
+                                );
                                 const propTypeName = this.processType(
                                   propType,
                                   `${capitalizedSymbolName}${propName.charAt(0).toUpperCase() + propName.slice(1)}`,
@@ -769,42 +779,9 @@ export class TypeFlattener {
           .join(" | ");
       }
 
-      // Regular intersection - merge all members by forcing object expansion
-      const mergedProperties: string[] = [];
-
-      for (const member of members) {
-        const processed = this.processType(
-          member,
-          `${typeName}Member`,
-          depth + 1,
-        );
-
-        if (processed.startsWith("{") && processed.endsWith("}")) {
-          // Extract object properties
-          const properties = processed.slice(1, -1).trim();
-          if (properties) {
-            mergedProperties.push(properties);
-          }
-        } else {
-          // For type references, try to expand them as objects
-          const expandedAsObject = this.processTypeAsObject(
-            member,
-            `${typeName}Member`,
-            depth + 1,
-          );
-          if (
-            expandedAsObject.startsWith("{") &&
-            expandedAsObject.endsWith("}")
-          ) {
-            const properties = expandedAsObject.slice(1, -1).trim();
-            if (properties) {
-              mergedProperties.push(properties);
-            }
-          }
-        }
-      }
-
-      return `{\n${mergedProperties.join("\n")}\n}`;
+      // Regular intersection - one object of its members' properties, each
+      // typed by all the members declaring it:
+      return this.processTypeAsObject(type, typeName, depth);
     }
 
     // Handle object types
@@ -1040,20 +1017,12 @@ export class TypeFlattener {
         // Use better property type resolution
         const propDeclaration =
           prop.getValueDeclaration() ?? prop.getDeclarations()[0];
-        if (!propDeclaration) {
-          propertyDefinitions.push(`  ${propKey}: any;`);
-          continue;
-        }
 
-        // Get the type at the property's location for better accuracy
-        const propType = this.#typeChecker.getTypeOfSymbolAtLocation(
-          prop,
-          propDeclaration,
-        );
+        const propType = this.#typeOfProperty(prop, propDeclaration);
 
         // Check if property is optional
         const hasQuestionToken =
-          propDeclaration &&
+          propDeclaration !== undefined &&
           "hasQuestionToken" in propDeclaration &&
           typeof (
             propDeclaration as unknown as { hasQuestionToken?: () => boolean }
@@ -1292,13 +1261,12 @@ export async function flattenTypes(
   // Get type checker
   const typeChecker = project.getTypeChecker();
 
-  // Create the flattener instance
-  const flattener = new TypeFlattener(typeChecker, project);
-
   // Get the source file and type to flatten
   const sourceFile = project.getSourceFileOrThrow(sourceFilePath);
 
   const typeAlias = sourceFile.getTypeAliasOrThrow(typeName);
+
+  const flattener = new TypeFlattener(typeChecker, project, typeAlias);
   const typeNode = typeAlias.getTypeNode();
 
   if (!typeNode) {

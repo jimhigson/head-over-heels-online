@@ -1,5 +1,7 @@
 import type { ItemInPlay } from "../../model/itemInPlay/ItemInPlay";
+import type { ItemState } from "../../model/itemInPlay/ItemState";
 import { flippedMirrorOrientation } from "../../model/MirrorOrientation";
+import type { RoomState } from "../../model/RoomState";
 import { neverTime } from "../../utils/neverTime";
 import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
 import {
@@ -76,5 +78,20 @@ export class MirrorBehaviour extends ItemBehaviour {
     mirrorItem.state.flipDirection =
       torqueZ < 0 ? "anticlockwise" : "clockwise";
     mirrorItem.state.flippedAtRoomTime = roomTime;
+  }
+
+  /**
+   * controllers only rotate mirrors, so a modified mirror turns to its other
+   * orientation, the way its state's flipDirection gives
+   */
+  override onModified<RoomId extends string, RoomItemId extends string>(
+    mirrorItem: ItemInPlay<"mirror", RoomId, RoomItemId>,
+    _previousState: ItemState<"mirror", RoomId, RoomItemId>,
+    room: RoomState<RoomId, RoomItemId>,
+  ): void {
+    mirrorItem.state.orientation = flippedMirrorOrientation(
+      mirrorItem.state.orientation,
+    );
+    mirrorItem.state.flippedAtRoomTime = room.roomTime;
   }
 }

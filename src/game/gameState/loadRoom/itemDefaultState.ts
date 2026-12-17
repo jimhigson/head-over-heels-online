@@ -11,7 +11,6 @@ export const defaultBaseState = <RoomItemId extends string>() =>
     movedOrResizedOnProgression: 0 as Progression,
     expires: null,
     stoodOnBy: {} as StoodOnBy<RoomItemId>,
-    disappearing: null,
     switchedAtRoomTime: neverTime,
     stoodOnUntilRoomTime: neverTime,
     actedOnAt: {

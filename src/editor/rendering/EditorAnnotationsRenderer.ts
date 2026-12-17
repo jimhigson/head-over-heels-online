@@ -16,8 +16,8 @@ import { getControlledItemIdsForControllerItem } from "../../model/json/getContr
 import { getTypeOrValue } from "../../model/json/getTypeOrValue";
 import { exitGameRoomId } from "../../model/json/ItemConfigMap";
 import type {
-  Disabled,
-  JsonMovement,
+  JsonLocomotion,
+  WakesOn,
 } from "../../model/json/utilityJsonConfigTypes";
 import { blockstackPixiPalettes } from "../../sprites/palette/spritesheetPixiPalettes";
 import { editorStore, store } from "../../store/store";
@@ -119,8 +119,8 @@ const directionArrow = (direction: Xy): DirectionXyz4Glyph =>
 const apparentDirection = (worldDirection: Xy, cameraAngle: Xy): Xy =>
   rotateXy(worldDirection, cameraAngle);
 
-const movementPatternAnnotationText = (
-  movement: JsonMovement,
+const locomotionAnnotationText = (
+  locomotion: JsonLocomotion,
   /**
    * the apparent start direction, as given by {@link apparentDirection}
    */
@@ -128,7 +128,7 @@ const movementPatternAnnotationText = (
 ) => {
   const { x, y } = direction;
 
-  switch (movement) {
+  switch (locomotion) {
     case "back-forth":
       return (
         x > 0 ?
@@ -239,9 +239,9 @@ class EditorAnnotationsRenderer<
     const { cameraAngle } = this.renderContext.general;
 
     if (
-      // only some items have disabled; it is undefined for others:
-      getTypeOrValue((item.config as { disabled?: Disabled }).disabled) ===
-      "until-player-near"
+      // only some items have wakesOn; it is undefined for others:
+      getTypeOrValue((item.config as { wakesOn?: WakesOn }).wakesOn) ===
+      "player-near"
     ) {
       this.#addTextAnnotation({
         annotationText: "wake",
@@ -395,12 +395,12 @@ class EditorAnnotationsRenderer<
       case "skiHead":
         {
           const {
-            config: { movement, direction },
+            config: { locomotion, direction },
           } = item;
 
           this.#addTextAnnotation({
-            annotationText: movementPatternAnnotationText(
-              getTypeOrValue(movement),
+            annotationText: locomotionAnnotationText(
+              getTypeOrValue(locomotion),
               apparentDirection(direction, cameraAngle),
             ),
             yAdj: -12,
@@ -635,8 +635,8 @@ class EditorAnnotationsRenderer<
       : isSelected ? selectedFilter
       : showControlHighlight() ? controlHighlightFilter
       : (
-        getTypeOrValue((item.config as { disabled?: Disabled }).disabled) ===
-        "until-player-near"
+        getTypeOrValue((item.config as { wakesOn?: WakesOn }).wakesOn) ===
+        "player-near"
       ) ?
         monsterWakesFilter
       : noFilters;

@@ -172,7 +172,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "towards-analogue",
+        locomotion: "towards-analogue",
       },
       position: {
         x: 2.5,

@@ -230,7 +230,7 @@ describe("applying tools", () => {
                 type: "cyberman",
                 config: {
                   disabled: false,
-                  movement: "towards-on-shortest-axis-xy4",
+                  locomotion: "towards-on-shortest-axis-xy4",
                   direction: "towards",
                 },
               },
@@ -258,7 +258,7 @@ describe("applying tools", () => {
             ["cy" as EditorRoomItemId]: {
               type: "cyberman",
               config: {
-                movement: "towards-on-shortest-axis-xy4",
+                locomotion: "towards-on-shortest-axis-xy4",
                 direction: "towards",
                 disabled,
               },
@@ -296,7 +296,7 @@ describe("applying tools", () => {
         ({ toasters }) => {
           const cybermanConfig = {
             disabled: false,
-            movement: "towards-on-shortest-axis-xy4",
+            locomotion: "towards-on-shortest-axis-xy4",
             direction: "towards",
           } as const;
           const state0: LevelEditorState = produce(
@@ -714,8 +714,9 @@ describe("applying tools", () => {
             {
               type: "cyberman",
               config: {
-                disabled: "until-player-near",
-                movement: "towards-on-shortest-axis-xy4",
+                disabled: true,
+                wakesOn: "player-near",
+                locomotion: "towards-on-shortest-axis-xy4",
                 direction: "towards",
               },
             },

@@ -179,6 +179,25 @@ rendered up to pixi:
   0.1825  5,337.59  5,594.81  5,481.67  5,519.96  5,590.14  ±0.90%  10
 
 (rendering adds 3,794ms at mean - 0.53ms per frame)
+
+2026-12-15 (branch editor-targets-editor)
+=========================================
+
+against "laboratory" v18, @ 120fps - node v26.14.0, macOS 27.2.1
+
+* the stack under #1227: config values from consts, fewer appearance
+  allocations, isDisabled on item behaviours, the editor's targets tool
+
+  hz      min       max       mean      p75       p99       rme     samples
+  0.5721  1,726.40  1,777.96  1,748.18  1,754.20  1,777.41  ±0.70%  10
+
+rendered up to pixi:
+
+  hz      min       max       mean      p75       p99       rme     samples
+  0.1799  5,464.72  5,676.93  5,560.38  5,625.54  5,674.93  ±0.95%  10
+
+(rendering adds 3,812ms at mean - 0.53ms per frame. Not comparable with the
+runs above: a later campaign version, node and macOS)
 */
 
 const fps = 120;

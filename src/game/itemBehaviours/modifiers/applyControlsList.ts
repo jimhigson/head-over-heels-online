@@ -1,12 +1,25 @@
-import type { OverrideProperties, UnknownRecord } from "type-fest";
-
 import type { ItemTypeUnion } from "../../../_generated/types/ItemInPlayUnion";
 import { itemBehaviourKey } from "../../../model/itemInPlay/ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
-import type { SwitchItemModificationUnion } from "../../../model/json/SwitchConfig";
+import type { SwitchItemModificationUnion } from "../../../model/json/SwitchItemModificationUnion";
 import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
 import type { RoomState } from "../../../model/RoomState";
-import { getNewStateForControlledItem } from "./getNewStateForControlledItem";
+import { applyControlsEntry } from "./applyControlsEntry";
+
+/**
+ * whether a controls entry can switch the switches it targets, which switch
+ * their own targets in turn
+ */
+const switchesSwitches = <RoomId extends string, RoomItemId extends string>(
+  modification: SwitchItemModificationUnion<RoomId, RoomItemId>,
+  /**
+   * whether the controller is turning on
+   */
+  isOn: boolean,
+) =>
+  modification.expectType === "switch" &&
+  (modification.gang !== undefined ||
+    modification[`${isOn}State`]?.isOn !== undefined);
 
 export const applyControlsList = <
   RoomId extends string,
@@ -18,10 +31,10 @@ export const applyControlsList = <
    */
   isOn: boolean,
   instigator: ItemTypeUnion<"button" | "switch" | "timer", RoomId, RoomItemId>,
-  room: Pick<RoomState<RoomId, RoomItemId>, "items" | "roomTime">,
+  room: RoomState<RoomId, RoomItemId>,
   visited: Set<UnionOfAllItemInPlayTypes<RoomId, RoomItemId>> = new Set(),
 ) => {
-  // mark that we shouldn't flip this switch again:
+  // mark that we shouldn't switch this controller again:
   visited.add(instigator);
 
   for (const modification of modifications) {
@@ -49,42 +62,21 @@ export const applyControlsList = <
         continue;
       }
 
-      // only flips chain on, so only they can loop:
-      if ("flip" in modification && visited.has(roomItem)) {
+      // only switching switches chains on, so only it can loop:
+      if (visited.has(roomItem) && switchesSwitches(modification, isOn)) {
         continue;
       }
 
-      const targetItemCast = roomItem as OverrideProperties<
-        typeof roomItem,
-        { state: UnknownRecord }
-      >;
+      const previousState = roomItem.state;
+      applyControlsEntry(modification, isOn, roomItem, room);
 
-      const newState = getNewStateForControlledItem(
-        modification,
-        isOn,
-        roomItem,
-        room.roomTime,
-      );
-
-      // loop the states to modify:
-      targetItemCast.state = {
-        ...roomItem.state,
-        ...newState,
-        switchedAtRoomTime: room.roomTime,
-        controllerTurnedOn: isOn,
-      };
-
-      if ("disabled" in newState && newState.disabled === false) {
-        roomItem[itemBehaviourKey].onEnabled(roomItem, room);
-      }
-
-      //mark that we shouldn't flip this room item again:
+      //mark that we shouldn't switch this room item again:
       visited.add(roomItem);
 
-      // the modified item reacts in turn - eg a switch flipping its own targets:
+      // the modified item reacts in turn - eg a switch switching its own targets:
       roomItem[itemBehaviourKey].onModified(
         roomItem,
-        modification,
+        previousState,
         room,
         visited,
       );

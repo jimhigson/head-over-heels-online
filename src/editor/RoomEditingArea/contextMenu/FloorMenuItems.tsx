@@ -10,7 +10,7 @@ import {
   setSelectedFloorsScenery,
   setSelectedFloorsType,
 } from "../../slice/levelEditorSlice";
-import { SwitchMenuItem } from "./SwitchMenuItem";
+import { ConfigFieldSwitchMenuItem } from "./ConfigFieldSwitchMenuItem";
 
 const floorTypeLabels = {
   deadly: "Make deadly",
@@ -69,10 +69,9 @@ export const FloorMenuItems = () => {
           />
         ))}
       {standableSceneries.length === floorConfigs.length && (
-        <SwitchMenuItem
-          label="Scenery"
-          values={sceneryNames}
-          valueLabels={sceneryNames}
+        <ConfigFieldSwitchMenuItem
+          field="scenery"
+          listedValues={sceneryNames}
           // undefined (shown as mixed) unless every selected floor has the same scenery:
           value={
             new Set(standableSceneries).size === 1 ?

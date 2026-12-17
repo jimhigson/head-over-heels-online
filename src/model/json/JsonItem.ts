@@ -1,13 +1,13 @@
 import type { SceneryName } from "../../sprites/planets";
 import type { Xyz } from "../../utils/vectors/vectors";
-import type { itemConfigEnumerableValues } from "./itemConfigEnumerableValues";
+import type { itemConfigEnumerableValuesTable } from "./itemConfigEnumerableValuesTable";
 import type { ItemConfigMap } from "./ItemConfigMap";
 
 /**
  * every type of item a room json can hold: one per row of
  * `itemConfigEnumerableValues`
  */
-export type JsonItemType = keyof typeof itemConfigEnumerableValues;
+export type JsonItemType = keyof typeof itemConfigEnumerableValuesTable;
 
 /** config used in both json and in-play items */
 export type JsonItemConfig<

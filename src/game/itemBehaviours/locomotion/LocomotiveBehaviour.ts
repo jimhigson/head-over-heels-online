@@ -5,7 +5,8 @@ import {
   itemBehaviourKey,
   type ItemInPlayType,
 } from "../../../model/itemInPlay/ItemInPlay";
-import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValues";
+import type { ItemState } from "../../../model/itemInPlay/ItemState";
+import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValuesTable";
 import type { RoomState } from "../../../model/RoomState";
 import { originXyz } from "../../../utils/vectors/vectors";
 import type { GameState } from "../../gameState/GameState";
@@ -14,11 +15,12 @@ import {
   type MechanicResult,
   unitMechanicalResult,
 } from "../../physics/MechanicResult";
+import { getBehaviourForLocomotiveItem } from "../attachBehaviourToItem";
 import { DisabledStateMixin } from "../DisabledStateMixin";
 import { FreeItemBehaviour } from "../freeItem/FreeItemBehaviour";
 
 /**
- * an item that moves itself, in the pattern of its config's `movement`
+ * an item that moves itself, in the pattern of its state's `locomotion`
  */
 export type LocomotiveItem<
   RoomId extends string,
@@ -46,7 +48,7 @@ export type LocomotiveMixin = <B extends LocomotiveBehaviourClass>(
 /**
  * free items that move themselves, once enabled. How they move (their
  * locomotion) and what enables them are given by mixins, chosen by their
- * config's `movement` and `disabled`
+ * state's `locomotion` and their config's `disabled`
  */
 export class LocomotiveBehaviour extends DisabledStateMixin(FreeItemBehaviour) {
   override mechanicResults<RoomId extends string, RoomItemId extends string>(
@@ -112,6 +114,20 @@ export class LocomotiveBehaviour extends DisabledStateMixin(FreeItemBehaviour) {
     } else {
       this.#touching(locomotiveItem, e);
       super.onTouch(locomotiveItem, e, isMover);
+    }
+  }
+
+  /**
+   * a controller changing the item's locomotion changes its behaviour to the
+   * one with that locomotion's mixin
+   */
+  override onModified<RoomId extends string, RoomItemId extends string>(
+    locomotiveItem: LocomotiveItem<RoomId, RoomItemId>,
+    previousState: ItemState<LocomotiveItemType, RoomId, RoomItemId>,
+  ): void {
+    if (locomotiveItem.state.locomotion !== previousState.locomotion) {
+      locomotiveItem[itemBehaviourKey] =
+        getBehaviourForLocomotiveItem(locomotiveItem);
     }
   }
 

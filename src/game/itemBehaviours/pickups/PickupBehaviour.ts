@@ -31,6 +31,7 @@ import {
 } from "../../physics/mechanicsConstants";
 import { shadowSmallRound } from "../../render/shadows/shadowCastTextures";
 import { getBehaviourForItemTypeAndConfig } from "../attachBehaviourToItem";
+import { DisappearingStateMixin } from "../DisappearingStateMixin";
 import { FreeItemBehaviour } from "../freeItem/FreeItemBehaviour";
 
 /**
@@ -59,7 +60,9 @@ export type PickupThatGives<
  * the behaviour common to all pickups. Subclasses give what each kind of
  * pickup (by the config's `gives`) gives to the playable that collects it
  */
-export abstract class PickupBehaviour extends FreeItemBehaviour {
+export abstract class PickupBehaviour extends DisappearingStateMixin(
+  FreeItemBehaviour,
+) {
   constructor() {
     super({
       castsShadowWhileStoodOn: true,

@@ -45,7 +45,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "back-forth",
+        locomotion: "back-forth",
         direction: "right",
         style: "greenAndPink",
       },
@@ -54,7 +54,7 @@ export const room = inferRoomJson({
     },
     m1: {
       config: {
-        movement: "back-forth",
+        locomotion: "back-forth",
         direction: "right",
         style: "greenAndPink",
       },
@@ -63,14 +63,14 @@ export const room = inferRoomJson({
     },
     m2: {
       config: {
-        movement: "patrol-randomly-diagonal",
+        locomotion: "patrol-randomly-diagonal",
       },
       position: { x: 2, y: 12, z: 1 },
       type: "dalek",
     },
     m3: {
       config: {
-        movement: "back-forth",
+        locomotion: "back-forth",
         direction: "right",
         style: "greenAndPink",
       },

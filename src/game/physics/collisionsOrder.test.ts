@@ -44,7 +44,7 @@ describe("blocks protext from monsters by colliding first", () => {
     lowBlock,
     {
       [itemBehaviourKey]: getBehaviourForItemTypeAndConfig("dalek", {
-        movement: "patrol-randomly-diagonal",
+        locomotion: "patrol-randomly-diagonal",
         times: unitXyz,
       }),
       id: "monster",

@@ -45,6 +45,7 @@ import {
 } from "./reducers/cmdKRecentReducers";
 import { coalesceItemsReducers } from "./reducers/coalesceItemsReducers";
 import { coalesceRoomsReducers } from "./reducers/coalesceRoomsReducers";
+import { configFieldReducers } from "./reducers/configFieldReducers";
 import {
   contextMenuReducers,
   contextMenuSelectors,
@@ -63,12 +64,10 @@ import {
 import { editRoomReducers } from "./reducers/editRoomReducers";
 import { explodeItemsReducers } from "./reducers/explodeItemsReducers";
 import { floorReducers } from "./reducers/floorReducers";
-import { itemActivationReducers } from "./reducers/itemActivationReducers";
 import { type ItemGrab, itemGrabReducers } from "./reducers/itemGrabReducers";
 import { itemPreviewReducers } from "./reducers/itemPreviewReducers";
 import { mirrorOrientationReducers } from "./reducers/mirrorOrientationReducers";
 import { moveItemsToRoomReducers } from "./reducers/moveItemsToRoomReducers";
-import { movementReducers } from "./reducers/movementReducers";
 import { multiplyItemsReducers } from "./reducers/multiplyItemsReducers";
 import { nudgeReducers } from "./reducers/nudgeReducers";
 import {
@@ -286,12 +285,11 @@ export const levelEditorSlice = createSlice({
     ...coalesceRoomsReducers,
     ...coalesceItemsReducers,
     ...explodeItemsReducers,
-    ...itemActivationReducers,
+    ...configFieldReducers,
     ...disappearingReducers,
     ...blockDeadlinessAndStyleReducers,
     ...floorReducers,
     ...itemGrabReducers,
-    ...movementReducers,
     ...moveItemsToRoomReducers,
     ...multiplyItemsReducers,
     ...nudgeReducers,
@@ -425,7 +423,7 @@ export const {
   setHoveredItemInRoom,
   setRoomAboveOrBelow,
   makeHoleInSelectedFloor,
-  setSelectedItemsActivation,
+  setSelectedItemsConfigField,
   setSelectedItemsDisappearing,
   setSelectedBlocksDeadly,
   setSelectedItemsSubtype,
@@ -444,7 +442,6 @@ export const {
   setSelectedItemsMirrorOrientation,
   snapSelectedItemsToGrid,
   setSelectedItemsDirection,
-  setSelectedItemsMovement,
   setSelectedDoorsToGameEnd,
   setSelectedTeleportersDestination,
   setTool,

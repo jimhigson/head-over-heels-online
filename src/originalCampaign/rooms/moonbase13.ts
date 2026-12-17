@@ -36,7 +36,7 @@ export const room = inferRoomJson({
     m: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "left",
       },
       position: { x: 0, y: 2, z: 1 },
@@ -45,7 +45,7 @@ export const room = inferRoomJson({
     m1: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "left",
       },
       position: { x: 0, y: 3, z: 1 },
@@ -54,7 +54,7 @@ export const room = inferRoomJson({
     m2: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "left",
       },
       position: { x: 0, y: 4, z: 1 },
@@ -63,7 +63,7 @@ export const room = inferRoomJson({
     m3: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "left",
       },
       position: { x: 0, y: 5, z: 1 },
@@ -74,7 +74,7 @@ export const room = inferRoomJson({
         initiallyOn: false,
         controls: [
           { disabled: false, expectType: "cyberman" },
-          { expectType: "switch", flip: true },
+          { expectType: "switch", gang: true },
         ],
         type: "in-room",
       },
@@ -84,7 +84,7 @@ export const room = inferRoomJson({
     sw1: {
       config: {
         initiallyOn: false,
-        controls: [{ expectType: "switch", flip: true }],
+        controls: [{ expectType: "switch", gang: true }],
         type: "in-room",
       },
       position: { x: 0, y: 6, z: 0 },

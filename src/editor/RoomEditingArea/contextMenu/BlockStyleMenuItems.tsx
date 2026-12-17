@@ -13,7 +13,7 @@ import {
 } from "../../itemTypeAndSubtype";
 import { setSelectedItemsSubtype } from "../../slice/levelEditorSlice";
 import type { RestylableItemType } from "../../slice/reducers/blockDeadlinessAndStyleReducers";
-import { SwitchMenuItem } from "./SwitchMenuItem";
+import { ConfigFieldSwitchMenuItem } from "./ConfigFieldSwitchMenuItem";
 import { useSelectedJsonItems } from "./useSelectedJsonItems";
 
 type Restyling<T extends RestylableItemType> = {
@@ -80,9 +80,9 @@ const StyleSettingMenuItem = <T extends RestylableItemType>({
 }: StyleSettingMenuItemProps<T>) => {
   const restyling: Restyling<T> = restylingOfItemType[itemType];
   return (
-    <SwitchMenuItem
-      label="Style"
-      values={styles}
+    <ConfigFieldSwitchMenuItem
+      field="style"
+      listedValues={styles}
       // undefined (shown as mixed) unless every selected item has the same style:
       value={
         currentStyles.size === 1 ?

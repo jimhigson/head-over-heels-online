@@ -568,7 +568,7 @@ test("monsters will not walk into the light", () => {
         type: "turtle",
         position: { x: 6, y: 1, z: 0 },
         config: {
-          movement: "back-forth",
+          locomotion: "back-forth",
           direction: "right",
           disabled: false,
         },
@@ -605,7 +605,7 @@ test("a beam that has grown in place still blocks monsters at its new tip", () =
         type: "turtle",
         position: { x: 6, y: 1, z: 0 },
         config: {
-          movement: "back-forth",
+          locomotion: "back-forth",
           direction: "right",
           // waits until the beam has grown before walking:
           disabled: true,
@@ -646,7 +646,7 @@ test("monsters walk freely where the light would be when the lamp is off", () =>
         type: "turtle",
         position: { x: 6, y: 1, z: 0 },
         config: {
-          movement: "back-forth",
+          locomotion: "back-forth",
           direction: "right",
           disabled: false,
         },
@@ -769,7 +769,7 @@ const turtleOnPlatform = (x: number): ItemsInTestRoomJson => ({
     type: "turtle",
     position: { x, y: 1, z: 1 },
     config: {
-      movement: "back-forth",
+      locomotion: "back-forth",
       direction: "right",
       disabled: false,
     },
@@ -887,7 +887,7 @@ test("the reflected lower row of a partially-reflected tall beam blocks monsters
         type: "turtle",
         position: { x: 4, y: 6, z: 0 },
         config: {
-          movement: "back-forth",
+          locomotion: "back-forth",
           direction: "towards",
           disabled: false,
         },
@@ -949,7 +949,7 @@ test("a beam looped back through mirrors stops at its own lamp, not through it",
         type: "turtle",
         position: { x: 7, y: 7, z: 0 },
         config: {
-          movement: "forwards",
+          locomotion: "forwards",
           direction: "towards",
           disabled: false,
         },
@@ -999,7 +999,7 @@ test("a monster partly in a beam slides out of it, and the beam reaches the wall
         config: {
           style: "greenAndPink",
           disabled: false,
-          movement: "back-forth",
+          locomotion: "back-forth",
           direction: "left",
         },
       },
@@ -1049,7 +1049,7 @@ test("a monster falling onto a light beam stands on it, walks, and falls onto th
         config: {
           style: "greenAndPink",
           disabled: false,
-          movement: "back-forth",
+          locomotion: "back-forth",
           direction: "left",
         },
       },
@@ -1060,7 +1060,7 @@ test("a monster falling onto a light beam stands on it, walks, and falls onto th
         config: {
           style: "greenAndPink",
           disabled: true,
-          movement: "back-forth",
+          locomotion: "back-forth",
           direction: "left",
         },
       },
