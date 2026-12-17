@@ -1,15 +1,63 @@
 import { playableTailwindSpriteClassname } from "../game/components/tailwindSprites/playableTailwindSpriteClassname";
 import type { JsonItemUnion } from "../model/json/JsonItem";
 import { twClass } from "../utils/twClass.tsx" with { type: "macro" };
+import { cameraAngleBase } from "../utils/vectors/cameraAngleVectors";
+import {
+  resolveSpriteDirectionIndexXy4,
+  resolveSpriteDirectionIndexXy8,
+  spriteFlipXAtAngle,
+} from "../utils/vectors/resolveCameraRelativeVector";
+import { unitVectors } from "../utils/vectors/unitVectors";
+import {
+  directionIndexXy8,
+  directionsXy8Octants,
+  type Xy,
+} from "../utils/vectors/vectors";
 import type { SceneryName } from "./planets";
 import type {
   AnimatedTextureTailwindClass,
   TextureTailwindClass,
 } from "./spritesheet/spritesheetData/TextureTailwindClass";
 
+type TextureClass = AnimatedTextureTailwindClass | TextureTailwindClass;
+
+/**
+ * the texture class, with the flip class when the game draws it mirrored at
+ * the camera angle
+ */
+export type ItemSpriteClassName =
+  `${TextureClass} sprite-flip-x` | TextureClass;
+
+/**
+ * the classes for an item's sprite as seen from the camera angle: the art for
+ * the direction it faces, with the horizontal flip that goes with that art
+ */
 export const textureForItem = (
   item: JsonItemUnion,
   scenery: SceneryName,
+  cameraAngle: Xy = cameraAngleBase,
+): ItemSpriteClassName => {
+  const texture = textureClassForItem(item, scenery, cameraAngle);
+  return spriteFlipXAtAngle(cameraAngle) ? `${texture} sprite-flip-x` : texture;
+};
+
+/**
+ * the direction index of the art for a facing item - monsters and characters
+ * face their config's direction, or towards when it has none
+ */
+const facingArtIndexXy4 = (item: JsonItemUnion, cameraAngle: Xy) =>
+  resolveSpriteDirectionIndexXy4(
+    "direction" in item.config ?
+      unitVectors[item.config.direction]
+    : unitVectors.towards,
+    cameraAngle,
+    false,
+  );
+
+const textureClassForItem = (
+  item: JsonItemUnion,
+  scenery: SceneryName,
+  cameraAngle: Xy,
 ): AnimatedTextureTailwindClass | TextureTailwindClass => {
   switch (item.type) {
     case "block":
@@ -103,39 +151,39 @@ export const textureForItem = (
       }
       break;
     case "charles":
-      return twClass(`texture-charles_d6`);
+      return `texture-charles_d${facingArtIndexXy4(item, cameraAngle)}`;
     case "dalek":
       return twClass(`texture-dalek_1`);
     case "cyberman":
-      return twClass(`texture-cyberman_d6`);
+      return `texture-cyberman_d${facingArtIndexXy4(item, cameraAngle)}`;
     case "bubbleRobot":
     case "emperor":
       return twClass(`texture-bubbles_cold_2`);
     case "elephant":
     case "elephantHead":
-      return twClass(`texture-elephant_d6`);
+      return `texture-elephant_d${facingArtIndexXy4(item, cameraAngle)}`;
     case "homingBot":
       return twClass(`texture-headlessBase`);
     case "monkey":
-      return twClass(`texture-monkey_d6`);
+      return `texture-monkey_d${facingArtIndexXy4(item, cameraAngle)}`;
     case "emperorsGuardian":
       return twClass(`texture-ball`);
     case "turtle":
-      return twClass(`texture-turtle_d6_1`);
+      return `texture-turtle_d${facingArtIndexXy4(item, cameraAngle)}_1`;
     case "helicopterBug":
       return twClass(`texture-helicopterBug_1`);
     case "skiHead":
       switch (item.config.style) {
         case "greenAndPink":
-          return twClass(`texture-skiHead_greenAndPink_d6`);
+          return `texture-skiHead_greenAndPink_d${facingArtIndexXy4(item, cameraAngle)}`;
         case "starsAndStripes":
-          return twClass(`texture-skiHead_starsAndStripes_d6`);
+          return `texture-skiHead_starsAndStripes_d${facingArtIndexXy4(item, cameraAngle)}`;
         default:
           item.config.style satisfies never;
       }
       break;
     case "computerBot":
-      return twClass(`texture-computerBot_d6`);
+      return `texture-computerBot_d${facingArtIndexXy4(item, cameraAngle)}`;
     case "deadlyBlock":
       switch (item.config.style) {
         case "toaster":
@@ -230,27 +278,44 @@ export const textureForItem = (
           item.config.direction satisfies never;
       }
       break;
-    case "player":
+    case "player": {
+      const facingXy8 =
+        directionsXy8Octants[
+          resolveSpriteDirectionIndexXy8(
+            unitVectors.towards,
+            cameraAngle,
+            false,
+          )
+        ];
       switch (item.config.which) {
         case "head":
           return playableTailwindSpriteClassname({
             spritesheetName: "blockstack" as "blockstack",
             character: "head",
             action: "idle",
-            facingXy8: "towards",
+            facingXy8,
           });
         case "heels":
           return playableTailwindSpriteClassname({
             spritesheetName: "blockstack" as "blockstack",
             character: "heels",
             action: "idle",
-            facingXy8: "towards",
+            facingXy8,
           });
         default:
           item.config.which satisfies never;
       }
       break;
-    case "sceneryPlayer":
+    }
+    case "sceneryPlayer": {
+      const facingXy8 =
+        directionsXy8Octants[
+          resolveSpriteDirectionIndexXy8(
+            unitVectors[item.config.direction],
+            cameraAngle,
+            false,
+          )
+        ];
       switch (item.config.which) {
         case "head":
         case "headOverHeels":
@@ -258,25 +323,32 @@ export const textureForItem = (
             spritesheetName: "blockstack" as "blockstack",
             character: "head",
             action: "idle",
-            facingXy8: item.config.direction,
+            facingXy8,
           });
         case "heels":
           return playableTailwindSpriteClassname({
             spritesheetName: "blockstack" as "blockstack",
             character: "heels",
             action: "idle",
-            facingXy8: item.config.direction,
+            facingXy8,
           });
         default:
           item.config.which satisfies never;
       }
       break;
+    }
     case "firedDoughnut":
       return twClass(`texture-bubbles_taupe_2`);
-    case "wall":
-      switch (item.config.direction) {
-        case "away":
-        case "towards":
+    case "wall": {
+      // a wall facing a hidden side shows as the wall opposite it
+      const resolvedFacingArtIndexXy4 = resolveSpriteDirectionIndexXy4(
+        unitVectors[item.config.direction],
+        cameraAngle,
+        false,
+      );
+      switch (resolvedFacingArtIndexXy4) {
+        case directionIndexXy8.away:
+        case directionIndexXy8.towards:
           switch (scenery) {
             case "blacktooth":
               return twClass(`texture-blacktooth_wall_plain_d2`);
@@ -298,8 +370,8 @@ export const textureForItem = (
               scenery satisfies never;
           }
           break;
-        case "left":
-        case "right":
+        case directionIndexXy8.left:
+        case directionIndexXy8.right:
           switch (scenery) {
             case "blacktooth":
               return twClass(`texture-blacktooth_wall_plain_d0`);
@@ -322,9 +394,10 @@ export const textureForItem = (
           }
           break;
         default:
-          item.config.direction satisfies never;
+          resolvedFacingArtIndexXy4 satisfies never;
       }
       break;
+    }
     case "floor":
       switch (item.config.floorType) {
         case "standable":
@@ -366,28 +439,34 @@ export const textureForItem = (
       return twClass("texture-blank");
     case "button":
       return twClass("texture-buttonInGame");
-    case "lamp":
-      switch (item.config.direction) {
-        case "left":
+    case "lamp": {
+      const resolvedFacingArtIndexXy4 = resolveSpriteDirectionIndexXy4(
+        unitVectors[item.config.direction],
+        cameraAngle,
+        false,
+      );
+      switch (resolvedFacingArtIndexXy4) {
+        case directionIndexXy8.left:
           return item.config.disabled ?
               twClass("texture-lamp_off_d0")
             : twClass("texture-lamp_on_d0");
-        case "away":
+        case directionIndexXy8.away:
           return item.config.disabled ?
               twClass("texture-lamp_off_d2")
             : twClass("texture-lamp_on_d2");
-        case "towards":
+        case directionIndexXy8.towards:
           return item.config.disabled ?
               twClass("texture-lamp_off_d6")
             : twClass("texture-lamp_on_d6");
-        case "right":
+        case directionIndexXy8.right:
           return item.config.disabled ?
               twClass("texture-lamp_off_d4")
             : twClass("texture-lamp_on_d4");
         default:
-          item.config.direction satisfies never;
+          resolvedFacingArtIndexXy4 satisfies never;
       }
       break;
+    }
     case "mirror":
       switch (item.config.orientation) {
         // at the base camera angle awayLeft shows edge-on (d1), awayRight

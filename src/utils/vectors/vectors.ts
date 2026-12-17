@@ -1,5 +1,6 @@
 //# allFunctionsCalledOnLoad
 import { epsilon, veryClose } from "../epsilon";
+import { indexesByValue } from "../indexesByValue";
 
 export const directionsXy4 = ["away", "towards", "left", "right"] as const;
 export type DirectionXy4 = (typeof directionsXy4)[number];
@@ -567,7 +568,7 @@ export const nonZeroVectorClosestDirectionXy4 = ({ x, y }: Xy): DirectionXy4 =>
  * number (`.d0`..`.d7`). Each step is the 45° turn that a quarter-turn of the
  * camera advances by two of.
  */
-export const directionsXy8Octants: DirectionXy8[] = [
+export const directionsXy8Octants = [
   "left",
   "awayLeft",
   "away",
@@ -576,7 +577,7 @@ export const directionsXy8Octants: DirectionXy8[] = [
   "towardsRight",
   "towards",
   "towardsLeft",
-];
+] as const satisfies readonly DirectionXy8[];
 
 /** index around {@link directionsXy8Octants} - the 8-way sprite-variant number */
 export type DirectionIndexXy8 = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -593,19 +594,11 @@ export type DirectionIndexXy4 = 0 | 2 | 4 | 6;
 /**
  * the octant ring index of each named direction - the numbered sprite-variant
  * space keyed by name, so imperative sites can compare against a named index
- * (eg `=== directionIndexXy8.right`) rather than a bare integer. Kept in step
- * with {@link directionsXy8Octants} by the dev assertion below
+ * (eg `=== directionIndexXy8.right`) rather than a bare integer
  */
-export const directionIndexXy8 = {
-  left: 0,
-  awayLeft: 1,
-  away: 2,
-  awayRight: 3,
-  right: 4,
-  towardsRight: 5,
-  towards: 6,
-  towardsLeft: 7,
-} as const satisfies Record<DirectionXy8, DirectionIndexXy8>;
+export const directionIndexXy8 = indexesByValue(
+  directionsXy8Octants,
+) satisfies Record<DirectionXy8, DirectionIndexXy8>;
 
 /** the octant ring index of each x/y axis (x runs left, y runs away) */
 export const axisIndexXy8 = {

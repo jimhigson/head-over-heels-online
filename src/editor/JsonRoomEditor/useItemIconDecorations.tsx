@@ -8,8 +8,12 @@ import { textureForItem } from "../../sprites/textureForItem";
 import { useEditorAppSelector } from "../../store/store";
 import { keys } from "../../utils/entries";
 import { twClass } from "../../utils/twClass.tsx";
+import type { Xy } from "../../utils/vectors/vectors";
 import type { EditorRoomJsonItems } from "../editorTypes";
-import { selectCurrentCommittedRoomJson } from "../slice/levelEditorSlice";
+import {
+  selectCurrentCommittedRoomJson,
+  selectCursorRoom,
+} from "../slice/levelEditorSlice";
 import { getParsedJsonFromEditor } from "./getParsedJsonFromEditor";
 import { useLoadMonaco } from "./useLoadMonaco";
 
@@ -17,11 +21,13 @@ function* generateItemIconDecorations({
   editor,
   jsonItems,
   scenery,
+  cameraAngle,
   monaco,
 }: {
   editor: editor.IStandaloneCodeEditor;
   jsonItems: EditorRoomJsonItems;
   scenery: SceneryName;
+  cameraAngle: Xy;
   monaco: typeof Monaco;
   //decorationsOptions: editor.IModelDecorationOptions;
 }): Generator<editor.IModelDeltaDecoration, void, void> {
@@ -43,16 +49,28 @@ function* generateItemIconDecorations({
       continue;
     }
 
-    const { lineNumber, column } = editorModel.getPositionAt(node.offset);
+    const { lineNumber: startLineNumber, column: startColumn } =
+      editorModel.getPositionAt(node.offset);
+    const { lineNumber: endLineNumber, column: endColumn } =
+      editorModel.getPositionAt(node.offset + node.length);
 
     yield {
-      range: new monaco.Range(lineNumber, column, lineNumber, column),
+      range: new monaco.Range(
+        startLineNumber,
+        startColumn,
+        endLineNumber,
+        endColumn,
+      ),
       options: {
         stickiness:
-          monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
-        glyphMarginClassName: twClass(
+          monaco.editor.TrackedRangeStickiness.AlwaysGrowsWhenTypingAtEdges,
+        blockClassName: twClass(
           // nb: texture name needs to not have a dot in it for this to work!
-          `w-4 h-4 sprite ${textureForItem(jsonItems[selectedJsonItemId], scenery)} sprite-in-glyph-margin`,
+          `sprite-in-monaco-editor-gutter ${textureForItem(
+            jsonItems[selectedJsonItemId],
+            scenery,
+            cameraAngle,
+          )}`,
         ),
       },
     };
@@ -68,6 +86,9 @@ export const useItemIconDecorations = (
   );
   const scenery = useEditorAppSelector(
     (state) => selectCurrentCommittedRoomJson(state).planet,
+  );
+  const cameraAngle = useEditorAppSelector(
+    (state) => selectCursorRoom(state).cameraAngle,
   );
 
   const collectionRef = useRef<editor.IEditorDecorationsCollection | null>(
@@ -85,6 +106,7 @@ export const useItemIconDecorations = (
         jsonItems,
         monaco,
         scenery,
+        cameraAngle,
       }),
     ];
 
@@ -93,7 +115,7 @@ export const useItemIconDecorations = (
     } else {
       collectionRef.current.set(decorations); // replaces previous
     }
-  }, [editor, jsonItems, monaco, scenery]);
+  }, [editor, jsonItems, monaco, scenery, cameraAngle]);
 
   return collectionRef.current;
 };
