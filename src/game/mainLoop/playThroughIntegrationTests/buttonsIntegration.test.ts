@@ -26,10 +26,10 @@ test("an item landing on a button can activate it", () => {
         type: "button",
         config: {
           type: "in-room",
-          modifies: [
+          controls: [
             {
               expectType: "block",
-              targets: ["block"],
+              itemIds: ["block"],
               // when pressed, this button will make the block unstable (ie, disappearing)
               makesStable: false,
             },
@@ -84,7 +84,7 @@ test("a button can make an item appear when jumped on repeatedly", () => {
         type: "button",
         config: {
           type: "in-room",
-          modifies: [
+          controls: [
             {
               expectType: "emitter",
               trueState: {
@@ -92,7 +92,7 @@ test("a button can make an item appear when jumped on repeatedly", () => {
                 maximum: 1,
               },
               falseState: {},
-              targets: ["pickupEmtr"],
+              itemIds: ["pickupEmtr"],
             },
           ],
         },

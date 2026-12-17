@@ -452,6 +452,6 @@ export type ItemConfigMap<
      * Default is false (activated on load)
      */
     disabled?: boolean;
-    modifies: Array<SwitchItemModificationUnion<RoomId, RoomItemId>>;
+    controls: Array<SwitchItemModificationUnion<RoomId, RoomItemId>>;
   };
 };

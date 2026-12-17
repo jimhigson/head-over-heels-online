@@ -29,12 +29,12 @@ export const rewriteControllerTargetIdsInPlace = <
   ) {
     return;
   }
-  if (!("modifies" in jsonItem.config)) {
+  if (!("controls" in jsonItem.config)) {
     return;
   }
-  for (const mod of jsonItem.config.modifies) {
-    if (mod.targets !== undefined) {
-      mod.targets = mapIds(mod.targets);
+  for (const mod of jsonItem.config.controls) {
+    if (mod.itemIds !== undefined) {
+      mod.itemIds = mapIds(mod.itemIds);
     }
   }
 };
