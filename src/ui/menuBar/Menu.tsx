@@ -1,7 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useCallback, useContext, useRef } from "preact/hooks";
 
-import type { Xy } from "../../utils/vectors/vectors";
 import { cn } from "../cn";
 import { ContextMenu } from "../command/ContextMenu";
 import { MenuBarContext } from "./MenuBarContext";
@@ -39,15 +38,8 @@ export const Menu = ({
 
   const close = useCallback(() => setOpenIndex(undefined), [setOpenIndex]);
 
-  // drops down from below the menu's name:
-  const anchor = useCallback((): Xy => {
-    const menuName = menuNameRef.current;
-    if (menuName === null) {
-      return { x: 0, y: 0 };
-    }
-    const { left, bottom } = menuName.getBoundingClientRect();
-    return { x: left, y: bottom };
-  }, []);
+  // drops down from the menu's name, which is drawn whenever the menu is:
+  const anchor = useCallback(() => menuNameRef.current!, []);
 
   const moveToMenu = (delta: -1 | 1) =>
     setOpenIndex((openMenuIndex) =>
