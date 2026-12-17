@@ -12,7 +12,7 @@ export type CommandMatchProps = {
 /**
  * Renders `text` with the characters matching the command's current search
  * wrapped in `.matched-text` spans, which reverse foreground/background (see the
- * `.command-colours`/`.matched-text` rules in commandColours.css). The enclosing
+ * `.command-colours`/`.matched-text` rules in spritesTailwindPlugin.ts). The enclosing
  * `CommandItem` sets `--command-secondary` (a per-variant palette default, or an
  * override such as `cssForRoomColour`). The same `fuzzyMatch` decides which
  * characters to highlight here and whether the item is visible at all (in

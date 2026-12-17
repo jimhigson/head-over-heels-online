@@ -18,7 +18,7 @@ export default {
       // the classes their icons are drawn with
       "./src/editor/commands/itemToolCommandDefinitions.tsx",
       "./src/editor/toolbar/buttonSizeClassNames.tsx",
-      "./src/editor/toolbar/CmdKContents.tsx",
+      "./src/editor/cmdK/CmdKContents.tsx",
       "./src/editor/toolbar/buttons/ToolbarButtonContentPatterns.tsx",
     ],
     extract: extractClassesInMarkdown,

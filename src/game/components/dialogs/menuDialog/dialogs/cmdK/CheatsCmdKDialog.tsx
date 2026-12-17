@@ -1,18 +1,19 @@
 import type { KeyboardEvent } from "preact/compat";
 import { useMemo } from "preact/hooks";
 
+import { CmdKContents } from "../../../../../../editor/cmdK/CmdKContents";
 import type {
   EditorCommandDefinition,
   ItemToolCommand,
 } from "../../../../../../editor/commands/EditorCommand";
 import { itemToolCommandDefinitions } from "../../../../../../editor/commands/itemToolCommandDefinitions";
-import { CmdKContents } from "../../../../../../editor/toolbar/CmdKContents";
 import { useAppDispatch } from "../../../../../../store/hooks";
 import { closeMenuThunk } from "../../../../../../store/slices/gameMenus/closeMenuThunk";
 import { useDispatchActionCallback } from "../../../../../../store/useDispatchActionCallback";
 import { Border } from "../../../../../../ui/Border";
 import { Dialog } from "../../../../../../ui/Dialog";
 import { DialogPortal } from "../../../../../../ui/DialogPortal";
+import { emptyArray } from "../../../../../../utils/empty";
 import { keys } from "../../../../../../utils/entries";
 import {
   canOpenInEditor,
@@ -73,6 +74,7 @@ export const CheatsCmdKDialog = <RoomId extends string>() => {
           commandDefinitions={commandDefinitions}
           resolveEntry={resolveEntryForCheats}
           placeholder="Search items, rooms and commands..."
+          recentEntryKeys={emptyArray}
           onSelect={(command) => {
             switch (command.type) {
               case "itemTool":

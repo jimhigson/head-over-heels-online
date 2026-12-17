@@ -14,7 +14,10 @@ import {
 import { roomCommandDefinitions } from "../commands/roomCommandDefinitions";
 import { runCommand } from "../commands/runCommand";
 import { selectCommandIsAvailable } from "../commands/selectCommandIsAvailable";
-import { selectCmdKSearch, setCmdKSearch } from "../slice/levelEditorSlice";
+import {
+  cmdKEntryChosen,
+  selectCmdKRecentEntryKeys,
+} from "../slice/levelEditorSlice";
 import { CmdKContents } from "./CmdKContents";
 
 /** lists the commands that can run now, other than opening this menu */
@@ -38,11 +41,11 @@ export type EditorCmdKDialogProps = {
 
 /**
  * the editor's command palette: search every item and command that can run
- * now, and run the one chosen. The search is kept in the store, so it is still
- * there the next time the palette opens
+ * now, and run the one chosen. The last few chosen are listed first until
+ * something is typed
  */
 export const EditorCmdKDialog = ({ onClose }: EditorCmdKDialogProps) => {
-  const search = useEditorAppSelector(selectCmdKSearch);
+  const recentEntryKeys = useEditorAppSelector(selectCmdKRecentEntryKeys);
   // the rooms can't change while the palette is open:
   const [commandAndRoomDefinitions] = useState(() => ({
     ...commandDefinitions,
@@ -59,13 +62,13 @@ export const EditorCmdKDialog = ({ onClose }: EditorCmdKDialogProps) => {
             commandDefinitions={commandAndRoomDefinitions}
             resolveEntry={resolveEntryForEditor}
             placeholder="Search items, commands and rooms..."
-            onSelect={(command) => {
+            recentEntryKeys={recentEntryKeys}
+            onSelect={(command, entryKey) => {
+              store.dispatch(cmdKEntryChosen(entryKey));
               onClose();
               runCommand(command);
             }}
             onClose={onClose}
-            search={search}
-            onSearchChange={(value) => store.dispatch(setCmdKSearch(value))}
           />
         </Dialog>
       </div>
