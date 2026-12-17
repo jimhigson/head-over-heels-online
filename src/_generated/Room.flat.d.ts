@@ -104,7 +104,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement: "patrol-randomly-xy8";
+          locomotion: "patrol-randomly-xy8";
           disabled?: false | true;
         };
       }
@@ -168,3801 +168,680 @@ export type RoomJsonSchema = {
               type?: "in-room";
               controls: (
                 | {
-                    expectType: "block";
+                    expectType: "barrier";
                     itemIds?: string[];
+                    trueState?: {
+                      disappearing?: {
+                        on: "touch";
+                      } | null;
+                    };
+                    falseState?: {
+                      disappearing?: {
+                        on: "touch";
+                      } | null;
+                    };
                     /**
-                     * if true, equivalent to the on state not disappearing, the off state disappearing on stand
-                     * if false, equivalent to the on state disappearing on stand, the off state not disappearing
+                     * the targets' disappearing state for the on setting, and the other for
+                     * the off setting:
+                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
+                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
                      */
-                    makesStable: boolean;
+                    disappearing?: {
+                      on: "touch";
+                    } | null;
                   }
                 | {
                     expectType: "block";
                     itemIds?: string[];
-                    trueState: {
+                    trueState?: {
                       disappearing?: {
                         on: "stand";
-                      };
+                      } | null;
                     };
-                    falseState: {
-                      disappearing?: null;
+                    falseState?: {
+                      disappearing?: {
+                        on: "stand";
+                      } | null;
                     };
+                    /**
+                     * the targets' disappearing state for the on setting, and the other for
+                     * the off setting:
+                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
+                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                     */
+                    disappearing?: {
+                      on: "stand";
+                    } | null;
                   }
                 | {
-                    expectType: "button" | "switch" | "timer";
+                    expectType: "bubbleRobot";
                     itemIds?: string[];
-                    /**
-                     * shorthand for the controllers disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       /**
-                       * disabled switches can't be toggled
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-xy8";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
                        */
                       disabled?: false | true;
                     };
                     falseState?: {
                       /**
-                       * disabled switches can't be toggled
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-xy8";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
                        */
                       disabled?: false | true;
                     };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "button";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * disabled buttons can't be pressed
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * disabled buttons can't be pressed
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "charles";
                     itemIds?: string[];
-                    /**
-                     * shorthand for charles bots disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       disabled?: false | true;
                     };
                     falseState?: {
                       disabled?: false | true;
                     };
-                  }
-                | {
-                    expectType: "conveyor";
-                    itemIds?: string[];
                     /**
-                     * shorthand for conveyors disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disabled?: false | true;
+                  }
+                | {
+                    expectType: "computerBot";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "patrol-randomly-xy4-and-reverse"
+                        | "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "patrol-randomly-xy4-and-reverse"
+                        | "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "conveyor";
+                    itemIds?: string[];
+                    trueState?: {
+                      disappearing?: {
+                        on: "stand";
+                      } | null;
+                      disabled?: false | true;
+                      /**
+                       * the direction the belt carries items, as a cardinal unit vector
+                       */
+                      direction?: "away" | "left" | "right" | "towards";
+                    };
+                    falseState?: {
+                      disappearing?: {
+                        on: "stand";
+                      } | null;
+                      disabled?: false | true;
+                      /**
+                       * the direction the belt carries items, as a cardinal unit vector
+                       */
+                      direction?: "away" | "left" | "right" | "towards";
+                    };
                     /**
                      * true means the on setting reverses the conveyor (opposite of config direction),
                      * false means the off setting reverses it.
                      * "reverse" = set direction to the opposite of the item's config.direction.
                      */
                     reverses?: false | true;
+                    /**
+                     * the targets' disappearing state for the on setting, and the other for
+                     * the off setting:
+                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
+                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                     */
+                    disappearing?: {
+                      on: "stand";
+                    } | null;
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "cyberman";
+                    itemIds?: string[];
                     trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
                       disabled?: false | true;
-                      direction?: "away" | "left" | "right" | "towards";
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
                     };
                     falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
                       disabled?: false | true;
-                      direction?: "away" | "left" | "right" | "towards";
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
                     };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "dalek";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-diagonal";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-diagonal";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "deadlyBlock";
                     itemIds?: string[];
-                    /**
-                     * shorthand for deadly blocks disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       disabled?: false | true;
                     };
                     falseState?: {
                       disabled?: false | true;
                     };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "elephant";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "elephantHead";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "turn-to-player";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "turn-to-player";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "emitter";
                     itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how long between emissions?
+                       */
+                      period?: number;
+                      /**
+                       * how many total should this emitter emit? Null for no limit
+                       */
+                      maximum?: null | number;
+                      /**
+                       * disabled emitters don't emit until a controller enables them
+                       */
+                      disabled?: false | true;
+                      quantityEmitted?: number;
+                    };
+                    falseState?: {
+                      /**
+                       * how long between emissions?
+                       */
+                      period?: number;
+                      /**
+                       * how many total should this emitter emit? Null for no limit
+                       */
+                      maximum?: null | number;
+                      /**
+                       * disabled emitters don't emit until a controller enables them
+                       */
+                      disabled?: false | true;
+                      quantityEmitted?: number;
+                    };
                     /**
-                     * shorthand for emitters disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disabled?: false | true;
+                  }
+                | {
+                    expectType: "emperor";
+                    itemIds?: string[];
                     trueState?: {
-                      lastEmittedAtRoomTime?: number;
-                      quantityEmitted?: number;
-                      playerInsideAtRoomTime?: number;
                       /**
-                       * what does this emitter emit? Could be (potentially) any free item. Can
-                       * also cycle through several recipes in order, or choose between them
-                       * pseudo-randomly
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
                        */
-                      emits?:
+                      locomotion?:
+                        | "towards-analogue"
                         | {
-                            type: "ball";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "bubbleRobot";
-                            config: {
-                              movement: "patrol-randomly-xy8";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "charles";
-                            config: {
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "computerBot";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy4-and-reverse"
-                                | "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "cyberman";
-                            config: {
-                              movement: "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?:
-                                | "until-player-near"
-                                | {
-                                    type: "until-player-near";
-                                    wakeIfNearRadius?: number;
-                                  }
-                                | false
-                                | true;
-                            };
-                          }
-                        | {
-                            type: "cyclic";
-                            /**
-                             * recipes emitted in order, starting again from the first after the last
-                             */
-                            cycle: [
-                              (
-                                | {
-                                    type: "ball";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "bubbleRobot";
-                                    config: {
-                                      movement: "patrol-randomly-xy8";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "charles";
-                                    config: {
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "computerBot";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4-and-reverse"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "cyberman";
-                                    config: {
-                                      movement: "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?:
-                                        | "until-player-near"
-                                        | {
-                                            type: "until-player-near";
-                                            wakeIfNearRadius?: number;
-                                          }
-                                        | false
-                                        | true;
-                                    };
-                                  }
-                                | {
-                                    type: "dalek";
-                                    config: {
-                                      movement: "patrol-randomly-diagonal";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephant";
-                                    config: {
-                                      movement: "patrol-randomly-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephantHead";
-                                    config: {
-                                      movement: "turn-to-player";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperor";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperorsGuardian";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue-unless-planet-crowns"
-                                        | {
-                                            type: "towards-analogue-unless-planet-crowns";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "firedDoughnut";
-                                    config: {
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "floatingText";
-                                    config: {
-                                      /**
-                                       * the lines of text to display, each rendered as a separate row
-                                       */
-                                      textLines: [string, ...string[]];
-                                      /**
-                                       * the room time when this floating text starts; used to calculate the rise animation age.
-                                       * if not given, will start right away at time zero.
-                                       * if given, will delay starting until this time
-                                       */
-                                      appearanceRoomTime?: number;
-                                      /**
-                                       * if true, lines oscillate horizontally as they rise
-                                       */
-                                      sway?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "helicopterBug";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy8"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "homingBot";
-                                    config: {
-                                      movement: "towards-tripped-on-axis-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "monkey";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "moveableDeadly";
-                                    config: {
-                                      style: "deadFish";
-                                    };
-                                  }
-                                | {
-                                    type: "movingPlatform";
-                                    config: {
-                                      movement:
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: "until-stand" | false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "pickup";
-                                    config:
-                                      | {
-                                          gives: "crown";
-                                          planet:
-                                            | "blacktooth"
-                                            | "bookworld"
-                                            | "egyptus"
-                                            | "penitentiary"
-                                            | "safari";
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "inline";
-                                          markdown:
-                                            [string, ...string[]] | string;
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "manual";
-                                          page:
-                                            | "bag"
-                                            | "blacktooth"
-                                            | "bookWorld"
-                                            | "conveyorBelts"
-                                            | "credits"
-                                            | "crowns"
-                                            | "cuddlyStuffedWhiteRabbits"
-                                            | "doughnuts"
-                                            | "egyptus"
-                                            | "head"
-                                            | "heels"
-                                            | "hintsAndTips"
-                                            | "historyOfTheBlacktoothEmpire"
-                                            | "hooter"
-                                            | "hushPuppies"
-                                            | "installNative"
-                                            | "installPwa"
-                                            | "penitentiary"
-                                            | "reincarnationFish"
-                                            | "safari"
-                                            | "springs"
-                                            | "switches"
-                                            | "swopKey"
-                                            | "teleportBack"
-                                            | "teleports"
-                                            | "theEmperorsGuardian"
-                                            | "theGame";
-                                        }
-                                      | {
-                                          gives:
-                                            | "bag"
-                                            | "doughnuts"
-                                            | "extra-life"
-                                            | "fast"
-                                            | "hooter"
-                                            | "jumps"
-                                            | "reincarnation"
-                                            | "shield";
-                                        };
-                                  }
-                                | {
-                                    type: "portableBlock";
-                                    config: {
-                                      style: "cube" | "drum" | "sticks";
-                                    };
-                                  }
-                                | {
-                                    type: "portableTeleporter";
-                                    config: {
-                                      times?: {
-                                        x?: number;
-                                        y?: number;
-                                        z?: number;
-                                      };
-                                      /**
-                                       * an item in the destination room this teleporter should go to - the
-                                       * player will be moved to atop this item
-                                       *
-                                       * If not given, will find the (only teleporter) in the destination room
-                                       *
-                                       * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                       * is pointing to another room
-                                       */
-                                      toItemId?: string;
-                                      /**
-                                       * note that if the other room contains exactly one teleporter, we need not
-                                       * give the position or the item.
-                                       */
-                                      toRoom?: string;
-                                      /**
-                                       * the teleporter only works once this planet has been liberated (its crown
-                                       * collected); always works when not given
-                                       */
-                                      disabledUntilPlanetLiberated?:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "pushableBlock";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "sceneryCrown";
-                                    config: {
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "sceneryPlayer";
-                                    config: {
-                                      which: "head" | "headOverHeels" | "heels";
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "skiHead";
-                                    config: {
-                                      movement:
-                                        "back-forth" | "clockwise" | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      style: "greenAndPink" | "starsAndStripes";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "slidingBlock";
-                                    config: {
-                                      style: "book" | "puck";
-                                    };
-                                  }
-                                | {
-                                    type: "slidingDeadly";
-                                    config: {
-                                      style: "spikyBall";
-                                      startingPhase: 1 | 2;
-                                    };
-                                  }
-                                | {
-                                    type: "spring";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "turtle";
-                                    config: {
-                                      movement:
-                                        | "anticlockwise"
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                              ),
-                              ...(
-                                | {
-                                    type: "ball";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "bubbleRobot";
-                                    config: {
-                                      movement: "patrol-randomly-xy8";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "charles";
-                                    config: {
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "computerBot";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4-and-reverse"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "cyberman";
-                                    config: {
-                                      movement: "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?:
-                                        | "until-player-near"
-                                        | {
-                                            type: "until-player-near";
-                                            wakeIfNearRadius?: number;
-                                          }
-                                        | false
-                                        | true;
-                                    };
-                                  }
-                                | {
-                                    type: "dalek";
-                                    config: {
-                                      movement: "patrol-randomly-diagonal";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephant";
-                                    config: {
-                                      movement: "patrol-randomly-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephantHead";
-                                    config: {
-                                      movement: "turn-to-player";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperor";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperorsGuardian";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue-unless-planet-crowns"
-                                        | {
-                                            type: "towards-analogue-unless-planet-crowns";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "firedDoughnut";
-                                    config: {
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "floatingText";
-                                    config: {
-                                      /**
-                                       * the lines of text to display, each rendered as a separate row
-                                       */
-                                      textLines: [string, ...string[]];
-                                      /**
-                                       * the room time when this floating text starts; used to calculate the rise animation age.
-                                       * if not given, will start right away at time zero.
-                                       * if given, will delay starting until this time
-                                       */
-                                      appearanceRoomTime?: number;
-                                      /**
-                                       * if true, lines oscillate horizontally as they rise
-                                       */
-                                      sway?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "helicopterBug";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy8"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "homingBot";
-                                    config: {
-                                      movement: "towards-tripped-on-axis-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "monkey";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "moveableDeadly";
-                                    config: {
-                                      style: "deadFish";
-                                    };
-                                  }
-                                | {
-                                    type: "movingPlatform";
-                                    config: {
-                                      movement:
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: "until-stand" | false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "pickup";
-                                    config:
-                                      | {
-                                          gives: "crown";
-                                          planet:
-                                            | "blacktooth"
-                                            | "bookworld"
-                                            | "egyptus"
-                                            | "penitentiary"
-                                            | "safari";
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "inline";
-                                          markdown:
-                                            [string, ...string[]] | string;
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "manual";
-                                          page:
-                                            | "bag"
-                                            | "blacktooth"
-                                            | "bookWorld"
-                                            | "conveyorBelts"
-                                            | "credits"
-                                            | "crowns"
-                                            | "cuddlyStuffedWhiteRabbits"
-                                            | "doughnuts"
-                                            | "egyptus"
-                                            | "head"
-                                            | "heels"
-                                            | "hintsAndTips"
-                                            | "historyOfTheBlacktoothEmpire"
-                                            | "hooter"
-                                            | "hushPuppies"
-                                            | "installNative"
-                                            | "installPwa"
-                                            | "penitentiary"
-                                            | "reincarnationFish"
-                                            | "safari"
-                                            | "springs"
-                                            | "switches"
-                                            | "swopKey"
-                                            | "teleportBack"
-                                            | "teleports"
-                                            | "theEmperorsGuardian"
-                                            | "theGame";
-                                        }
-                                      | {
-                                          gives:
-                                            | "bag"
-                                            | "doughnuts"
-                                            | "extra-life"
-                                            | "fast"
-                                            | "hooter"
-                                            | "jumps"
-                                            | "reincarnation"
-                                            | "shield";
-                                        };
-                                  }
-                                | {
-                                    type: "portableBlock";
-                                    config: {
-                                      style: "cube" | "drum" | "sticks";
-                                    };
-                                  }
-                                | {
-                                    type: "portableTeleporter";
-                                    config: {
-                                      times?: {
-                                        x?: number;
-                                        y?: number;
-                                        z?: number;
-                                      };
-                                      /**
-                                       * an item in the destination room this teleporter should go to - the
-                                       * player will be moved to atop this item
-                                       *
-                                       * If not given, will find the (only teleporter) in the destination room
-                                       *
-                                       * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                       * is pointing to another room
-                                       */
-                                      toItemId?: string;
-                                      /**
-                                       * note that if the other room contains exactly one teleporter, we need not
-                                       * give the position or the item.
-                                       */
-                                      toRoom?: string;
-                                      /**
-                                       * the teleporter only works once this planet has been liberated (its crown
-                                       * collected); always works when not given
-                                       */
-                                      disabledUntilPlanetLiberated?:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "pushableBlock";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "sceneryCrown";
-                                    config: {
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "sceneryPlayer";
-                                    config: {
-                                      which: "head" | "headOverHeels" | "heels";
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "skiHead";
-                                    config: {
-                                      movement:
-                                        "back-forth" | "clockwise" | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      style: "greenAndPink" | "starsAndStripes";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "slidingBlock";
-                                    config: {
-                                      style: "book" | "puck";
-                                    };
-                                  }
-                                | {
-                                    type: "slidingDeadly";
-                                    config: {
-                                      style: "spikyBall";
-                                      startingPhase: 1 | 2;
-                                    };
-                                  }
-                                | {
-                                    type: "spring";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "turtle";
-                                    config: {
-                                      movement:
-                                        | "anticlockwise"
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                              )[],
-                            ];
-                          }
-                        | {
-                            type: "dalek";
-                            config: {
-                              movement: "patrol-randomly-diagonal";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "elephant";
-                            config: {
-                              movement: "patrol-randomly-xy4";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "elephantHead";
-                            config: {
-                              movement: "turn-to-player";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "emperor";
-                            config: {
-                              movement:
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "emperorsGuardian";
-                            config: {
-                              movement:
-                                | "towards-analogue-unless-planet-crowns"
-                                | {
-                                    type: "towards-analogue-unless-planet-crowns";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "firedDoughnut";
-                            config: {
-                              direction:
-                                | "away"
-                                | "awayLeft"
-                                | "awayRight"
-                                | "left"
-                                | "right"
-                                | "towards"
-                                | "towardsLeft"
-                                | "towardsRight";
-                            };
-                          }
-                        | {
-                            type: "floatingText";
-                            config: {
-                              /**
-                               * the lines of text to display, each rendered as a separate row
-                               */
-                              textLines: [string, ...string[]];
-                              /**
-                               * the room time when this floating text starts; used to calculate the rise animation age.
-                               * if not given, will start right away at time zero.
-                               * if given, will delay starting until this time
-                               */
-                              appearanceRoomTime?: number;
-                              /**
-                               * if true, lines oscillate horizontally as they rise
-                               */
-                              sway?: false | true;
-                            };
-                          }
-                        | {
-                            type: "helicopterBug";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy8"
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "homingBot";
-                            config: {
-                              movement: "towards-tripped-on-axis-xy4";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "monkey";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy4"
-                                | "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "moveableDeadly";
-                            config: {
-                              style: "deadFish";
-                            };
-                          }
-                        | {
-                            type: "movingPlatform";
-                            config: {
-                              movement:
-                                | "back-forth"
-                                | "clockwise"
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: "until-stand" | false | true;
-                            };
-                          }
-                        | {
-                            type: "pickup";
-                            config:
-                              | {
-                                  gives: "crown";
-                                  planet:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                }
-                              | {
-                                  gives: "scroll";
-                                  source: "inline";
-                                  markdown: [string, ...string[]] | string;
-                                }
-                              | {
-                                  gives: "scroll";
-                                  source: "manual";
-                                  page:
-                                    | "bag"
-                                    | "blacktooth"
-                                    | "bookWorld"
-                                    | "conveyorBelts"
-                                    | "credits"
-                                    | "crowns"
-                                    | "cuddlyStuffedWhiteRabbits"
-                                    | "doughnuts"
-                                    | "egyptus"
-                                    | "head"
-                                    | "heels"
-                                    | "hintsAndTips"
-                                    | "historyOfTheBlacktoothEmpire"
-                                    | "hooter"
-                                    | "hushPuppies"
-                                    | "installNative"
-                                    | "installPwa"
-                                    | "penitentiary"
-                                    | "reincarnationFish"
-                                    | "safari"
-                                    | "springs"
-                                    | "switches"
-                                    | "swopKey"
-                                    | "teleportBack"
-                                    | "teleports"
-                                    | "theEmperorsGuardian"
-                                    | "theGame";
-                                }
-                              | {
-                                  gives:
-                                    | "bag"
-                                    | "doughnuts"
-                                    | "extra-life"
-                                    | "fast"
-                                    | "hooter"
-                                    | "jumps"
-                                    | "reincarnation"
-                                    | "shield";
-                                };
-                          }
-                        | {
-                            type: "portableBlock";
-                            config: {
-                              style: "cube" | "drum" | "sticks";
-                            };
-                          }
-                        | {
-                            type: "portableTeleporter";
-                            config: {
-                              times?: {
-                                x?: number;
-                                y?: number;
-                                z?: number;
-                              };
-                              /**
-                               * an item in the destination room this teleporter should go to - the
-                               * player will be moved to atop this item
-                               *
-                               * If not given, will find the (only teleporter) in the destination room
-                               *
-                               * note: not RoomItemId because that is the ids of items in *this* room, but this
-                               * is pointing to another room
-                               */
-                              toItemId?: string;
-                              /**
-                               * note that if the other room contains exactly one teleporter, we need not
-                               * give the position or the item.
-                               */
-                              toRoom?: string;
-                              /**
-                               * the teleporter only works once this planet has been liberated (its crown
-                               * collected); always works when not given
-                               */
-                              disabledUntilPlanetLiberated?:
-                                | "blacktooth"
-                                | "bookworld"
-                                | "egyptus"
-                                | "penitentiary"
-                                | "safari";
-                            };
-                          }
-                        | {
-                            type: "probabilistic";
-                            /**
-                             * one of these is chosen at random for each emission, pseudo-randomly from
-                             * the emitter's hash and the room time, so the same emission at the same
-                             * time in the same room always chooses the same recipe
-                             */
-                            choices: [
-                              {
-                                emits:
-                                  | {
-                                      type: "ball";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "bubbleRobot";
-                                      config: {
-                                        movement: "patrol-randomly-xy8";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "charles";
-                                      config: {
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "computerBot";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4-and-reverse"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "cyberman";
-                                      config: {
-                                        movement: "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?:
-                                          | "until-player-near"
-                                          | {
-                                              type: "until-player-near";
-                                              wakeIfNearRadius?: number;
-                                            }
-                                          | false
-                                          | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "dalek";
-                                      config: {
-                                        movement: "patrol-randomly-diagonal";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephant";
-                                      config: {
-                                        movement: "patrol-randomly-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephantHead";
-                                      config: {
-                                        movement: "turn-to-player";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperor";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperorsGuardian";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue-unless-planet-crowns"
-                                          | {
-                                              type: "towards-analogue-unless-planet-crowns";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "firedDoughnut";
-                                      config: {
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "floatingText";
-                                      config: {
-                                        /**
-                                         * the lines of text to display, each rendered as a separate row
-                                         */
-                                        textLines: [string, ...string[]];
-                                        /**
-                                         * the room time when this floating text starts; used to calculate the rise animation age.
-                                         * if not given, will start right away at time zero.
-                                         * if given, will delay starting until this time
-                                         */
-                                        appearanceRoomTime?: number;
-                                        /**
-                                         * if true, lines oscillate horizontally as they rise
-                                         */
-                                        sway?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "helicopterBug";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy8"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "homingBot";
-                                      config: {
-                                        movement: "towards-tripped-on-axis-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "monkey";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "moveableDeadly";
-                                      config: {
-                                        style: "deadFish";
-                                      };
-                                    }
-                                  | {
-                                      type: "movingPlatform";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: "until-stand" | false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "pickup";
-                                      config:
-                                        | {
-                                            gives: "crown";
-                                            planet:
-                                              | "blacktooth"
-                                              | "bookworld"
-                                              | "egyptus"
-                                              | "penitentiary"
-                                              | "safari";
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "inline";
-                                            markdown:
-                                              [string, ...string[]] | string;
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "manual";
-                                            page:
-                                              | "bag"
-                                              | "blacktooth"
-                                              | "bookWorld"
-                                              | "conveyorBelts"
-                                              | "credits"
-                                              | "crowns"
-                                              | "cuddlyStuffedWhiteRabbits"
-                                              | "doughnuts"
-                                              | "egyptus"
-                                              | "head"
-                                              | "heels"
-                                              | "hintsAndTips"
-                                              | "historyOfTheBlacktoothEmpire"
-                                              | "hooter"
-                                              | "hushPuppies"
-                                              | "installNative"
-                                              | "installPwa"
-                                              | "penitentiary"
-                                              | "reincarnationFish"
-                                              | "safari"
-                                              | "springs"
-                                              | "switches"
-                                              | "swopKey"
-                                              | "teleportBack"
-                                              | "teleports"
-                                              | "theEmperorsGuardian"
-                                              | "theGame";
-                                          }
-                                        | {
-                                            gives:
-                                              | "bag"
-                                              | "doughnuts"
-                                              | "extra-life"
-                                              | "fast"
-                                              | "hooter"
-                                              | "jumps"
-                                              | "reincarnation"
-                                              | "shield";
-                                          };
-                                    }
-                                  | {
-                                      type: "portableBlock";
-                                      config: {
-                                        style: "cube" | "drum" | "sticks";
-                                      };
-                                    }
-                                  | {
-                                      type: "portableTeleporter";
-                                      config: {
-                                        times?: {
-                                          x?: number;
-                                          y?: number;
-                                          z?: number;
-                                        };
-                                        /**
-                                         * an item in the destination room this teleporter should go to - the
-                                         * player will be moved to atop this item
-                                         *
-                                         * If not given, will find the (only teleporter) in the destination room
-                                         *
-                                         * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                         * is pointing to another room
-                                         */
-                                        toItemId?: string;
-                                        /**
-                                         * note that if the other room contains exactly one teleporter, we need not
-                                         * give the position or the item.
-                                         */
-                                        toRoom?: string;
-                                        /**
-                                         * the teleporter only works once this planet has been liberated (its crown
-                                         * collected); always works when not given
-                                         */
-                                        disabledUntilPlanetLiberated?:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "pushableBlock";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "sceneryCrown";
-                                      config: {
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "sceneryPlayer";
-                                      config: {
-                                        which:
-                                          "head" | "headOverHeels" | "heels";
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "skiHead";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        style:
-                                          "greenAndPink" | "starsAndStripes";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingBlock";
-                                      config: {
-                                        style: "book" | "puck";
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingDeadly";
-                                      config: {
-                                        style: "spikyBall";
-                                        startingPhase: 1 | 2;
-                                      };
-                                    }
-                                  | {
-                                      type: "spring";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "turtle";
-                                      config: {
-                                        movement:
-                                          | "anticlockwise"
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    };
-                                /**
-                                 * relative chance of this recipe being chosen. Weights are relative to each
-                                 * other, so they need not add up to anything. 0 is allowed, but if every
-                                 * weight is 0 the recipes are chosen with equal probability.
-                                 * undefined is treated as 1
-                                 */
-                                probabilityWeight?: number;
-                              },
-                              ...{
-                                emits:
-                                  | {
-                                      type: "ball";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "bubbleRobot";
-                                      config: {
-                                        movement: "patrol-randomly-xy8";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "charles";
-                                      config: {
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "computerBot";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4-and-reverse"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "cyberman";
-                                      config: {
-                                        movement: "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?:
-                                          | "until-player-near"
-                                          | {
-                                              type: "until-player-near";
-                                              wakeIfNearRadius?: number;
-                                            }
-                                          | false
-                                          | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "dalek";
-                                      config: {
-                                        movement: "patrol-randomly-diagonal";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephant";
-                                      config: {
-                                        movement: "patrol-randomly-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephantHead";
-                                      config: {
-                                        movement: "turn-to-player";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperor";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperorsGuardian";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue-unless-planet-crowns"
-                                          | {
-                                              type: "towards-analogue-unless-planet-crowns";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "firedDoughnut";
-                                      config: {
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "floatingText";
-                                      config: {
-                                        /**
-                                         * the lines of text to display, each rendered as a separate row
-                                         */
-                                        textLines: [string, ...string[]];
-                                        /**
-                                         * the room time when this floating text starts; used to calculate the rise animation age.
-                                         * if not given, will start right away at time zero.
-                                         * if given, will delay starting until this time
-                                         */
-                                        appearanceRoomTime?: number;
-                                        /**
-                                         * if true, lines oscillate horizontally as they rise
-                                         */
-                                        sway?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "helicopterBug";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy8"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "homingBot";
-                                      config: {
-                                        movement: "towards-tripped-on-axis-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "monkey";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "moveableDeadly";
-                                      config: {
-                                        style: "deadFish";
-                                      };
-                                    }
-                                  | {
-                                      type: "movingPlatform";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: "until-stand" | false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "pickup";
-                                      config:
-                                        | {
-                                            gives: "crown";
-                                            planet:
-                                              | "blacktooth"
-                                              | "bookworld"
-                                              | "egyptus"
-                                              | "penitentiary"
-                                              | "safari";
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "inline";
-                                            markdown:
-                                              [string, ...string[]] | string;
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "manual";
-                                            page:
-                                              | "bag"
-                                              | "blacktooth"
-                                              | "bookWorld"
-                                              | "conveyorBelts"
-                                              | "credits"
-                                              | "crowns"
-                                              | "cuddlyStuffedWhiteRabbits"
-                                              | "doughnuts"
-                                              | "egyptus"
-                                              | "head"
-                                              | "heels"
-                                              | "hintsAndTips"
-                                              | "historyOfTheBlacktoothEmpire"
-                                              | "hooter"
-                                              | "hushPuppies"
-                                              | "installNative"
-                                              | "installPwa"
-                                              | "penitentiary"
-                                              | "reincarnationFish"
-                                              | "safari"
-                                              | "springs"
-                                              | "switches"
-                                              | "swopKey"
-                                              | "teleportBack"
-                                              | "teleports"
-                                              | "theEmperorsGuardian"
-                                              | "theGame";
-                                          }
-                                        | {
-                                            gives:
-                                              | "bag"
-                                              | "doughnuts"
-                                              | "extra-life"
-                                              | "fast"
-                                              | "hooter"
-                                              | "jumps"
-                                              | "reincarnation"
-                                              | "shield";
-                                          };
-                                    }
-                                  | {
-                                      type: "portableBlock";
-                                      config: {
-                                        style: "cube" | "drum" | "sticks";
-                                      };
-                                    }
-                                  | {
-                                      type: "portableTeleporter";
-                                      config: {
-                                        times?: {
-                                          x?: number;
-                                          y?: number;
-                                          z?: number;
-                                        };
-                                        /**
-                                         * an item in the destination room this teleporter should go to - the
-                                         * player will be moved to atop this item
-                                         *
-                                         * If not given, will find the (only teleporter) in the destination room
-                                         *
-                                         * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                         * is pointing to another room
-                                         */
-                                        toItemId?: string;
-                                        /**
-                                         * note that if the other room contains exactly one teleporter, we need not
-                                         * give the position or the item.
-                                         */
-                                        toRoom?: string;
-                                        /**
-                                         * the teleporter only works once this planet has been liberated (its crown
-                                         * collected); always works when not given
-                                         */
-                                        disabledUntilPlanetLiberated?:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "pushableBlock";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "sceneryCrown";
-                                      config: {
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "sceneryPlayer";
-                                      config: {
-                                        which:
-                                          "head" | "headOverHeels" | "heels";
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "skiHead";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        style:
-                                          "greenAndPink" | "starsAndStripes";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingBlock";
-                                      config: {
-                                        style: "book" | "puck";
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingDeadly";
-                                      config: {
-                                        style: "spikyBall";
-                                        startingPhase: 1 | 2;
-                                      };
-                                    }
-                                  | {
-                                      type: "spring";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "turtle";
-                                      config: {
-                                        movement:
-                                          | "anticlockwise"
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    };
-                                /**
-                                 * relative chance of this recipe being chosen. Weights are relative to each
-                                 * other, so they need not add up to anything. 0 is allowed, but if every
-                                 * weight is 0 the recipes are chosen with equal probability.
-                                 * undefined is treated as 1
-                                 */
-                                probabilityWeight?: number;
-                              }[],
-                            ];
-                          }
-                        | {
-                            type: "pushableBlock";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "sceneryCrown";
-                            config: {
-                              planet:
-                                | "blacktooth"
-                                | "bookworld"
-                                | "egyptus"
-                                | "penitentiary"
-                                | "safari";
-                            };
-                          }
-                        | {
-                            type: "sceneryPlayer";
-                            config: {
-                              which: "head" | "headOverHeels" | "heels";
-                              direction:
-                                | "away"
-                                | "awayLeft"
-                                | "awayRight"
-                                | "left"
-                                | "right"
-                                | "towards"
-                                | "towardsLeft"
-                                | "towardsRight";
-                            };
-                          }
-                        | {
-                            type: "skiHead";
-                            config: {
-                              movement: "back-forth" | "clockwise" | "forwards";
-                              direction: "away" | "left" | "right" | "towards";
-                              style: "greenAndPink" | "starsAndStripes";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "slidingBlock";
-                            config: {
-                              style: "book" | "puck";
-                            };
-                          }
-                        | {
-                            type: "slidingDeadly";
-                            config: {
-                              style: "spikyBall";
-                              startingPhase: 1 | 2;
-                            };
-                          }
-                        | {
-                            type: "spring";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "turtle";
-                            config: {
-                              movement:
-                                | "anticlockwise"
-                                | "back-forth"
-                                | "clockwise"
-                                | "forwards";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
                           };
                       /**
-                       * how long between emissions?
-                       */
-                      period?: number;
-                      /**
-                       * how long to delay until the first emitting?
-                       * after this time the first emit will happen, then all others will
-                       * continue at the period interval.
-                       * undefined is treated the same as 0
-                       */
-                      delay?: number;
-                      /**
-                       * how many total should this emitter emit? Null for no limit
-                       */
-                      maximum?: null | number;
-                      /**
-                       * How many items emitted from this emitter can be in the room at once?
-                       * If undefined, no limit. If already this many items in the room, the
-                       * items will have to be removed from the room before more can be emitted
-                       * (for example, collecting an emitted pickup)
-                       */
-                      maximumAtOnce?: number;
-                      /**
-                       * disabled emitters don't emit until a controller enables them
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
                        */
                       disabled?: false | true;
                     };
                     falseState?: {
-                      lastEmittedAtRoomTime?: number;
-                      quantityEmitted?: number;
-                      playerInsideAtRoomTime?: number;
                       /**
-                       * what does this emitter emit? Could be (potentially) any free item. Can
-                       * also cycle through several recipes in order, or choose between them
-                       * pseudo-randomly
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
                        */
-                      emits?:
+                      locomotion?:
+                        | "towards-analogue"
                         | {
-                            type: "ball";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "bubbleRobot";
-                            config: {
-                              movement: "patrol-randomly-xy8";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "charles";
-                            config: {
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "computerBot";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy4-and-reverse"
-                                | "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "cyberman";
-                            config: {
-                              movement: "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?:
-                                | "until-player-near"
-                                | {
-                                    type: "until-player-near";
-                                    wakeIfNearRadius?: number;
-                                  }
-                                | false
-                                | true;
-                            };
-                          }
-                        | {
-                            type: "cyclic";
-                            /**
-                             * recipes emitted in order, starting again from the first after the last
-                             */
-                            cycle: [
-                              (
-                                | {
-                                    type: "ball";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "bubbleRobot";
-                                    config: {
-                                      movement: "patrol-randomly-xy8";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "charles";
-                                    config: {
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "computerBot";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4-and-reverse"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "cyberman";
-                                    config: {
-                                      movement: "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?:
-                                        | "until-player-near"
-                                        | {
-                                            type: "until-player-near";
-                                            wakeIfNearRadius?: number;
-                                          }
-                                        | false
-                                        | true;
-                                    };
-                                  }
-                                | {
-                                    type: "dalek";
-                                    config: {
-                                      movement: "patrol-randomly-diagonal";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephant";
-                                    config: {
-                                      movement: "patrol-randomly-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephantHead";
-                                    config: {
-                                      movement: "turn-to-player";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperor";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperorsGuardian";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue-unless-planet-crowns"
-                                        | {
-                                            type: "towards-analogue-unless-planet-crowns";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "firedDoughnut";
-                                    config: {
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "floatingText";
-                                    config: {
-                                      /**
-                                       * the lines of text to display, each rendered as a separate row
-                                       */
-                                      textLines: [string, ...string[]];
-                                      /**
-                                       * the room time when this floating text starts; used to calculate the rise animation age.
-                                       * if not given, will start right away at time zero.
-                                       * if given, will delay starting until this time
-                                       */
-                                      appearanceRoomTime?: number;
-                                      /**
-                                       * if true, lines oscillate horizontally as they rise
-                                       */
-                                      sway?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "helicopterBug";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy8"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "homingBot";
-                                    config: {
-                                      movement: "towards-tripped-on-axis-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "monkey";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "moveableDeadly";
-                                    config: {
-                                      style: "deadFish";
-                                    };
-                                  }
-                                | {
-                                    type: "movingPlatform";
-                                    config: {
-                                      movement:
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: "until-stand" | false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "pickup";
-                                    config:
-                                      | {
-                                          gives: "crown";
-                                          planet:
-                                            | "blacktooth"
-                                            | "bookworld"
-                                            | "egyptus"
-                                            | "penitentiary"
-                                            | "safari";
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "inline";
-                                          markdown:
-                                            [string, ...string[]] | string;
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "manual";
-                                          page:
-                                            | "bag"
-                                            | "blacktooth"
-                                            | "bookWorld"
-                                            | "conveyorBelts"
-                                            | "credits"
-                                            | "crowns"
-                                            | "cuddlyStuffedWhiteRabbits"
-                                            | "doughnuts"
-                                            | "egyptus"
-                                            | "head"
-                                            | "heels"
-                                            | "hintsAndTips"
-                                            | "historyOfTheBlacktoothEmpire"
-                                            | "hooter"
-                                            | "hushPuppies"
-                                            | "installNative"
-                                            | "installPwa"
-                                            | "penitentiary"
-                                            | "reincarnationFish"
-                                            | "safari"
-                                            | "springs"
-                                            | "switches"
-                                            | "swopKey"
-                                            | "teleportBack"
-                                            | "teleports"
-                                            | "theEmperorsGuardian"
-                                            | "theGame";
-                                        }
-                                      | {
-                                          gives:
-                                            | "bag"
-                                            | "doughnuts"
-                                            | "extra-life"
-                                            | "fast"
-                                            | "hooter"
-                                            | "jumps"
-                                            | "reincarnation"
-                                            | "shield";
-                                        };
-                                  }
-                                | {
-                                    type: "portableBlock";
-                                    config: {
-                                      style: "cube" | "drum" | "sticks";
-                                    };
-                                  }
-                                | {
-                                    type: "portableTeleporter";
-                                    config: {
-                                      times?: {
-                                        x?: number;
-                                        y?: number;
-                                        z?: number;
-                                      };
-                                      /**
-                                       * an item in the destination room this teleporter should go to - the
-                                       * player will be moved to atop this item
-                                       *
-                                       * If not given, will find the (only teleporter) in the destination room
-                                       *
-                                       * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                       * is pointing to another room
-                                       */
-                                      toItemId?: string;
-                                      /**
-                                       * note that if the other room contains exactly one teleporter, we need not
-                                       * give the position or the item.
-                                       */
-                                      toRoom?: string;
-                                      /**
-                                       * the teleporter only works once this planet has been liberated (its crown
-                                       * collected); always works when not given
-                                       */
-                                      disabledUntilPlanetLiberated?:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "pushableBlock";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "sceneryCrown";
-                                    config: {
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "sceneryPlayer";
-                                    config: {
-                                      which: "head" | "headOverHeels" | "heels";
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "skiHead";
-                                    config: {
-                                      movement:
-                                        "back-forth" | "clockwise" | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      style: "greenAndPink" | "starsAndStripes";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "slidingBlock";
-                                    config: {
-                                      style: "book" | "puck";
-                                    };
-                                  }
-                                | {
-                                    type: "slidingDeadly";
-                                    config: {
-                                      style: "spikyBall";
-                                      startingPhase: 1 | 2;
-                                    };
-                                  }
-                                | {
-                                    type: "spring";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "turtle";
-                                    config: {
-                                      movement:
-                                        | "anticlockwise"
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                              ),
-                              ...(
-                                | {
-                                    type: "ball";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "bubbleRobot";
-                                    config: {
-                                      movement: "patrol-randomly-xy8";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "charles";
-                                    config: {
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "computerBot";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4-and-reverse"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "cyberman";
-                                    config: {
-                                      movement: "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?:
-                                        | "until-player-near"
-                                        | {
-                                            type: "until-player-near";
-                                            wakeIfNearRadius?: number;
-                                          }
-                                        | false
-                                        | true;
-                                    };
-                                  }
-                                | {
-                                    type: "dalek";
-                                    config: {
-                                      movement: "patrol-randomly-diagonal";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephant";
-                                    config: {
-                                      movement: "patrol-randomly-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephantHead";
-                                    config: {
-                                      movement: "turn-to-player";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperor";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperorsGuardian";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue-unless-planet-crowns"
-                                        | {
-                                            type: "towards-analogue-unless-planet-crowns";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "firedDoughnut";
-                                    config: {
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "floatingText";
-                                    config: {
-                                      /**
-                                       * the lines of text to display, each rendered as a separate row
-                                       */
-                                      textLines: [string, ...string[]];
-                                      /**
-                                       * the room time when this floating text starts; used to calculate the rise animation age.
-                                       * if not given, will start right away at time zero.
-                                       * if given, will delay starting until this time
-                                       */
-                                      appearanceRoomTime?: number;
-                                      /**
-                                       * if true, lines oscillate horizontally as they rise
-                                       */
-                                      sway?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "helicopterBug";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy8"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "homingBot";
-                                    config: {
-                                      movement: "towards-tripped-on-axis-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "monkey";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "moveableDeadly";
-                                    config: {
-                                      style: "deadFish";
-                                    };
-                                  }
-                                | {
-                                    type: "movingPlatform";
-                                    config: {
-                                      movement:
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: "until-stand" | false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "pickup";
-                                    config:
-                                      | {
-                                          gives: "crown";
-                                          planet:
-                                            | "blacktooth"
-                                            | "bookworld"
-                                            | "egyptus"
-                                            | "penitentiary"
-                                            | "safari";
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "inline";
-                                          markdown:
-                                            [string, ...string[]] | string;
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "manual";
-                                          page:
-                                            | "bag"
-                                            | "blacktooth"
-                                            | "bookWorld"
-                                            | "conveyorBelts"
-                                            | "credits"
-                                            | "crowns"
-                                            | "cuddlyStuffedWhiteRabbits"
-                                            | "doughnuts"
-                                            | "egyptus"
-                                            | "head"
-                                            | "heels"
-                                            | "hintsAndTips"
-                                            | "historyOfTheBlacktoothEmpire"
-                                            | "hooter"
-                                            | "hushPuppies"
-                                            | "installNative"
-                                            | "installPwa"
-                                            | "penitentiary"
-                                            | "reincarnationFish"
-                                            | "safari"
-                                            | "springs"
-                                            | "switches"
-                                            | "swopKey"
-                                            | "teleportBack"
-                                            | "teleports"
-                                            | "theEmperorsGuardian"
-                                            | "theGame";
-                                        }
-                                      | {
-                                          gives:
-                                            | "bag"
-                                            | "doughnuts"
-                                            | "extra-life"
-                                            | "fast"
-                                            | "hooter"
-                                            | "jumps"
-                                            | "reincarnation"
-                                            | "shield";
-                                        };
-                                  }
-                                | {
-                                    type: "portableBlock";
-                                    config: {
-                                      style: "cube" | "drum" | "sticks";
-                                    };
-                                  }
-                                | {
-                                    type: "portableTeleporter";
-                                    config: {
-                                      times?: {
-                                        x?: number;
-                                        y?: number;
-                                        z?: number;
-                                      };
-                                      /**
-                                       * an item in the destination room this teleporter should go to - the
-                                       * player will be moved to atop this item
-                                       *
-                                       * If not given, will find the (only teleporter) in the destination room
-                                       *
-                                       * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                       * is pointing to another room
-                                       */
-                                      toItemId?: string;
-                                      /**
-                                       * note that if the other room contains exactly one teleporter, we need not
-                                       * give the position or the item.
-                                       */
-                                      toRoom?: string;
-                                      /**
-                                       * the teleporter only works once this planet has been liberated (its crown
-                                       * collected); always works when not given
-                                       */
-                                      disabledUntilPlanetLiberated?:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "pushableBlock";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "sceneryCrown";
-                                    config: {
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "sceneryPlayer";
-                                    config: {
-                                      which: "head" | "headOverHeels" | "heels";
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "skiHead";
-                                    config: {
-                                      movement:
-                                        "back-forth" | "clockwise" | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      style: "greenAndPink" | "starsAndStripes";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "slidingBlock";
-                                    config: {
-                                      style: "book" | "puck";
-                                    };
-                                  }
-                                | {
-                                    type: "slidingDeadly";
-                                    config: {
-                                      style: "spikyBall";
-                                      startingPhase: 1 | 2;
-                                    };
-                                  }
-                                | {
-                                    type: "spring";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "turtle";
-                                    config: {
-                                      movement:
-                                        | "anticlockwise"
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                              )[],
-                            ];
-                          }
-                        | {
-                            type: "dalek";
-                            config: {
-                              movement: "patrol-randomly-diagonal";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "elephant";
-                            config: {
-                              movement: "patrol-randomly-xy4";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "elephantHead";
-                            config: {
-                              movement: "turn-to-player";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "emperor";
-                            config: {
-                              movement:
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "emperorsGuardian";
-                            config: {
-                              movement:
-                                | "towards-analogue-unless-planet-crowns"
-                                | {
-                                    type: "towards-analogue-unless-planet-crowns";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "firedDoughnut";
-                            config: {
-                              direction:
-                                | "away"
-                                | "awayLeft"
-                                | "awayRight"
-                                | "left"
-                                | "right"
-                                | "towards"
-                                | "towardsLeft"
-                                | "towardsRight";
-                            };
-                          }
-                        | {
-                            type: "floatingText";
-                            config: {
-                              /**
-                               * the lines of text to display, each rendered as a separate row
-                               */
-                              textLines: [string, ...string[]];
-                              /**
-                               * the room time when this floating text starts; used to calculate the rise animation age.
-                               * if not given, will start right away at time zero.
-                               * if given, will delay starting until this time
-                               */
-                              appearanceRoomTime?: number;
-                              /**
-                               * if true, lines oscillate horizontally as they rise
-                               */
-                              sway?: false | true;
-                            };
-                          }
-                        | {
-                            type: "helicopterBug";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy8"
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "homingBot";
-                            config: {
-                              movement: "towards-tripped-on-axis-xy4";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "monkey";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy4"
-                                | "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "moveableDeadly";
-                            config: {
-                              style: "deadFish";
-                            };
-                          }
-                        | {
-                            type: "movingPlatform";
-                            config: {
-                              movement:
-                                | "back-forth"
-                                | "clockwise"
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: "until-stand" | false | true;
-                            };
-                          }
-                        | {
-                            type: "pickup";
-                            config:
-                              | {
-                                  gives: "crown";
-                                  planet:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                }
-                              | {
-                                  gives: "scroll";
-                                  source: "inline";
-                                  markdown: [string, ...string[]] | string;
-                                }
-                              | {
-                                  gives: "scroll";
-                                  source: "manual";
-                                  page:
-                                    | "bag"
-                                    | "blacktooth"
-                                    | "bookWorld"
-                                    | "conveyorBelts"
-                                    | "credits"
-                                    | "crowns"
-                                    | "cuddlyStuffedWhiteRabbits"
-                                    | "doughnuts"
-                                    | "egyptus"
-                                    | "head"
-                                    | "heels"
-                                    | "hintsAndTips"
-                                    | "historyOfTheBlacktoothEmpire"
-                                    | "hooter"
-                                    | "hushPuppies"
-                                    | "installNative"
-                                    | "installPwa"
-                                    | "penitentiary"
-                                    | "reincarnationFish"
-                                    | "safari"
-                                    | "springs"
-                                    | "switches"
-                                    | "swopKey"
-                                    | "teleportBack"
-                                    | "teleports"
-                                    | "theEmperorsGuardian"
-                                    | "theGame";
-                                }
-                              | {
-                                  gives:
-                                    | "bag"
-                                    | "doughnuts"
-                                    | "extra-life"
-                                    | "fast"
-                                    | "hooter"
-                                    | "jumps"
-                                    | "reincarnation"
-                                    | "shield";
-                                };
-                          }
-                        | {
-                            type: "portableBlock";
-                            config: {
-                              style: "cube" | "drum" | "sticks";
-                            };
-                          }
-                        | {
-                            type: "portableTeleporter";
-                            config: {
-                              times?: {
-                                x?: number;
-                                y?: number;
-                                z?: number;
-                              };
-                              /**
-                               * an item in the destination room this teleporter should go to - the
-                               * player will be moved to atop this item
-                               *
-                               * If not given, will find the (only teleporter) in the destination room
-                               *
-                               * note: not RoomItemId because that is the ids of items in *this* room, but this
-                               * is pointing to another room
-                               */
-                              toItemId?: string;
-                              /**
-                               * note that if the other room contains exactly one teleporter, we need not
-                               * give the position or the item.
-                               */
-                              toRoom?: string;
-                              /**
-                               * the teleporter only works once this planet has been liberated (its crown
-                               * collected); always works when not given
-                               */
-                              disabledUntilPlanetLiberated?:
-                                | "blacktooth"
-                                | "bookworld"
-                                | "egyptus"
-                                | "penitentiary"
-                                | "safari";
-                            };
-                          }
-                        | {
-                            type: "probabilistic";
-                            /**
-                             * one of these is chosen at random for each emission, pseudo-randomly from
-                             * the emitter's hash and the room time, so the same emission at the same
-                             * time in the same room always chooses the same recipe
-                             */
-                            choices: [
-                              {
-                                emits:
-                                  | {
-                                      type: "ball";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "bubbleRobot";
-                                      config: {
-                                        movement: "patrol-randomly-xy8";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "charles";
-                                      config: {
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "computerBot";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4-and-reverse"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "cyberman";
-                                      config: {
-                                        movement: "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?:
-                                          | "until-player-near"
-                                          | {
-                                              type: "until-player-near";
-                                              wakeIfNearRadius?: number;
-                                            }
-                                          | false
-                                          | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "dalek";
-                                      config: {
-                                        movement: "patrol-randomly-diagonal";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephant";
-                                      config: {
-                                        movement: "patrol-randomly-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephantHead";
-                                      config: {
-                                        movement: "turn-to-player";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperor";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperorsGuardian";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue-unless-planet-crowns"
-                                          | {
-                                              type: "towards-analogue-unless-planet-crowns";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "firedDoughnut";
-                                      config: {
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "floatingText";
-                                      config: {
-                                        /**
-                                         * the lines of text to display, each rendered as a separate row
-                                         */
-                                        textLines: [string, ...string[]];
-                                        /**
-                                         * the room time when this floating text starts; used to calculate the rise animation age.
-                                         * if not given, will start right away at time zero.
-                                         * if given, will delay starting until this time
-                                         */
-                                        appearanceRoomTime?: number;
-                                        /**
-                                         * if true, lines oscillate horizontally as they rise
-                                         */
-                                        sway?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "helicopterBug";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy8"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "homingBot";
-                                      config: {
-                                        movement: "towards-tripped-on-axis-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "monkey";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "moveableDeadly";
-                                      config: {
-                                        style: "deadFish";
-                                      };
-                                    }
-                                  | {
-                                      type: "movingPlatform";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: "until-stand" | false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "pickup";
-                                      config:
-                                        | {
-                                            gives: "crown";
-                                            planet:
-                                              | "blacktooth"
-                                              | "bookworld"
-                                              | "egyptus"
-                                              | "penitentiary"
-                                              | "safari";
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "inline";
-                                            markdown:
-                                              [string, ...string[]] | string;
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "manual";
-                                            page:
-                                              | "bag"
-                                              | "blacktooth"
-                                              | "bookWorld"
-                                              | "conveyorBelts"
-                                              | "credits"
-                                              | "crowns"
-                                              | "cuddlyStuffedWhiteRabbits"
-                                              | "doughnuts"
-                                              | "egyptus"
-                                              | "head"
-                                              | "heels"
-                                              | "hintsAndTips"
-                                              | "historyOfTheBlacktoothEmpire"
-                                              | "hooter"
-                                              | "hushPuppies"
-                                              | "installNative"
-                                              | "installPwa"
-                                              | "penitentiary"
-                                              | "reincarnationFish"
-                                              | "safari"
-                                              | "springs"
-                                              | "switches"
-                                              | "swopKey"
-                                              | "teleportBack"
-                                              | "teleports"
-                                              | "theEmperorsGuardian"
-                                              | "theGame";
-                                          }
-                                        | {
-                                            gives:
-                                              | "bag"
-                                              | "doughnuts"
-                                              | "extra-life"
-                                              | "fast"
-                                              | "hooter"
-                                              | "jumps"
-                                              | "reincarnation"
-                                              | "shield";
-                                          };
-                                    }
-                                  | {
-                                      type: "portableBlock";
-                                      config: {
-                                        style: "cube" | "drum" | "sticks";
-                                      };
-                                    }
-                                  | {
-                                      type: "portableTeleporter";
-                                      config: {
-                                        times?: {
-                                          x?: number;
-                                          y?: number;
-                                          z?: number;
-                                        };
-                                        /**
-                                         * an item in the destination room this teleporter should go to - the
-                                         * player will be moved to atop this item
-                                         *
-                                         * If not given, will find the (only teleporter) in the destination room
-                                         *
-                                         * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                         * is pointing to another room
-                                         */
-                                        toItemId?: string;
-                                        /**
-                                         * note that if the other room contains exactly one teleporter, we need not
-                                         * give the position or the item.
-                                         */
-                                        toRoom?: string;
-                                        /**
-                                         * the teleporter only works once this planet has been liberated (its crown
-                                         * collected); always works when not given
-                                         */
-                                        disabledUntilPlanetLiberated?:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "pushableBlock";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "sceneryCrown";
-                                      config: {
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "sceneryPlayer";
-                                      config: {
-                                        which:
-                                          "head" | "headOverHeels" | "heels";
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "skiHead";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        style:
-                                          "greenAndPink" | "starsAndStripes";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingBlock";
-                                      config: {
-                                        style: "book" | "puck";
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingDeadly";
-                                      config: {
-                                        style: "spikyBall";
-                                        startingPhase: 1 | 2;
-                                      };
-                                    }
-                                  | {
-                                      type: "spring";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "turtle";
-                                      config: {
-                                        movement:
-                                          | "anticlockwise"
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    };
-                                /**
-                                 * relative chance of this recipe being chosen. Weights are relative to each
-                                 * other, so they need not add up to anything. 0 is allowed, but if every
-                                 * weight is 0 the recipes are chosen with equal probability.
-                                 * undefined is treated as 1
-                                 */
-                                probabilityWeight?: number;
-                              },
-                              ...{
-                                emits:
-                                  | {
-                                      type: "ball";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "bubbleRobot";
-                                      config: {
-                                        movement: "patrol-randomly-xy8";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "charles";
-                                      config: {
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "computerBot";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4-and-reverse"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "cyberman";
-                                      config: {
-                                        movement: "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?:
-                                          | "until-player-near"
-                                          | {
-                                              type: "until-player-near";
-                                              wakeIfNearRadius?: number;
-                                            }
-                                          | false
-                                          | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "dalek";
-                                      config: {
-                                        movement: "patrol-randomly-diagonal";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephant";
-                                      config: {
-                                        movement: "patrol-randomly-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephantHead";
-                                      config: {
-                                        movement: "turn-to-player";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperor";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperorsGuardian";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue-unless-planet-crowns"
-                                          | {
-                                              type: "towards-analogue-unless-planet-crowns";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "firedDoughnut";
-                                      config: {
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "floatingText";
-                                      config: {
-                                        /**
-                                         * the lines of text to display, each rendered as a separate row
-                                         */
-                                        textLines: [string, ...string[]];
-                                        /**
-                                         * the room time when this floating text starts; used to calculate the rise animation age.
-                                         * if not given, will start right away at time zero.
-                                         * if given, will delay starting until this time
-                                         */
-                                        appearanceRoomTime?: number;
-                                        /**
-                                         * if true, lines oscillate horizontally as they rise
-                                         */
-                                        sway?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "helicopterBug";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy8"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "homingBot";
-                                      config: {
-                                        movement: "towards-tripped-on-axis-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "monkey";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "moveableDeadly";
-                                      config: {
-                                        style: "deadFish";
-                                      };
-                                    }
-                                  | {
-                                      type: "movingPlatform";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: "until-stand" | false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "pickup";
-                                      config:
-                                        | {
-                                            gives: "crown";
-                                            planet:
-                                              | "blacktooth"
-                                              | "bookworld"
-                                              | "egyptus"
-                                              | "penitentiary"
-                                              | "safari";
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "inline";
-                                            markdown:
-                                              [string, ...string[]] | string;
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "manual";
-                                            page:
-                                              | "bag"
-                                              | "blacktooth"
-                                              | "bookWorld"
-                                              | "conveyorBelts"
-                                              | "credits"
-                                              | "crowns"
-                                              | "cuddlyStuffedWhiteRabbits"
-                                              | "doughnuts"
-                                              | "egyptus"
-                                              | "head"
-                                              | "heels"
-                                              | "hintsAndTips"
-                                              | "historyOfTheBlacktoothEmpire"
-                                              | "hooter"
-                                              | "hushPuppies"
-                                              | "installNative"
-                                              | "installPwa"
-                                              | "penitentiary"
-                                              | "reincarnationFish"
-                                              | "safari"
-                                              | "springs"
-                                              | "switches"
-                                              | "swopKey"
-                                              | "teleportBack"
-                                              | "teleports"
-                                              | "theEmperorsGuardian"
-                                              | "theGame";
-                                          }
-                                        | {
-                                            gives:
-                                              | "bag"
-                                              | "doughnuts"
-                                              | "extra-life"
-                                              | "fast"
-                                              | "hooter"
-                                              | "jumps"
-                                              | "reincarnation"
-                                              | "shield";
-                                          };
-                                    }
-                                  | {
-                                      type: "portableBlock";
-                                      config: {
-                                        style: "cube" | "drum" | "sticks";
-                                      };
-                                    }
-                                  | {
-                                      type: "portableTeleporter";
-                                      config: {
-                                        times?: {
-                                          x?: number;
-                                          y?: number;
-                                          z?: number;
-                                        };
-                                        /**
-                                         * an item in the destination room this teleporter should go to - the
-                                         * player will be moved to atop this item
-                                         *
-                                         * If not given, will find the (only teleporter) in the destination room
-                                         *
-                                         * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                         * is pointing to another room
-                                         */
-                                        toItemId?: string;
-                                        /**
-                                         * note that if the other room contains exactly one teleporter, we need not
-                                         * give the position or the item.
-                                         */
-                                        toRoom?: string;
-                                        /**
-                                         * the teleporter only works once this planet has been liberated (its crown
-                                         * collected); always works when not given
-                                         */
-                                        disabledUntilPlanetLiberated?:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "pushableBlock";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "sceneryCrown";
-                                      config: {
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "sceneryPlayer";
-                                      config: {
-                                        which:
-                                          "head" | "headOverHeels" | "heels";
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "skiHead";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        style:
-                                          "greenAndPink" | "starsAndStripes";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingBlock";
-                                      config: {
-                                        style: "book" | "puck";
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingDeadly";
-                                      config: {
-                                        style: "spikyBall";
-                                        startingPhase: 1 | 2;
-                                      };
-                                    }
-                                  | {
-                                      type: "spring";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "turtle";
-                                      config: {
-                                        movement:
-                                          | "anticlockwise"
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    };
-                                /**
-                                 * relative chance of this recipe being chosen. Weights are relative to each
-                                 * other, so they need not add up to anything. 0 is allowed, but if every
-                                 * weight is 0 the recipes are chosen with equal probability.
-                                 * undefined is treated as 1
-                                 */
-                                probabilityWeight?: number;
-                              }[],
-                            ];
-                          }
-                        | {
-                            type: "pushableBlock";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "sceneryCrown";
-                            config: {
-                              planet:
-                                | "blacktooth"
-                                | "bookworld"
-                                | "egyptus"
-                                | "penitentiary"
-                                | "safari";
-                            };
-                          }
-                        | {
-                            type: "sceneryPlayer";
-                            config: {
-                              which: "head" | "headOverHeels" | "heels";
-                              direction:
-                                | "away"
-                                | "awayLeft"
-                                | "awayRight"
-                                | "left"
-                                | "right"
-                                | "towards"
-                                | "towardsLeft"
-                                | "towardsRight";
-                            };
-                          }
-                        | {
-                            type: "skiHead";
-                            config: {
-                              movement: "back-forth" | "clockwise" | "forwards";
-                              direction: "away" | "left" | "right" | "towards";
-                              style: "greenAndPink" | "starsAndStripes";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "slidingBlock";
-                            config: {
-                              style: "book" | "puck";
-                            };
-                          }
-                        | {
-                            type: "slidingDeadly";
-                            config: {
-                              style: "spikyBall";
-                              startingPhase: 1 | 2;
-                            };
-                          }
-                        | {
-                            type: "spring";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "turtle";
-                            config: {
-                              movement:
-                                | "anticlockwise"
-                                | "back-forth"
-                                | "clockwise"
-                                | "forwards";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
                           };
                       /**
-                       * how long between emissions?
-                       */
-                      period?: number;
-                      /**
-                       * how long to delay until the first emitting?
-                       * after this time the first emit will happen, then all others will
-                       * continue at the period interval.
-                       * undefined is treated the same as 0
-                       */
-                      delay?: number;
-                      /**
-                       * how many total should this emitter emit? Null for no limit
-                       */
-                      maximum?: null | number;
-                      /**
-                       * How many items emitted from this emitter can be in the room at once?
-                       * If undefined, no limit. If already this many items in the room, the
-                       * items will have to be removed from the room before more can be emitted
-                       * (for example, collecting an emitted pickup)
-                       */
-                      maximumAtOnce?: number;
-                      /**
-                       * disabled emitters don't emit until a controller enables them
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
                        */
                       disabled?: false | true;
                     };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "emperorsGuardian";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "towards-analogue-unless-planet-crowns"
+                        | {
+                            type: "towards-analogue-unless-planet-crowns";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "towards-analogue-unless-planet-crowns"
+                        | {
+                            type: "towards-analogue-unless-planet-crowns";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "helicopterBug";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "patrol-randomly-xy8"
+                        | "towards-analogue"
+                        | {
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "patrol-randomly-xy8"
+                        | "towards-analogue"
+                        | {
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "homingBot";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "towards-tripped-on-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "towards-tripped-on-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "joystick";
                     itemIds?: string[];
-                    /**
-                     * shorthand for joysticks disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       /**
                        * disabled joysticks don't control anything until a controller enables them
@@ -3987,17 +866,17 @@ export type RoomJsonSchema = {
                        */
                       controls?: string[];
                     };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "lamp";
                     itemIds?: string[];
-                    /**
-                     * shorthand for lamps disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       /**
                        * if true, the lamp is not shining (emitting its light beam)
@@ -4010,747 +889,488 @@ export type RoomJsonSchema = {
                        */
                       disabled?: false | true;
                     };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "lift";
                     itemIds?: string[];
+                    trueState?: {
+                      top?: number;
+                      bottom?: number;
+                      /**
+                       * disabled lifts don't move until a controller enables them
+                       */
+                      disabled?: false | true;
+                      /**
+                       * the way the lift is going, as a unit vector straight up or down
+                       * (not a DirectionZ string like in the config)
+                       */
+                      direction?: "down" | "up";
+                    };
+                    falseState?: {
+                      top?: number;
+                      bottom?: number;
+                      /**
+                       * disabled lifts don't move until a controller enables them
+                       */
+                      disabled?: false | true;
+                      /**
+                       * the way the lift is going, as a unit vector straight up or down
+                       * (not a DirectionZ string like in the config)
+                       */
+                      direction?: "down" | "up";
+                    };
                     /**
-                     * shorthand for lifts disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disabled?: false | true;
-                    trueState?: {
-                      top?: number;
-                      bottom?: number;
-                      /**
-                       * which way the lift starts going
-                       */
-                      direction?: "down" | "up";
-                      /**
-                       * disabled lifts don't move until a controller enables them
-                       */
-                      disabled?: false | true;
-                    };
-                    falseState?: {
-                      top?: number;
-                      bottom?: number;
-                      /**
-                       * which way the lift starts going
-                       */
-                      direction?: "down" | "up";
-                      /**
-                       * disabled lifts don't move until a controller enables them
-                       */
-                      disabled?: false | true;
-                    };
                   }
                 | {
                     expectType: "mirror";
                     itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * which way (in screen terms) the mirror last turned - decided by which
+                       * side of the pane's centre it was pushed on. The flip transition frame
+                       * renders the pane mid-turn in this direction
+                       */
+                      flipDirection?: "anticlockwise" | "clockwise";
+                    };
+                    falseState?: {
+                      /**
+                       * which way (in screen terms) the mirror last turned - decided by which
+                       * side of the pane's centre it was pushed on. The flip transition frame
+                       * renders the pane mid-turn in this direction
+                       */
+                      flipDirection?: "anticlockwise" | "clockwise";
+                    };
                     /**
                      * the way the mirror turns (90°, to its other orientation) every time
                      * its controller changes setting
                      */
-                    rotates: "anticlockwise" | "clockwise";
+                    rotates?: "anticlockwise" | "clockwise";
+                  }
+                | {
+                    expectType: "monkey";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "movingPlatform";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "back-forth"
+                        | "clockwise"
+                        | "towards-analogue"
+                        | {
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "back-forth"
+                        | "clockwise"
+                        | "towards-analogue"
+                        | {
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "skiHead";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "back-forth" | "clockwise" | "forwards";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "back-forth" | "clockwise" | "forwards";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "switch";
                     itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * disabled switches can't be toggled
+                       */
+                      disabled?: false | true;
+                      isOn?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * disabled switches can't be toggled
+                       */
+                      disabled?: false | true;
+                      isOn?: false | true;
+                    };
                     /**
-                     * this switch will flip the other switch when it is flipped
+                     * whether the targeted switches are on: as this switch is, or the
+                     * opposite. They change every time this switch does, and switch their
+                     * own targets in turn:
+                     *   true: {trueState: {isOn: true}, falseState: {isOn: false}},
+                     *   false: {trueState: {isOn: false}, falseState: {isOn: true}},
+                     *
+                     * for ganged switches - test on:
+                     *  * original/#penitentiary3
+                     *  * original/#moonbase13
+                     *  * sequel/turtle_dance
                      */
-                    flip: true;
+                    gang?: false | true;
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "teleporter";
                     itemIds?: string[];
-                    trueState: {
-                      toRoom: string;
-                      toItem: string;
-                    };
-                    falseState: {
-                      toRoom: string;
-                      toItem: string;
-                    };
-                  }
-                | {
-                    expectType:
-                      | "bubbleRobot"
-                      | "dalek"
-                      | "elephant"
-                      | "emperor"
-                      | "emperorsGuardian"
-                      | "helicopterBug"
-                      | "homingBot";
-                    itemIds?: string[];
-                    /**
-                     * shorthand for monsters/platforms disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false, everEnabled: true}},
-                     *   false: {trueState: {disabled: false, everEnabled: true}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       /**
-                       * if given, the item disappears after the specified interaction.
-                       * This must be null (not undefined) so switches can tell the difference
-                       * between having no setting, and having a setting to change to null
-                       * when they make something not disappearing
-                       */
-                      disappearing?: {
-                        on: "stand" | "touch";
-                        /**
-                         * if given, the item will disappear only if stood/touched by items of this type.
-                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                         * or ['head'] eg for doughnuts that only head can collect
-                         */
-                        byType?: [
-                          (
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          ),
-                          ...(
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          )[],
-                        ];
-                      } | null;
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
+                       * disabled teleporters don't teleport until a controller enables them
                        */
                       disabled?: false | true;
                       /**
-                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                       * have this flag as false so long as they are charging
-                       */
-                      everEnabled?: false | true;
-                      /**
-                       * The item will be removed from the room after the room it is in has more than this roomTime.
-                       * To guarantee removal on the next frame (effectively immediately)
-                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                       * that needs to play
+                       * an item in the destination room this teleporter should go to - the
+                       * player will be moved to atop this item
                        *
-                       * If null, the item is not scheduled for removal (the normal case)
+                       * If not given, will find the (only teleporter) in the destination room
+                       *
+                       * note: not RoomItemId because that is the ids of items in *this* room, but this
+                       * is pointing to another room
                        */
-                      expires?: null | number;
+                      toItemId?: string;
+                      /**
+                       * note that if the other room contains exactly one teleporter, we need not
+                       * give the position or the item.
+                       */
+                      toRoom?: "$$final" | string;
                     };
                     falseState?: {
                       /**
-                       * if given, the item disappears after the specified interaction.
-                       * This must be null (not undefined) so switches can tell the difference
-                       * between having no setting, and having a setting to change to null
-                       * when they make something not disappearing
-                       */
-                      disappearing?: {
-                        on: "stand" | "touch";
-                        /**
-                         * if given, the item will disappear only if stood/touched by items of this type.
-                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                         * or ['head'] eg for doughnuts that only head can collect
-                         */
-                        byType?: [
-                          (
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          ),
-                          ...(
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          )[],
-                        ];
-                      } | null;
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
+                       * disabled teleporters don't teleport until a controller enables them
                        */
                       disabled?: false | true;
                       /**
-                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                       * have this flag as false so long as they are charging
-                       */
-                      everEnabled?: false | true;
-                      /**
-                       * The item will be removed from the room after the room it is in has more than this roomTime.
-                       * To guarantee removal on the next frame (effectively immediately)
-                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                       * that needs to play
+                       * an item in the destination room this teleporter should go to - the
+                       * player will be moved to atop this item
                        *
-                       * If null, the item is not scheduled for removal (the normal case)
+                       * If not given, will find the (only teleporter) in the destination room
+                       *
+                       * note: not RoomItemId because that is the ids of items in *this* room, but this
+                       * is pointing to another room
                        */
-                      expires?: null | number;
+                      toItemId?: string;
+                      /**
+                       * note that if the other room contains exactly one teleporter, we need not
+                       * give the position or the item.
+                       */
+                      toRoom?: "$$final" | string;
                     };
-                  }
-                | {
-                    expectType:
-                      | "computerBot"
-                      | "cyberman"
-                      | "elephantHead"
-                      | "monkey"
-                      | "movingPlatform"
-                      | "skiHead"
-                      | "turtle";
-                    itemIds?: string[];
                     /**
-                     * shorthand for monsters/platforms disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false, everEnabled: true}},
-                     *   false: {trueState: {disabled: false, everEnabled: true}, falseState: {disabled: true}},
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disabled?: false | true;
+                  }
+                | {
+                    expectType: "timer";
+                    itemIds?: string[];
                     trueState?: {
                       /**
-                       * if given, the item disappears after the specified interaction.
-                       * This must be null (not undefined) so switches can tell the difference
-                       * between having no setting, and having a setting to change to null
-                       * when they make something not disappearing
-                       */
-                      disappearing?: {
-                        on: "stand" | "touch";
-                        /**
-                         * if given, the item will disappear only if stood/touched by items of this type.
-                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                         * or ['head'] eg for doughnuts that only head can collect
-                         */
-                        byType?: [
-                          (
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          ),
-                          ...(
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          )[],
-                        ];
-                      } | null;
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
+                       * disabled timers don't fire
                        */
                       disabled?: false | true;
-                      /**
-                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                       * have this flag as false so long as they are charging
-                       */
-                      everEnabled?: false | true;
-                      /**
-                       * The item will be removed from the room after the room it is in has more than this roomTime.
-                       * To guarantee removal on the next frame (effectively immediately)
-                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                       * that needs to play
-                       *
-                       * If null, the item is not scheduled for removal (the normal case)
-                       */
-                      expires?: null | number;
                     };
                     falseState?: {
                       /**
-                       * if given, the item disappears after the specified interaction.
-                       * This must be null (not undefined) so switches can tell the difference
-                       * between having no setting, and having a setting to change to null
-                       * when they make something not disappearing
+                       * disabled timers don't fire
                        */
-                      disappearing?: {
-                        on: "stand" | "touch";
-                        /**
-                         * if given, the item will disappear only if stood/touched by items of this type.
-                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                         * or ['head'] eg for doughnuts that only head can collect
-                         */
-                        byType?: [
-                          (
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          ),
-                          ...(
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          )[],
-                        ];
-                      } | null;
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "turtle";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "anticlockwise"
+                        | "back-forth"
+                        | "clockwise"
+                        | "forwards";
                       /**
                        * disabled in state is a simple boolean, not the multiple-options from the json config
                        * that describes when the item is on or off
                        */
                       disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
                       /**
-                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                       * have this flag as false so long as they are charging
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
                        */
-                      everEnabled?: false | true;
+                      locomotion?:
+                        | "anticlockwise"
+                        | "back-forth"
+                        | "clockwise"
+                        | "forwards";
                       /**
-                       * The item will be removed from the room after the room it is in has more than this roomTime.
-                       * To guarantee removal on the next frame (effectively immediately)
-                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                       * that needs to play
-                       *
-                       * If null, the item is not scheduled for removal (the normal case)
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
                        */
-                      expires?: null | number;
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
                     };
                     /**
-                     * shorthand for facing this direction in the on setting and the opposite
-                     * direction in the off setting
+                     * the way round the targets go for the on setting, and the other way for
+                     * the off setting:
+                     *   "clockwise": {trueState: {locomotion: "clockwise"}, falseState: {locomotion: "anticlockwise"}},
+                     *   "anticlockwise": {trueState: {locomotion: "anticlockwise"}, falseState: {locomotion: "clockwise"}},
+                     */
+                    sense?: "anticlockwise" | "clockwise";
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
                      */
                     facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
               )[];
             }
@@ -4782,7 +1402,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement:
+          locomotion:
             "patrol-randomly-xy4-and-reverse" | "towards-on-shortest-axis-xy4";
           direction: "away" | "left" | "right" | "towards";
           disabled?: false | true;
@@ -4833,16 +1453,15 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement: "towards-on-shortest-axis-xy4";
+          locomotion: "towards-on-shortest-axis-xy4";
           direction: "away" | "left" | "right" | "towards";
-          disabled?:
-            | "until-player-near"
+          disabled?: false | true;
+          wakesOn?:
+            | "player-near"
             | {
-                type: "until-player-near";
-                wakeIfNearRadius?: number;
-              }
-            | false
-            | true;
+                type: "player-near";
+                radius?: number;
+              };
         };
       }
     | {
@@ -4853,7 +1472,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement: "patrol-randomly-diagonal";
+          locomotion: "patrol-randomly-diagonal";
           disabled?: false | true;
         };
       }
@@ -4904,7 +1523,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement: "patrol-randomly-xy4";
+          locomotion: "patrol-randomly-xy4";
           disabled?: false | true;
         };
       }
@@ -4916,7 +1535,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement: "turn-to-player";
+          locomotion: "turn-to-player";
           direction: "away" | "left" | "right" | "towards";
           disabled?: false | true;
         };
@@ -4942,7 +1561,7 @@ export type RoomJsonSchema = {
             | {
                 type: "bubbleRobot";
                 config: {
-                  movement: "patrol-randomly-xy8";
+                  locomotion: "patrol-randomly-xy8";
                   disabled?: false | true;
                 };
               }
@@ -4955,7 +1574,7 @@ export type RoomJsonSchema = {
             | {
                 type: "computerBot";
                 config: {
-                  movement:
+                  locomotion:
                     | "patrol-randomly-xy4-and-reverse"
                     | "towards-on-shortest-axis-xy4";
                   direction: "away" | "left" | "right" | "towards";
@@ -4965,16 +1584,15 @@ export type RoomJsonSchema = {
             | {
                 type: "cyberman";
                 config: {
-                  movement: "towards-on-shortest-axis-xy4";
+                  locomotion: "towards-on-shortest-axis-xy4";
                   direction: "away" | "left" | "right" | "towards";
-                  disabled?:
-                    | "until-player-near"
+                  disabled?: false | true;
+                  wakesOn?:
+                    | "player-near"
                     | {
-                        type: "until-player-near";
-                        wakeIfNearRadius?: number;
-                      }
-                    | false
-                    | true;
+                        type: "player-near";
+                        radius?: number;
+                      };
                 };
               }
             | {
@@ -4991,7 +1609,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "bubbleRobot";
                         config: {
-                          movement: "patrol-randomly-xy8";
+                          locomotion: "patrol-randomly-xy8";
                           disabled?: false | true;
                         };
                       }
@@ -5004,7 +1622,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "computerBot";
                         config: {
-                          movement:
+                          locomotion:
                             | "patrol-randomly-xy4-and-reverse"
                             | "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
@@ -5014,36 +1632,35 @@ export type RoomJsonSchema = {
                     | {
                         type: "cyberman";
                         config: {
-                          movement: "towards-on-shortest-axis-xy4";
+                          locomotion: "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?:
-                            | "until-player-near"
+                          disabled?: false | true;
+                          wakesOn?:
+                            | "player-near"
                             | {
-                                type: "until-player-near";
-                                wakeIfNearRadius?: number;
-                              }
-                            | false
-                            | true;
+                                type: "player-near";
+                                radius?: number;
+                              };
                         };
                       }
                     | {
                         type: "dalek";
                         config: {
-                          movement: "patrol-randomly-diagonal";
+                          locomotion: "patrol-randomly-diagonal";
                           disabled?: false | true;
                         };
                       }
                     | {
                         type: "elephant";
                         config: {
-                          movement: "patrol-randomly-xy4";
+                          locomotion: "patrol-randomly-xy4";
                           disabled?: false | true;
                         };
                       }
                     | {
                         type: "elephantHead";
                         config: {
-                          movement: "turn-to-player";
+                          locomotion: "turn-to-player";
                           direction: "away" | "left" | "right" | "towards";
                           disabled?: false | true;
                         };
@@ -5051,7 +1668,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "emperor";
                         config: {
-                          movement:
+                          locomotion:
                             | "towards-analogue"
                             | {
                                 type: "towards-analogue";
@@ -5063,7 +1680,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "emperorsGuardian";
                         config: {
-                          movement:
+                          locomotion:
                             | "towards-analogue-unless-planet-crowns"
                             | {
                                 type: "towards-analogue-unless-planet-crowns";
@@ -5108,7 +1725,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "helicopterBug";
                         config: {
-                          movement:
+                          locomotion:
                             | "patrol-randomly-xy8"
                             | "towards-analogue"
                             | {
@@ -5121,14 +1738,14 @@ export type RoomJsonSchema = {
                     | {
                         type: "homingBot";
                         config: {
-                          movement: "towards-tripped-on-axis-xy4";
+                          locomotion: "towards-tripped-on-axis-xy4";
                           disabled?: false | true;
                         };
                       }
                     | {
                         type: "monkey";
                         config: {
-                          movement:
+                          locomotion:
                             | "patrol-randomly-xy4"
                             | "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
@@ -5144,7 +1761,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "movingPlatform";
                         config: {
-                          movement:
+                          locomotion:
                             | "back-forth"
                             | "clockwise"
                             | "towards-analogue"
@@ -5153,7 +1770,8 @@ export type RoomJsonSchema = {
                                 walkTowardsRadius?: number;
                               };
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: "until-stand" | false | true;
+                          disabled?: false | true;
+                          wakesOn?: "stand";
                         };
                       }
                     | {
@@ -5256,6 +1874,10 @@ export type RoomJsonSchema = {
                             | "egyptus"
                             | "penitentiary"
                             | "safari";
+                          /**
+                           * disabled teleporters don't teleport until a controller enables them
+                           */
+                          disabled?: false | true;
                         };
                       }
                     | {
@@ -5291,7 +1913,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "skiHead";
                         config: {
-                          movement: "back-forth" | "clockwise" | "forwards";
+                          locomotion: "back-forth" | "clockwise" | "forwards";
                           direction: "away" | "left" | "right" | "towards";
                           style: "greenAndPink" | "starsAndStripes";
                           disabled?: false | true;
@@ -5317,7 +1939,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "turtle";
                         config: {
-                          movement:
+                          locomotion:
                             | "anticlockwise"
                             | "back-forth"
                             | "clockwise"
@@ -5335,7 +1957,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "bubbleRobot";
                         config: {
-                          movement: "patrol-randomly-xy8";
+                          locomotion: "patrol-randomly-xy8";
                           disabled?: false | true;
                         };
                       }
@@ -5348,7 +1970,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "computerBot";
                         config: {
-                          movement:
+                          locomotion:
                             | "patrol-randomly-xy4-and-reverse"
                             | "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
@@ -5358,36 +1980,35 @@ export type RoomJsonSchema = {
                     | {
                         type: "cyberman";
                         config: {
-                          movement: "towards-on-shortest-axis-xy4";
+                          locomotion: "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?:
-                            | "until-player-near"
+                          disabled?: false | true;
+                          wakesOn?:
+                            | "player-near"
                             | {
-                                type: "until-player-near";
-                                wakeIfNearRadius?: number;
-                              }
-                            | false
-                            | true;
+                                type: "player-near";
+                                radius?: number;
+                              };
                         };
                       }
                     | {
                         type: "dalek";
                         config: {
-                          movement: "patrol-randomly-diagonal";
+                          locomotion: "patrol-randomly-diagonal";
                           disabled?: false | true;
                         };
                       }
                     | {
                         type: "elephant";
                         config: {
-                          movement: "patrol-randomly-xy4";
+                          locomotion: "patrol-randomly-xy4";
                           disabled?: false | true;
                         };
                       }
                     | {
                         type: "elephantHead";
                         config: {
-                          movement: "turn-to-player";
+                          locomotion: "turn-to-player";
                           direction: "away" | "left" | "right" | "towards";
                           disabled?: false | true;
                         };
@@ -5395,7 +2016,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "emperor";
                         config: {
-                          movement:
+                          locomotion:
                             | "towards-analogue"
                             | {
                                 type: "towards-analogue";
@@ -5407,7 +2028,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "emperorsGuardian";
                         config: {
-                          movement:
+                          locomotion:
                             | "towards-analogue-unless-planet-crowns"
                             | {
                                 type: "towards-analogue-unless-planet-crowns";
@@ -5452,7 +2073,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "helicopterBug";
                         config: {
-                          movement:
+                          locomotion:
                             | "patrol-randomly-xy8"
                             | "towards-analogue"
                             | {
@@ -5465,14 +2086,14 @@ export type RoomJsonSchema = {
                     | {
                         type: "homingBot";
                         config: {
-                          movement: "towards-tripped-on-axis-xy4";
+                          locomotion: "towards-tripped-on-axis-xy4";
                           disabled?: false | true;
                         };
                       }
                     | {
                         type: "monkey";
                         config: {
-                          movement:
+                          locomotion:
                             | "patrol-randomly-xy4"
                             | "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
@@ -5488,7 +2109,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "movingPlatform";
                         config: {
-                          movement:
+                          locomotion:
                             | "back-forth"
                             | "clockwise"
                             | "towards-analogue"
@@ -5497,7 +2118,8 @@ export type RoomJsonSchema = {
                                 walkTowardsRadius?: number;
                               };
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: "until-stand" | false | true;
+                          disabled?: false | true;
+                          wakesOn?: "stand";
                         };
                       }
                     | {
@@ -5600,6 +2222,10 @@ export type RoomJsonSchema = {
                             | "egyptus"
                             | "penitentiary"
                             | "safari";
+                          /**
+                           * disabled teleporters don't teleport until a controller enables them
+                           */
+                          disabled?: false | true;
                         };
                       }
                     | {
@@ -5635,7 +2261,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "skiHead";
                         config: {
-                          movement: "back-forth" | "clockwise" | "forwards";
+                          locomotion: "back-forth" | "clockwise" | "forwards";
                           direction: "away" | "left" | "right" | "towards";
                           style: "greenAndPink" | "starsAndStripes";
                           disabled?: false | true;
@@ -5661,7 +2287,7 @@ export type RoomJsonSchema = {
                     | {
                         type: "turtle";
                         config: {
-                          movement:
+                          locomotion:
                             | "anticlockwise"
                             | "back-forth"
                             | "clockwise"
@@ -5676,21 +2302,21 @@ export type RoomJsonSchema = {
             | {
                 type: "dalek";
                 config: {
-                  movement: "patrol-randomly-diagonal";
+                  locomotion: "patrol-randomly-diagonal";
                   disabled?: false | true;
                 };
               }
             | {
                 type: "elephant";
                 config: {
-                  movement: "patrol-randomly-xy4";
+                  locomotion: "patrol-randomly-xy4";
                   disabled?: false | true;
                 };
               }
             | {
                 type: "elephantHead";
                 config: {
-                  movement: "turn-to-player";
+                  locomotion: "turn-to-player";
                   direction: "away" | "left" | "right" | "towards";
                   disabled?: false | true;
                 };
@@ -5698,7 +2324,7 @@ export type RoomJsonSchema = {
             | {
                 type: "emperor";
                 config: {
-                  movement:
+                  locomotion:
                     | "towards-analogue"
                     | {
                         type: "towards-analogue";
@@ -5710,7 +2336,7 @@ export type RoomJsonSchema = {
             | {
                 type: "emperorsGuardian";
                 config: {
-                  movement:
+                  locomotion:
                     | "towards-analogue-unless-planet-crowns"
                     | {
                         type: "towards-analogue-unless-planet-crowns";
@@ -5755,7 +2381,7 @@ export type RoomJsonSchema = {
             | {
                 type: "helicopterBug";
                 config: {
-                  movement:
+                  locomotion:
                     | "patrol-randomly-xy8"
                     | "towards-analogue"
                     | {
@@ -5768,14 +2394,14 @@ export type RoomJsonSchema = {
             | {
                 type: "homingBot";
                 config: {
-                  movement: "towards-tripped-on-axis-xy4";
+                  locomotion: "towards-tripped-on-axis-xy4";
                   disabled?: false | true;
                 };
               }
             | {
                 type: "monkey";
                 config: {
-                  movement:
+                  locomotion:
                     "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
                   direction: "away" | "left" | "right" | "towards";
                   disabled?: false | true;
@@ -5790,7 +2416,7 @@ export type RoomJsonSchema = {
             | {
                 type: "movingPlatform";
                 config: {
-                  movement:
+                  locomotion:
                     | "back-forth"
                     | "clockwise"
                     | "towards-analogue"
@@ -5799,7 +2425,8 @@ export type RoomJsonSchema = {
                         walkTowardsRadius?: number;
                       };
                   direction: "away" | "left" | "right" | "towards";
-                  disabled?: "until-stand" | false | true;
+                  disabled?: false | true;
+                  wakesOn?: "stand";
                 };
               }
             | {
@@ -5902,6 +2529,10 @@ export type RoomJsonSchema = {
                     | "egyptus"
                     | "penitentiary"
                     | "safari";
+                  /**
+                   * disabled teleporters don't teleport until a controller enables them
+                   */
+                  disabled?: false | true;
                 };
               }
             | {
@@ -5921,7 +2552,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "bubbleRobot";
                           config: {
-                            movement: "patrol-randomly-xy8";
+                            locomotion: "patrol-randomly-xy8";
                             disabled?: false | true;
                           };
                         }
@@ -5934,7 +2565,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "computerBot";
                           config: {
-                            movement:
+                            locomotion:
                               | "patrol-randomly-xy4-and-reverse"
                               | "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
@@ -5944,36 +2575,35 @@ export type RoomJsonSchema = {
                       | {
                           type: "cyberman";
                           config: {
-                            movement: "towards-on-shortest-axis-xy4";
+                            locomotion: "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?:
-                              | "until-player-near"
+                            disabled?: false | true;
+                            wakesOn?:
+                              | "player-near"
                               | {
-                                  type: "until-player-near";
-                                  wakeIfNearRadius?: number;
-                                }
-                              | false
-                              | true;
+                                  type: "player-near";
+                                  radius?: number;
+                                };
                           };
                         }
                       | {
                           type: "dalek";
                           config: {
-                            movement: "patrol-randomly-diagonal";
+                            locomotion: "patrol-randomly-diagonal";
                             disabled?: false | true;
                           };
                         }
                       | {
                           type: "elephant";
                           config: {
-                            movement: "patrol-randomly-xy4";
+                            locomotion: "patrol-randomly-xy4";
                             disabled?: false | true;
                           };
                         }
                       | {
                           type: "elephantHead";
                           config: {
-                            movement: "turn-to-player";
+                            locomotion: "turn-to-player";
                             direction: "away" | "left" | "right" | "towards";
                             disabled?: false | true;
                           };
@@ -5981,7 +2611,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "emperor";
                           config: {
-                            movement:
+                            locomotion:
                               | "towards-analogue"
                               | {
                                   type: "towards-analogue";
@@ -5993,7 +2623,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "emperorsGuardian";
                           config: {
-                            movement:
+                            locomotion:
                               | "towards-analogue-unless-planet-crowns"
                               | {
                                   type: "towards-analogue-unless-planet-crowns";
@@ -6031,7 +2661,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "helicopterBug";
                           config: {
-                            movement:
+                            locomotion:
                               | "patrol-randomly-xy8"
                               | "towards-analogue"
                               | {
@@ -6044,14 +2674,14 @@ export type RoomJsonSchema = {
                       | {
                           type: "homingBot";
                           config: {
-                            movement: "towards-tripped-on-axis-xy4";
+                            locomotion: "towards-tripped-on-axis-xy4";
                             disabled?: false | true;
                           };
                         }
                       | {
                           type: "monkey";
                           config: {
-                            movement:
+                            locomotion:
                               | "patrol-randomly-xy4"
                               | "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
@@ -6067,7 +2697,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "movingPlatform";
                           config: {
-                            movement:
+                            locomotion:
                               | "back-forth"
                               | "clockwise"
                               | "towards-analogue"
@@ -6076,7 +2706,8 @@ export type RoomJsonSchema = {
                                   walkTowardsRadius?: number;
                                 };
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: "until-stand" | false | true;
+                            disabled?: false | true;
+                            wakesOn?: "stand";
                           };
                         }
                       | {
@@ -6179,6 +2810,10 @@ export type RoomJsonSchema = {
                               | "egyptus"
                               | "penitentiary"
                               | "safari";
+                            /**
+                             * disabled teleporters don't teleport until a controller enables them
+                             */
+                            disabled?: false | true;
                           };
                         }
                       | {
@@ -6214,7 +2849,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "skiHead";
                           config: {
-                            movement: "back-forth" | "clockwise" | "forwards";
+                            locomotion: "back-forth" | "clockwise" | "forwards";
                             direction: "away" | "left" | "right" | "towards";
                             style: "greenAndPink" | "starsAndStripes";
                             disabled?: false | true;
@@ -6240,7 +2875,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "turtle";
                           config: {
-                            movement:
+                            locomotion:
                               | "anticlockwise"
                               | "back-forth"
                               | "clockwise"
@@ -6266,7 +2901,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "bubbleRobot";
                           config: {
-                            movement: "patrol-randomly-xy8";
+                            locomotion: "patrol-randomly-xy8";
                             disabled?: false | true;
                           };
                         }
@@ -6279,7 +2914,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "computerBot";
                           config: {
-                            movement:
+                            locomotion:
                               | "patrol-randomly-xy4-and-reverse"
                               | "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
@@ -6289,36 +2924,35 @@ export type RoomJsonSchema = {
                       | {
                           type: "cyberman";
                           config: {
-                            movement: "towards-on-shortest-axis-xy4";
+                            locomotion: "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?:
-                              | "until-player-near"
+                            disabled?: false | true;
+                            wakesOn?:
+                              | "player-near"
                               | {
-                                  type: "until-player-near";
-                                  wakeIfNearRadius?: number;
-                                }
-                              | false
-                              | true;
+                                  type: "player-near";
+                                  radius?: number;
+                                };
                           };
                         }
                       | {
                           type: "dalek";
                           config: {
-                            movement: "patrol-randomly-diagonal";
+                            locomotion: "patrol-randomly-diagonal";
                             disabled?: false | true;
                           };
                         }
                       | {
                           type: "elephant";
                           config: {
-                            movement: "patrol-randomly-xy4";
+                            locomotion: "patrol-randomly-xy4";
                             disabled?: false | true;
                           };
                         }
                       | {
                           type: "elephantHead";
                           config: {
-                            movement: "turn-to-player";
+                            locomotion: "turn-to-player";
                             direction: "away" | "left" | "right" | "towards";
                             disabled?: false | true;
                           };
@@ -6326,7 +2960,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "emperor";
                           config: {
-                            movement:
+                            locomotion:
                               | "towards-analogue"
                               | {
                                   type: "towards-analogue";
@@ -6338,7 +2972,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "emperorsGuardian";
                           config: {
-                            movement:
+                            locomotion:
                               | "towards-analogue-unless-planet-crowns"
                               | {
                                   type: "towards-analogue-unless-planet-crowns";
@@ -6376,7 +3010,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "helicopterBug";
                           config: {
-                            movement:
+                            locomotion:
                               | "patrol-randomly-xy8"
                               | "towards-analogue"
                               | {
@@ -6389,14 +3023,14 @@ export type RoomJsonSchema = {
                       | {
                           type: "homingBot";
                           config: {
-                            movement: "towards-tripped-on-axis-xy4";
+                            locomotion: "towards-tripped-on-axis-xy4";
                             disabled?: false | true;
                           };
                         }
                       | {
                           type: "monkey";
                           config: {
-                            movement:
+                            locomotion:
                               | "patrol-randomly-xy4"
                               | "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
@@ -6412,7 +3046,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "movingPlatform";
                           config: {
-                            movement:
+                            locomotion:
                               | "back-forth"
                               | "clockwise"
                               | "towards-analogue"
@@ -6421,7 +3055,8 @@ export type RoomJsonSchema = {
                                   walkTowardsRadius?: number;
                                 };
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: "until-stand" | false | true;
+                            disabled?: false | true;
+                            wakesOn?: "stand";
                           };
                         }
                       | {
@@ -6524,6 +3159,10 @@ export type RoomJsonSchema = {
                               | "egyptus"
                               | "penitentiary"
                               | "safari";
+                            /**
+                             * disabled teleporters don't teleport until a controller enables them
+                             */
+                            disabled?: false | true;
                           };
                         }
                       | {
@@ -6559,7 +3198,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "skiHead";
                           config: {
-                            movement: "back-forth" | "clockwise" | "forwards";
+                            locomotion: "back-forth" | "clockwise" | "forwards";
                             direction: "away" | "left" | "right" | "towards";
                             style: "greenAndPink" | "starsAndStripes";
                             disabled?: false | true;
@@ -6585,7 +3224,7 @@ export type RoomJsonSchema = {
                       | {
                           type: "turtle";
                           config: {
-                            movement:
+                            locomotion:
                               | "anticlockwise"
                               | "back-forth"
                               | "clockwise"
@@ -6637,7 +3276,7 @@ export type RoomJsonSchema = {
             | {
                 type: "skiHead";
                 config: {
-                  movement: "back-forth" | "clockwise" | "forwards";
+                  locomotion: "back-forth" | "clockwise" | "forwards";
                   direction: "away" | "left" | "right" | "towards";
                   style: "greenAndPink" | "starsAndStripes";
                   disabled?: false | true;
@@ -6663,16 +3302,12 @@ export type RoomJsonSchema = {
             | {
                 type: "turtle";
                 config: {
-                  movement:
+                  locomotion:
                     "anticlockwise" | "back-forth" | "clockwise" | "forwards";
                   direction: "away" | "left" | "right" | "towards";
                   disabled?: false | true;
                 };
               };
-          /**
-           * how long between emissions?
-           */
-          period: number;
           /**
            * how long to delay until the first emitting?
            * after this time the first emit will happen, then all others will
@@ -6680,10 +3315,6 @@ export type RoomJsonSchema = {
            * undefined is treated the same as 0
            */
           delay?: number;
-          /**
-           * how many total should this emitter emit? Null for no limit
-           */
-          maximum: null | number;
           /**
            * How many items emitted from this emitter can be in the room at once?
            * If undefined, no limit. If already this many items in the room, the
@@ -6708,6 +3339,14 @@ export type RoomJsonSchema = {
             y?: number;
             z?: number;
           };
+          /**
+           * how long between emissions?
+           */
+          period: number;
+          /**
+           * how many total should this emitter emit? Null for no limit
+           */
+          maximum: null | number;
           /**
            * if true, only emits while the currently selected player overlaps the emitter's bounds; timing resets on each entry
            */
@@ -6810,7 +3449,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement:
+          locomotion:
             | "towards-analogue"
             | {
                 type: "towards-analogue";
@@ -6827,7 +3466,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement:
+          locomotion:
             | "towards-analogue-unless-planet-crowns"
             | {
                 type: "towards-analogue-unless-planet-crowns";
@@ -6929,7 +3568,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement:
+          locomotion:
             | "patrol-randomly-xy8"
             | "towards-analogue"
             | {
@@ -6947,7 +3586,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement: "towards-tripped-on-axis-xy4";
+          locomotion: "towards-tripped-on-axis-xy4";
           disabled?: false | true;
         };
       }
@@ -7020,12 +3659,12 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          top: number;
-          bottom: number;
           /**
            * which way the lift starts going
            */
           direction: "down" | "up";
+          top: number;
+          bottom: number;
           /**
            * disabled lifts don't move until a controller enables them
            */
@@ -7061,7 +3700,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement: "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
+          locomotion: "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
           direction: "away" | "left" | "right" | "towards";
           disabled?: false | true;
         };
@@ -7085,7 +3724,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement:
+          locomotion:
             | "back-forth"
             | "clockwise"
             | "towards-analogue"
@@ -7094,7 +3733,8 @@ export type RoomJsonSchema = {
                 walkTowardsRadius?: number;
               };
           direction: "away" | "left" | "right" | "towards";
-          disabled?: "until-stand" | false | true;
+          disabled?: false | true;
+          wakesOn?: "stand";
         };
       }
     | {
@@ -7219,6 +3859,10 @@ export type RoomJsonSchema = {
            */
           disabledUntilPlanetLiberated?:
             "blacktooth" | "bookworld" | "egyptus" | "penitentiary" | "safari";
+          /**
+           * disabled teleporters don't teleport until a controller enables them
+           */
+          disabled?: false | true;
         };
       }
     | {
@@ -7270,7 +3914,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement: "back-forth" | "clockwise" | "forwards";
+          locomotion: "back-forth" | "clockwise" | "forwards";
           direction: "away" | "left" | "right" | "towards";
           style: "greenAndPink" | "starsAndStripes";
           disabled?: false | true;
@@ -7344,3801 +3988,680 @@ export type RoomJsonSchema = {
               type?: "in-room";
               controls: (
                 | {
-                    expectType: "block";
+                    expectType: "barrier";
                     itemIds?: string[];
+                    trueState?: {
+                      disappearing?: {
+                        on: "touch";
+                      } | null;
+                    };
+                    falseState?: {
+                      disappearing?: {
+                        on: "touch";
+                      } | null;
+                    };
                     /**
-                     * if true, equivalent to the on state not disappearing, the off state disappearing on stand
-                     * if false, equivalent to the on state disappearing on stand, the off state not disappearing
+                     * the targets' disappearing state for the on setting, and the other for
+                     * the off setting:
+                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
+                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
                      */
-                    makesStable: boolean;
+                    disappearing?: {
+                      on: "touch";
+                    } | null;
                   }
                 | {
                     expectType: "block";
                     itemIds?: string[];
-                    trueState: {
+                    trueState?: {
                       disappearing?: {
                         on: "stand";
-                      };
+                      } | null;
                     };
-                    falseState: {
-                      disappearing?: null;
+                    falseState?: {
+                      disappearing?: {
+                        on: "stand";
+                      } | null;
                     };
+                    /**
+                     * the targets' disappearing state for the on setting, and the other for
+                     * the off setting:
+                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
+                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                     */
+                    disappearing?: {
+                      on: "stand";
+                    } | null;
                   }
                 | {
-                    expectType: "button" | "switch" | "timer";
+                    expectType: "bubbleRobot";
                     itemIds?: string[];
-                    /**
-                     * shorthand for the controllers disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       /**
-                       * disabled switches can't be toggled
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-xy8";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
                        */
                       disabled?: false | true;
                     };
                     falseState?: {
                       /**
-                       * disabled switches can't be toggled
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-xy8";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
                        */
                       disabled?: false | true;
                     };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "button";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * disabled buttons can't be pressed
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * disabled buttons can't be pressed
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "charles";
                     itemIds?: string[];
-                    /**
-                     * shorthand for charles bots disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       disabled?: false | true;
                     };
                     falseState?: {
                       disabled?: false | true;
                     };
-                  }
-                | {
-                    expectType: "conveyor";
-                    itemIds?: string[];
                     /**
-                     * shorthand for conveyors disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disabled?: false | true;
+                  }
+                | {
+                    expectType: "computerBot";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "patrol-randomly-xy4-and-reverse"
+                        | "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "patrol-randomly-xy4-and-reverse"
+                        | "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "conveyor";
+                    itemIds?: string[];
+                    trueState?: {
+                      disappearing?: {
+                        on: "stand";
+                      } | null;
+                      disabled?: false | true;
+                      /**
+                       * the direction the belt carries items, as a cardinal unit vector
+                       */
+                      direction?: "away" | "left" | "right" | "towards";
+                    };
+                    falseState?: {
+                      disappearing?: {
+                        on: "stand";
+                      } | null;
+                      disabled?: false | true;
+                      /**
+                       * the direction the belt carries items, as a cardinal unit vector
+                       */
+                      direction?: "away" | "left" | "right" | "towards";
+                    };
                     /**
                      * true means the on setting reverses the conveyor (opposite of config direction),
                      * false means the off setting reverses it.
                      * "reverse" = set direction to the opposite of the item's config.direction.
                      */
                     reverses?: false | true;
+                    /**
+                     * the targets' disappearing state for the on setting, and the other for
+                     * the off setting:
+                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
+                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                     */
+                    disappearing?: {
+                      on: "stand";
+                    } | null;
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "cyberman";
+                    itemIds?: string[];
                     trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
                       disabled?: false | true;
-                      direction?: "away" | "left" | "right" | "towards";
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
                     };
                     falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
                       disabled?: false | true;
-                      direction?: "away" | "left" | "right" | "towards";
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
                     };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "dalek";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-diagonal";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-diagonal";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "deadlyBlock";
                     itemIds?: string[];
-                    /**
-                     * shorthand for deadly blocks disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       disabled?: false | true;
                     };
                     falseState?: {
                       disabled?: false | true;
                     };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "elephant";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "patrol-randomly-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "elephantHead";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "turn-to-player";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "turn-to-player";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "emitter";
                     itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how long between emissions?
+                       */
+                      period?: number;
+                      /**
+                       * how many total should this emitter emit? Null for no limit
+                       */
+                      maximum?: null | number;
+                      /**
+                       * disabled emitters don't emit until a controller enables them
+                       */
+                      disabled?: false | true;
+                      quantityEmitted?: number;
+                    };
+                    falseState?: {
+                      /**
+                       * how long between emissions?
+                       */
+                      period?: number;
+                      /**
+                       * how many total should this emitter emit? Null for no limit
+                       */
+                      maximum?: null | number;
+                      /**
+                       * disabled emitters don't emit until a controller enables them
+                       */
+                      disabled?: false | true;
+                      quantityEmitted?: number;
+                    };
                     /**
-                     * shorthand for emitters disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disabled?: false | true;
+                  }
+                | {
+                    expectType: "emperor";
+                    itemIds?: string[];
                     trueState?: {
-                      lastEmittedAtRoomTime?: number;
-                      quantityEmitted?: number;
-                      playerInsideAtRoomTime?: number;
                       /**
-                       * what does this emitter emit? Could be (potentially) any free item. Can
-                       * also cycle through several recipes in order, or choose between them
-                       * pseudo-randomly
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
                        */
-                      emits?:
+                      locomotion?:
+                        | "towards-analogue"
                         | {
-                            type: "ball";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "bubbleRobot";
-                            config: {
-                              movement: "patrol-randomly-xy8";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "charles";
-                            config: {
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "computerBot";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy4-and-reverse"
-                                | "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "cyberman";
-                            config: {
-                              movement: "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?:
-                                | "until-player-near"
-                                | {
-                                    type: "until-player-near";
-                                    wakeIfNearRadius?: number;
-                                  }
-                                | false
-                                | true;
-                            };
-                          }
-                        | {
-                            type: "cyclic";
-                            /**
-                             * recipes emitted in order, starting again from the first after the last
-                             */
-                            cycle: [
-                              (
-                                | {
-                                    type: "ball";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "bubbleRobot";
-                                    config: {
-                                      movement: "patrol-randomly-xy8";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "charles";
-                                    config: {
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "computerBot";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4-and-reverse"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "cyberman";
-                                    config: {
-                                      movement: "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?:
-                                        | "until-player-near"
-                                        | {
-                                            type: "until-player-near";
-                                            wakeIfNearRadius?: number;
-                                          }
-                                        | false
-                                        | true;
-                                    };
-                                  }
-                                | {
-                                    type: "dalek";
-                                    config: {
-                                      movement: "patrol-randomly-diagonal";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephant";
-                                    config: {
-                                      movement: "patrol-randomly-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephantHead";
-                                    config: {
-                                      movement: "turn-to-player";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperor";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperorsGuardian";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue-unless-planet-crowns"
-                                        | {
-                                            type: "towards-analogue-unless-planet-crowns";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "firedDoughnut";
-                                    config: {
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "floatingText";
-                                    config: {
-                                      /**
-                                       * the lines of text to display, each rendered as a separate row
-                                       */
-                                      textLines: [string, ...string[]];
-                                      /**
-                                       * the room time when this floating text starts; used to calculate the rise animation age.
-                                       * if not given, will start right away at time zero.
-                                       * if given, will delay starting until this time
-                                       */
-                                      appearanceRoomTime?: number;
-                                      /**
-                                       * if true, lines oscillate horizontally as they rise
-                                       */
-                                      sway?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "helicopterBug";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy8"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "homingBot";
-                                    config: {
-                                      movement: "towards-tripped-on-axis-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "monkey";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "moveableDeadly";
-                                    config: {
-                                      style: "deadFish";
-                                    };
-                                  }
-                                | {
-                                    type: "movingPlatform";
-                                    config: {
-                                      movement:
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: "until-stand" | false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "pickup";
-                                    config:
-                                      | {
-                                          gives: "crown";
-                                          planet:
-                                            | "blacktooth"
-                                            | "bookworld"
-                                            | "egyptus"
-                                            | "penitentiary"
-                                            | "safari";
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "inline";
-                                          markdown:
-                                            [string, ...string[]] | string;
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "manual";
-                                          page:
-                                            | "bag"
-                                            | "blacktooth"
-                                            | "bookWorld"
-                                            | "conveyorBelts"
-                                            | "credits"
-                                            | "crowns"
-                                            | "cuddlyStuffedWhiteRabbits"
-                                            | "doughnuts"
-                                            | "egyptus"
-                                            | "head"
-                                            | "heels"
-                                            | "hintsAndTips"
-                                            | "historyOfTheBlacktoothEmpire"
-                                            | "hooter"
-                                            | "hushPuppies"
-                                            | "installNative"
-                                            | "installPwa"
-                                            | "penitentiary"
-                                            | "reincarnationFish"
-                                            | "safari"
-                                            | "springs"
-                                            | "switches"
-                                            | "swopKey"
-                                            | "teleportBack"
-                                            | "teleports"
-                                            | "theEmperorsGuardian"
-                                            | "theGame";
-                                        }
-                                      | {
-                                          gives:
-                                            | "bag"
-                                            | "doughnuts"
-                                            | "extra-life"
-                                            | "fast"
-                                            | "hooter"
-                                            | "jumps"
-                                            | "reincarnation"
-                                            | "shield";
-                                        };
-                                  }
-                                | {
-                                    type: "portableBlock";
-                                    config: {
-                                      style: "cube" | "drum" | "sticks";
-                                    };
-                                  }
-                                | {
-                                    type: "portableTeleporter";
-                                    config: {
-                                      times?: {
-                                        x?: number;
-                                        y?: number;
-                                        z?: number;
-                                      };
-                                      /**
-                                       * an item in the destination room this teleporter should go to - the
-                                       * player will be moved to atop this item
-                                       *
-                                       * If not given, will find the (only teleporter) in the destination room
-                                       *
-                                       * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                       * is pointing to another room
-                                       */
-                                      toItemId?: string;
-                                      /**
-                                       * note that if the other room contains exactly one teleporter, we need not
-                                       * give the position or the item.
-                                       */
-                                      toRoom?: string;
-                                      /**
-                                       * the teleporter only works once this planet has been liberated (its crown
-                                       * collected); always works when not given
-                                       */
-                                      disabledUntilPlanetLiberated?:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "pushableBlock";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "sceneryCrown";
-                                    config: {
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "sceneryPlayer";
-                                    config: {
-                                      which: "head" | "headOverHeels" | "heels";
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "skiHead";
-                                    config: {
-                                      movement:
-                                        "back-forth" | "clockwise" | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      style: "greenAndPink" | "starsAndStripes";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "slidingBlock";
-                                    config: {
-                                      style: "book" | "puck";
-                                    };
-                                  }
-                                | {
-                                    type: "slidingDeadly";
-                                    config: {
-                                      style: "spikyBall";
-                                      startingPhase: 1 | 2;
-                                    };
-                                  }
-                                | {
-                                    type: "spring";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "turtle";
-                                    config: {
-                                      movement:
-                                        | "anticlockwise"
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                              ),
-                              ...(
-                                | {
-                                    type: "ball";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "bubbleRobot";
-                                    config: {
-                                      movement: "patrol-randomly-xy8";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "charles";
-                                    config: {
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "computerBot";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4-and-reverse"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "cyberman";
-                                    config: {
-                                      movement: "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?:
-                                        | "until-player-near"
-                                        | {
-                                            type: "until-player-near";
-                                            wakeIfNearRadius?: number;
-                                          }
-                                        | false
-                                        | true;
-                                    };
-                                  }
-                                | {
-                                    type: "dalek";
-                                    config: {
-                                      movement: "patrol-randomly-diagonal";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephant";
-                                    config: {
-                                      movement: "patrol-randomly-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephantHead";
-                                    config: {
-                                      movement: "turn-to-player";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperor";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperorsGuardian";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue-unless-planet-crowns"
-                                        | {
-                                            type: "towards-analogue-unless-planet-crowns";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "firedDoughnut";
-                                    config: {
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "floatingText";
-                                    config: {
-                                      /**
-                                       * the lines of text to display, each rendered as a separate row
-                                       */
-                                      textLines: [string, ...string[]];
-                                      /**
-                                       * the room time when this floating text starts; used to calculate the rise animation age.
-                                       * if not given, will start right away at time zero.
-                                       * if given, will delay starting until this time
-                                       */
-                                      appearanceRoomTime?: number;
-                                      /**
-                                       * if true, lines oscillate horizontally as they rise
-                                       */
-                                      sway?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "helicopterBug";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy8"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "homingBot";
-                                    config: {
-                                      movement: "towards-tripped-on-axis-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "monkey";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "moveableDeadly";
-                                    config: {
-                                      style: "deadFish";
-                                    };
-                                  }
-                                | {
-                                    type: "movingPlatform";
-                                    config: {
-                                      movement:
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: "until-stand" | false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "pickup";
-                                    config:
-                                      | {
-                                          gives: "crown";
-                                          planet:
-                                            | "blacktooth"
-                                            | "bookworld"
-                                            | "egyptus"
-                                            | "penitentiary"
-                                            | "safari";
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "inline";
-                                          markdown:
-                                            [string, ...string[]] | string;
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "manual";
-                                          page:
-                                            | "bag"
-                                            | "blacktooth"
-                                            | "bookWorld"
-                                            | "conveyorBelts"
-                                            | "credits"
-                                            | "crowns"
-                                            | "cuddlyStuffedWhiteRabbits"
-                                            | "doughnuts"
-                                            | "egyptus"
-                                            | "head"
-                                            | "heels"
-                                            | "hintsAndTips"
-                                            | "historyOfTheBlacktoothEmpire"
-                                            | "hooter"
-                                            | "hushPuppies"
-                                            | "installNative"
-                                            | "installPwa"
-                                            | "penitentiary"
-                                            | "reincarnationFish"
-                                            | "safari"
-                                            | "springs"
-                                            | "switches"
-                                            | "swopKey"
-                                            | "teleportBack"
-                                            | "teleports"
-                                            | "theEmperorsGuardian"
-                                            | "theGame";
-                                        }
-                                      | {
-                                          gives:
-                                            | "bag"
-                                            | "doughnuts"
-                                            | "extra-life"
-                                            | "fast"
-                                            | "hooter"
-                                            | "jumps"
-                                            | "reincarnation"
-                                            | "shield";
-                                        };
-                                  }
-                                | {
-                                    type: "portableBlock";
-                                    config: {
-                                      style: "cube" | "drum" | "sticks";
-                                    };
-                                  }
-                                | {
-                                    type: "portableTeleporter";
-                                    config: {
-                                      times?: {
-                                        x?: number;
-                                        y?: number;
-                                        z?: number;
-                                      };
-                                      /**
-                                       * an item in the destination room this teleporter should go to - the
-                                       * player will be moved to atop this item
-                                       *
-                                       * If not given, will find the (only teleporter) in the destination room
-                                       *
-                                       * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                       * is pointing to another room
-                                       */
-                                      toItemId?: string;
-                                      /**
-                                       * note that if the other room contains exactly one teleporter, we need not
-                                       * give the position or the item.
-                                       */
-                                      toRoom?: string;
-                                      /**
-                                       * the teleporter only works once this planet has been liberated (its crown
-                                       * collected); always works when not given
-                                       */
-                                      disabledUntilPlanetLiberated?:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "pushableBlock";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "sceneryCrown";
-                                    config: {
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "sceneryPlayer";
-                                    config: {
-                                      which: "head" | "headOverHeels" | "heels";
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "skiHead";
-                                    config: {
-                                      movement:
-                                        "back-forth" | "clockwise" | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      style: "greenAndPink" | "starsAndStripes";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "slidingBlock";
-                                    config: {
-                                      style: "book" | "puck";
-                                    };
-                                  }
-                                | {
-                                    type: "slidingDeadly";
-                                    config: {
-                                      style: "spikyBall";
-                                      startingPhase: 1 | 2;
-                                    };
-                                  }
-                                | {
-                                    type: "spring";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "turtle";
-                                    config: {
-                                      movement:
-                                        | "anticlockwise"
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                              )[],
-                            ];
-                          }
-                        | {
-                            type: "dalek";
-                            config: {
-                              movement: "patrol-randomly-diagonal";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "elephant";
-                            config: {
-                              movement: "patrol-randomly-xy4";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "elephantHead";
-                            config: {
-                              movement: "turn-to-player";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "emperor";
-                            config: {
-                              movement:
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "emperorsGuardian";
-                            config: {
-                              movement:
-                                | "towards-analogue-unless-planet-crowns"
-                                | {
-                                    type: "towards-analogue-unless-planet-crowns";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "firedDoughnut";
-                            config: {
-                              direction:
-                                | "away"
-                                | "awayLeft"
-                                | "awayRight"
-                                | "left"
-                                | "right"
-                                | "towards"
-                                | "towardsLeft"
-                                | "towardsRight";
-                            };
-                          }
-                        | {
-                            type: "floatingText";
-                            config: {
-                              /**
-                               * the lines of text to display, each rendered as a separate row
-                               */
-                              textLines: [string, ...string[]];
-                              /**
-                               * the room time when this floating text starts; used to calculate the rise animation age.
-                               * if not given, will start right away at time zero.
-                               * if given, will delay starting until this time
-                               */
-                              appearanceRoomTime?: number;
-                              /**
-                               * if true, lines oscillate horizontally as they rise
-                               */
-                              sway?: false | true;
-                            };
-                          }
-                        | {
-                            type: "helicopterBug";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy8"
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "homingBot";
-                            config: {
-                              movement: "towards-tripped-on-axis-xy4";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "monkey";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy4"
-                                | "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "moveableDeadly";
-                            config: {
-                              style: "deadFish";
-                            };
-                          }
-                        | {
-                            type: "movingPlatform";
-                            config: {
-                              movement:
-                                | "back-forth"
-                                | "clockwise"
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: "until-stand" | false | true;
-                            };
-                          }
-                        | {
-                            type: "pickup";
-                            config:
-                              | {
-                                  gives: "crown";
-                                  planet:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                }
-                              | {
-                                  gives: "scroll";
-                                  source: "inline";
-                                  markdown: [string, ...string[]] | string;
-                                }
-                              | {
-                                  gives: "scroll";
-                                  source: "manual";
-                                  page:
-                                    | "bag"
-                                    | "blacktooth"
-                                    | "bookWorld"
-                                    | "conveyorBelts"
-                                    | "credits"
-                                    | "crowns"
-                                    | "cuddlyStuffedWhiteRabbits"
-                                    | "doughnuts"
-                                    | "egyptus"
-                                    | "head"
-                                    | "heels"
-                                    | "hintsAndTips"
-                                    | "historyOfTheBlacktoothEmpire"
-                                    | "hooter"
-                                    | "hushPuppies"
-                                    | "installNative"
-                                    | "installPwa"
-                                    | "penitentiary"
-                                    | "reincarnationFish"
-                                    | "safari"
-                                    | "springs"
-                                    | "switches"
-                                    | "swopKey"
-                                    | "teleportBack"
-                                    | "teleports"
-                                    | "theEmperorsGuardian"
-                                    | "theGame";
-                                }
-                              | {
-                                  gives:
-                                    | "bag"
-                                    | "doughnuts"
-                                    | "extra-life"
-                                    | "fast"
-                                    | "hooter"
-                                    | "jumps"
-                                    | "reincarnation"
-                                    | "shield";
-                                };
-                          }
-                        | {
-                            type: "portableBlock";
-                            config: {
-                              style: "cube" | "drum" | "sticks";
-                            };
-                          }
-                        | {
-                            type: "portableTeleporter";
-                            config: {
-                              times?: {
-                                x?: number;
-                                y?: number;
-                                z?: number;
-                              };
-                              /**
-                               * an item in the destination room this teleporter should go to - the
-                               * player will be moved to atop this item
-                               *
-                               * If not given, will find the (only teleporter) in the destination room
-                               *
-                               * note: not RoomItemId because that is the ids of items in *this* room, but this
-                               * is pointing to another room
-                               */
-                              toItemId?: string;
-                              /**
-                               * note that if the other room contains exactly one teleporter, we need not
-                               * give the position or the item.
-                               */
-                              toRoom?: string;
-                              /**
-                               * the teleporter only works once this planet has been liberated (its crown
-                               * collected); always works when not given
-                               */
-                              disabledUntilPlanetLiberated?:
-                                | "blacktooth"
-                                | "bookworld"
-                                | "egyptus"
-                                | "penitentiary"
-                                | "safari";
-                            };
-                          }
-                        | {
-                            type: "probabilistic";
-                            /**
-                             * one of these is chosen at random for each emission, pseudo-randomly from
-                             * the emitter's hash and the room time, so the same emission at the same
-                             * time in the same room always chooses the same recipe
-                             */
-                            choices: [
-                              {
-                                emits:
-                                  | {
-                                      type: "ball";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "bubbleRobot";
-                                      config: {
-                                        movement: "patrol-randomly-xy8";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "charles";
-                                      config: {
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "computerBot";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4-and-reverse"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "cyberman";
-                                      config: {
-                                        movement: "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?:
-                                          | "until-player-near"
-                                          | {
-                                              type: "until-player-near";
-                                              wakeIfNearRadius?: number;
-                                            }
-                                          | false
-                                          | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "dalek";
-                                      config: {
-                                        movement: "patrol-randomly-diagonal";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephant";
-                                      config: {
-                                        movement: "patrol-randomly-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephantHead";
-                                      config: {
-                                        movement: "turn-to-player";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperor";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperorsGuardian";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue-unless-planet-crowns"
-                                          | {
-                                              type: "towards-analogue-unless-planet-crowns";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "firedDoughnut";
-                                      config: {
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "floatingText";
-                                      config: {
-                                        /**
-                                         * the lines of text to display, each rendered as a separate row
-                                         */
-                                        textLines: [string, ...string[]];
-                                        /**
-                                         * the room time when this floating text starts; used to calculate the rise animation age.
-                                         * if not given, will start right away at time zero.
-                                         * if given, will delay starting until this time
-                                         */
-                                        appearanceRoomTime?: number;
-                                        /**
-                                         * if true, lines oscillate horizontally as they rise
-                                         */
-                                        sway?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "helicopterBug";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy8"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "homingBot";
-                                      config: {
-                                        movement: "towards-tripped-on-axis-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "monkey";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "moveableDeadly";
-                                      config: {
-                                        style: "deadFish";
-                                      };
-                                    }
-                                  | {
-                                      type: "movingPlatform";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: "until-stand" | false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "pickup";
-                                      config:
-                                        | {
-                                            gives: "crown";
-                                            planet:
-                                              | "blacktooth"
-                                              | "bookworld"
-                                              | "egyptus"
-                                              | "penitentiary"
-                                              | "safari";
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "inline";
-                                            markdown:
-                                              [string, ...string[]] | string;
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "manual";
-                                            page:
-                                              | "bag"
-                                              | "blacktooth"
-                                              | "bookWorld"
-                                              | "conveyorBelts"
-                                              | "credits"
-                                              | "crowns"
-                                              | "cuddlyStuffedWhiteRabbits"
-                                              | "doughnuts"
-                                              | "egyptus"
-                                              | "head"
-                                              | "heels"
-                                              | "hintsAndTips"
-                                              | "historyOfTheBlacktoothEmpire"
-                                              | "hooter"
-                                              | "hushPuppies"
-                                              | "installNative"
-                                              | "installPwa"
-                                              | "penitentiary"
-                                              | "reincarnationFish"
-                                              | "safari"
-                                              | "springs"
-                                              | "switches"
-                                              | "swopKey"
-                                              | "teleportBack"
-                                              | "teleports"
-                                              | "theEmperorsGuardian"
-                                              | "theGame";
-                                          }
-                                        | {
-                                            gives:
-                                              | "bag"
-                                              | "doughnuts"
-                                              | "extra-life"
-                                              | "fast"
-                                              | "hooter"
-                                              | "jumps"
-                                              | "reincarnation"
-                                              | "shield";
-                                          };
-                                    }
-                                  | {
-                                      type: "portableBlock";
-                                      config: {
-                                        style: "cube" | "drum" | "sticks";
-                                      };
-                                    }
-                                  | {
-                                      type: "portableTeleporter";
-                                      config: {
-                                        times?: {
-                                          x?: number;
-                                          y?: number;
-                                          z?: number;
-                                        };
-                                        /**
-                                         * an item in the destination room this teleporter should go to - the
-                                         * player will be moved to atop this item
-                                         *
-                                         * If not given, will find the (only teleporter) in the destination room
-                                         *
-                                         * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                         * is pointing to another room
-                                         */
-                                        toItemId?: string;
-                                        /**
-                                         * note that if the other room contains exactly one teleporter, we need not
-                                         * give the position or the item.
-                                         */
-                                        toRoom?: string;
-                                        /**
-                                         * the teleporter only works once this planet has been liberated (its crown
-                                         * collected); always works when not given
-                                         */
-                                        disabledUntilPlanetLiberated?:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "pushableBlock";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "sceneryCrown";
-                                      config: {
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "sceneryPlayer";
-                                      config: {
-                                        which:
-                                          "head" | "headOverHeels" | "heels";
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "skiHead";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        style:
-                                          "greenAndPink" | "starsAndStripes";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingBlock";
-                                      config: {
-                                        style: "book" | "puck";
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingDeadly";
-                                      config: {
-                                        style: "spikyBall";
-                                        startingPhase: 1 | 2;
-                                      };
-                                    }
-                                  | {
-                                      type: "spring";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "turtle";
-                                      config: {
-                                        movement:
-                                          | "anticlockwise"
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    };
-                                /**
-                                 * relative chance of this recipe being chosen. Weights are relative to each
-                                 * other, so they need not add up to anything. 0 is allowed, but if every
-                                 * weight is 0 the recipes are chosen with equal probability.
-                                 * undefined is treated as 1
-                                 */
-                                probabilityWeight?: number;
-                              },
-                              ...{
-                                emits:
-                                  | {
-                                      type: "ball";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "bubbleRobot";
-                                      config: {
-                                        movement: "patrol-randomly-xy8";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "charles";
-                                      config: {
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "computerBot";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4-and-reverse"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "cyberman";
-                                      config: {
-                                        movement: "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?:
-                                          | "until-player-near"
-                                          | {
-                                              type: "until-player-near";
-                                              wakeIfNearRadius?: number;
-                                            }
-                                          | false
-                                          | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "dalek";
-                                      config: {
-                                        movement: "patrol-randomly-diagonal";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephant";
-                                      config: {
-                                        movement: "patrol-randomly-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephantHead";
-                                      config: {
-                                        movement: "turn-to-player";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperor";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperorsGuardian";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue-unless-planet-crowns"
-                                          | {
-                                              type: "towards-analogue-unless-planet-crowns";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "firedDoughnut";
-                                      config: {
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "floatingText";
-                                      config: {
-                                        /**
-                                         * the lines of text to display, each rendered as a separate row
-                                         */
-                                        textLines: [string, ...string[]];
-                                        /**
-                                         * the room time when this floating text starts; used to calculate the rise animation age.
-                                         * if not given, will start right away at time zero.
-                                         * if given, will delay starting until this time
-                                         */
-                                        appearanceRoomTime?: number;
-                                        /**
-                                         * if true, lines oscillate horizontally as they rise
-                                         */
-                                        sway?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "helicopterBug";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy8"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "homingBot";
-                                      config: {
-                                        movement: "towards-tripped-on-axis-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "monkey";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "moveableDeadly";
-                                      config: {
-                                        style: "deadFish";
-                                      };
-                                    }
-                                  | {
-                                      type: "movingPlatform";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: "until-stand" | false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "pickup";
-                                      config:
-                                        | {
-                                            gives: "crown";
-                                            planet:
-                                              | "blacktooth"
-                                              | "bookworld"
-                                              | "egyptus"
-                                              | "penitentiary"
-                                              | "safari";
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "inline";
-                                            markdown:
-                                              [string, ...string[]] | string;
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "manual";
-                                            page:
-                                              | "bag"
-                                              | "blacktooth"
-                                              | "bookWorld"
-                                              | "conveyorBelts"
-                                              | "credits"
-                                              | "crowns"
-                                              | "cuddlyStuffedWhiteRabbits"
-                                              | "doughnuts"
-                                              | "egyptus"
-                                              | "head"
-                                              | "heels"
-                                              | "hintsAndTips"
-                                              | "historyOfTheBlacktoothEmpire"
-                                              | "hooter"
-                                              | "hushPuppies"
-                                              | "installNative"
-                                              | "installPwa"
-                                              | "penitentiary"
-                                              | "reincarnationFish"
-                                              | "safari"
-                                              | "springs"
-                                              | "switches"
-                                              | "swopKey"
-                                              | "teleportBack"
-                                              | "teleports"
-                                              | "theEmperorsGuardian"
-                                              | "theGame";
-                                          }
-                                        | {
-                                            gives:
-                                              | "bag"
-                                              | "doughnuts"
-                                              | "extra-life"
-                                              | "fast"
-                                              | "hooter"
-                                              | "jumps"
-                                              | "reincarnation"
-                                              | "shield";
-                                          };
-                                    }
-                                  | {
-                                      type: "portableBlock";
-                                      config: {
-                                        style: "cube" | "drum" | "sticks";
-                                      };
-                                    }
-                                  | {
-                                      type: "portableTeleporter";
-                                      config: {
-                                        times?: {
-                                          x?: number;
-                                          y?: number;
-                                          z?: number;
-                                        };
-                                        /**
-                                         * an item in the destination room this teleporter should go to - the
-                                         * player will be moved to atop this item
-                                         *
-                                         * If not given, will find the (only teleporter) in the destination room
-                                         *
-                                         * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                         * is pointing to another room
-                                         */
-                                        toItemId?: string;
-                                        /**
-                                         * note that if the other room contains exactly one teleporter, we need not
-                                         * give the position or the item.
-                                         */
-                                        toRoom?: string;
-                                        /**
-                                         * the teleporter only works once this planet has been liberated (its crown
-                                         * collected); always works when not given
-                                         */
-                                        disabledUntilPlanetLiberated?:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "pushableBlock";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "sceneryCrown";
-                                      config: {
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "sceneryPlayer";
-                                      config: {
-                                        which:
-                                          "head" | "headOverHeels" | "heels";
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "skiHead";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        style:
-                                          "greenAndPink" | "starsAndStripes";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingBlock";
-                                      config: {
-                                        style: "book" | "puck";
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingDeadly";
-                                      config: {
-                                        style: "spikyBall";
-                                        startingPhase: 1 | 2;
-                                      };
-                                    }
-                                  | {
-                                      type: "spring";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "turtle";
-                                      config: {
-                                        movement:
-                                          | "anticlockwise"
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    };
-                                /**
-                                 * relative chance of this recipe being chosen. Weights are relative to each
-                                 * other, so they need not add up to anything. 0 is allowed, but if every
-                                 * weight is 0 the recipes are chosen with equal probability.
-                                 * undefined is treated as 1
-                                 */
-                                probabilityWeight?: number;
-                              }[],
-                            ];
-                          }
-                        | {
-                            type: "pushableBlock";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "sceneryCrown";
-                            config: {
-                              planet:
-                                | "blacktooth"
-                                | "bookworld"
-                                | "egyptus"
-                                | "penitentiary"
-                                | "safari";
-                            };
-                          }
-                        | {
-                            type: "sceneryPlayer";
-                            config: {
-                              which: "head" | "headOverHeels" | "heels";
-                              direction:
-                                | "away"
-                                | "awayLeft"
-                                | "awayRight"
-                                | "left"
-                                | "right"
-                                | "towards"
-                                | "towardsLeft"
-                                | "towardsRight";
-                            };
-                          }
-                        | {
-                            type: "skiHead";
-                            config: {
-                              movement: "back-forth" | "clockwise" | "forwards";
-                              direction: "away" | "left" | "right" | "towards";
-                              style: "greenAndPink" | "starsAndStripes";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "slidingBlock";
-                            config: {
-                              style: "book" | "puck";
-                            };
-                          }
-                        | {
-                            type: "slidingDeadly";
-                            config: {
-                              style: "spikyBall";
-                              startingPhase: 1 | 2;
-                            };
-                          }
-                        | {
-                            type: "spring";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "turtle";
-                            config: {
-                              movement:
-                                | "anticlockwise"
-                                | "back-forth"
-                                | "clockwise"
-                                | "forwards";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
                           };
                       /**
-                       * how long between emissions?
-                       */
-                      period?: number;
-                      /**
-                       * how long to delay until the first emitting?
-                       * after this time the first emit will happen, then all others will
-                       * continue at the period interval.
-                       * undefined is treated the same as 0
-                       */
-                      delay?: number;
-                      /**
-                       * how many total should this emitter emit? Null for no limit
-                       */
-                      maximum?: null | number;
-                      /**
-                       * How many items emitted from this emitter can be in the room at once?
-                       * If undefined, no limit. If already this many items in the room, the
-                       * items will have to be removed from the room before more can be emitted
-                       * (for example, collecting an emitted pickup)
-                       */
-                      maximumAtOnce?: number;
-                      /**
-                       * disabled emitters don't emit until a controller enables them
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
                        */
                       disabled?: false | true;
                     };
                     falseState?: {
-                      lastEmittedAtRoomTime?: number;
-                      quantityEmitted?: number;
-                      playerInsideAtRoomTime?: number;
                       /**
-                       * what does this emitter emit? Could be (potentially) any free item. Can
-                       * also cycle through several recipes in order, or choose between them
-                       * pseudo-randomly
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
                        */
-                      emits?:
+                      locomotion?:
+                        | "towards-analogue"
                         | {
-                            type: "ball";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "bubbleRobot";
-                            config: {
-                              movement: "patrol-randomly-xy8";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "charles";
-                            config: {
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "computerBot";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy4-and-reverse"
-                                | "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "cyberman";
-                            config: {
-                              movement: "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?:
-                                | "until-player-near"
-                                | {
-                                    type: "until-player-near";
-                                    wakeIfNearRadius?: number;
-                                  }
-                                | false
-                                | true;
-                            };
-                          }
-                        | {
-                            type: "cyclic";
-                            /**
-                             * recipes emitted in order, starting again from the first after the last
-                             */
-                            cycle: [
-                              (
-                                | {
-                                    type: "ball";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "bubbleRobot";
-                                    config: {
-                                      movement: "patrol-randomly-xy8";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "charles";
-                                    config: {
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "computerBot";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4-and-reverse"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "cyberman";
-                                    config: {
-                                      movement: "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?:
-                                        | "until-player-near"
-                                        | {
-                                            type: "until-player-near";
-                                            wakeIfNearRadius?: number;
-                                          }
-                                        | false
-                                        | true;
-                                    };
-                                  }
-                                | {
-                                    type: "dalek";
-                                    config: {
-                                      movement: "patrol-randomly-diagonal";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephant";
-                                    config: {
-                                      movement: "patrol-randomly-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephantHead";
-                                    config: {
-                                      movement: "turn-to-player";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperor";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperorsGuardian";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue-unless-planet-crowns"
-                                        | {
-                                            type: "towards-analogue-unless-planet-crowns";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "firedDoughnut";
-                                    config: {
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "floatingText";
-                                    config: {
-                                      /**
-                                       * the lines of text to display, each rendered as a separate row
-                                       */
-                                      textLines: [string, ...string[]];
-                                      /**
-                                       * the room time when this floating text starts; used to calculate the rise animation age.
-                                       * if not given, will start right away at time zero.
-                                       * if given, will delay starting until this time
-                                       */
-                                      appearanceRoomTime?: number;
-                                      /**
-                                       * if true, lines oscillate horizontally as they rise
-                                       */
-                                      sway?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "helicopterBug";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy8"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "homingBot";
-                                    config: {
-                                      movement: "towards-tripped-on-axis-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "monkey";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "moveableDeadly";
-                                    config: {
-                                      style: "deadFish";
-                                    };
-                                  }
-                                | {
-                                    type: "movingPlatform";
-                                    config: {
-                                      movement:
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: "until-stand" | false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "pickup";
-                                    config:
-                                      | {
-                                          gives: "crown";
-                                          planet:
-                                            | "blacktooth"
-                                            | "bookworld"
-                                            | "egyptus"
-                                            | "penitentiary"
-                                            | "safari";
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "inline";
-                                          markdown:
-                                            [string, ...string[]] | string;
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "manual";
-                                          page:
-                                            | "bag"
-                                            | "blacktooth"
-                                            | "bookWorld"
-                                            | "conveyorBelts"
-                                            | "credits"
-                                            | "crowns"
-                                            | "cuddlyStuffedWhiteRabbits"
-                                            | "doughnuts"
-                                            | "egyptus"
-                                            | "head"
-                                            | "heels"
-                                            | "hintsAndTips"
-                                            | "historyOfTheBlacktoothEmpire"
-                                            | "hooter"
-                                            | "hushPuppies"
-                                            | "installNative"
-                                            | "installPwa"
-                                            | "penitentiary"
-                                            | "reincarnationFish"
-                                            | "safari"
-                                            | "springs"
-                                            | "switches"
-                                            | "swopKey"
-                                            | "teleportBack"
-                                            | "teleports"
-                                            | "theEmperorsGuardian"
-                                            | "theGame";
-                                        }
-                                      | {
-                                          gives:
-                                            | "bag"
-                                            | "doughnuts"
-                                            | "extra-life"
-                                            | "fast"
-                                            | "hooter"
-                                            | "jumps"
-                                            | "reincarnation"
-                                            | "shield";
-                                        };
-                                  }
-                                | {
-                                    type: "portableBlock";
-                                    config: {
-                                      style: "cube" | "drum" | "sticks";
-                                    };
-                                  }
-                                | {
-                                    type: "portableTeleporter";
-                                    config: {
-                                      times?: {
-                                        x?: number;
-                                        y?: number;
-                                        z?: number;
-                                      };
-                                      /**
-                                       * an item in the destination room this teleporter should go to - the
-                                       * player will be moved to atop this item
-                                       *
-                                       * If not given, will find the (only teleporter) in the destination room
-                                       *
-                                       * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                       * is pointing to another room
-                                       */
-                                      toItemId?: string;
-                                      /**
-                                       * note that if the other room contains exactly one teleporter, we need not
-                                       * give the position or the item.
-                                       */
-                                      toRoom?: string;
-                                      /**
-                                       * the teleporter only works once this planet has been liberated (its crown
-                                       * collected); always works when not given
-                                       */
-                                      disabledUntilPlanetLiberated?:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "pushableBlock";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "sceneryCrown";
-                                    config: {
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "sceneryPlayer";
-                                    config: {
-                                      which: "head" | "headOverHeels" | "heels";
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "skiHead";
-                                    config: {
-                                      movement:
-                                        "back-forth" | "clockwise" | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      style: "greenAndPink" | "starsAndStripes";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "slidingBlock";
-                                    config: {
-                                      style: "book" | "puck";
-                                    };
-                                  }
-                                | {
-                                    type: "slidingDeadly";
-                                    config: {
-                                      style: "spikyBall";
-                                      startingPhase: 1 | 2;
-                                    };
-                                  }
-                                | {
-                                    type: "spring";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "turtle";
-                                    config: {
-                                      movement:
-                                        | "anticlockwise"
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                              ),
-                              ...(
-                                | {
-                                    type: "ball";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "bubbleRobot";
-                                    config: {
-                                      movement: "patrol-randomly-xy8";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "charles";
-                                    config: {
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "computerBot";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4-and-reverse"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "cyberman";
-                                    config: {
-                                      movement: "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?:
-                                        | "until-player-near"
-                                        | {
-                                            type: "until-player-near";
-                                            wakeIfNearRadius?: number;
-                                          }
-                                        | false
-                                        | true;
-                                    };
-                                  }
-                                | {
-                                    type: "dalek";
-                                    config: {
-                                      movement: "patrol-randomly-diagonal";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephant";
-                                    config: {
-                                      movement: "patrol-randomly-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "elephantHead";
-                                    config: {
-                                      movement: "turn-to-player";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperor";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "emperorsGuardian";
-                                    config: {
-                                      movement:
-                                        | "towards-analogue-unless-planet-crowns"
-                                        | {
-                                            type: "towards-analogue-unless-planet-crowns";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "firedDoughnut";
-                                    config: {
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "floatingText";
-                                    config: {
-                                      /**
-                                       * the lines of text to display, each rendered as a separate row
-                                       */
-                                      textLines: [string, ...string[]];
-                                      /**
-                                       * the room time when this floating text starts; used to calculate the rise animation age.
-                                       * if not given, will start right away at time zero.
-                                       * if given, will delay starting until this time
-                                       */
-                                      appearanceRoomTime?: number;
-                                      /**
-                                       * if true, lines oscillate horizontally as they rise
-                                       */
-                                      sway?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "helicopterBug";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy8"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "homingBot";
-                                    config: {
-                                      movement: "towards-tripped-on-axis-xy4";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "monkey";
-                                    config: {
-                                      movement:
-                                        | "patrol-randomly-xy4"
-                                        | "towards-on-shortest-axis-xy4";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "moveableDeadly";
-                                    config: {
-                                      style: "deadFish";
-                                    };
-                                  }
-                                | {
-                                    type: "movingPlatform";
-                                    config: {
-                                      movement:
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "towards-analogue"
-                                        | {
-                                            type: "towards-analogue";
-                                            walkTowardsRadius?: number;
-                                          };
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: "until-stand" | false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "pickup";
-                                    config:
-                                      | {
-                                          gives: "crown";
-                                          planet:
-                                            | "blacktooth"
-                                            | "bookworld"
-                                            | "egyptus"
-                                            | "penitentiary"
-                                            | "safari";
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "inline";
-                                          markdown:
-                                            [string, ...string[]] | string;
-                                        }
-                                      | {
-                                          gives: "scroll";
-                                          source: "manual";
-                                          page:
-                                            | "bag"
-                                            | "blacktooth"
-                                            | "bookWorld"
-                                            | "conveyorBelts"
-                                            | "credits"
-                                            | "crowns"
-                                            | "cuddlyStuffedWhiteRabbits"
-                                            | "doughnuts"
-                                            | "egyptus"
-                                            | "head"
-                                            | "heels"
-                                            | "hintsAndTips"
-                                            | "historyOfTheBlacktoothEmpire"
-                                            | "hooter"
-                                            | "hushPuppies"
-                                            | "installNative"
-                                            | "installPwa"
-                                            | "penitentiary"
-                                            | "reincarnationFish"
-                                            | "safari"
-                                            | "springs"
-                                            | "switches"
-                                            | "swopKey"
-                                            | "teleportBack"
-                                            | "teleports"
-                                            | "theEmperorsGuardian"
-                                            | "theGame";
-                                        }
-                                      | {
-                                          gives:
-                                            | "bag"
-                                            | "doughnuts"
-                                            | "extra-life"
-                                            | "fast"
-                                            | "hooter"
-                                            | "jumps"
-                                            | "reincarnation"
-                                            | "shield";
-                                        };
-                                  }
-                                | {
-                                    type: "portableBlock";
-                                    config: {
-                                      style: "cube" | "drum" | "sticks";
-                                    };
-                                  }
-                                | {
-                                    type: "portableTeleporter";
-                                    config: {
-                                      times?: {
-                                        x?: number;
-                                        y?: number;
-                                        z?: number;
-                                      };
-                                      /**
-                                       * an item in the destination room this teleporter should go to - the
-                                       * player will be moved to atop this item
-                                       *
-                                       * If not given, will find the (only teleporter) in the destination room
-                                       *
-                                       * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                       * is pointing to another room
-                                       */
-                                      toItemId?: string;
-                                      /**
-                                       * note that if the other room contains exactly one teleporter, we need not
-                                       * give the position or the item.
-                                       */
-                                      toRoom?: string;
-                                      /**
-                                       * the teleporter only works once this planet has been liberated (its crown
-                                       * collected); always works when not given
-                                       */
-                                      disabledUntilPlanetLiberated?:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "pushableBlock";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "sceneryCrown";
-                                    config: {
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    };
-                                  }
-                                | {
-                                    type: "sceneryPlayer";
-                                    config: {
-                                      which: "head" | "headOverHeels" | "heels";
-                                      direction:
-                                        | "away"
-                                        | "awayLeft"
-                                        | "awayRight"
-                                        | "left"
-                                        | "right"
-                                        | "towards"
-                                        | "towardsLeft"
-                                        | "towardsRight";
-                                    };
-                                  }
-                                | {
-                                    type: "skiHead";
-                                    config: {
-                                      movement:
-                                        "back-forth" | "clockwise" | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      style: "greenAndPink" | "starsAndStripes";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                                | {
-                                    type: "slidingBlock";
-                                    config: {
-                                      style: "book" | "puck";
-                                    };
-                                  }
-                                | {
-                                    type: "slidingDeadly";
-                                    config: {
-                                      style: "spikyBall";
-                                      startingPhase: 1 | 2;
-                                    };
-                                  }
-                                | {
-                                    type: "spring";
-                                    config: Record<string, never>;
-                                  }
-                                | {
-                                    type: "turtle";
-                                    config: {
-                                      movement:
-                                        | "anticlockwise"
-                                        | "back-forth"
-                                        | "clockwise"
-                                        | "forwards";
-                                      direction:
-                                        "away" | "left" | "right" | "towards";
-                                      disabled?: false | true;
-                                    };
-                                  }
-                              )[],
-                            ];
-                          }
-                        | {
-                            type: "dalek";
-                            config: {
-                              movement: "patrol-randomly-diagonal";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "elephant";
-                            config: {
-                              movement: "patrol-randomly-xy4";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "elephantHead";
-                            config: {
-                              movement: "turn-to-player";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "emperor";
-                            config: {
-                              movement:
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "emperorsGuardian";
-                            config: {
-                              movement:
-                                | "towards-analogue-unless-planet-crowns"
-                                | {
-                                    type: "towards-analogue-unless-planet-crowns";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "firedDoughnut";
-                            config: {
-                              direction:
-                                | "away"
-                                | "awayLeft"
-                                | "awayRight"
-                                | "left"
-                                | "right"
-                                | "towards"
-                                | "towardsLeft"
-                                | "towardsRight";
-                            };
-                          }
-                        | {
-                            type: "floatingText";
-                            config: {
-                              /**
-                               * the lines of text to display, each rendered as a separate row
-                               */
-                              textLines: [string, ...string[]];
-                              /**
-                               * the room time when this floating text starts; used to calculate the rise animation age.
-                               * if not given, will start right away at time zero.
-                               * if given, will delay starting until this time
-                               */
-                              appearanceRoomTime?: number;
-                              /**
-                               * if true, lines oscillate horizontally as they rise
-                               */
-                              sway?: false | true;
-                            };
-                          }
-                        | {
-                            type: "helicopterBug";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy8"
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "homingBot";
-                            config: {
-                              movement: "towards-tripped-on-axis-xy4";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "monkey";
-                            config: {
-                              movement:
-                                | "patrol-randomly-xy4"
-                                | "towards-on-shortest-axis-xy4";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "moveableDeadly";
-                            config: {
-                              style: "deadFish";
-                            };
-                          }
-                        | {
-                            type: "movingPlatform";
-                            config: {
-                              movement:
-                                | "back-forth"
-                                | "clockwise"
-                                | "towards-analogue"
-                                | {
-                                    type: "towards-analogue";
-                                    walkTowardsRadius?: number;
-                                  };
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: "until-stand" | false | true;
-                            };
-                          }
-                        | {
-                            type: "pickup";
-                            config:
-                              | {
-                                  gives: "crown";
-                                  planet:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                }
-                              | {
-                                  gives: "scroll";
-                                  source: "inline";
-                                  markdown: [string, ...string[]] | string;
-                                }
-                              | {
-                                  gives: "scroll";
-                                  source: "manual";
-                                  page:
-                                    | "bag"
-                                    | "blacktooth"
-                                    | "bookWorld"
-                                    | "conveyorBelts"
-                                    | "credits"
-                                    | "crowns"
-                                    | "cuddlyStuffedWhiteRabbits"
-                                    | "doughnuts"
-                                    | "egyptus"
-                                    | "head"
-                                    | "heels"
-                                    | "hintsAndTips"
-                                    | "historyOfTheBlacktoothEmpire"
-                                    | "hooter"
-                                    | "hushPuppies"
-                                    | "installNative"
-                                    | "installPwa"
-                                    | "penitentiary"
-                                    | "reincarnationFish"
-                                    | "safari"
-                                    | "springs"
-                                    | "switches"
-                                    | "swopKey"
-                                    | "teleportBack"
-                                    | "teleports"
-                                    | "theEmperorsGuardian"
-                                    | "theGame";
-                                }
-                              | {
-                                  gives:
-                                    | "bag"
-                                    | "doughnuts"
-                                    | "extra-life"
-                                    | "fast"
-                                    | "hooter"
-                                    | "jumps"
-                                    | "reincarnation"
-                                    | "shield";
-                                };
-                          }
-                        | {
-                            type: "portableBlock";
-                            config: {
-                              style: "cube" | "drum" | "sticks";
-                            };
-                          }
-                        | {
-                            type: "portableTeleporter";
-                            config: {
-                              times?: {
-                                x?: number;
-                                y?: number;
-                                z?: number;
-                              };
-                              /**
-                               * an item in the destination room this teleporter should go to - the
-                               * player will be moved to atop this item
-                               *
-                               * If not given, will find the (only teleporter) in the destination room
-                               *
-                               * note: not RoomItemId because that is the ids of items in *this* room, but this
-                               * is pointing to another room
-                               */
-                              toItemId?: string;
-                              /**
-                               * note that if the other room contains exactly one teleporter, we need not
-                               * give the position or the item.
-                               */
-                              toRoom?: string;
-                              /**
-                               * the teleporter only works once this planet has been liberated (its crown
-                               * collected); always works when not given
-                               */
-                              disabledUntilPlanetLiberated?:
-                                | "blacktooth"
-                                | "bookworld"
-                                | "egyptus"
-                                | "penitentiary"
-                                | "safari";
-                            };
-                          }
-                        | {
-                            type: "probabilistic";
-                            /**
-                             * one of these is chosen at random for each emission, pseudo-randomly from
-                             * the emitter's hash and the room time, so the same emission at the same
-                             * time in the same room always chooses the same recipe
-                             */
-                            choices: [
-                              {
-                                emits:
-                                  | {
-                                      type: "ball";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "bubbleRobot";
-                                      config: {
-                                        movement: "patrol-randomly-xy8";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "charles";
-                                      config: {
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "computerBot";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4-and-reverse"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "cyberman";
-                                      config: {
-                                        movement: "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?:
-                                          | "until-player-near"
-                                          | {
-                                              type: "until-player-near";
-                                              wakeIfNearRadius?: number;
-                                            }
-                                          | false
-                                          | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "dalek";
-                                      config: {
-                                        movement: "patrol-randomly-diagonal";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephant";
-                                      config: {
-                                        movement: "patrol-randomly-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephantHead";
-                                      config: {
-                                        movement: "turn-to-player";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperor";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperorsGuardian";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue-unless-planet-crowns"
-                                          | {
-                                              type: "towards-analogue-unless-planet-crowns";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "firedDoughnut";
-                                      config: {
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "floatingText";
-                                      config: {
-                                        /**
-                                         * the lines of text to display, each rendered as a separate row
-                                         */
-                                        textLines: [string, ...string[]];
-                                        /**
-                                         * the room time when this floating text starts; used to calculate the rise animation age.
-                                         * if not given, will start right away at time zero.
-                                         * if given, will delay starting until this time
-                                         */
-                                        appearanceRoomTime?: number;
-                                        /**
-                                         * if true, lines oscillate horizontally as they rise
-                                         */
-                                        sway?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "helicopterBug";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy8"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "homingBot";
-                                      config: {
-                                        movement: "towards-tripped-on-axis-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "monkey";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "moveableDeadly";
-                                      config: {
-                                        style: "deadFish";
-                                      };
-                                    }
-                                  | {
-                                      type: "movingPlatform";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: "until-stand" | false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "pickup";
-                                      config:
-                                        | {
-                                            gives: "crown";
-                                            planet:
-                                              | "blacktooth"
-                                              | "bookworld"
-                                              | "egyptus"
-                                              | "penitentiary"
-                                              | "safari";
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "inline";
-                                            markdown:
-                                              [string, ...string[]] | string;
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "manual";
-                                            page:
-                                              | "bag"
-                                              | "blacktooth"
-                                              | "bookWorld"
-                                              | "conveyorBelts"
-                                              | "credits"
-                                              | "crowns"
-                                              | "cuddlyStuffedWhiteRabbits"
-                                              | "doughnuts"
-                                              | "egyptus"
-                                              | "head"
-                                              | "heels"
-                                              | "hintsAndTips"
-                                              | "historyOfTheBlacktoothEmpire"
-                                              | "hooter"
-                                              | "hushPuppies"
-                                              | "installNative"
-                                              | "installPwa"
-                                              | "penitentiary"
-                                              | "reincarnationFish"
-                                              | "safari"
-                                              | "springs"
-                                              | "switches"
-                                              | "swopKey"
-                                              | "teleportBack"
-                                              | "teleports"
-                                              | "theEmperorsGuardian"
-                                              | "theGame";
-                                          }
-                                        | {
-                                            gives:
-                                              | "bag"
-                                              | "doughnuts"
-                                              | "extra-life"
-                                              | "fast"
-                                              | "hooter"
-                                              | "jumps"
-                                              | "reincarnation"
-                                              | "shield";
-                                          };
-                                    }
-                                  | {
-                                      type: "portableBlock";
-                                      config: {
-                                        style: "cube" | "drum" | "sticks";
-                                      };
-                                    }
-                                  | {
-                                      type: "portableTeleporter";
-                                      config: {
-                                        times?: {
-                                          x?: number;
-                                          y?: number;
-                                          z?: number;
-                                        };
-                                        /**
-                                         * an item in the destination room this teleporter should go to - the
-                                         * player will be moved to atop this item
-                                         *
-                                         * If not given, will find the (only teleporter) in the destination room
-                                         *
-                                         * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                         * is pointing to another room
-                                         */
-                                        toItemId?: string;
-                                        /**
-                                         * note that if the other room contains exactly one teleporter, we need not
-                                         * give the position or the item.
-                                         */
-                                        toRoom?: string;
-                                        /**
-                                         * the teleporter only works once this planet has been liberated (its crown
-                                         * collected); always works when not given
-                                         */
-                                        disabledUntilPlanetLiberated?:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "pushableBlock";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "sceneryCrown";
-                                      config: {
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "sceneryPlayer";
-                                      config: {
-                                        which:
-                                          "head" | "headOverHeels" | "heels";
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "skiHead";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        style:
-                                          "greenAndPink" | "starsAndStripes";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingBlock";
-                                      config: {
-                                        style: "book" | "puck";
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingDeadly";
-                                      config: {
-                                        style: "spikyBall";
-                                        startingPhase: 1 | 2;
-                                      };
-                                    }
-                                  | {
-                                      type: "spring";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "turtle";
-                                      config: {
-                                        movement:
-                                          | "anticlockwise"
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    };
-                                /**
-                                 * relative chance of this recipe being chosen. Weights are relative to each
-                                 * other, so they need not add up to anything. 0 is allowed, but if every
-                                 * weight is 0 the recipes are chosen with equal probability.
-                                 * undefined is treated as 1
-                                 */
-                                probabilityWeight?: number;
-                              },
-                              ...{
-                                emits:
-                                  | {
-                                      type: "ball";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "bubbleRobot";
-                                      config: {
-                                        movement: "patrol-randomly-xy8";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "charles";
-                                      config: {
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "computerBot";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4-and-reverse"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "cyberman";
-                                      config: {
-                                        movement: "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?:
-                                          | "until-player-near"
-                                          | {
-                                              type: "until-player-near";
-                                              wakeIfNearRadius?: number;
-                                            }
-                                          | false
-                                          | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "dalek";
-                                      config: {
-                                        movement: "patrol-randomly-diagonal";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephant";
-                                      config: {
-                                        movement: "patrol-randomly-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "elephantHead";
-                                      config: {
-                                        movement: "turn-to-player";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperor";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "emperorsGuardian";
-                                      config: {
-                                        movement:
-                                          | "towards-analogue-unless-planet-crowns"
-                                          | {
-                                              type: "towards-analogue-unless-planet-crowns";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "firedDoughnut";
-                                      config: {
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "floatingText";
-                                      config: {
-                                        /**
-                                         * the lines of text to display, each rendered as a separate row
-                                         */
-                                        textLines: [string, ...string[]];
-                                        /**
-                                         * the room time when this floating text starts; used to calculate the rise animation age.
-                                         * if not given, will start right away at time zero.
-                                         * if given, will delay starting until this time
-                                         */
-                                        appearanceRoomTime?: number;
-                                        /**
-                                         * if true, lines oscillate horizontally as they rise
-                                         */
-                                        sway?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "helicopterBug";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy8"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "homingBot";
-                                      config: {
-                                        movement: "towards-tripped-on-axis-xy4";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "monkey";
-                                      config: {
-                                        movement:
-                                          | "patrol-randomly-xy4"
-                                          | "towards-on-shortest-axis-xy4";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "moveableDeadly";
-                                      config: {
-                                        style: "deadFish";
-                                      };
-                                    }
-                                  | {
-                                      type: "movingPlatform";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "towards-analogue"
-                                          | {
-                                              type: "towards-analogue";
-                                              walkTowardsRadius?: number;
-                                            };
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: "until-stand" | false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "pickup";
-                                      config:
-                                        | {
-                                            gives: "crown";
-                                            planet:
-                                              | "blacktooth"
-                                              | "bookworld"
-                                              | "egyptus"
-                                              | "penitentiary"
-                                              | "safari";
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "inline";
-                                            markdown:
-                                              [string, ...string[]] | string;
-                                          }
-                                        | {
-                                            gives: "scroll";
-                                            source: "manual";
-                                            page:
-                                              | "bag"
-                                              | "blacktooth"
-                                              | "bookWorld"
-                                              | "conveyorBelts"
-                                              | "credits"
-                                              | "crowns"
-                                              | "cuddlyStuffedWhiteRabbits"
-                                              | "doughnuts"
-                                              | "egyptus"
-                                              | "head"
-                                              | "heels"
-                                              | "hintsAndTips"
-                                              | "historyOfTheBlacktoothEmpire"
-                                              | "hooter"
-                                              | "hushPuppies"
-                                              | "installNative"
-                                              | "installPwa"
-                                              | "penitentiary"
-                                              | "reincarnationFish"
-                                              | "safari"
-                                              | "springs"
-                                              | "switches"
-                                              | "swopKey"
-                                              | "teleportBack"
-                                              | "teleports"
-                                              | "theEmperorsGuardian"
-                                              | "theGame";
-                                          }
-                                        | {
-                                            gives:
-                                              | "bag"
-                                              | "doughnuts"
-                                              | "extra-life"
-                                              | "fast"
-                                              | "hooter"
-                                              | "jumps"
-                                              | "reincarnation"
-                                              | "shield";
-                                          };
-                                    }
-                                  | {
-                                      type: "portableBlock";
-                                      config: {
-                                        style: "cube" | "drum" | "sticks";
-                                      };
-                                    }
-                                  | {
-                                      type: "portableTeleporter";
-                                      config: {
-                                        times?: {
-                                          x?: number;
-                                          y?: number;
-                                          z?: number;
-                                        };
-                                        /**
-                                         * an item in the destination room this teleporter should go to - the
-                                         * player will be moved to atop this item
-                                         *
-                                         * If not given, will find the (only teleporter) in the destination room
-                                         *
-                                         * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                         * is pointing to another room
-                                         */
-                                        toItemId?: string;
-                                        /**
-                                         * note that if the other room contains exactly one teleporter, we need not
-                                         * give the position or the item.
-                                         */
-                                        toRoom?: string;
-                                        /**
-                                         * the teleporter only works once this planet has been liberated (its crown
-                                         * collected); always works when not given
-                                         */
-                                        disabledUntilPlanetLiberated?:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "pushableBlock";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "sceneryCrown";
-                                      config: {
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      };
-                                    }
-                                  | {
-                                      type: "sceneryPlayer";
-                                      config: {
-                                        which:
-                                          "head" | "headOverHeels" | "heels";
-                                        direction:
-                                          | "away"
-                                          | "awayLeft"
-                                          | "awayRight"
-                                          | "left"
-                                          | "right"
-                                          | "towards"
-                                          | "towardsLeft"
-                                          | "towardsRight";
-                                      };
-                                    }
-                                  | {
-                                      type: "skiHead";
-                                      config: {
-                                        movement:
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        style:
-                                          "greenAndPink" | "starsAndStripes";
-                                        disabled?: false | true;
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingBlock";
-                                      config: {
-                                        style: "book" | "puck";
-                                      };
-                                    }
-                                  | {
-                                      type: "slidingDeadly";
-                                      config: {
-                                        style: "spikyBall";
-                                        startingPhase: 1 | 2;
-                                      };
-                                    }
-                                  | {
-                                      type: "spring";
-                                      config: Record<string, never>;
-                                    }
-                                  | {
-                                      type: "turtle";
-                                      config: {
-                                        movement:
-                                          | "anticlockwise"
-                                          | "back-forth"
-                                          | "clockwise"
-                                          | "forwards";
-                                        direction:
-                                          "away" | "left" | "right" | "towards";
-                                        disabled?: false | true;
-                                      };
-                                    };
-                                /**
-                                 * relative chance of this recipe being chosen. Weights are relative to each
-                                 * other, so they need not add up to anything. 0 is allowed, but if every
-                                 * weight is 0 the recipes are chosen with equal probability.
-                                 * undefined is treated as 1
-                                 */
-                                probabilityWeight?: number;
-                              }[],
-                            ];
-                          }
-                        | {
-                            type: "pushableBlock";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "sceneryCrown";
-                            config: {
-                              planet:
-                                | "blacktooth"
-                                | "bookworld"
-                                | "egyptus"
-                                | "penitentiary"
-                                | "safari";
-                            };
-                          }
-                        | {
-                            type: "sceneryPlayer";
-                            config: {
-                              which: "head" | "headOverHeels" | "heels";
-                              direction:
-                                | "away"
-                                | "awayLeft"
-                                | "awayRight"
-                                | "left"
-                                | "right"
-                                | "towards"
-                                | "towardsLeft"
-                                | "towardsRight";
-                            };
-                          }
-                        | {
-                            type: "skiHead";
-                            config: {
-                              movement: "back-forth" | "clockwise" | "forwards";
-                              direction: "away" | "left" | "right" | "towards";
-                              style: "greenAndPink" | "starsAndStripes";
-                              disabled?: false | true;
-                            };
-                          }
-                        | {
-                            type: "slidingBlock";
-                            config: {
-                              style: "book" | "puck";
-                            };
-                          }
-                        | {
-                            type: "slidingDeadly";
-                            config: {
-                              style: "spikyBall";
-                              startingPhase: 1 | 2;
-                            };
-                          }
-                        | {
-                            type: "spring";
-                            config: Record<string, never>;
-                          }
-                        | {
-                            type: "turtle";
-                            config: {
-                              movement:
-                                | "anticlockwise"
-                                | "back-forth"
-                                | "clockwise"
-                                | "forwards";
-                              direction: "away" | "left" | "right" | "towards";
-                              disabled?: false | true;
-                            };
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
                           };
                       /**
-                       * how long between emissions?
-                       */
-                      period?: number;
-                      /**
-                       * how long to delay until the first emitting?
-                       * after this time the first emit will happen, then all others will
-                       * continue at the period interval.
-                       * undefined is treated the same as 0
-                       */
-                      delay?: number;
-                      /**
-                       * how many total should this emitter emit? Null for no limit
-                       */
-                      maximum?: null | number;
-                      /**
-                       * How many items emitted from this emitter can be in the room at once?
-                       * If undefined, no limit. If already this many items in the room, the
-                       * items will have to be removed from the room before more can be emitted
-                       * (for example, collecting an emitted pickup)
-                       */
-                      maximumAtOnce?: number;
-                      /**
-                       * disabled emitters don't emit until a controller enables them
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
                        */
                       disabled?: false | true;
                     };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "emperorsGuardian";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "towards-analogue-unless-planet-crowns"
+                        | {
+                            type: "towards-analogue-unless-planet-crowns";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "towards-analogue-unless-planet-crowns"
+                        | {
+                            type: "towards-analogue-unless-planet-crowns";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "helicopterBug";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "patrol-randomly-xy8"
+                        | "towards-analogue"
+                        | {
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "patrol-randomly-xy8"
+                        | "towards-analogue"
+                        | {
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "homingBot";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "towards-tripped-on-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "towards-tripped-on-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "joystick";
                     itemIds?: string[];
-                    /**
-                     * shorthand for joysticks disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       /**
                        * disabled joysticks don't control anything until a controller enables them
@@ -11163,17 +4686,17 @@ export type RoomJsonSchema = {
                        */
                       controls?: string[];
                     };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "lamp";
                     itemIds?: string[];
-                    /**
-                     * shorthand for lamps disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       /**
                        * if true, the lamp is not shining (emitting its light beam)
@@ -11186,747 +4709,488 @@ export type RoomJsonSchema = {
                        */
                       disabled?: false | true;
                     };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "lift";
                     itemIds?: string[];
+                    trueState?: {
+                      top?: number;
+                      bottom?: number;
+                      /**
+                       * disabled lifts don't move until a controller enables them
+                       */
+                      disabled?: false | true;
+                      /**
+                       * the way the lift is going, as a unit vector straight up or down
+                       * (not a DirectionZ string like in the config)
+                       */
+                      direction?: "down" | "up";
+                    };
+                    falseState?: {
+                      top?: number;
+                      bottom?: number;
+                      /**
+                       * disabled lifts don't move until a controller enables them
+                       */
+                      disabled?: false | true;
+                      /**
+                       * the way the lift is going, as a unit vector straight up or down
+                       * (not a DirectionZ string like in the config)
+                       */
+                      direction?: "down" | "up";
+                    };
                     /**
-                     * shorthand for lifts disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disabled?: false | true;
-                    trueState?: {
-                      top?: number;
-                      bottom?: number;
-                      /**
-                       * which way the lift starts going
-                       */
-                      direction?: "down" | "up";
-                      /**
-                       * disabled lifts don't move until a controller enables them
-                       */
-                      disabled?: false | true;
-                    };
-                    falseState?: {
-                      top?: number;
-                      bottom?: number;
-                      /**
-                       * which way the lift starts going
-                       */
-                      direction?: "down" | "up";
-                      /**
-                       * disabled lifts don't move until a controller enables them
-                       */
-                      disabled?: false | true;
-                    };
                   }
                 | {
                     expectType: "mirror";
                     itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * which way (in screen terms) the mirror last turned - decided by which
+                       * side of the pane's centre it was pushed on. The flip transition frame
+                       * renders the pane mid-turn in this direction
+                       */
+                      flipDirection?: "anticlockwise" | "clockwise";
+                    };
+                    falseState?: {
+                      /**
+                       * which way (in screen terms) the mirror last turned - decided by which
+                       * side of the pane's centre it was pushed on. The flip transition frame
+                       * renders the pane mid-turn in this direction
+                       */
+                      flipDirection?: "anticlockwise" | "clockwise";
+                    };
                     /**
                      * the way the mirror turns (90°, to its other orientation) every time
                      * its controller changes setting
                      */
-                    rotates: "anticlockwise" | "clockwise";
+                    rotates?: "anticlockwise" | "clockwise";
+                  }
+                | {
+                    expectType: "monkey";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "movingPlatform";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "back-forth"
+                        | "clockwise"
+                        | "towards-analogue"
+                        | {
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "back-forth"
+                        | "clockwise"
+                        | "towards-analogue"
+                        | {
+                            type: "towards-analogue";
+                            walkTowardsRadius?: number;
+                          };
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "skiHead";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "back-forth" | "clockwise" | "forwards";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?: "back-forth" | "clockwise" | "forwards";
+                      /**
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
+                       */
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
+                     */
+                    facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "switch";
                     itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * disabled switches can't be toggled
+                       */
+                      disabled?: false | true;
+                      isOn?: false | true;
+                    };
+                    falseState?: {
+                      /**
+                       * disabled switches can't be toggled
+                       */
+                      disabled?: false | true;
+                      isOn?: false | true;
+                    };
                     /**
-                     * this switch will flip the other switch when it is flipped
+                     * whether the targeted switches are on: as this switch is, or the
+                     * opposite. They change every time this switch does, and switch their
+                     * own targets in turn:
+                     *   true: {trueState: {isOn: true}, falseState: {isOn: false}},
+                     *   false: {trueState: {isOn: false}, falseState: {isOn: true}},
+                     *
+                     * for ganged switches - test on:
+                     *  * original/#penitentiary3
+                     *  * original/#moonbase13
+                     *  * sequel/turtle_dance
                      */
-                    flip: true;
+                    gang?: false | true;
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
                 | {
                     expectType: "teleporter";
                     itemIds?: string[];
-                    trueState: {
-                      toRoom: string;
-                      toItem: string;
-                    };
-                    falseState: {
-                      toRoom: string;
-                      toItem: string;
-                    };
-                  }
-                | {
-                    expectType:
-                      | "bubbleRobot"
-                      | "dalek"
-                      | "elephant"
-                      | "emperor"
-                      | "emperorsGuardian"
-                      | "helicopterBug"
-                      | "homingBot";
-                    itemIds?: string[];
-                    /**
-                     * shorthand for monsters/platforms disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false, everEnabled: true}},
-                     *   false: {trueState: {disabled: false, everEnabled: true}, falseState: {disabled: true}},
-                     */
-                    disabled?: false | true;
                     trueState?: {
                       /**
-                       * if given, the item disappears after the specified interaction.
-                       * This must be null (not undefined) so switches can tell the difference
-                       * between having no setting, and having a setting to change to null
-                       * when they make something not disappearing
-                       */
-                      disappearing?: {
-                        on: "stand" | "touch";
-                        /**
-                         * if given, the item will disappear only if stood/touched by items of this type.
-                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                         * or ['head'] eg for doughnuts that only head can collect
-                         */
-                        byType?: [
-                          (
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          ),
-                          ...(
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          )[],
-                        ];
-                      } | null;
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
+                       * disabled teleporters don't teleport until a controller enables them
                        */
                       disabled?: false | true;
                       /**
-                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                       * have this flag as false so long as they are charging
-                       */
-                      everEnabled?: false | true;
-                      /**
-                       * The item will be removed from the room after the room it is in has more than this roomTime.
-                       * To guarantee removal on the next frame (effectively immediately)
-                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                       * that needs to play
+                       * an item in the destination room this teleporter should go to - the
+                       * player will be moved to atop this item
                        *
-                       * If null, the item is not scheduled for removal (the normal case)
+                       * If not given, will find the (only teleporter) in the destination room
+                       *
+                       * note: not RoomItemId because that is the ids of items in *this* room, but this
+                       * is pointing to another room
                        */
-                      expires?: null | number;
+                      toItemId?: string;
+                      /**
+                       * note that if the other room contains exactly one teleporter, we need not
+                       * give the position or the item.
+                       */
+                      toRoom?: "$$final" | string;
                     };
                     falseState?: {
                       /**
-                       * if given, the item disappears after the specified interaction.
-                       * This must be null (not undefined) so switches can tell the difference
-                       * between having no setting, and having a setting to change to null
-                       * when they make something not disappearing
-                       */
-                      disappearing?: {
-                        on: "stand" | "touch";
-                        /**
-                         * if given, the item will disappear only if stood/touched by items of this type.
-                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                         * or ['head'] eg for doughnuts that only head can collect
-                         */
-                        byType?: [
-                          (
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          ),
-                          ...(
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          )[],
-                        ];
-                      } | null;
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
+                       * disabled teleporters don't teleport until a controller enables them
                        */
                       disabled?: false | true;
                       /**
-                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                       * have this flag as false so long as they are charging
-                       */
-                      everEnabled?: false | true;
-                      /**
-                       * The item will be removed from the room after the room it is in has more than this roomTime.
-                       * To guarantee removal on the next frame (effectively immediately)
-                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                       * that needs to play
+                       * an item in the destination room this teleporter should go to - the
+                       * player will be moved to atop this item
                        *
-                       * If null, the item is not scheduled for removal (the normal case)
+                       * If not given, will find the (only teleporter) in the destination room
+                       *
+                       * note: not RoomItemId because that is the ids of items in *this* room, but this
+                       * is pointing to another room
                        */
-                      expires?: null | number;
+                      toItemId?: string;
+                      /**
+                       * note that if the other room contains exactly one teleporter, we need not
+                       * give the position or the item.
+                       */
+                      toRoom?: "$$final" | string;
                     };
-                  }
-                | {
-                    expectType:
-                      | "computerBot"
-                      | "cyberman"
-                      | "elephantHead"
-                      | "monkey"
-                      | "movingPlatform"
-                      | "skiHead"
-                      | "turtle";
-                    itemIds?: string[];
                     /**
-                     * shorthand for monsters/platforms disabled in the on setting and enabled in the off
-                     * setting, or the reverse:
-                     *   true: {trueState: {disabled: true}, falseState: {disabled: false, everEnabled: true}},
-                     *   false: {trueState: {disabled: false, everEnabled: true}, falseState: {disabled: true}},
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
                     disabled?: false | true;
+                  }
+                | {
+                    expectType: "timer";
+                    itemIds?: string[];
                     trueState?: {
                       /**
-                       * if given, the item disappears after the specified interaction.
-                       * This must be null (not undefined) so switches can tell the difference
-                       * between having no setting, and having a setting to change to null
-                       * when they make something not disappearing
-                       */
-                      disappearing?: {
-                        on: "stand" | "touch";
-                        /**
-                         * if given, the item will disappear only if stood/touched by items of this type.
-                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                         * or ['head'] eg for doughnuts that only head can collect
-                         */
-                        byType?: [
-                          (
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          ),
-                          ...(
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          )[],
-                        ];
-                      } | null;
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
+                       * disabled timers don't fire
                        */
                       disabled?: false | true;
-                      /**
-                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                       * have this flag as false so long as they are charging
-                       */
-                      everEnabled?: false | true;
-                      /**
-                       * The item will be removed from the room after the room it is in has more than this roomTime.
-                       * To guarantee removal on the next frame (effectively immediately)
-                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                       * that needs to play
-                       *
-                       * If null, the item is not scheduled for removal (the normal case)
-                       */
-                      expires?: null | number;
                     };
                     falseState?: {
                       /**
-                       * if given, the item disappears after the specified interaction.
-                       * This must be null (not undefined) so switches can tell the difference
-                       * between having no setting, and having a setting to change to null
-                       * when they make something not disappearing
+                       * disabled timers don't fire
                        */
-                      disappearing?: {
-                        on: "stand" | "touch";
-                        /**
-                         * if given, the item will disappear only if stood/touched by items of this type.
-                         * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                         * or ['head'] eg for doughnuts that only head can collect
-                         */
-                        byType?: [
-                          (
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          ),
-                          ...(
-                            | "ball"
-                            | "barrier"
-                            | "block"
-                            | "blocker"
-                            | "bubbleRobot"
-                            | "bubbles"
-                            | "button"
-                            | "charles"
-                            | "computerBot"
-                            | "conveyor"
-                            | "cyberman"
-                            | "dalek"
-                            | "deadlyBlock"
-                            | "doorFrame"
-                            | "doorLegs"
-                            | "editorGhost"
-                            | "elephant"
-                            | "elephantHead"
-                            | "emitter"
-                            | "emperor"
-                            | "emperorsGuardian"
-                            | "firedDoughnut"
-                            | "floatingText"
-                            | "floor"
-                            | "head"
-                            | "headOverHeels"
-                            | "heels"
-                            | "helicopterBug"
-                            | "homingBot"
-                            | "hushPuppy"
-                            | "joystick"
-                            | "lamp"
-                            | "lift"
-                            | "lightBeam"
-                            | "mirror"
-                            | "monkey"
-                            | "moveableDeadly"
-                            | "movingPlatform"
-                            | "outOfBounds"
-                            | "particle"
-                            | "pickup"
-                            | "portableBlock"
-                            | "portableTeleporter"
-                            | "portal"
-                            | "pushableBlock"
-                            | "sceneryCrown"
-                            | "sceneryPlayer"
-                            | "skiHead"
-                            | "slidingBlock"
-                            | "slidingDeadly"
-                            | "soundEffect"
-                            | "spikes"
-                            | "spring"
-                            | "stopAutowalk"
-                            | "switch"
-                            | "teleporter"
-                            | "timer"
-                            | "turtle"
-                            | "wall"
-                          )[],
-                        ];
-                      } | null;
+                      disabled?: false | true;
+                    };
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                  }
+                | {
+                    expectType: "turtle";
+                    itemIds?: string[];
+                    trueState?: {
+                      /**
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
+                       */
+                      locomotion?:
+                        | "anticlockwise"
+                        | "back-forth"
+                        | "clockwise"
+                        | "forwards";
                       /**
                        * disabled in state is a simple boolean, not the multiple-options from the json config
                        * that describes when the item is on or off
                        */
                       disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
+                    };
+                    falseState?: {
                       /**
-                       * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                       * have this flag as false so long as they are charging
+                       * how the item moves itself. Starts as its config's, and controllers can
+                       * change it
                        */
-                      everEnabled?: false | true;
+                      locomotion?:
+                        | "anticlockwise"
+                        | "back-forth"
+                        | "clockwise"
+                        | "forwards";
                       /**
-                       * The item will be removed from the room after the room it is in has more than this roomTime.
-                       * To guarantee removal on the next frame (effectively immediately)
-                       * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                       * that needs to play
-                       *
-                       * If null, the item is not scheduled for removal (the normal case)
+                       * disabled in state is a simple boolean, not the multiple-options from the json config
+                       * that describes when the item is on or off
                        */
-                      expires?: null | number;
+                      disabled?: false | true;
+                      facing?:
+                        | "away"
+                        | "awayLeft"
+                        | "awayRight"
+                        | "down"
+                        | "left"
+                        | "right"
+                        | "towards"
+                        | "towardsLeft"
+                        | "towardsRight"
+                        | "up";
                     };
                     /**
-                     * shorthand for facing this direction in the on setting and the opposite
-                     * direction in the off setting
+                     * the way round the targets go for the on setting, and the other way for
+                     * the off setting:
+                     *   "clockwise": {trueState: {locomotion: "clockwise"}, falseState: {locomotion: "anticlockwise"}},
+                     *   "anticlockwise": {trueState: {locomotion: "anticlockwise"}, falseState: {locomotion: "clockwise"}},
+                     */
+                    sense?: "anticlockwise" | "clockwise";
+                    /**
+                     * the targets turn to face the opposite way every time their controller
+                     * changes setting
+                     */
+                    opposite?: true;
+                    /**
+                     * the direction the targets face for the on setting; they face the opposite
+                     * direction for the off setting
                      */
                     facing?: "away" | "left" | "right" | "towards";
+                    /**
+                     * the targets' disabled state for the on setting, and the opposite for the
+                     * off setting:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
                   }
               )[];
             }
@@ -11977,6 +5241,10 @@ export type RoomJsonSchema = {
            */
           disabledUntilPlanetLiberated?:
             "blacktooth" | "bookworld" | "egyptus" | "penitentiary" | "safari";
+          /**
+           * disabled teleporters don't teleport until a controller enables them
+           */
+          disabled?: false | true;
         };
       }
     | {
@@ -11997,3781 +5265,680 @@ export type RoomJsonSchema = {
           delay?: number;
           controls: (
             | {
-                expectType: "block";
+                expectType: "barrier";
                 itemIds?: string[];
+                trueState?: {
+                  disappearing?: {
+                    on: "touch";
+                  } | null;
+                };
+                falseState?: {
+                  disappearing?: {
+                    on: "touch";
+                  } | null;
+                };
                 /**
-                 * if true, equivalent to the on state not disappearing, the off state disappearing on stand
-                 * if false, equivalent to the on state disappearing on stand, the off state not disappearing
+                 * the targets' disappearing state for the on setting, and the other for
+                 * the off setting:
+                 *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
+                 *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
                  */
-                makesStable: boolean;
+                disappearing?: {
+                  on: "touch";
+                } | null;
               }
             | {
                 expectType: "block";
                 itemIds?: string[];
-                trueState: {
+                trueState?: {
                   disappearing?: {
                     on: "stand";
-                  };
+                  } | null;
                 };
-                falseState: {
-                  disappearing?: null;
+                falseState?: {
+                  disappearing?: {
+                    on: "stand";
+                  } | null;
                 };
+                /**
+                 * the targets' disappearing state for the on setting, and the other for
+                 * the off setting:
+                 *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
+                 *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                 */
+                disappearing?: {
+                  on: "stand";
+                } | null;
               }
             | {
-                expectType: "button" | "switch" | "timer";
+                expectType: "bubbleRobot";
                 itemIds?: string[];
-                /**
-                 * shorthand for the controllers disabled in the on setting and enabled in the off
-                 * setting, or the reverse:
-                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                 */
-                disabled?: false | true;
                 trueState?: {
                   /**
-                   * disabled switches can't be toggled
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "patrol-randomly-xy8";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
                    */
                   disabled?: false | true;
                 };
                 falseState?: {
                   /**
-                   * disabled switches can't be toggled
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "patrol-randomly-xy8";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
                    */
                   disabled?: false | true;
                 };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "button";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * disabled buttons can't be pressed
+                   */
+                  disabled?: false | true;
+                };
+                falseState?: {
+                  /**
+                   * disabled buttons can't be pressed
+                   */
+                  disabled?: false | true;
+                };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
               }
             | {
                 expectType: "charles";
                 itemIds?: string[];
-                /**
-                 * shorthand for charles bots disabled in the on setting and enabled in the off
-                 * setting, or the reverse:
-                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                 */
-                disabled?: false | true;
                 trueState?: {
                   disabled?: false | true;
                 };
                 falseState?: {
                   disabled?: false | true;
                 };
-              }
-            | {
-                expectType: "conveyor";
-                itemIds?: string[];
                 /**
-                 * shorthand for conveyors disabled in the on setting and enabled in the off
-                 * setting, or the reverse:
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
                 disabled?: false | true;
+              }
+            | {
+                expectType: "computerBot";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?:
+                    | "patrol-randomly-xy4-and-reverse"
+                    | "towards-on-shortest-axis-xy4";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
+                };
+                falseState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?:
+                    | "patrol-randomly-xy4-and-reverse"
+                    | "towards-on-shortest-axis-xy4";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
+                };
+                /**
+                 * the targets turn to face the opposite way every time their controller
+                 * changes setting
+                 */
+                opposite?: true;
+                /**
+                 * the direction the targets face for the on setting; they face the opposite
+                 * direction for the off setting
+                 */
+                facing?: "away" | "left" | "right" | "towards";
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "conveyor";
+                itemIds?: string[];
+                trueState?: {
+                  disappearing?: {
+                    on: "stand";
+                  } | null;
+                  disabled?: false | true;
+                  /**
+                   * the direction the belt carries items, as a cardinal unit vector
+                   */
+                  direction?: "away" | "left" | "right" | "towards";
+                };
+                falseState?: {
+                  disappearing?: {
+                    on: "stand";
+                  } | null;
+                  disabled?: false | true;
+                  /**
+                   * the direction the belt carries items, as a cardinal unit vector
+                   */
+                  direction?: "away" | "left" | "right" | "towards";
+                };
                 /**
                  * true means the on setting reverses the conveyor (opposite of config direction),
                  * false means the off setting reverses it.
                  * "reverse" = set direction to the opposite of the item's config.direction.
                  */
                 reverses?: false | true;
+                /**
+                 * the targets' disappearing state for the on setting, and the other for
+                 * the off setting:
+                 *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
+                 *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                 */
+                disappearing?: {
+                  on: "stand";
+                } | null;
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "cyberman";
+                itemIds?: string[];
                 trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "towards-on-shortest-axis-xy4";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
                   disabled?: false | true;
-                  direction?: "away" | "left" | "right" | "towards";
-                  disappearing?: {
-                    on: "stand";
-                  } | null;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
                 };
                 falseState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "towards-on-shortest-axis-xy4";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
                   disabled?: false | true;
-                  direction?: "away" | "left" | "right" | "towards";
-                  disappearing?: {
-                    on: "stand";
-                  } | null;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
                 };
+                /**
+                 * the targets turn to face the opposite way every time their controller
+                 * changes setting
+                 */
+                opposite?: true;
+                /**
+                 * the direction the targets face for the on setting; they face the opposite
+                 * direction for the off setting
+                 */
+                facing?: "away" | "left" | "right" | "towards";
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "dalek";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "patrol-randomly-diagonal";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                };
+                falseState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "patrol-randomly-diagonal";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
               }
             | {
                 expectType: "deadlyBlock";
                 itemIds?: string[];
-                /**
-                 * shorthand for deadly blocks disabled in the on setting and enabled in the off
-                 * setting, or the reverse:
-                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                 */
-                disabled?: false | true;
                 trueState?: {
                   disabled?: false | true;
                 };
                 falseState?: {
                   disabled?: false | true;
                 };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "elephant";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "patrol-randomly-xy4";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                };
+                falseState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "patrol-randomly-xy4";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "elephantHead";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "turn-to-player";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
+                };
+                falseState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "turn-to-player";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
+                };
+                /**
+                 * the targets turn to face the opposite way every time their controller
+                 * changes setting
+                 */
+                opposite?: true;
+                /**
+                 * the direction the targets face for the on setting; they face the opposite
+                 * direction for the off setting
+                 */
+                facing?: "away" | "left" | "right" | "towards";
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
               }
             | {
                 expectType: "emitter";
                 itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how long between emissions?
+                   */
+                  period?: number;
+                  /**
+                   * how many total should this emitter emit? Null for no limit
+                   */
+                  maximum?: null | number;
+                  /**
+                   * disabled emitters don't emit until a controller enables them
+                   */
+                  disabled?: false | true;
+                  quantityEmitted?: number;
+                };
+                falseState?: {
+                  /**
+                   * how long between emissions?
+                   */
+                  period?: number;
+                  /**
+                   * how many total should this emitter emit? Null for no limit
+                   */
+                  maximum?: null | number;
+                  /**
+                   * disabled emitters don't emit until a controller enables them
+                   */
+                  disabled?: false | true;
+                  quantityEmitted?: number;
+                };
                 /**
-                 * shorthand for emitters disabled in the on setting and enabled in the off
-                 * setting, or the reverse:
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
                 disabled?: false | true;
+              }
+            | {
+                expectType: "emperor";
+                itemIds?: string[];
                 trueState?: {
-                  lastEmittedAtRoomTime?: number;
-                  quantityEmitted?: number;
-                  playerInsideAtRoomTime?: number;
                   /**
-                   * what does this emitter emit? Could be (potentially) any free item. Can
-                   * also cycle through several recipes in order, or choose between them
-                   * pseudo-randomly
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
                    */
-                  emits?:
+                  locomotion?:
+                    | "towards-analogue"
                     | {
-                        type: "ball";
-                        config: Record<string, never>;
-                      }
-                    | {
-                        type: "bubbleRobot";
-                        config: {
-                          movement: "patrol-randomly-xy8";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "charles";
-                        config: {
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "computerBot";
-                        config: {
-                          movement:
-                            | "patrol-randomly-xy4-and-reverse"
-                            | "towards-on-shortest-axis-xy4";
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "cyberman";
-                        config: {
-                          movement: "towards-on-shortest-axis-xy4";
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?:
-                            | "until-player-near"
-                            | {
-                                type: "until-player-near";
-                                wakeIfNearRadius?: number;
-                              }
-                            | false
-                            | true;
-                        };
-                      }
-                    | {
-                        type: "cyclic";
-                        /**
-                         * recipes emitted in order, starting again from the first after the last
-                         */
-                        cycle: [
-                          (
-                            | {
-                                type: "ball";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "bubbleRobot";
-                                config: {
-                                  movement: "patrol-randomly-xy8";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "charles";
-                                config: {
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "computerBot";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy4-and-reverse"
-                                    | "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "cyberman";
-                                config: {
-                                  movement: "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?:
-                                    | "until-player-near"
-                                    | {
-                                        type: "until-player-near";
-                                        wakeIfNearRadius?: number;
-                                      }
-                                    | false
-                                    | true;
-                                };
-                              }
-                            | {
-                                type: "dalek";
-                                config: {
-                                  movement: "patrol-randomly-diagonal";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "elephant";
-                                config: {
-                                  movement: "patrol-randomly-xy4";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "elephantHead";
-                                config: {
-                                  movement: "turn-to-player";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "emperor";
-                                config: {
-                                  movement:
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "emperorsGuardian";
-                                config: {
-                                  movement:
-                                    | "towards-analogue-unless-planet-crowns"
-                                    | {
-                                        type: "towards-analogue-unless-planet-crowns";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "firedDoughnut";
-                                config: {
-                                  direction:
-                                    | "away"
-                                    | "awayLeft"
-                                    | "awayRight"
-                                    | "left"
-                                    | "right"
-                                    | "towards"
-                                    | "towardsLeft"
-                                    | "towardsRight";
-                                };
-                              }
-                            | {
-                                type: "floatingText";
-                                config: {
-                                  /**
-                                   * the lines of text to display, each rendered as a separate row
-                                   */
-                                  textLines: [string, ...string[]];
-                                  /**
-                                   * the room time when this floating text starts; used to calculate the rise animation age.
-                                   * if not given, will start right away at time zero.
-                                   * if given, will delay starting until this time
-                                   */
-                                  appearanceRoomTime?: number;
-                                  /**
-                                   * if true, lines oscillate horizontally as they rise
-                                   */
-                                  sway?: false | true;
-                                };
-                              }
-                            | {
-                                type: "helicopterBug";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy8"
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "homingBot";
-                                config: {
-                                  movement: "towards-tripped-on-axis-xy4";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "monkey";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy4"
-                                    | "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "moveableDeadly";
-                                config: {
-                                  style: "deadFish";
-                                };
-                              }
-                            | {
-                                type: "movingPlatform";
-                                config: {
-                                  movement:
-                                    | "back-forth"
-                                    | "clockwise"
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: "until-stand" | false | true;
-                                };
-                              }
-                            | {
-                                type: "pickup";
-                                config:
-                                  | {
-                                      gives: "crown";
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    }
-                                  | {
-                                      gives: "scroll";
-                                      source: "inline";
-                                      markdown: [string, ...string[]] | string;
-                                    }
-                                  | {
-                                      gives: "scroll";
-                                      source: "manual";
-                                      page:
-                                        | "bag"
-                                        | "blacktooth"
-                                        | "bookWorld"
-                                        | "conveyorBelts"
-                                        | "credits"
-                                        | "crowns"
-                                        | "cuddlyStuffedWhiteRabbits"
-                                        | "doughnuts"
-                                        | "egyptus"
-                                        | "head"
-                                        | "heels"
-                                        | "hintsAndTips"
-                                        | "historyOfTheBlacktoothEmpire"
-                                        | "hooter"
-                                        | "hushPuppies"
-                                        | "installNative"
-                                        | "installPwa"
-                                        | "penitentiary"
-                                        | "reincarnationFish"
-                                        | "safari"
-                                        | "springs"
-                                        | "switches"
-                                        | "swopKey"
-                                        | "teleportBack"
-                                        | "teleports"
-                                        | "theEmperorsGuardian"
-                                        | "theGame";
-                                    }
-                                  | {
-                                      gives:
-                                        | "bag"
-                                        | "doughnuts"
-                                        | "extra-life"
-                                        | "fast"
-                                        | "hooter"
-                                        | "jumps"
-                                        | "reincarnation"
-                                        | "shield";
-                                    };
-                              }
-                            | {
-                                type: "portableBlock";
-                                config: {
-                                  style: "cube" | "drum" | "sticks";
-                                };
-                              }
-                            | {
-                                type: "portableTeleporter";
-                                config: {
-                                  times?: {
-                                    x?: number;
-                                    y?: number;
-                                    z?: number;
-                                  };
-                                  /**
-                                   * an item in the destination room this teleporter should go to - the
-                                   * player will be moved to atop this item
-                                   *
-                                   * If not given, will find the (only teleporter) in the destination room
-                                   *
-                                   * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                   * is pointing to another room
-                                   */
-                                  toItemId?: string;
-                                  /**
-                                   * note that if the other room contains exactly one teleporter, we need not
-                                   * give the position or the item.
-                                   */
-                                  toRoom?: string;
-                                  /**
-                                   * the teleporter only works once this planet has been liberated (its crown
-                                   * collected); always works when not given
-                                   */
-                                  disabledUntilPlanetLiberated?:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                };
-                              }
-                            | {
-                                type: "pushableBlock";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "sceneryCrown";
-                                config: {
-                                  planet:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                };
-                              }
-                            | {
-                                type: "sceneryPlayer";
-                                config: {
-                                  which: "head" | "headOverHeels" | "heels";
-                                  direction:
-                                    | "away"
-                                    | "awayLeft"
-                                    | "awayRight"
-                                    | "left"
-                                    | "right"
-                                    | "towards"
-                                    | "towardsLeft"
-                                    | "towardsRight";
-                                };
-                              }
-                            | {
-                                type: "skiHead";
-                                config: {
-                                  movement:
-                                    "back-forth" | "clockwise" | "forwards";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  style: "greenAndPink" | "starsAndStripes";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "slidingBlock";
-                                config: {
-                                  style: "book" | "puck";
-                                };
-                              }
-                            | {
-                                type: "slidingDeadly";
-                                config: {
-                                  style: "spikyBall";
-                                  startingPhase: 1 | 2;
-                                };
-                              }
-                            | {
-                                type: "spring";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "turtle";
-                                config: {
-                                  movement:
-                                    | "anticlockwise"
-                                    | "back-forth"
-                                    | "clockwise"
-                                    | "forwards";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                          ),
-                          ...(
-                            | {
-                                type: "ball";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "bubbleRobot";
-                                config: {
-                                  movement: "patrol-randomly-xy8";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "charles";
-                                config: {
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "computerBot";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy4-and-reverse"
-                                    | "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "cyberman";
-                                config: {
-                                  movement: "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?:
-                                    | "until-player-near"
-                                    | {
-                                        type: "until-player-near";
-                                        wakeIfNearRadius?: number;
-                                      }
-                                    | false
-                                    | true;
-                                };
-                              }
-                            | {
-                                type: "dalek";
-                                config: {
-                                  movement: "patrol-randomly-diagonal";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "elephant";
-                                config: {
-                                  movement: "patrol-randomly-xy4";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "elephantHead";
-                                config: {
-                                  movement: "turn-to-player";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "emperor";
-                                config: {
-                                  movement:
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "emperorsGuardian";
-                                config: {
-                                  movement:
-                                    | "towards-analogue-unless-planet-crowns"
-                                    | {
-                                        type: "towards-analogue-unless-planet-crowns";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "firedDoughnut";
-                                config: {
-                                  direction:
-                                    | "away"
-                                    | "awayLeft"
-                                    | "awayRight"
-                                    | "left"
-                                    | "right"
-                                    | "towards"
-                                    | "towardsLeft"
-                                    | "towardsRight";
-                                };
-                              }
-                            | {
-                                type: "floatingText";
-                                config: {
-                                  /**
-                                   * the lines of text to display, each rendered as a separate row
-                                   */
-                                  textLines: [string, ...string[]];
-                                  /**
-                                   * the room time when this floating text starts; used to calculate the rise animation age.
-                                   * if not given, will start right away at time zero.
-                                   * if given, will delay starting until this time
-                                   */
-                                  appearanceRoomTime?: number;
-                                  /**
-                                   * if true, lines oscillate horizontally as they rise
-                                   */
-                                  sway?: false | true;
-                                };
-                              }
-                            | {
-                                type: "helicopterBug";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy8"
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "homingBot";
-                                config: {
-                                  movement: "towards-tripped-on-axis-xy4";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "monkey";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy4"
-                                    | "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "moveableDeadly";
-                                config: {
-                                  style: "deadFish";
-                                };
-                              }
-                            | {
-                                type: "movingPlatform";
-                                config: {
-                                  movement:
-                                    | "back-forth"
-                                    | "clockwise"
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: "until-stand" | false | true;
-                                };
-                              }
-                            | {
-                                type: "pickup";
-                                config:
-                                  | {
-                                      gives: "crown";
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    }
-                                  | {
-                                      gives: "scroll";
-                                      source: "inline";
-                                      markdown: [string, ...string[]] | string;
-                                    }
-                                  | {
-                                      gives: "scroll";
-                                      source: "manual";
-                                      page:
-                                        | "bag"
-                                        | "blacktooth"
-                                        | "bookWorld"
-                                        | "conveyorBelts"
-                                        | "credits"
-                                        | "crowns"
-                                        | "cuddlyStuffedWhiteRabbits"
-                                        | "doughnuts"
-                                        | "egyptus"
-                                        | "head"
-                                        | "heels"
-                                        | "hintsAndTips"
-                                        | "historyOfTheBlacktoothEmpire"
-                                        | "hooter"
-                                        | "hushPuppies"
-                                        | "installNative"
-                                        | "installPwa"
-                                        | "penitentiary"
-                                        | "reincarnationFish"
-                                        | "safari"
-                                        | "springs"
-                                        | "switches"
-                                        | "swopKey"
-                                        | "teleportBack"
-                                        | "teleports"
-                                        | "theEmperorsGuardian"
-                                        | "theGame";
-                                    }
-                                  | {
-                                      gives:
-                                        | "bag"
-                                        | "doughnuts"
-                                        | "extra-life"
-                                        | "fast"
-                                        | "hooter"
-                                        | "jumps"
-                                        | "reincarnation"
-                                        | "shield";
-                                    };
-                              }
-                            | {
-                                type: "portableBlock";
-                                config: {
-                                  style: "cube" | "drum" | "sticks";
-                                };
-                              }
-                            | {
-                                type: "portableTeleporter";
-                                config: {
-                                  times?: {
-                                    x?: number;
-                                    y?: number;
-                                    z?: number;
-                                  };
-                                  /**
-                                   * an item in the destination room this teleporter should go to - the
-                                   * player will be moved to atop this item
-                                   *
-                                   * If not given, will find the (only teleporter) in the destination room
-                                   *
-                                   * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                   * is pointing to another room
-                                   */
-                                  toItemId?: string;
-                                  /**
-                                   * note that if the other room contains exactly one teleporter, we need not
-                                   * give the position or the item.
-                                   */
-                                  toRoom?: string;
-                                  /**
-                                   * the teleporter only works once this planet has been liberated (its crown
-                                   * collected); always works when not given
-                                   */
-                                  disabledUntilPlanetLiberated?:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                };
-                              }
-                            | {
-                                type: "pushableBlock";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "sceneryCrown";
-                                config: {
-                                  planet:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                };
-                              }
-                            | {
-                                type: "sceneryPlayer";
-                                config: {
-                                  which: "head" | "headOverHeels" | "heels";
-                                  direction:
-                                    | "away"
-                                    | "awayLeft"
-                                    | "awayRight"
-                                    | "left"
-                                    | "right"
-                                    | "towards"
-                                    | "towardsLeft"
-                                    | "towardsRight";
-                                };
-                              }
-                            | {
-                                type: "skiHead";
-                                config: {
-                                  movement:
-                                    "back-forth" | "clockwise" | "forwards";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  style: "greenAndPink" | "starsAndStripes";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "slidingBlock";
-                                config: {
-                                  style: "book" | "puck";
-                                };
-                              }
-                            | {
-                                type: "slidingDeadly";
-                                config: {
-                                  style: "spikyBall";
-                                  startingPhase: 1 | 2;
-                                };
-                              }
-                            | {
-                                type: "spring";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "turtle";
-                                config: {
-                                  movement:
-                                    | "anticlockwise"
-                                    | "back-forth"
-                                    | "clockwise"
-                                    | "forwards";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                          )[],
-                        ];
-                      }
-                    | {
-                        type: "dalek";
-                        config: {
-                          movement: "patrol-randomly-diagonal";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "elephant";
-                        config: {
-                          movement: "patrol-randomly-xy4";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "elephantHead";
-                        config: {
-                          movement: "turn-to-player";
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "emperor";
-                        config: {
-                          movement:
-                            | "towards-analogue"
-                            | {
-                                type: "towards-analogue";
-                                walkTowardsRadius?: number;
-                              };
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "emperorsGuardian";
-                        config: {
-                          movement:
-                            | "towards-analogue-unless-planet-crowns"
-                            | {
-                                type: "towards-analogue-unless-planet-crowns";
-                                walkTowardsRadius?: number;
-                              };
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "firedDoughnut";
-                        config: {
-                          direction:
-                            | "away"
-                            | "awayLeft"
-                            | "awayRight"
-                            | "left"
-                            | "right"
-                            | "towards"
-                            | "towardsLeft"
-                            | "towardsRight";
-                        };
-                      }
-                    | {
-                        type: "floatingText";
-                        config: {
-                          /**
-                           * the lines of text to display, each rendered as a separate row
-                           */
-                          textLines: [string, ...string[]];
-                          /**
-                           * the room time when this floating text starts; used to calculate the rise animation age.
-                           * if not given, will start right away at time zero.
-                           * if given, will delay starting until this time
-                           */
-                          appearanceRoomTime?: number;
-                          /**
-                           * if true, lines oscillate horizontally as they rise
-                           */
-                          sway?: false | true;
-                        };
-                      }
-                    | {
-                        type: "helicopterBug";
-                        config: {
-                          movement:
-                            | "patrol-randomly-xy8"
-                            | "towards-analogue"
-                            | {
-                                type: "towards-analogue";
-                                walkTowardsRadius?: number;
-                              };
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "homingBot";
-                        config: {
-                          movement: "towards-tripped-on-axis-xy4";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "monkey";
-                        config: {
-                          movement:
-                            | "patrol-randomly-xy4"
-                            | "towards-on-shortest-axis-xy4";
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "moveableDeadly";
-                        config: {
-                          style: "deadFish";
-                        };
-                      }
-                    | {
-                        type: "movingPlatform";
-                        config: {
-                          movement:
-                            | "back-forth"
-                            | "clockwise"
-                            | "towards-analogue"
-                            | {
-                                type: "towards-analogue";
-                                walkTowardsRadius?: number;
-                              };
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?: "until-stand" | false | true;
-                        };
-                      }
-                    | {
-                        type: "pickup";
-                        config:
-                          | {
-                              gives: "crown";
-                              planet:
-                                | "blacktooth"
-                                | "bookworld"
-                                | "egyptus"
-                                | "penitentiary"
-                                | "safari";
-                            }
-                          | {
-                              gives: "scroll";
-                              source: "inline";
-                              markdown: [string, ...string[]] | string;
-                            }
-                          | {
-                              gives: "scroll";
-                              source: "manual";
-                              page:
-                                | "bag"
-                                | "blacktooth"
-                                | "bookWorld"
-                                | "conveyorBelts"
-                                | "credits"
-                                | "crowns"
-                                | "cuddlyStuffedWhiteRabbits"
-                                | "doughnuts"
-                                | "egyptus"
-                                | "head"
-                                | "heels"
-                                | "hintsAndTips"
-                                | "historyOfTheBlacktoothEmpire"
-                                | "hooter"
-                                | "hushPuppies"
-                                | "installNative"
-                                | "installPwa"
-                                | "penitentiary"
-                                | "reincarnationFish"
-                                | "safari"
-                                | "springs"
-                                | "switches"
-                                | "swopKey"
-                                | "teleportBack"
-                                | "teleports"
-                                | "theEmperorsGuardian"
-                                | "theGame";
-                            }
-                          | {
-                              gives:
-                                | "bag"
-                                | "doughnuts"
-                                | "extra-life"
-                                | "fast"
-                                | "hooter"
-                                | "jumps"
-                                | "reincarnation"
-                                | "shield";
-                            };
-                      }
-                    | {
-                        type: "portableBlock";
-                        config: {
-                          style: "cube" | "drum" | "sticks";
-                        };
-                      }
-                    | {
-                        type: "portableTeleporter";
-                        config: {
-                          times?: {
-                            x?: number;
-                            y?: number;
-                            z?: number;
-                          };
-                          /**
-                           * an item in the destination room this teleporter should go to - the
-                           * player will be moved to atop this item
-                           *
-                           * If not given, will find the (only teleporter) in the destination room
-                           *
-                           * note: not RoomItemId because that is the ids of items in *this* room, but this
-                           * is pointing to another room
-                           */
-                          toItemId?: string;
-                          /**
-                           * note that if the other room contains exactly one teleporter, we need not
-                           * give the position or the item.
-                           */
-                          toRoom?: string;
-                          /**
-                           * the teleporter only works once this planet has been liberated (its crown
-                           * collected); always works when not given
-                           */
-                          disabledUntilPlanetLiberated?:
-                            | "blacktooth"
-                            | "bookworld"
-                            | "egyptus"
-                            | "penitentiary"
-                            | "safari";
-                        };
-                      }
-                    | {
-                        type: "probabilistic";
-                        /**
-                         * one of these is chosen at random for each emission, pseudo-randomly from
-                         * the emitter's hash and the room time, so the same emission at the same
-                         * time in the same room always chooses the same recipe
-                         */
-                        choices: [
-                          {
-                            emits:
-                              | {
-                                  type: "ball";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "bubbleRobot";
-                                  config: {
-                                    movement: "patrol-randomly-xy8";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "charles";
-                                  config: {
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "computerBot";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy4-and-reverse"
-                                      | "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "cyberman";
-                                  config: {
-                                    movement: "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?:
-                                      | "until-player-near"
-                                      | {
-                                          type: "until-player-near";
-                                          wakeIfNearRadius?: number;
-                                        }
-                                      | false
-                                      | true;
-                                  };
-                                }
-                              | {
-                                  type: "dalek";
-                                  config: {
-                                    movement: "patrol-randomly-diagonal";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "elephant";
-                                  config: {
-                                    movement: "patrol-randomly-xy4";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "elephantHead";
-                                  config: {
-                                    movement: "turn-to-player";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "emperor";
-                                  config: {
-                                    movement:
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "emperorsGuardian";
-                                  config: {
-                                    movement:
-                                      | "towards-analogue-unless-planet-crowns"
-                                      | {
-                                          type: "towards-analogue-unless-planet-crowns";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "firedDoughnut";
-                                  config: {
-                                    direction:
-                                      | "away"
-                                      | "awayLeft"
-                                      | "awayRight"
-                                      | "left"
-                                      | "right"
-                                      | "towards"
-                                      | "towardsLeft"
-                                      | "towardsRight";
-                                  };
-                                }
-                              | {
-                                  type: "floatingText";
-                                  config: {
-                                    /**
-                                     * the lines of text to display, each rendered as a separate row
-                                     */
-                                    textLines: [string, ...string[]];
-                                    /**
-                                     * the room time when this floating text starts; used to calculate the rise animation age.
-                                     * if not given, will start right away at time zero.
-                                     * if given, will delay starting until this time
-                                     */
-                                    appearanceRoomTime?: number;
-                                    /**
-                                     * if true, lines oscillate horizontally as they rise
-                                     */
-                                    sway?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "helicopterBug";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy8"
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "homingBot";
-                                  config: {
-                                    movement: "towards-tripped-on-axis-xy4";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "monkey";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy4"
-                                      | "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "moveableDeadly";
-                                  config: {
-                                    style: "deadFish";
-                                  };
-                                }
-                              | {
-                                  type: "movingPlatform";
-                                  config: {
-                                    movement:
-                                      | "back-forth"
-                                      | "clockwise"
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: "until-stand" | false | true;
-                                  };
-                                }
-                              | {
-                                  type: "pickup";
-                                  config:
-                                    | {
-                                        gives: "crown";
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      }
-                                    | {
-                                        gives: "scroll";
-                                        source: "inline";
-                                        markdown:
-                                          [string, ...string[]] | string;
-                                      }
-                                    | {
-                                        gives: "scroll";
-                                        source: "manual";
-                                        page:
-                                          | "bag"
-                                          | "blacktooth"
-                                          | "bookWorld"
-                                          | "conveyorBelts"
-                                          | "credits"
-                                          | "crowns"
-                                          | "cuddlyStuffedWhiteRabbits"
-                                          | "doughnuts"
-                                          | "egyptus"
-                                          | "head"
-                                          | "heels"
-                                          | "hintsAndTips"
-                                          | "historyOfTheBlacktoothEmpire"
-                                          | "hooter"
-                                          | "hushPuppies"
-                                          | "installNative"
-                                          | "installPwa"
-                                          | "penitentiary"
-                                          | "reincarnationFish"
-                                          | "safari"
-                                          | "springs"
-                                          | "switches"
-                                          | "swopKey"
-                                          | "teleportBack"
-                                          | "teleports"
-                                          | "theEmperorsGuardian"
-                                          | "theGame";
-                                      }
-                                    | {
-                                        gives:
-                                          | "bag"
-                                          | "doughnuts"
-                                          | "extra-life"
-                                          | "fast"
-                                          | "hooter"
-                                          | "jumps"
-                                          | "reincarnation"
-                                          | "shield";
-                                      };
-                                }
-                              | {
-                                  type: "portableBlock";
-                                  config: {
-                                    style: "cube" | "drum" | "sticks";
-                                  };
-                                }
-                              | {
-                                  type: "portableTeleporter";
-                                  config: {
-                                    times?: {
-                                      x?: number;
-                                      y?: number;
-                                      z?: number;
-                                    };
-                                    /**
-                                     * an item in the destination room this teleporter should go to - the
-                                     * player will be moved to atop this item
-                                     *
-                                     * If not given, will find the (only teleporter) in the destination room
-                                     *
-                                     * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                     * is pointing to another room
-                                     */
-                                    toItemId?: string;
-                                    /**
-                                     * note that if the other room contains exactly one teleporter, we need not
-                                     * give the position or the item.
-                                     */
-                                    toRoom?: string;
-                                    /**
-                                     * the teleporter only works once this planet has been liberated (its crown
-                                     * collected); always works when not given
-                                     */
-                                    disabledUntilPlanetLiberated?:
-                                      | "blacktooth"
-                                      | "bookworld"
-                                      | "egyptus"
-                                      | "penitentiary"
-                                      | "safari";
-                                  };
-                                }
-                              | {
-                                  type: "pushableBlock";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "sceneryCrown";
-                                  config: {
-                                    planet:
-                                      | "blacktooth"
-                                      | "bookworld"
-                                      | "egyptus"
-                                      | "penitentiary"
-                                      | "safari";
-                                  };
-                                }
-                              | {
-                                  type: "sceneryPlayer";
-                                  config: {
-                                    which: "head" | "headOverHeels" | "heels";
-                                    direction:
-                                      | "away"
-                                      | "awayLeft"
-                                      | "awayRight"
-                                      | "left"
-                                      | "right"
-                                      | "towards"
-                                      | "towardsLeft"
-                                      | "towardsRight";
-                                  };
-                                }
-                              | {
-                                  type: "skiHead";
-                                  config: {
-                                    movement:
-                                      "back-forth" | "clockwise" | "forwards";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    style: "greenAndPink" | "starsAndStripes";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "slidingBlock";
-                                  config: {
-                                    style: "book" | "puck";
-                                  };
-                                }
-                              | {
-                                  type: "slidingDeadly";
-                                  config: {
-                                    style: "spikyBall";
-                                    startingPhase: 1 | 2;
-                                  };
-                                }
-                              | {
-                                  type: "spring";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "turtle";
-                                  config: {
-                                    movement:
-                                      | "anticlockwise"
-                                      | "back-forth"
-                                      | "clockwise"
-                                      | "forwards";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                };
-                            /**
-                             * relative chance of this recipe being chosen. Weights are relative to each
-                             * other, so they need not add up to anything. 0 is allowed, but if every
-                             * weight is 0 the recipes are chosen with equal probability.
-                             * undefined is treated as 1
-                             */
-                            probabilityWeight?: number;
-                          },
-                          ...{
-                            emits:
-                              | {
-                                  type: "ball";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "bubbleRobot";
-                                  config: {
-                                    movement: "patrol-randomly-xy8";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "charles";
-                                  config: {
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "computerBot";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy4-and-reverse"
-                                      | "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "cyberman";
-                                  config: {
-                                    movement: "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?:
-                                      | "until-player-near"
-                                      | {
-                                          type: "until-player-near";
-                                          wakeIfNearRadius?: number;
-                                        }
-                                      | false
-                                      | true;
-                                  };
-                                }
-                              | {
-                                  type: "dalek";
-                                  config: {
-                                    movement: "patrol-randomly-diagonal";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "elephant";
-                                  config: {
-                                    movement: "patrol-randomly-xy4";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "elephantHead";
-                                  config: {
-                                    movement: "turn-to-player";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "emperor";
-                                  config: {
-                                    movement:
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "emperorsGuardian";
-                                  config: {
-                                    movement:
-                                      | "towards-analogue-unless-planet-crowns"
-                                      | {
-                                          type: "towards-analogue-unless-planet-crowns";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "firedDoughnut";
-                                  config: {
-                                    direction:
-                                      | "away"
-                                      | "awayLeft"
-                                      | "awayRight"
-                                      | "left"
-                                      | "right"
-                                      | "towards"
-                                      | "towardsLeft"
-                                      | "towardsRight";
-                                  };
-                                }
-                              | {
-                                  type: "floatingText";
-                                  config: {
-                                    /**
-                                     * the lines of text to display, each rendered as a separate row
-                                     */
-                                    textLines: [string, ...string[]];
-                                    /**
-                                     * the room time when this floating text starts; used to calculate the rise animation age.
-                                     * if not given, will start right away at time zero.
-                                     * if given, will delay starting until this time
-                                     */
-                                    appearanceRoomTime?: number;
-                                    /**
-                                     * if true, lines oscillate horizontally as they rise
-                                     */
-                                    sway?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "helicopterBug";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy8"
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "homingBot";
-                                  config: {
-                                    movement: "towards-tripped-on-axis-xy4";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "monkey";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy4"
-                                      | "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "moveableDeadly";
-                                  config: {
-                                    style: "deadFish";
-                                  };
-                                }
-                              | {
-                                  type: "movingPlatform";
-                                  config: {
-                                    movement:
-                                      | "back-forth"
-                                      | "clockwise"
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: "until-stand" | false | true;
-                                  };
-                                }
-                              | {
-                                  type: "pickup";
-                                  config:
-                                    | {
-                                        gives: "crown";
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      }
-                                    | {
-                                        gives: "scroll";
-                                        source: "inline";
-                                        markdown:
-                                          [string, ...string[]] | string;
-                                      }
-                                    | {
-                                        gives: "scroll";
-                                        source: "manual";
-                                        page:
-                                          | "bag"
-                                          | "blacktooth"
-                                          | "bookWorld"
-                                          | "conveyorBelts"
-                                          | "credits"
-                                          | "crowns"
-                                          | "cuddlyStuffedWhiteRabbits"
-                                          | "doughnuts"
-                                          | "egyptus"
-                                          | "head"
-                                          | "heels"
-                                          | "hintsAndTips"
-                                          | "historyOfTheBlacktoothEmpire"
-                                          | "hooter"
-                                          | "hushPuppies"
-                                          | "installNative"
-                                          | "installPwa"
-                                          | "penitentiary"
-                                          | "reincarnationFish"
-                                          | "safari"
-                                          | "springs"
-                                          | "switches"
-                                          | "swopKey"
-                                          | "teleportBack"
-                                          | "teleports"
-                                          | "theEmperorsGuardian"
-                                          | "theGame";
-                                      }
-                                    | {
-                                        gives:
-                                          | "bag"
-                                          | "doughnuts"
-                                          | "extra-life"
-                                          | "fast"
-                                          | "hooter"
-                                          | "jumps"
-                                          | "reincarnation"
-                                          | "shield";
-                                      };
-                                }
-                              | {
-                                  type: "portableBlock";
-                                  config: {
-                                    style: "cube" | "drum" | "sticks";
-                                  };
-                                }
-                              | {
-                                  type: "portableTeleporter";
-                                  config: {
-                                    times?: {
-                                      x?: number;
-                                      y?: number;
-                                      z?: number;
-                                    };
-                                    /**
-                                     * an item in the destination room this teleporter should go to - the
-                                     * player will be moved to atop this item
-                                     *
-                                     * If not given, will find the (only teleporter) in the destination room
-                                     *
-                                     * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                     * is pointing to another room
-                                     */
-                                    toItemId?: string;
-                                    /**
-                                     * note that if the other room contains exactly one teleporter, we need not
-                                     * give the position or the item.
-                                     */
-                                    toRoom?: string;
-                                    /**
-                                     * the teleporter only works once this planet has been liberated (its crown
-                                     * collected); always works when not given
-                                     */
-                                    disabledUntilPlanetLiberated?:
-                                      | "blacktooth"
-                                      | "bookworld"
-                                      | "egyptus"
-                                      | "penitentiary"
-                                      | "safari";
-                                  };
-                                }
-                              | {
-                                  type: "pushableBlock";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "sceneryCrown";
-                                  config: {
-                                    planet:
-                                      | "blacktooth"
-                                      | "bookworld"
-                                      | "egyptus"
-                                      | "penitentiary"
-                                      | "safari";
-                                  };
-                                }
-                              | {
-                                  type: "sceneryPlayer";
-                                  config: {
-                                    which: "head" | "headOverHeels" | "heels";
-                                    direction:
-                                      | "away"
-                                      | "awayLeft"
-                                      | "awayRight"
-                                      | "left"
-                                      | "right"
-                                      | "towards"
-                                      | "towardsLeft"
-                                      | "towardsRight";
-                                  };
-                                }
-                              | {
-                                  type: "skiHead";
-                                  config: {
-                                    movement:
-                                      "back-forth" | "clockwise" | "forwards";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    style: "greenAndPink" | "starsAndStripes";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "slidingBlock";
-                                  config: {
-                                    style: "book" | "puck";
-                                  };
-                                }
-                              | {
-                                  type: "slidingDeadly";
-                                  config: {
-                                    style: "spikyBall";
-                                    startingPhase: 1 | 2;
-                                  };
-                                }
-                              | {
-                                  type: "spring";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "turtle";
-                                  config: {
-                                    movement:
-                                      | "anticlockwise"
-                                      | "back-forth"
-                                      | "clockwise"
-                                      | "forwards";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                };
-                            /**
-                             * relative chance of this recipe being chosen. Weights are relative to each
-                             * other, so they need not add up to anything. 0 is allowed, but if every
-                             * weight is 0 the recipes are chosen with equal probability.
-                             * undefined is treated as 1
-                             */
-                            probabilityWeight?: number;
-                          }[],
-                        ];
-                      }
-                    | {
-                        type: "pushableBlock";
-                        config: Record<string, never>;
-                      }
-                    | {
-                        type: "sceneryCrown";
-                        config: {
-                          planet:
-                            | "blacktooth"
-                            | "bookworld"
-                            | "egyptus"
-                            | "penitentiary"
-                            | "safari";
-                        };
-                      }
-                    | {
-                        type: "sceneryPlayer";
-                        config: {
-                          which: "head" | "headOverHeels" | "heels";
-                          direction:
-                            | "away"
-                            | "awayLeft"
-                            | "awayRight"
-                            | "left"
-                            | "right"
-                            | "towards"
-                            | "towardsLeft"
-                            | "towardsRight";
-                        };
-                      }
-                    | {
-                        type: "skiHead";
-                        config: {
-                          movement: "back-forth" | "clockwise" | "forwards";
-                          direction: "away" | "left" | "right" | "towards";
-                          style: "greenAndPink" | "starsAndStripes";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "slidingBlock";
-                        config: {
-                          style: "book" | "puck";
-                        };
-                      }
-                    | {
-                        type: "slidingDeadly";
-                        config: {
-                          style: "spikyBall";
-                          startingPhase: 1 | 2;
-                        };
-                      }
-                    | {
-                        type: "spring";
-                        config: Record<string, never>;
-                      }
-                    | {
-                        type: "turtle";
-                        config: {
-                          movement:
-                            | "anticlockwise"
-                            | "back-forth"
-                            | "clockwise"
-                            | "forwards";
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
-                        };
+                        type: "towards-analogue";
+                        walkTowardsRadius?: number;
                       };
                   /**
-                   * how long between emissions?
-                   */
-                  period?: number;
-                  /**
-                   * how long to delay until the first emitting?
-                   * after this time the first emit will happen, then all others will
-                   * continue at the period interval.
-                   * undefined is treated the same as 0
-                   */
-                  delay?: number;
-                  /**
-                   * how many total should this emitter emit? Null for no limit
-                   */
-                  maximum?: null | number;
-                  /**
-                   * How many items emitted from this emitter can be in the room at once?
-                   * If undefined, no limit. If already this many items in the room, the
-                   * items will have to be removed from the room before more can be emitted
-                   * (for example, collecting an emitted pickup)
-                   */
-                  maximumAtOnce?: number;
-                  /**
-                   * disabled emitters don't emit until a controller enables them
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
                    */
                   disabled?: false | true;
                 };
                 falseState?: {
-                  lastEmittedAtRoomTime?: number;
-                  quantityEmitted?: number;
-                  playerInsideAtRoomTime?: number;
                   /**
-                   * what does this emitter emit? Could be (potentially) any free item. Can
-                   * also cycle through several recipes in order, or choose between them
-                   * pseudo-randomly
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
                    */
-                  emits?:
+                  locomotion?:
+                    | "towards-analogue"
                     | {
-                        type: "ball";
-                        config: Record<string, never>;
-                      }
-                    | {
-                        type: "bubbleRobot";
-                        config: {
-                          movement: "patrol-randomly-xy8";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "charles";
-                        config: {
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "computerBot";
-                        config: {
-                          movement:
-                            | "patrol-randomly-xy4-and-reverse"
-                            | "towards-on-shortest-axis-xy4";
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "cyberman";
-                        config: {
-                          movement: "towards-on-shortest-axis-xy4";
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?:
-                            | "until-player-near"
-                            | {
-                                type: "until-player-near";
-                                wakeIfNearRadius?: number;
-                              }
-                            | false
-                            | true;
-                        };
-                      }
-                    | {
-                        type: "cyclic";
-                        /**
-                         * recipes emitted in order, starting again from the first after the last
-                         */
-                        cycle: [
-                          (
-                            | {
-                                type: "ball";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "bubbleRobot";
-                                config: {
-                                  movement: "patrol-randomly-xy8";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "charles";
-                                config: {
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "computerBot";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy4-and-reverse"
-                                    | "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "cyberman";
-                                config: {
-                                  movement: "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?:
-                                    | "until-player-near"
-                                    | {
-                                        type: "until-player-near";
-                                        wakeIfNearRadius?: number;
-                                      }
-                                    | false
-                                    | true;
-                                };
-                              }
-                            | {
-                                type: "dalek";
-                                config: {
-                                  movement: "patrol-randomly-diagonal";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "elephant";
-                                config: {
-                                  movement: "patrol-randomly-xy4";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "elephantHead";
-                                config: {
-                                  movement: "turn-to-player";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "emperor";
-                                config: {
-                                  movement:
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "emperorsGuardian";
-                                config: {
-                                  movement:
-                                    | "towards-analogue-unless-planet-crowns"
-                                    | {
-                                        type: "towards-analogue-unless-planet-crowns";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "firedDoughnut";
-                                config: {
-                                  direction:
-                                    | "away"
-                                    | "awayLeft"
-                                    | "awayRight"
-                                    | "left"
-                                    | "right"
-                                    | "towards"
-                                    | "towardsLeft"
-                                    | "towardsRight";
-                                };
-                              }
-                            | {
-                                type: "floatingText";
-                                config: {
-                                  /**
-                                   * the lines of text to display, each rendered as a separate row
-                                   */
-                                  textLines: [string, ...string[]];
-                                  /**
-                                   * the room time when this floating text starts; used to calculate the rise animation age.
-                                   * if not given, will start right away at time zero.
-                                   * if given, will delay starting until this time
-                                   */
-                                  appearanceRoomTime?: number;
-                                  /**
-                                   * if true, lines oscillate horizontally as they rise
-                                   */
-                                  sway?: false | true;
-                                };
-                              }
-                            | {
-                                type: "helicopterBug";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy8"
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "homingBot";
-                                config: {
-                                  movement: "towards-tripped-on-axis-xy4";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "monkey";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy4"
-                                    | "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "moveableDeadly";
-                                config: {
-                                  style: "deadFish";
-                                };
-                              }
-                            | {
-                                type: "movingPlatform";
-                                config: {
-                                  movement:
-                                    | "back-forth"
-                                    | "clockwise"
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: "until-stand" | false | true;
-                                };
-                              }
-                            | {
-                                type: "pickup";
-                                config:
-                                  | {
-                                      gives: "crown";
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    }
-                                  | {
-                                      gives: "scroll";
-                                      source: "inline";
-                                      markdown: [string, ...string[]] | string;
-                                    }
-                                  | {
-                                      gives: "scroll";
-                                      source: "manual";
-                                      page:
-                                        | "bag"
-                                        | "blacktooth"
-                                        | "bookWorld"
-                                        | "conveyorBelts"
-                                        | "credits"
-                                        | "crowns"
-                                        | "cuddlyStuffedWhiteRabbits"
-                                        | "doughnuts"
-                                        | "egyptus"
-                                        | "head"
-                                        | "heels"
-                                        | "hintsAndTips"
-                                        | "historyOfTheBlacktoothEmpire"
-                                        | "hooter"
-                                        | "hushPuppies"
-                                        | "installNative"
-                                        | "installPwa"
-                                        | "penitentiary"
-                                        | "reincarnationFish"
-                                        | "safari"
-                                        | "springs"
-                                        | "switches"
-                                        | "swopKey"
-                                        | "teleportBack"
-                                        | "teleports"
-                                        | "theEmperorsGuardian"
-                                        | "theGame";
-                                    }
-                                  | {
-                                      gives:
-                                        | "bag"
-                                        | "doughnuts"
-                                        | "extra-life"
-                                        | "fast"
-                                        | "hooter"
-                                        | "jumps"
-                                        | "reincarnation"
-                                        | "shield";
-                                    };
-                              }
-                            | {
-                                type: "portableBlock";
-                                config: {
-                                  style: "cube" | "drum" | "sticks";
-                                };
-                              }
-                            | {
-                                type: "portableTeleporter";
-                                config: {
-                                  times?: {
-                                    x?: number;
-                                    y?: number;
-                                    z?: number;
-                                  };
-                                  /**
-                                   * an item in the destination room this teleporter should go to - the
-                                   * player will be moved to atop this item
-                                   *
-                                   * If not given, will find the (only teleporter) in the destination room
-                                   *
-                                   * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                   * is pointing to another room
-                                   */
-                                  toItemId?: string;
-                                  /**
-                                   * note that if the other room contains exactly one teleporter, we need not
-                                   * give the position or the item.
-                                   */
-                                  toRoom?: string;
-                                  /**
-                                   * the teleporter only works once this planet has been liberated (its crown
-                                   * collected); always works when not given
-                                   */
-                                  disabledUntilPlanetLiberated?:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                };
-                              }
-                            | {
-                                type: "pushableBlock";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "sceneryCrown";
-                                config: {
-                                  planet:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                };
-                              }
-                            | {
-                                type: "sceneryPlayer";
-                                config: {
-                                  which: "head" | "headOverHeels" | "heels";
-                                  direction:
-                                    | "away"
-                                    | "awayLeft"
-                                    | "awayRight"
-                                    | "left"
-                                    | "right"
-                                    | "towards"
-                                    | "towardsLeft"
-                                    | "towardsRight";
-                                };
-                              }
-                            | {
-                                type: "skiHead";
-                                config: {
-                                  movement:
-                                    "back-forth" | "clockwise" | "forwards";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  style: "greenAndPink" | "starsAndStripes";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "slidingBlock";
-                                config: {
-                                  style: "book" | "puck";
-                                };
-                              }
-                            | {
-                                type: "slidingDeadly";
-                                config: {
-                                  style: "spikyBall";
-                                  startingPhase: 1 | 2;
-                                };
-                              }
-                            | {
-                                type: "spring";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "turtle";
-                                config: {
-                                  movement:
-                                    | "anticlockwise"
-                                    | "back-forth"
-                                    | "clockwise"
-                                    | "forwards";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                          ),
-                          ...(
-                            | {
-                                type: "ball";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "bubbleRobot";
-                                config: {
-                                  movement: "patrol-randomly-xy8";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "charles";
-                                config: {
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "computerBot";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy4-and-reverse"
-                                    | "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "cyberman";
-                                config: {
-                                  movement: "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?:
-                                    | "until-player-near"
-                                    | {
-                                        type: "until-player-near";
-                                        wakeIfNearRadius?: number;
-                                      }
-                                    | false
-                                    | true;
-                                };
-                              }
-                            | {
-                                type: "dalek";
-                                config: {
-                                  movement: "patrol-randomly-diagonal";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "elephant";
-                                config: {
-                                  movement: "patrol-randomly-xy4";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "elephantHead";
-                                config: {
-                                  movement: "turn-to-player";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "emperor";
-                                config: {
-                                  movement:
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "emperorsGuardian";
-                                config: {
-                                  movement:
-                                    | "towards-analogue-unless-planet-crowns"
-                                    | {
-                                        type: "towards-analogue-unless-planet-crowns";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "firedDoughnut";
-                                config: {
-                                  direction:
-                                    | "away"
-                                    | "awayLeft"
-                                    | "awayRight"
-                                    | "left"
-                                    | "right"
-                                    | "towards"
-                                    | "towardsLeft"
-                                    | "towardsRight";
-                                };
-                              }
-                            | {
-                                type: "floatingText";
-                                config: {
-                                  /**
-                                   * the lines of text to display, each rendered as a separate row
-                                   */
-                                  textLines: [string, ...string[]];
-                                  /**
-                                   * the room time when this floating text starts; used to calculate the rise animation age.
-                                   * if not given, will start right away at time zero.
-                                   * if given, will delay starting until this time
-                                   */
-                                  appearanceRoomTime?: number;
-                                  /**
-                                   * if true, lines oscillate horizontally as they rise
-                                   */
-                                  sway?: false | true;
-                                };
-                              }
-                            | {
-                                type: "helicopterBug";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy8"
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "homingBot";
-                                config: {
-                                  movement: "towards-tripped-on-axis-xy4";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "monkey";
-                                config: {
-                                  movement:
-                                    | "patrol-randomly-xy4"
-                                    | "towards-on-shortest-axis-xy4";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "moveableDeadly";
-                                config: {
-                                  style: "deadFish";
-                                };
-                              }
-                            | {
-                                type: "movingPlatform";
-                                config: {
-                                  movement:
-                                    | "back-forth"
-                                    | "clockwise"
-                                    | "towards-analogue"
-                                    | {
-                                        type: "towards-analogue";
-                                        walkTowardsRadius?: number;
-                                      };
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: "until-stand" | false | true;
-                                };
-                              }
-                            | {
-                                type: "pickup";
-                                config:
-                                  | {
-                                      gives: "crown";
-                                      planet:
-                                        | "blacktooth"
-                                        | "bookworld"
-                                        | "egyptus"
-                                        | "penitentiary"
-                                        | "safari";
-                                    }
-                                  | {
-                                      gives: "scroll";
-                                      source: "inline";
-                                      markdown: [string, ...string[]] | string;
-                                    }
-                                  | {
-                                      gives: "scroll";
-                                      source: "manual";
-                                      page:
-                                        | "bag"
-                                        | "blacktooth"
-                                        | "bookWorld"
-                                        | "conveyorBelts"
-                                        | "credits"
-                                        | "crowns"
-                                        | "cuddlyStuffedWhiteRabbits"
-                                        | "doughnuts"
-                                        | "egyptus"
-                                        | "head"
-                                        | "heels"
-                                        | "hintsAndTips"
-                                        | "historyOfTheBlacktoothEmpire"
-                                        | "hooter"
-                                        | "hushPuppies"
-                                        | "installNative"
-                                        | "installPwa"
-                                        | "penitentiary"
-                                        | "reincarnationFish"
-                                        | "safari"
-                                        | "springs"
-                                        | "switches"
-                                        | "swopKey"
-                                        | "teleportBack"
-                                        | "teleports"
-                                        | "theEmperorsGuardian"
-                                        | "theGame";
-                                    }
-                                  | {
-                                      gives:
-                                        | "bag"
-                                        | "doughnuts"
-                                        | "extra-life"
-                                        | "fast"
-                                        | "hooter"
-                                        | "jumps"
-                                        | "reincarnation"
-                                        | "shield";
-                                    };
-                              }
-                            | {
-                                type: "portableBlock";
-                                config: {
-                                  style: "cube" | "drum" | "sticks";
-                                };
-                              }
-                            | {
-                                type: "portableTeleporter";
-                                config: {
-                                  times?: {
-                                    x?: number;
-                                    y?: number;
-                                    z?: number;
-                                  };
-                                  /**
-                                   * an item in the destination room this teleporter should go to - the
-                                   * player will be moved to atop this item
-                                   *
-                                   * If not given, will find the (only teleporter) in the destination room
-                                   *
-                                   * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                   * is pointing to another room
-                                   */
-                                  toItemId?: string;
-                                  /**
-                                   * note that if the other room contains exactly one teleporter, we need not
-                                   * give the position or the item.
-                                   */
-                                  toRoom?: string;
-                                  /**
-                                   * the teleporter only works once this planet has been liberated (its crown
-                                   * collected); always works when not given
-                                   */
-                                  disabledUntilPlanetLiberated?:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                };
-                              }
-                            | {
-                                type: "pushableBlock";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "sceneryCrown";
-                                config: {
-                                  planet:
-                                    | "blacktooth"
-                                    | "bookworld"
-                                    | "egyptus"
-                                    | "penitentiary"
-                                    | "safari";
-                                };
-                              }
-                            | {
-                                type: "sceneryPlayer";
-                                config: {
-                                  which: "head" | "headOverHeels" | "heels";
-                                  direction:
-                                    | "away"
-                                    | "awayLeft"
-                                    | "awayRight"
-                                    | "left"
-                                    | "right"
-                                    | "towards"
-                                    | "towardsLeft"
-                                    | "towardsRight";
-                                };
-                              }
-                            | {
-                                type: "skiHead";
-                                config: {
-                                  movement:
-                                    "back-forth" | "clockwise" | "forwards";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  style: "greenAndPink" | "starsAndStripes";
-                                  disabled?: false | true;
-                                };
-                              }
-                            | {
-                                type: "slidingBlock";
-                                config: {
-                                  style: "book" | "puck";
-                                };
-                              }
-                            | {
-                                type: "slidingDeadly";
-                                config: {
-                                  style: "spikyBall";
-                                  startingPhase: 1 | 2;
-                                };
-                              }
-                            | {
-                                type: "spring";
-                                config: Record<string, never>;
-                              }
-                            | {
-                                type: "turtle";
-                                config: {
-                                  movement:
-                                    | "anticlockwise"
-                                    | "back-forth"
-                                    | "clockwise"
-                                    | "forwards";
-                                  direction:
-                                    "away" | "left" | "right" | "towards";
-                                  disabled?: false | true;
-                                };
-                              }
-                          )[],
-                        ];
-                      }
-                    | {
-                        type: "dalek";
-                        config: {
-                          movement: "patrol-randomly-diagonal";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "elephant";
-                        config: {
-                          movement: "patrol-randomly-xy4";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "elephantHead";
-                        config: {
-                          movement: "turn-to-player";
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "emperor";
-                        config: {
-                          movement:
-                            | "towards-analogue"
-                            | {
-                                type: "towards-analogue";
-                                walkTowardsRadius?: number;
-                              };
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "emperorsGuardian";
-                        config: {
-                          movement:
-                            | "towards-analogue-unless-planet-crowns"
-                            | {
-                                type: "towards-analogue-unless-planet-crowns";
-                                walkTowardsRadius?: number;
-                              };
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "firedDoughnut";
-                        config: {
-                          direction:
-                            | "away"
-                            | "awayLeft"
-                            | "awayRight"
-                            | "left"
-                            | "right"
-                            | "towards"
-                            | "towardsLeft"
-                            | "towardsRight";
-                        };
-                      }
-                    | {
-                        type: "floatingText";
-                        config: {
-                          /**
-                           * the lines of text to display, each rendered as a separate row
-                           */
-                          textLines: [string, ...string[]];
-                          /**
-                           * the room time when this floating text starts; used to calculate the rise animation age.
-                           * if not given, will start right away at time zero.
-                           * if given, will delay starting until this time
-                           */
-                          appearanceRoomTime?: number;
-                          /**
-                           * if true, lines oscillate horizontally as they rise
-                           */
-                          sway?: false | true;
-                        };
-                      }
-                    | {
-                        type: "helicopterBug";
-                        config: {
-                          movement:
-                            | "patrol-randomly-xy8"
-                            | "towards-analogue"
-                            | {
-                                type: "towards-analogue";
-                                walkTowardsRadius?: number;
-                              };
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "homingBot";
-                        config: {
-                          movement: "towards-tripped-on-axis-xy4";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "monkey";
-                        config: {
-                          movement:
-                            | "patrol-randomly-xy4"
-                            | "towards-on-shortest-axis-xy4";
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "moveableDeadly";
-                        config: {
-                          style: "deadFish";
-                        };
-                      }
-                    | {
-                        type: "movingPlatform";
-                        config: {
-                          movement:
-                            | "back-forth"
-                            | "clockwise"
-                            | "towards-analogue"
-                            | {
-                                type: "towards-analogue";
-                                walkTowardsRadius?: number;
-                              };
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?: "until-stand" | false | true;
-                        };
-                      }
-                    | {
-                        type: "pickup";
-                        config:
-                          | {
-                              gives: "crown";
-                              planet:
-                                | "blacktooth"
-                                | "bookworld"
-                                | "egyptus"
-                                | "penitentiary"
-                                | "safari";
-                            }
-                          | {
-                              gives: "scroll";
-                              source: "inline";
-                              markdown: [string, ...string[]] | string;
-                            }
-                          | {
-                              gives: "scroll";
-                              source: "manual";
-                              page:
-                                | "bag"
-                                | "blacktooth"
-                                | "bookWorld"
-                                | "conveyorBelts"
-                                | "credits"
-                                | "crowns"
-                                | "cuddlyStuffedWhiteRabbits"
-                                | "doughnuts"
-                                | "egyptus"
-                                | "head"
-                                | "heels"
-                                | "hintsAndTips"
-                                | "historyOfTheBlacktoothEmpire"
-                                | "hooter"
-                                | "hushPuppies"
-                                | "installNative"
-                                | "installPwa"
-                                | "penitentiary"
-                                | "reincarnationFish"
-                                | "safari"
-                                | "springs"
-                                | "switches"
-                                | "swopKey"
-                                | "teleportBack"
-                                | "teleports"
-                                | "theEmperorsGuardian"
-                                | "theGame";
-                            }
-                          | {
-                              gives:
-                                | "bag"
-                                | "doughnuts"
-                                | "extra-life"
-                                | "fast"
-                                | "hooter"
-                                | "jumps"
-                                | "reincarnation"
-                                | "shield";
-                            };
-                      }
-                    | {
-                        type: "portableBlock";
-                        config: {
-                          style: "cube" | "drum" | "sticks";
-                        };
-                      }
-                    | {
-                        type: "portableTeleporter";
-                        config: {
-                          times?: {
-                            x?: number;
-                            y?: number;
-                            z?: number;
-                          };
-                          /**
-                           * an item in the destination room this teleporter should go to - the
-                           * player will be moved to atop this item
-                           *
-                           * If not given, will find the (only teleporter) in the destination room
-                           *
-                           * note: not RoomItemId because that is the ids of items in *this* room, but this
-                           * is pointing to another room
-                           */
-                          toItemId?: string;
-                          /**
-                           * note that if the other room contains exactly one teleporter, we need not
-                           * give the position or the item.
-                           */
-                          toRoom?: string;
-                          /**
-                           * the teleporter only works once this planet has been liberated (its crown
-                           * collected); always works when not given
-                           */
-                          disabledUntilPlanetLiberated?:
-                            | "blacktooth"
-                            | "bookworld"
-                            | "egyptus"
-                            | "penitentiary"
-                            | "safari";
-                        };
-                      }
-                    | {
-                        type: "probabilistic";
-                        /**
-                         * one of these is chosen at random for each emission, pseudo-randomly from
-                         * the emitter's hash and the room time, so the same emission at the same
-                         * time in the same room always chooses the same recipe
-                         */
-                        choices: [
-                          {
-                            emits:
-                              | {
-                                  type: "ball";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "bubbleRobot";
-                                  config: {
-                                    movement: "patrol-randomly-xy8";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "charles";
-                                  config: {
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "computerBot";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy4-and-reverse"
-                                      | "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "cyberman";
-                                  config: {
-                                    movement: "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?:
-                                      | "until-player-near"
-                                      | {
-                                          type: "until-player-near";
-                                          wakeIfNearRadius?: number;
-                                        }
-                                      | false
-                                      | true;
-                                  };
-                                }
-                              | {
-                                  type: "dalek";
-                                  config: {
-                                    movement: "patrol-randomly-diagonal";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "elephant";
-                                  config: {
-                                    movement: "patrol-randomly-xy4";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "elephantHead";
-                                  config: {
-                                    movement: "turn-to-player";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "emperor";
-                                  config: {
-                                    movement:
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "emperorsGuardian";
-                                  config: {
-                                    movement:
-                                      | "towards-analogue-unless-planet-crowns"
-                                      | {
-                                          type: "towards-analogue-unless-planet-crowns";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "firedDoughnut";
-                                  config: {
-                                    direction:
-                                      | "away"
-                                      | "awayLeft"
-                                      | "awayRight"
-                                      | "left"
-                                      | "right"
-                                      | "towards"
-                                      | "towardsLeft"
-                                      | "towardsRight";
-                                  };
-                                }
-                              | {
-                                  type: "floatingText";
-                                  config: {
-                                    /**
-                                     * the lines of text to display, each rendered as a separate row
-                                     */
-                                    textLines: [string, ...string[]];
-                                    /**
-                                     * the room time when this floating text starts; used to calculate the rise animation age.
-                                     * if not given, will start right away at time zero.
-                                     * if given, will delay starting until this time
-                                     */
-                                    appearanceRoomTime?: number;
-                                    /**
-                                     * if true, lines oscillate horizontally as they rise
-                                     */
-                                    sway?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "helicopterBug";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy8"
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "homingBot";
-                                  config: {
-                                    movement: "towards-tripped-on-axis-xy4";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "monkey";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy4"
-                                      | "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "moveableDeadly";
-                                  config: {
-                                    style: "deadFish";
-                                  };
-                                }
-                              | {
-                                  type: "movingPlatform";
-                                  config: {
-                                    movement:
-                                      | "back-forth"
-                                      | "clockwise"
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: "until-stand" | false | true;
-                                  };
-                                }
-                              | {
-                                  type: "pickup";
-                                  config:
-                                    | {
-                                        gives: "crown";
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      }
-                                    | {
-                                        gives: "scroll";
-                                        source: "inline";
-                                        markdown:
-                                          [string, ...string[]] | string;
-                                      }
-                                    | {
-                                        gives: "scroll";
-                                        source: "manual";
-                                        page:
-                                          | "bag"
-                                          | "blacktooth"
-                                          | "bookWorld"
-                                          | "conveyorBelts"
-                                          | "credits"
-                                          | "crowns"
-                                          | "cuddlyStuffedWhiteRabbits"
-                                          | "doughnuts"
-                                          | "egyptus"
-                                          | "head"
-                                          | "heels"
-                                          | "hintsAndTips"
-                                          | "historyOfTheBlacktoothEmpire"
-                                          | "hooter"
-                                          | "hushPuppies"
-                                          | "installNative"
-                                          | "installPwa"
-                                          | "penitentiary"
-                                          | "reincarnationFish"
-                                          | "safari"
-                                          | "springs"
-                                          | "switches"
-                                          | "swopKey"
-                                          | "teleportBack"
-                                          | "teleports"
-                                          | "theEmperorsGuardian"
-                                          | "theGame";
-                                      }
-                                    | {
-                                        gives:
-                                          | "bag"
-                                          | "doughnuts"
-                                          | "extra-life"
-                                          | "fast"
-                                          | "hooter"
-                                          | "jumps"
-                                          | "reincarnation"
-                                          | "shield";
-                                      };
-                                }
-                              | {
-                                  type: "portableBlock";
-                                  config: {
-                                    style: "cube" | "drum" | "sticks";
-                                  };
-                                }
-                              | {
-                                  type: "portableTeleporter";
-                                  config: {
-                                    times?: {
-                                      x?: number;
-                                      y?: number;
-                                      z?: number;
-                                    };
-                                    /**
-                                     * an item in the destination room this teleporter should go to - the
-                                     * player will be moved to atop this item
-                                     *
-                                     * If not given, will find the (only teleporter) in the destination room
-                                     *
-                                     * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                     * is pointing to another room
-                                     */
-                                    toItemId?: string;
-                                    /**
-                                     * note that if the other room contains exactly one teleporter, we need not
-                                     * give the position or the item.
-                                     */
-                                    toRoom?: string;
-                                    /**
-                                     * the teleporter only works once this planet has been liberated (its crown
-                                     * collected); always works when not given
-                                     */
-                                    disabledUntilPlanetLiberated?:
-                                      | "blacktooth"
-                                      | "bookworld"
-                                      | "egyptus"
-                                      | "penitentiary"
-                                      | "safari";
-                                  };
-                                }
-                              | {
-                                  type: "pushableBlock";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "sceneryCrown";
-                                  config: {
-                                    planet:
-                                      | "blacktooth"
-                                      | "bookworld"
-                                      | "egyptus"
-                                      | "penitentiary"
-                                      | "safari";
-                                  };
-                                }
-                              | {
-                                  type: "sceneryPlayer";
-                                  config: {
-                                    which: "head" | "headOverHeels" | "heels";
-                                    direction:
-                                      | "away"
-                                      | "awayLeft"
-                                      | "awayRight"
-                                      | "left"
-                                      | "right"
-                                      | "towards"
-                                      | "towardsLeft"
-                                      | "towardsRight";
-                                  };
-                                }
-                              | {
-                                  type: "skiHead";
-                                  config: {
-                                    movement:
-                                      "back-forth" | "clockwise" | "forwards";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    style: "greenAndPink" | "starsAndStripes";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "slidingBlock";
-                                  config: {
-                                    style: "book" | "puck";
-                                  };
-                                }
-                              | {
-                                  type: "slidingDeadly";
-                                  config: {
-                                    style: "spikyBall";
-                                    startingPhase: 1 | 2;
-                                  };
-                                }
-                              | {
-                                  type: "spring";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "turtle";
-                                  config: {
-                                    movement:
-                                      | "anticlockwise"
-                                      | "back-forth"
-                                      | "clockwise"
-                                      | "forwards";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                };
-                            /**
-                             * relative chance of this recipe being chosen. Weights are relative to each
-                             * other, so they need not add up to anything. 0 is allowed, but if every
-                             * weight is 0 the recipes are chosen with equal probability.
-                             * undefined is treated as 1
-                             */
-                            probabilityWeight?: number;
-                          },
-                          ...{
-                            emits:
-                              | {
-                                  type: "ball";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "bubbleRobot";
-                                  config: {
-                                    movement: "patrol-randomly-xy8";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "charles";
-                                  config: {
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "computerBot";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy4-and-reverse"
-                                      | "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "cyberman";
-                                  config: {
-                                    movement: "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?:
-                                      | "until-player-near"
-                                      | {
-                                          type: "until-player-near";
-                                          wakeIfNearRadius?: number;
-                                        }
-                                      | false
-                                      | true;
-                                  };
-                                }
-                              | {
-                                  type: "dalek";
-                                  config: {
-                                    movement: "patrol-randomly-diagonal";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "elephant";
-                                  config: {
-                                    movement: "patrol-randomly-xy4";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "elephantHead";
-                                  config: {
-                                    movement: "turn-to-player";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "emperor";
-                                  config: {
-                                    movement:
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "emperorsGuardian";
-                                  config: {
-                                    movement:
-                                      | "towards-analogue-unless-planet-crowns"
-                                      | {
-                                          type: "towards-analogue-unless-planet-crowns";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "firedDoughnut";
-                                  config: {
-                                    direction:
-                                      | "away"
-                                      | "awayLeft"
-                                      | "awayRight"
-                                      | "left"
-                                      | "right"
-                                      | "towards"
-                                      | "towardsLeft"
-                                      | "towardsRight";
-                                  };
-                                }
-                              | {
-                                  type: "floatingText";
-                                  config: {
-                                    /**
-                                     * the lines of text to display, each rendered as a separate row
-                                     */
-                                    textLines: [string, ...string[]];
-                                    /**
-                                     * the room time when this floating text starts; used to calculate the rise animation age.
-                                     * if not given, will start right away at time zero.
-                                     * if given, will delay starting until this time
-                                     */
-                                    appearanceRoomTime?: number;
-                                    /**
-                                     * if true, lines oscillate horizontally as they rise
-                                     */
-                                    sway?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "helicopterBug";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy8"
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "homingBot";
-                                  config: {
-                                    movement: "towards-tripped-on-axis-xy4";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "monkey";
-                                  config: {
-                                    movement:
-                                      | "patrol-randomly-xy4"
-                                      | "towards-on-shortest-axis-xy4";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "moveableDeadly";
-                                  config: {
-                                    style: "deadFish";
-                                  };
-                                }
-                              | {
-                                  type: "movingPlatform";
-                                  config: {
-                                    movement:
-                                      | "back-forth"
-                                      | "clockwise"
-                                      | "towards-analogue"
-                                      | {
-                                          type: "towards-analogue";
-                                          walkTowardsRadius?: number;
-                                        };
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: "until-stand" | false | true;
-                                  };
-                                }
-                              | {
-                                  type: "pickup";
-                                  config:
-                                    | {
-                                        gives: "crown";
-                                        planet:
-                                          | "blacktooth"
-                                          | "bookworld"
-                                          | "egyptus"
-                                          | "penitentiary"
-                                          | "safari";
-                                      }
-                                    | {
-                                        gives: "scroll";
-                                        source: "inline";
-                                        markdown:
-                                          [string, ...string[]] | string;
-                                      }
-                                    | {
-                                        gives: "scroll";
-                                        source: "manual";
-                                        page:
-                                          | "bag"
-                                          | "blacktooth"
-                                          | "bookWorld"
-                                          | "conveyorBelts"
-                                          | "credits"
-                                          | "crowns"
-                                          | "cuddlyStuffedWhiteRabbits"
-                                          | "doughnuts"
-                                          | "egyptus"
-                                          | "head"
-                                          | "heels"
-                                          | "hintsAndTips"
-                                          | "historyOfTheBlacktoothEmpire"
-                                          | "hooter"
-                                          | "hushPuppies"
-                                          | "installNative"
-                                          | "installPwa"
-                                          | "penitentiary"
-                                          | "reincarnationFish"
-                                          | "safari"
-                                          | "springs"
-                                          | "switches"
-                                          | "swopKey"
-                                          | "teleportBack"
-                                          | "teleports"
-                                          | "theEmperorsGuardian"
-                                          | "theGame";
-                                      }
-                                    | {
-                                        gives:
-                                          | "bag"
-                                          | "doughnuts"
-                                          | "extra-life"
-                                          | "fast"
-                                          | "hooter"
-                                          | "jumps"
-                                          | "reincarnation"
-                                          | "shield";
-                                      };
-                                }
-                              | {
-                                  type: "portableBlock";
-                                  config: {
-                                    style: "cube" | "drum" | "sticks";
-                                  };
-                                }
-                              | {
-                                  type: "portableTeleporter";
-                                  config: {
-                                    times?: {
-                                      x?: number;
-                                      y?: number;
-                                      z?: number;
-                                    };
-                                    /**
-                                     * an item in the destination room this teleporter should go to - the
-                                     * player will be moved to atop this item
-                                     *
-                                     * If not given, will find the (only teleporter) in the destination room
-                                     *
-                                     * note: not RoomItemId because that is the ids of items in *this* room, but this
-                                     * is pointing to another room
-                                     */
-                                    toItemId?: string;
-                                    /**
-                                     * note that if the other room contains exactly one teleporter, we need not
-                                     * give the position or the item.
-                                     */
-                                    toRoom?: string;
-                                    /**
-                                     * the teleporter only works once this planet has been liberated (its crown
-                                     * collected); always works when not given
-                                     */
-                                    disabledUntilPlanetLiberated?:
-                                      | "blacktooth"
-                                      | "bookworld"
-                                      | "egyptus"
-                                      | "penitentiary"
-                                      | "safari";
-                                  };
-                                }
-                              | {
-                                  type: "pushableBlock";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "sceneryCrown";
-                                  config: {
-                                    planet:
-                                      | "blacktooth"
-                                      | "bookworld"
-                                      | "egyptus"
-                                      | "penitentiary"
-                                      | "safari";
-                                  };
-                                }
-                              | {
-                                  type: "sceneryPlayer";
-                                  config: {
-                                    which: "head" | "headOverHeels" | "heels";
-                                    direction:
-                                      | "away"
-                                      | "awayLeft"
-                                      | "awayRight"
-                                      | "left"
-                                      | "right"
-                                      | "towards"
-                                      | "towardsLeft"
-                                      | "towardsRight";
-                                  };
-                                }
-                              | {
-                                  type: "skiHead";
-                                  config: {
-                                    movement:
-                                      "back-forth" | "clockwise" | "forwards";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    style: "greenAndPink" | "starsAndStripes";
-                                    disabled?: false | true;
-                                  };
-                                }
-                              | {
-                                  type: "slidingBlock";
-                                  config: {
-                                    style: "book" | "puck";
-                                  };
-                                }
-                              | {
-                                  type: "slidingDeadly";
-                                  config: {
-                                    style: "spikyBall";
-                                    startingPhase: 1 | 2;
-                                  };
-                                }
-                              | {
-                                  type: "spring";
-                                  config: Record<string, never>;
-                                }
-                              | {
-                                  type: "turtle";
-                                  config: {
-                                    movement:
-                                      | "anticlockwise"
-                                      | "back-forth"
-                                      | "clockwise"
-                                      | "forwards";
-                                    direction:
-                                      "away" | "left" | "right" | "towards";
-                                    disabled?: false | true;
-                                  };
-                                };
-                            /**
-                             * relative chance of this recipe being chosen. Weights are relative to each
-                             * other, so they need not add up to anything. 0 is allowed, but if every
-                             * weight is 0 the recipes are chosen with equal probability.
-                             * undefined is treated as 1
-                             */
-                            probabilityWeight?: number;
-                          }[],
-                        ];
-                      }
-                    | {
-                        type: "pushableBlock";
-                        config: Record<string, never>;
-                      }
-                    | {
-                        type: "sceneryCrown";
-                        config: {
-                          planet:
-                            | "blacktooth"
-                            | "bookworld"
-                            | "egyptus"
-                            | "penitentiary"
-                            | "safari";
-                        };
-                      }
-                    | {
-                        type: "sceneryPlayer";
-                        config: {
-                          which: "head" | "headOverHeels" | "heels";
-                          direction:
-                            | "away"
-                            | "awayLeft"
-                            | "awayRight"
-                            | "left"
-                            | "right"
-                            | "towards"
-                            | "towardsLeft"
-                            | "towardsRight";
-                        };
-                      }
-                    | {
-                        type: "skiHead";
-                        config: {
-                          movement: "back-forth" | "clockwise" | "forwards";
-                          direction: "away" | "left" | "right" | "towards";
-                          style: "greenAndPink" | "starsAndStripes";
-                          disabled?: false | true;
-                        };
-                      }
-                    | {
-                        type: "slidingBlock";
-                        config: {
-                          style: "book" | "puck";
-                        };
-                      }
-                    | {
-                        type: "slidingDeadly";
-                        config: {
-                          style: "spikyBall";
-                          startingPhase: 1 | 2;
-                        };
-                      }
-                    | {
-                        type: "spring";
-                        config: Record<string, never>;
-                      }
-                    | {
-                        type: "turtle";
-                        config: {
-                          movement:
-                            | "anticlockwise"
-                            | "back-forth"
-                            | "clockwise"
-                            | "forwards";
-                          direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
-                        };
+                        type: "towards-analogue";
+                        walkTowardsRadius?: number;
                       };
                   /**
-                   * how long between emissions?
-                   */
-                  period?: number;
-                  /**
-                   * how long to delay until the first emitting?
-                   * after this time the first emit will happen, then all others will
-                   * continue at the period interval.
-                   * undefined is treated the same as 0
-                   */
-                  delay?: number;
-                  /**
-                   * how many total should this emitter emit? Null for no limit
-                   */
-                  maximum?: null | number;
-                  /**
-                   * How many items emitted from this emitter can be in the room at once?
-                   * If undefined, no limit. If already this many items in the room, the
-                   * items will have to be removed from the room before more can be emitted
-                   * (for example, collecting an emitted pickup)
-                   */
-                  maximumAtOnce?: number;
-                  /**
-                   * disabled emitters don't emit until a controller enables them
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
                    */
                   disabled?: false | true;
                 };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "emperorsGuardian";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?:
+                    | "towards-analogue-unless-planet-crowns"
+                    | {
+                        type: "towards-analogue-unless-planet-crowns";
+                        walkTowardsRadius?: number;
+                      };
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                };
+                falseState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?:
+                    | "towards-analogue-unless-planet-crowns"
+                    | {
+                        type: "towards-analogue-unless-planet-crowns";
+                        walkTowardsRadius?: number;
+                      };
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "helicopterBug";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?:
+                    | "patrol-randomly-xy8"
+                    | "towards-analogue"
+                    | {
+                        type: "towards-analogue";
+                        walkTowardsRadius?: number;
+                      };
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                };
+                falseState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?:
+                    | "patrol-randomly-xy8"
+                    | "towards-analogue"
+                    | {
+                        type: "towards-analogue";
+                        walkTowardsRadius?: number;
+                      };
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "homingBot";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "towards-tripped-on-axis-xy4";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                };
+                falseState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "towards-tripped-on-axis-xy4";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
               }
             | {
                 expectType: "joystick";
                 itemIds?: string[];
-                /**
-                 * shorthand for joysticks disabled in the on setting and enabled in the off
-                 * setting, or the reverse:
-                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                 */
-                disabled?: false | true;
                 trueState?: {
                   /**
                    * disabled joysticks don't control anything until a controller enables them
@@ -15796,17 +5963,17 @@ export type RoomJsonSchema = {
                    */
                   controls?: string[];
                 };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
               }
             | {
                 expectType: "lamp";
                 itemIds?: string[];
-                /**
-                 * shorthand for lamps disabled in the on setting and enabled in the off
-                 * setting, or the reverse:
-                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
-                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
-                 */
-                disabled?: false | true;
                 trueState?: {
                   /**
                    * if true, the lamp is not shining (emitting its light beam)
@@ -15819,747 +5986,482 @@ export type RoomJsonSchema = {
                    */
                   disabled?: false | true;
                 };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
               }
             | {
                 expectType: "lift";
                 itemIds?: string[];
+                trueState?: {
+                  top?: number;
+                  bottom?: number;
+                  /**
+                   * disabled lifts don't move until a controller enables them
+                   */
+                  disabled?: false | true;
+                  /**
+                   * the way the lift is going, as a unit vector straight up or down
+                   * (not a DirectionZ string like in the config)
+                   */
+                  direction?: "down" | "up";
+                };
+                falseState?: {
+                  top?: number;
+                  bottom?: number;
+                  /**
+                   * disabled lifts don't move until a controller enables them
+                   */
+                  disabled?: false | true;
+                  /**
+                   * the way the lift is going, as a unit vector straight up or down
+                   * (not a DirectionZ string like in the config)
+                   */
+                  direction?: "down" | "up";
+                };
                 /**
-                 * shorthand for lifts disabled in the on setting and enabled in the off
-                 * setting, or the reverse:
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
                 disabled?: false | true;
-                trueState?: {
-                  top?: number;
-                  bottom?: number;
-                  /**
-                   * which way the lift starts going
-                   */
-                  direction?: "down" | "up";
-                  /**
-                   * disabled lifts don't move until a controller enables them
-                   */
-                  disabled?: false | true;
-                };
-                falseState?: {
-                  top?: number;
-                  bottom?: number;
-                  /**
-                   * which way the lift starts going
-                   */
-                  direction?: "down" | "up";
-                  /**
-                   * disabled lifts don't move until a controller enables them
-                   */
-                  disabled?: false | true;
-                };
               }
             | {
                 expectType: "mirror";
                 itemIds?: string[];
+                trueState?: {
+                  /**
+                   * which way (in screen terms) the mirror last turned - decided by which
+                   * side of the pane's centre it was pushed on. The flip transition frame
+                   * renders the pane mid-turn in this direction
+                   */
+                  flipDirection?: "anticlockwise" | "clockwise";
+                };
+                falseState?: {
+                  /**
+                   * which way (in screen terms) the mirror last turned - decided by which
+                   * side of the pane's centre it was pushed on. The flip transition frame
+                   * renders the pane mid-turn in this direction
+                   */
+                  flipDirection?: "anticlockwise" | "clockwise";
+                };
                 /**
                  * the way the mirror turns (90°, to its other orientation) every time
                  * its controller changes setting
                  */
-                rotates: "anticlockwise" | "clockwise";
+                rotates?: "anticlockwise" | "clockwise";
+              }
+            | {
+                expectType: "monkey";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?:
+                    "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
+                };
+                falseState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?:
+                    "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
+                };
+                /**
+                 * the targets turn to face the opposite way every time their controller
+                 * changes setting
+                 */
+                opposite?: true;
+                /**
+                 * the direction the targets face for the on setting; they face the opposite
+                 * direction for the off setting
+                 */
+                facing?: "away" | "left" | "right" | "towards";
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "movingPlatform";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?:
+                    | "back-forth"
+                    | "clockwise"
+                    | "towards-analogue"
+                    | {
+                        type: "towards-analogue";
+                        walkTowardsRadius?: number;
+                      };
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
+                };
+                falseState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?:
+                    | "back-forth"
+                    | "clockwise"
+                    | "towards-analogue"
+                    | {
+                        type: "towards-analogue";
+                        walkTowardsRadius?: number;
+                      };
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
+                };
+                /**
+                 * the targets turn to face the opposite way every time their controller
+                 * changes setting
+                 */
+                opposite?: true;
+                /**
+                 * the direction the targets face for the on setting; they face the opposite
+                 * direction for the off setting
+                 */
+                facing?: "away" | "left" | "right" | "towards";
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "skiHead";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "back-forth" | "clockwise" | "forwards";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
+                };
+                falseState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?: "back-forth" | "clockwise" | "forwards";
+                  /**
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
+                   */
+                  disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
+                };
+                /**
+                 * the targets turn to face the opposite way every time their controller
+                 * changes setting
+                 */
+                opposite?: true;
+                /**
+                 * the direction the targets face for the on setting; they face the opposite
+                 * direction for the off setting
+                 */
+                facing?: "away" | "left" | "right" | "towards";
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
               }
             | {
                 expectType: "switch";
                 itemIds?: string[];
+                trueState?: {
+                  /**
+                   * disabled switches can't be toggled
+                   */
+                  disabled?: false | true;
+                  isOn?: false | true;
+                };
+                falseState?: {
+                  /**
+                   * disabled switches can't be toggled
+                   */
+                  disabled?: false | true;
+                  isOn?: false | true;
+                };
                 /**
-                 * this switch will flip the other switch when it is flipped
+                 * whether the targeted switches are on: as this switch is, or the
+                 * opposite. They change every time this switch does, and switch their
+                 * own targets in turn:
+                 *   true: {trueState: {isOn: true}, falseState: {isOn: false}},
+                 *   false: {trueState: {isOn: false}, falseState: {isOn: true}},
+                 *
+                 * for ganged switches - test on:
+                 *  * original/#penitentiary3
+                 *  * original/#moonbase13
+                 *  * sequel/turtle_dance
                  */
-                flip: true;
+                gang?: false | true;
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
               }
             | {
                 expectType: "teleporter";
                 itemIds?: string[];
-                trueState: {
-                  toRoom: string;
-                  toItem: string;
-                };
-                falseState: {
-                  toRoom: string;
-                  toItem: string;
-                };
-              }
-            | {
-                expectType:
-                  | "bubbleRobot"
-                  | "dalek"
-                  | "elephant"
-                  | "emperor"
-                  | "emperorsGuardian"
-                  | "helicopterBug"
-                  | "homingBot";
-                itemIds?: string[];
-                /**
-                 * shorthand for monsters/platforms disabled in the on setting and enabled in the off
-                 * setting, or the reverse:
-                 *   true: {trueState: {disabled: true}, falseState: {disabled: false, everEnabled: true}},
-                 *   false: {trueState: {disabled: false, everEnabled: true}, falseState: {disabled: true}},
-                 */
-                disabled?: false | true;
                 trueState?: {
                   /**
-                   * if given, the item disappears after the specified interaction.
-                   * This must be null (not undefined) so switches can tell the difference
-                   * between having no setting, and having a setting to change to null
-                   * when they make something not disappearing
-                   */
-                  disappearing?: {
-                    on: "stand" | "touch";
-                    /**
-                     * if given, the item will disappear only if stood/touched by items of this type.
-                     * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                     * or ['head'] eg for doughnuts that only head can collect
-                     */
-                    byType?: [
-                      (
-                        | "ball"
-                        | "barrier"
-                        | "block"
-                        | "blocker"
-                        | "bubbleRobot"
-                        | "bubbles"
-                        | "button"
-                        | "charles"
-                        | "computerBot"
-                        | "conveyor"
-                        | "cyberman"
-                        | "dalek"
-                        | "deadlyBlock"
-                        | "doorFrame"
-                        | "doorLegs"
-                        | "editorGhost"
-                        | "elephant"
-                        | "elephantHead"
-                        | "emitter"
-                        | "emperor"
-                        | "emperorsGuardian"
-                        | "firedDoughnut"
-                        | "floatingText"
-                        | "floor"
-                        | "head"
-                        | "headOverHeels"
-                        | "heels"
-                        | "helicopterBug"
-                        | "homingBot"
-                        | "hushPuppy"
-                        | "joystick"
-                        | "lamp"
-                        | "lift"
-                        | "lightBeam"
-                        | "mirror"
-                        | "monkey"
-                        | "moveableDeadly"
-                        | "movingPlatform"
-                        | "outOfBounds"
-                        | "particle"
-                        | "pickup"
-                        | "portableBlock"
-                        | "portableTeleporter"
-                        | "portal"
-                        | "pushableBlock"
-                        | "sceneryCrown"
-                        | "sceneryPlayer"
-                        | "skiHead"
-                        | "slidingBlock"
-                        | "slidingDeadly"
-                        | "soundEffect"
-                        | "spikes"
-                        | "spring"
-                        | "stopAutowalk"
-                        | "switch"
-                        | "teleporter"
-                        | "timer"
-                        | "turtle"
-                        | "wall"
-                      ),
-                      ...(
-                        | "ball"
-                        | "barrier"
-                        | "block"
-                        | "blocker"
-                        | "bubbleRobot"
-                        | "bubbles"
-                        | "button"
-                        | "charles"
-                        | "computerBot"
-                        | "conveyor"
-                        | "cyberman"
-                        | "dalek"
-                        | "deadlyBlock"
-                        | "doorFrame"
-                        | "doorLegs"
-                        | "editorGhost"
-                        | "elephant"
-                        | "elephantHead"
-                        | "emitter"
-                        | "emperor"
-                        | "emperorsGuardian"
-                        | "firedDoughnut"
-                        | "floatingText"
-                        | "floor"
-                        | "head"
-                        | "headOverHeels"
-                        | "heels"
-                        | "helicopterBug"
-                        | "homingBot"
-                        | "hushPuppy"
-                        | "joystick"
-                        | "lamp"
-                        | "lift"
-                        | "lightBeam"
-                        | "mirror"
-                        | "monkey"
-                        | "moveableDeadly"
-                        | "movingPlatform"
-                        | "outOfBounds"
-                        | "particle"
-                        | "pickup"
-                        | "portableBlock"
-                        | "portableTeleporter"
-                        | "portal"
-                        | "pushableBlock"
-                        | "sceneryCrown"
-                        | "sceneryPlayer"
-                        | "skiHead"
-                        | "slidingBlock"
-                        | "slidingDeadly"
-                        | "soundEffect"
-                        | "spikes"
-                        | "spring"
-                        | "stopAutowalk"
-                        | "switch"
-                        | "teleporter"
-                        | "timer"
-                        | "turtle"
-                        | "wall"
-                      )[],
-                    ];
-                  } | null;
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
+                   * disabled teleporters don't teleport until a controller enables them
                    */
                   disabled?: false | true;
                   /**
-                   * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                   * have this flag as false so long as they are charging
-                   */
-                  everEnabled?: false | true;
-                  /**
-                   * The item will be removed from the room after the room it is in has more than this roomTime.
-                   * To guarantee removal on the next frame (effectively immediately)
-                   * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                   * that needs to play
+                   * an item in the destination room this teleporter should go to - the
+                   * player will be moved to atop this item
                    *
-                   * If null, the item is not scheduled for removal (the normal case)
+                   * If not given, will find the (only teleporter) in the destination room
+                   *
+                   * note: not RoomItemId because that is the ids of items in *this* room, but this
+                   * is pointing to another room
                    */
-                  expires?: null | number;
+                  toItemId?: string;
+                  /**
+                   * note that if the other room contains exactly one teleporter, we need not
+                   * give the position or the item.
+                   */
+                  toRoom?: "$$final" | string;
                 };
                 falseState?: {
                   /**
-                   * if given, the item disappears after the specified interaction.
-                   * This must be null (not undefined) so switches can tell the difference
-                   * between having no setting, and having a setting to change to null
-                   * when they make something not disappearing
-                   */
-                  disappearing?: {
-                    on: "stand" | "touch";
-                    /**
-                     * if given, the item will disappear only if stood/touched by items of this type.
-                     * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                     * or ['head'] eg for doughnuts that only head can collect
-                     */
-                    byType?: [
-                      (
-                        | "ball"
-                        | "barrier"
-                        | "block"
-                        | "blocker"
-                        | "bubbleRobot"
-                        | "bubbles"
-                        | "button"
-                        | "charles"
-                        | "computerBot"
-                        | "conveyor"
-                        | "cyberman"
-                        | "dalek"
-                        | "deadlyBlock"
-                        | "doorFrame"
-                        | "doorLegs"
-                        | "editorGhost"
-                        | "elephant"
-                        | "elephantHead"
-                        | "emitter"
-                        | "emperor"
-                        | "emperorsGuardian"
-                        | "firedDoughnut"
-                        | "floatingText"
-                        | "floor"
-                        | "head"
-                        | "headOverHeels"
-                        | "heels"
-                        | "helicopterBug"
-                        | "homingBot"
-                        | "hushPuppy"
-                        | "joystick"
-                        | "lamp"
-                        | "lift"
-                        | "lightBeam"
-                        | "mirror"
-                        | "monkey"
-                        | "moveableDeadly"
-                        | "movingPlatform"
-                        | "outOfBounds"
-                        | "particle"
-                        | "pickup"
-                        | "portableBlock"
-                        | "portableTeleporter"
-                        | "portal"
-                        | "pushableBlock"
-                        | "sceneryCrown"
-                        | "sceneryPlayer"
-                        | "skiHead"
-                        | "slidingBlock"
-                        | "slidingDeadly"
-                        | "soundEffect"
-                        | "spikes"
-                        | "spring"
-                        | "stopAutowalk"
-                        | "switch"
-                        | "teleporter"
-                        | "timer"
-                        | "turtle"
-                        | "wall"
-                      ),
-                      ...(
-                        | "ball"
-                        | "barrier"
-                        | "block"
-                        | "blocker"
-                        | "bubbleRobot"
-                        | "bubbles"
-                        | "button"
-                        | "charles"
-                        | "computerBot"
-                        | "conveyor"
-                        | "cyberman"
-                        | "dalek"
-                        | "deadlyBlock"
-                        | "doorFrame"
-                        | "doorLegs"
-                        | "editorGhost"
-                        | "elephant"
-                        | "elephantHead"
-                        | "emitter"
-                        | "emperor"
-                        | "emperorsGuardian"
-                        | "firedDoughnut"
-                        | "floatingText"
-                        | "floor"
-                        | "head"
-                        | "headOverHeels"
-                        | "heels"
-                        | "helicopterBug"
-                        | "homingBot"
-                        | "hushPuppy"
-                        | "joystick"
-                        | "lamp"
-                        | "lift"
-                        | "lightBeam"
-                        | "mirror"
-                        | "monkey"
-                        | "moveableDeadly"
-                        | "movingPlatform"
-                        | "outOfBounds"
-                        | "particle"
-                        | "pickup"
-                        | "portableBlock"
-                        | "portableTeleporter"
-                        | "portal"
-                        | "pushableBlock"
-                        | "sceneryCrown"
-                        | "sceneryPlayer"
-                        | "skiHead"
-                        | "slidingBlock"
-                        | "slidingDeadly"
-                        | "soundEffect"
-                        | "spikes"
-                        | "spring"
-                        | "stopAutowalk"
-                        | "switch"
-                        | "teleporter"
-                        | "timer"
-                        | "turtle"
-                        | "wall"
-                      )[],
-                    ];
-                  } | null;
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
+                   * disabled teleporters don't teleport until a controller enables them
                    */
                   disabled?: false | true;
                   /**
-                   * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                   * have this flag as false so long as they are charging
-                   */
-                  everEnabled?: false | true;
-                  /**
-                   * The item will be removed from the room after the room it is in has more than this roomTime.
-                   * To guarantee removal on the next frame (effectively immediately)
-                   * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                   * that needs to play
+                   * an item in the destination room this teleporter should go to - the
+                   * player will be moved to atop this item
                    *
-                   * If null, the item is not scheduled for removal (the normal case)
+                   * If not given, will find the (only teleporter) in the destination room
+                   *
+                   * note: not RoomItemId because that is the ids of items in *this* room, but this
+                   * is pointing to another room
                    */
-                  expires?: null | number;
+                  toItemId?: string;
+                  /**
+                   * note that if the other room contains exactly one teleporter, we need not
+                   * give the position or the item.
+                   */
+                  toRoom?: "$$final" | string;
                 };
-              }
-            | {
-                expectType:
-                  | "computerBot"
-                  | "cyberman"
-                  | "elephantHead"
-                  | "monkey"
-                  | "movingPlatform"
-                  | "skiHead"
-                  | "turtle";
-                itemIds?: string[];
                 /**
-                 * shorthand for monsters/platforms disabled in the on setting and enabled in the off
-                 * setting, or the reverse:
-                 *   true: {trueState: {disabled: true}, falseState: {disabled: false, everEnabled: true}},
-                 *   false: {trueState: {disabled: false, everEnabled: true}, falseState: {disabled: true}},
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
                 disabled?: false | true;
+              }
+            | {
+                expectType: "timer";
+                itemIds?: string[];
                 trueState?: {
                   /**
-                   * if given, the item disappears after the specified interaction.
-                   * This must be null (not undefined) so switches can tell the difference
-                   * between having no setting, and having a setting to change to null
-                   * when they make something not disappearing
-                   */
-                  disappearing?: {
-                    on: "stand" | "touch";
-                    /**
-                     * if given, the item will disappear only if stood/touched by items of this type.
-                     * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                     * or ['head'] eg for doughnuts that only head can collect
-                     */
-                    byType?: [
-                      (
-                        | "ball"
-                        | "barrier"
-                        | "block"
-                        | "blocker"
-                        | "bubbleRobot"
-                        | "bubbles"
-                        | "button"
-                        | "charles"
-                        | "computerBot"
-                        | "conveyor"
-                        | "cyberman"
-                        | "dalek"
-                        | "deadlyBlock"
-                        | "doorFrame"
-                        | "doorLegs"
-                        | "editorGhost"
-                        | "elephant"
-                        | "elephantHead"
-                        | "emitter"
-                        | "emperor"
-                        | "emperorsGuardian"
-                        | "firedDoughnut"
-                        | "floatingText"
-                        | "floor"
-                        | "head"
-                        | "headOverHeels"
-                        | "heels"
-                        | "helicopterBug"
-                        | "homingBot"
-                        | "hushPuppy"
-                        | "joystick"
-                        | "lamp"
-                        | "lift"
-                        | "lightBeam"
-                        | "mirror"
-                        | "monkey"
-                        | "moveableDeadly"
-                        | "movingPlatform"
-                        | "outOfBounds"
-                        | "particle"
-                        | "pickup"
-                        | "portableBlock"
-                        | "portableTeleporter"
-                        | "portal"
-                        | "pushableBlock"
-                        | "sceneryCrown"
-                        | "sceneryPlayer"
-                        | "skiHead"
-                        | "slidingBlock"
-                        | "slidingDeadly"
-                        | "soundEffect"
-                        | "spikes"
-                        | "spring"
-                        | "stopAutowalk"
-                        | "switch"
-                        | "teleporter"
-                        | "timer"
-                        | "turtle"
-                        | "wall"
-                      ),
-                      ...(
-                        | "ball"
-                        | "barrier"
-                        | "block"
-                        | "blocker"
-                        | "bubbleRobot"
-                        | "bubbles"
-                        | "button"
-                        | "charles"
-                        | "computerBot"
-                        | "conveyor"
-                        | "cyberman"
-                        | "dalek"
-                        | "deadlyBlock"
-                        | "doorFrame"
-                        | "doorLegs"
-                        | "editorGhost"
-                        | "elephant"
-                        | "elephantHead"
-                        | "emitter"
-                        | "emperor"
-                        | "emperorsGuardian"
-                        | "firedDoughnut"
-                        | "floatingText"
-                        | "floor"
-                        | "head"
-                        | "headOverHeels"
-                        | "heels"
-                        | "helicopterBug"
-                        | "homingBot"
-                        | "hushPuppy"
-                        | "joystick"
-                        | "lamp"
-                        | "lift"
-                        | "lightBeam"
-                        | "mirror"
-                        | "monkey"
-                        | "moveableDeadly"
-                        | "movingPlatform"
-                        | "outOfBounds"
-                        | "particle"
-                        | "pickup"
-                        | "portableBlock"
-                        | "portableTeleporter"
-                        | "portal"
-                        | "pushableBlock"
-                        | "sceneryCrown"
-                        | "sceneryPlayer"
-                        | "skiHead"
-                        | "slidingBlock"
-                        | "slidingDeadly"
-                        | "soundEffect"
-                        | "spikes"
-                        | "spring"
-                        | "stopAutowalk"
-                        | "switch"
-                        | "teleporter"
-                        | "timer"
-                        | "turtle"
-                        | "wall"
-                      )[],
-                    ];
-                  } | null;
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
+                   * disabled timers don't fire
                    */
                   disabled?: false | true;
-                  /**
-                   * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                   * have this flag as false so long as they are charging
-                   */
-                  everEnabled?: false | true;
-                  /**
-                   * The item will be removed from the room after the room it is in has more than this roomTime.
-                   * To guarantee removal on the next frame (effectively immediately)
-                   * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                   * that needs to play
-                   *
-                   * If null, the item is not scheduled for removal (the normal case)
-                   */
-                  expires?: null | number;
                 };
                 falseState?: {
                   /**
-                   * if given, the item disappears after the specified interaction.
-                   * This must be null (not undefined) so switches can tell the difference
-                   * between having no setting, and having a setting to change to null
-                   * when they make something not disappearing
+                   * disabled timers don't fire
                    */
-                  disappearing?: {
-                    on: "stand" | "touch";
-                    /**
-                     * if given, the item will disappear only if stood/touched by items of this type.
-                     * Eg, set to ['head', 'heels', 'headOverHeels'] to make only when touched by the player
-                     * or ['head'] eg for doughnuts that only head can collect
-                     */
-                    byType?: [
-                      (
-                        | "ball"
-                        | "barrier"
-                        | "block"
-                        | "blocker"
-                        | "bubbleRobot"
-                        | "bubbles"
-                        | "button"
-                        | "charles"
-                        | "computerBot"
-                        | "conveyor"
-                        | "cyberman"
-                        | "dalek"
-                        | "deadlyBlock"
-                        | "doorFrame"
-                        | "doorLegs"
-                        | "editorGhost"
-                        | "elephant"
-                        | "elephantHead"
-                        | "emitter"
-                        | "emperor"
-                        | "emperorsGuardian"
-                        | "firedDoughnut"
-                        | "floatingText"
-                        | "floor"
-                        | "head"
-                        | "headOverHeels"
-                        | "heels"
-                        | "helicopterBug"
-                        | "homingBot"
-                        | "hushPuppy"
-                        | "joystick"
-                        | "lamp"
-                        | "lift"
-                        | "lightBeam"
-                        | "mirror"
-                        | "monkey"
-                        | "moveableDeadly"
-                        | "movingPlatform"
-                        | "outOfBounds"
-                        | "particle"
-                        | "pickup"
-                        | "portableBlock"
-                        | "portableTeleporter"
-                        | "portal"
-                        | "pushableBlock"
-                        | "sceneryCrown"
-                        | "sceneryPlayer"
-                        | "skiHead"
-                        | "slidingBlock"
-                        | "slidingDeadly"
-                        | "soundEffect"
-                        | "spikes"
-                        | "spring"
-                        | "stopAutowalk"
-                        | "switch"
-                        | "teleporter"
-                        | "timer"
-                        | "turtle"
-                        | "wall"
-                      ),
-                      ...(
-                        | "ball"
-                        | "barrier"
-                        | "block"
-                        | "blocker"
-                        | "bubbleRobot"
-                        | "bubbles"
-                        | "button"
-                        | "charles"
-                        | "computerBot"
-                        | "conveyor"
-                        | "cyberman"
-                        | "dalek"
-                        | "deadlyBlock"
-                        | "doorFrame"
-                        | "doorLegs"
-                        | "editorGhost"
-                        | "elephant"
-                        | "elephantHead"
-                        | "emitter"
-                        | "emperor"
-                        | "emperorsGuardian"
-                        | "firedDoughnut"
-                        | "floatingText"
-                        | "floor"
-                        | "head"
-                        | "headOverHeels"
-                        | "heels"
-                        | "helicopterBug"
-                        | "homingBot"
-                        | "hushPuppy"
-                        | "joystick"
-                        | "lamp"
-                        | "lift"
-                        | "lightBeam"
-                        | "mirror"
-                        | "monkey"
-                        | "moveableDeadly"
-                        | "movingPlatform"
-                        | "outOfBounds"
-                        | "particle"
-                        | "pickup"
-                        | "portableBlock"
-                        | "portableTeleporter"
-                        | "portal"
-                        | "pushableBlock"
-                        | "sceneryCrown"
-                        | "sceneryPlayer"
-                        | "skiHead"
-                        | "slidingBlock"
-                        | "slidingDeadly"
-                        | "soundEffect"
-                        | "spikes"
-                        | "spring"
-                        | "stopAutowalk"
-                        | "switch"
-                        | "teleporter"
-                        | "timer"
-                        | "turtle"
-                        | "wall"
-                      )[],
-                    ];
-                  } | null;
+                  disabled?: false | true;
+                };
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+              }
+            | {
+                expectType: "turtle";
+                itemIds?: string[];
+                trueState?: {
+                  /**
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
+                   */
+                  locomotion?:
+                    "anticlockwise" | "back-forth" | "clockwise" | "forwards";
                   /**
                    * disabled in state is a simple boolean, not the multiple-options from the json config
                    * that describes when the item is on or off
                    */
                   disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
+                };
+                falseState?: {
                   /**
-                   * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-                   * have this flag as false so long as they are charging
+                   * how the item moves itself. Starts as its config's, and controllers can
+                   * change it
                    */
-                  everEnabled?: false | true;
+                  locomotion?:
+                    "anticlockwise" | "back-forth" | "clockwise" | "forwards";
                   /**
-                   * The item will be removed from the room after the room it is in has more than this roomTime.
-                   * To guarantee removal on the next frame (effectively immediately)
-                   * set to -1. Otherwise, can set to the current roomTime + duration of an animation
-                   * that needs to play
-                   *
-                   * If null, the item is not scheduled for removal (the normal case)
+                   * disabled in state is a simple boolean, not the multiple-options from the json config
+                   * that describes when the item is on or off
                    */
-                  expires?: null | number;
+                  disabled?: false | true;
+                  facing?:
+                    | "away"
+                    | "awayLeft"
+                    | "awayRight"
+                    | "down"
+                    | "left"
+                    | "right"
+                    | "towards"
+                    | "towardsLeft"
+                    | "towardsRight"
+                    | "up";
                 };
                 /**
-                 * shorthand for facing this direction in the on setting and the opposite
-                 * direction in the off setting
+                 * the way round the targets go for the on setting, and the other way for
+                 * the off setting:
+                 *   "clockwise": {trueState: {locomotion: "clockwise"}, falseState: {locomotion: "anticlockwise"}},
+                 *   "anticlockwise": {trueState: {locomotion: "anticlockwise"}, falseState: {locomotion: "clockwise"}},
+                 */
+                sense?: "anticlockwise" | "clockwise";
+                /**
+                 * the targets turn to face the opposite way every time their controller
+                 * changes setting
+                 */
+                opposite?: true;
+                /**
+                 * the direction the targets face for the on setting; they face the opposite
+                 * direction for the off setting
                  */
                 facing?: "away" | "left" | "right" | "towards";
+                /**
+                 * the targets' disabled state for the on setting, and the opposite for the
+                 * off setting:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
               }
           )[];
         };
@@ -16572,7 +6474,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          movement: "anticlockwise" | "back-forth" | "clockwise" | "forwards";
+          locomotion: "anticlockwise" | "back-forth" | "clockwise" | "forwards";
           direction: "away" | "left" | "right" | "towards";
           disabled?: false | true;
         };

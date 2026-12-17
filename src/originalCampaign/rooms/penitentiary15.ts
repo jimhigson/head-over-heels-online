@@ -77,7 +77,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "clockwise",
+        locomotion: "clockwise",
         direction: "right",
       },
       position: { x: 7, y: 7, z: 1 },

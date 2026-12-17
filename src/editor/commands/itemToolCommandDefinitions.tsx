@@ -188,7 +188,7 @@ Very high block`,
       {
         type: "dalek",
         config: {
-          movement: "patrol-randomly-diagonal",
+          locomotion: "patrol-randomly-diagonal",
         },
       },
     ],
@@ -210,7 +210,7 @@ patrols randomly in a diagonal pattern`,
       {
         type: "cyberman",
         config: {
-          movement: "towards-on-shortest-axis-xy4",
+          locomotion: "towards-on-shortest-axis-xy4",
           direction: "towards",
         },
       },
@@ -237,7 +237,7 @@ place on a toaster to make a charging guard`,
         type: "skiHead",
         config: {
           style: "greenAndPink",
-          movement: "back-forth",
+          locomotion: "back-forth",
           direction: "towards",
         },
       },
@@ -260,7 +260,7 @@ or can be set to *patrol clockwise*`,
       {
         type: "helicopterBug",
         config: {
-          movement: "patrol-randomly-xy8",
+          locomotion: "patrol-randomly-xy8",
         },
       },
     ],
@@ -278,7 +278,7 @@ or can be set to *patrol clockwise*`,
       {
         type: "turtle",
         config: {
-          movement: "clockwise",
+          locomotion: "clockwise",
           direction: "towards",
         },
       },
@@ -299,7 +299,7 @@ plods along in a clockwise pattern`,
       {
         type: "homingBot",
         config: {
-          movement: "towards-tripped-on-axis-xy4",
+          locomotion: "towards-tripped-on-axis-xy4",
         },
       },
     ],
@@ -320,7 +320,7 @@ detects a player in a straight line on an axis and rushes towards them`,
         type: "computerBot",
         config: {
           direction: "towards",
-          movement: "patrol-randomly-xy4-and-reverse",
+          locomotion: "patrol-randomly-xy4-and-reverse",
         },
       },
     ],
@@ -340,7 +340,7 @@ usually patrols randomly, but can be programmed to move towards the player`,
       {
         type: "bubbleRobot",
         config: {
-          movement: "patrol-randomly-xy8",
+          locomotion: "patrol-randomly-xy8",
         },
       },
     ],
@@ -364,7 +364,7 @@ fast and dangerous`,
         type: "monkey",
         config: {
           direction: "towards",
-          movement: "patrol-randomly-xy4",
+          locomotion: "patrol-randomly-xy4",
         },
       },
     ],
@@ -382,7 +382,7 @@ fast and dangerous`,
       {
         type: "elephant",
         config: {
-          movement: "patrol-randomly-xy4",
+          locomotion: "patrol-randomly-xy4",
         },
       },
     ],
@@ -400,7 +400,7 @@ fast and dangerous`,
       {
         type: "elephantHead",
         config: {
-          movement: "turn-to-player",
+          locomotion: "turn-to-player",
           direction: "towards",
         },
       },
@@ -423,7 +423,7 @@ Stationary, but deadly`,
       {
         type: "emperorsGuardian",
         config: {
-          movement: "towards-analogue-unless-planet-crowns",
+          locomotion: "towards-analogue-unless-planet-crowns",
         },
       },
     ],
@@ -451,7 +451,7 @@ does not *like doughnuts*
       {
         type: "emperor",
         config: {
-          movement: "towards-analogue",
+          locomotion: "towards-analogue",
         },
       },
     ],
@@ -1048,7 +1048,7 @@ Why are the books slippery?`,
       {
         type: "movingPlatform",
         config: {
-          movement: "clockwise",
+          locomotion: "clockwise",
           direction: "towards",
         },
       },

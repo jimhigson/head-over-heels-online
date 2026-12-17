@@ -13,8 +13,8 @@ import { keys } from "../../utils/entries";
 import type { DirectionXyz8, Xyz } from "../../utils/vectors/vectors";
 import {
   type DirectionalItemType,
-  itemConfigEnumerableValues,
-} from "../json/itemConfigEnumerableValues";
+  itemConfigEnumerableValuesTable,
+} from "../json/itemConfigEnumerableValuesTable";
 import type { ExitGameRoomId } from "../json/ItemConfigMap";
 import type { JsonItemConfig, JsonItemType } from "../json/JsonItem";
 import { characterNames, type IndividualCharacterName } from "../modelTypes";
@@ -25,7 +25,7 @@ import type { ItemState } from "./ItemState";
 /** types of items in-game (as opposed to in the json) - there are a few extra types */
 export const itemInPlayTypes = [
   ...characterNames,
-  ...keys(itemConfigEnumerableValues).filter(
+  ...keys(itemConfigEnumerableValuesTable).filter(
     // doors and players both have more precise types while in-play
     (jsonItemType) => jsonItemType !== "door" && jsonItemType !== "player",
   ),

@@ -7,7 +7,7 @@ import type { UnionOfAllItemInPlayTypes } from "../model/itemInPlay/ItemInPlayNa
 import type {
   DirectionalItemType,
   ItemTypeWithConfigField,
-} from "../model/json/itemConfigEnumerableValues";
+} from "../model/json/itemConfigEnumerableValuesTable";
 import type {
   JsonItem,
   JsonItemType,
@@ -88,24 +88,6 @@ export type EditorJsonItemWithChangeableDirection = JsonItemUnion<
 > & {
   config: { direction: DirectionXyz8 };
 };
-
-/**
- * Items the editor can enable or disable
- */
-export type EditorJsonDisableableItem = JsonItemUnion<
-  EditorRoomId,
-  EditorRoomItemId,
-  ItemTypeWithConfigField<"disabled">
->;
-
-/**
- * Items the editor can set config.movement on
- */
-export type EditorJsonItemWithMovement = JsonItemUnion<
-  EditorRoomId,
-  EditorRoomItemId,
-  ItemTypeWithConfigField<"movement">
->;
 
 /**
  * Item the editor can make disappearing

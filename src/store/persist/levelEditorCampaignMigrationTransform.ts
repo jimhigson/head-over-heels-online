@@ -1,6 +1,7 @@
 import createTransform from "redux-persist/es/createTransform";
 
 import type { EditorCampaign } from "../../editor/editorTypes";
+import { migrateFlipToGangInPlace } from "../../model/inPlaceMutators/migrateFlipToGangInPlace";
 import { migrateModifiesToControlsInPlace } from "../../model/inPlaceMutators/migrateModifiesToControlsInPlace";
 import { migrateMonsterControlsInPlace } from "../../model/inPlaceMutators/migrateMonsterControlsInPlace";
 import { migrateRenamedConfigFieldsInPlace } from "../../model/inPlaceMutators/migrateRenamedConfigFieldsInPlace";
@@ -28,6 +29,7 @@ export const levelEditorCampaignMigrationTransform = createTransform<
       migrateTeleporterActivationInPlace(room);
       migrateSwitchSettingsInPlace(room);
       migrateModifiesToControlsInPlace(room);
+      migrateFlipToGangInPlace(room);
       migrateRenamedConfigFieldsInPlace(room);
       migrateMonsterControlsInPlace(room);
       migrateVerticalLinkDirectionsInPlace(room);

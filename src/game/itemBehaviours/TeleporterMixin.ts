@@ -34,12 +34,14 @@ export const TeleporterMixin = <B extends ItemBehaviourClass>(Base: B) =>
     override isDisabled<RoomId extends string, RoomItemId extends string>(
       {
         config: { disabledUntilPlanetLiberated },
+        state: { disabled },
       }: TeleporterItem<RoomId, RoomItemId>,
       planetsLiberated: PlanetsLiberated,
     ): boolean {
       return (
-        disabledUntilPlanetLiberated !== undefined &&
-        !planetsLiberated[disabledUntilPlanetLiberated]
+        disabled ||
+        (disabledUntilPlanetLiberated !== undefined &&
+          !planetsLiberated[disabledUntilPlanetLiberated])
       );
     }
 

@@ -3,6 +3,7 @@ import type { UnknownRecord } from "type-fest";
 import { emptyArray } from "../../utils/empty";
 import { valuesIter } from "../../utils/entries";
 import type { DirectionZ } from "../../utils/vectors/vectors";
+import type { WakesOn } from "../json/utilityJsonConfigTypes";
 import type { AnyRoomJson } from "../RoomJson";
 import type { LegacyMonsterKind } from "./legacyMonsterKinds";
 
@@ -25,18 +26,25 @@ type LegacyActivatedMode =
  */
 type LegacyActivated = boolean | LegacyActivatedMode;
 
-const disabledForLegacyMode = {
-  "after-player-near": "until-player-near",
-  off: true,
-  on: false,
-  "on-stand": "until-stand",
-  "while-player-near": true,
-} as const satisfies Record<LegacyActivatedMode, boolean | string>;
+/**
+ * an item's activation as `disabled`, and `wakesOn` for what wakes it
+ */
+type Activation = { disabled: boolean; wakesOn?: WakesOn };
 
-const disabledForLegacyActivated = (activated: LegacyActivated) =>
-  typeof activated === "boolean" ? !activated : (
-    disabledForLegacyMode[activated]
-  );
+const activationForLegacyMode = {
+  "after-player-near": { disabled: true, wakesOn: "player-near" },
+  off: { disabled: true },
+  on: { disabled: false },
+  "on-stand": { disabled: true, wakesOn: "stand" },
+  "while-player-near": { disabled: true },
+} as const satisfies Record<LegacyActivatedMode, Activation>;
+
+const activationForLegacyActivated = (
+  activated: LegacyActivated,
+): Activation =>
+  typeof activated === "boolean" ?
+    { disabled: !activated }
+  : activationForLegacyMode[activated];
 
 /**
  * a config or in-play state that may name its activation as campaigns and saves
@@ -48,8 +56,9 @@ type LegacyActivatedHolder = UnknownRecord & {
 };
 
 /**
- * give an item's activation as `disabled` (and whether it was ever activated as
- * `everEnabled`), in a config, an in-play state, or a `trueState`/`falseState`
+ * give an item's activation as `disabled` and what wakes it as `wakesOn` (and
+ * whether it was ever activated as `everEnabled`), in a config, an in-play
+ * state, or a `trueState`/`falseState`
  *
  * Needed for campaigns and saves from v27 (released August 2026) and earlier.
  */
@@ -57,7 +66,7 @@ export const migrateActivatedToDisabledInPlace = (
   holder: LegacyActivatedHolder,
 ): void => {
   if (holder.activated !== undefined) {
-    holder.disabled = disabledForLegacyActivated(holder.activated);
+    Object.assign(holder, activationForLegacyActivated(holder.activated));
     delete holder.activated;
   }
   if (holder.everActivated !== undefined) {
@@ -118,6 +127,8 @@ export const migrateEmitsRenamedFieldsInPlace = (emits: Emits): void => {
 type LegacyStatePatch = LegacyActivatedHolder & { emits?: Emits };
 
 const migrateStatePatchInPlace = (statePatch: LegacyStatePatch): void => {
+  // the engine records an item ever being enabled, so states don't set it:
+  delete statePatch.everActivated;
   migrateActivatedToDisabledInPlace(statePatch);
   if (statePatch.emits !== undefined) {
     migrateEmitsRenamedFieldsInPlace(statePatch.emits);
@@ -132,11 +143,17 @@ type LegacyControlsEntry = UnknownRecord & {
   activates?: boolean;
   disables?: boolean;
   switchedDirection?: unknown;
+  makesStable?: boolean;
   trueState?: LegacyStatePatch;
   falseState?: LegacyStatePatch;
 };
 
 const migrateControlsEntryInPlace = (entry: LegacyControlsEntry): void => {
+  if (entry.makesStable !== undefined) {
+    // the disappearing state of the on setting:
+    entry.disappearing = entry.makesStable ? null : { on: "stand" };
+    delete entry.makesStable;
+  }
   if (entry.activates !== undefined) {
     entry.disabled = !entry.activates;
     delete entry.activates;
@@ -167,7 +184,8 @@ type LegacyControllerConfig = UnknownRecord & {
 
 /**
  * give the shorthands of a controller's `controls` entries the names of the
- * state they set, and their states' activation as `disabled`
+ * state they set, and their states' activation as `disabled`, without whether
+ * the item was ever enabled
  *
  * Needed for campaigns and saves from v27 (released August 2026) and earlier.
  */
@@ -198,6 +216,28 @@ const migrateStartDirectionInPlace = (
   if (config.startDirection !== undefined) {
     config.direction = config.startDirection;
     delete config.startDirection;
+  }
+};
+
+/**
+ * a config naming how its item moves itself as campaigns and saves made before
+ * `locomotion` named it
+ */
+type LegacyMovementHolder = UnknownRecord & {
+  movement?: unknown;
+};
+
+/**
+ * give how an item moves itself as `locomotion`
+ *
+ * Needed for campaigns and saves from v27 (released August 2026) and earlier.
+ */
+const migrateMovementToLocomotionInPlace = (
+  config: LegacyMovementHolder,
+): void => {
+  if (config.movement !== undefined) {
+    config.locomotion = config.movement;
+    delete config.movement;
   }
 };
 
@@ -276,6 +316,7 @@ export const migrateItemJsonRenamedFieldsInPlace = (
     case "movingPlatform":
       migrateConfigActivatedInPlace(config as LegacyActivatedHolder);
       migrateStartDirectionInPlace(config as LegacyStartDirectionHolder);
+      migrateMovementToLocomotionInPlace(config as LegacyMovementHolder);
       break;
     case "sceneryPlayer":
       migrateStartDirectionInPlace(config as LegacyStartDirectionHolder);
