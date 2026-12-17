@@ -26,13 +26,21 @@ const spaceAdvanceWidth = hudCharTextureSize.w * 0.625;
 // an explicit wider space, one full block - has no equivalent in the sprite path
 const emSpaceAdvanceWidth = hudCharTextureSize.w;
 
-// most multi-codepoint spritesheet names (eg "QUESTMK") are spritesheet-only and
-// skipped, but these also become font glyphs, at the given codepoints. "DOT" is
-// the original game's 8px fixed-grid full stop: mapping it to U+FF0E FULLWIDTH
-// FULL STOP gives text a full-character-width dot (eg game speed "0．75") while
-// the ordinary "." keeps its narrow proportional glyph
+// full-width versions of punctuation, like the original game's fixed-grid font
 const namedGlyphCodePoints: { [name: string]: number } = {
+  EXCLMK: 0xff_01,
+  DQUOTE: 0xff_02,
+  DOLLAR: 0xff_04,
+  SQUOTE: 0xff_07,
+  COMMA: 0xff_0c,
+  HYPH: 0xff_0d,
   DOT: 0xff_0e,
+  SLASH: 0xff_0f,
+  COLON: 0xff_1a,
+  SCOLON: 0xff_1b,
+  QUESTMK: 0xff_1f,
+  BSLASH: 0xff_3c,
+  // "LQUOTE" and "RQUOTE" have no fullwidth forms, so stay spritesheet-only
 };
 
 /**
