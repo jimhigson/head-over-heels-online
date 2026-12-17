@@ -26,7 +26,7 @@ const touchEvent = (
     id: "testMonster",
     type: "monkey",
     config: {
-      movement: "patrol-randomly-xy4",
+      locomotion: "patrol-randomly-xy4",
       disabled: false,
     },
     state: {

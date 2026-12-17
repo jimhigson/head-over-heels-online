@@ -4,9 +4,11 @@
  * game code depends on it and the behaviours' own imports can't loop back here
  */
 
+import type { AllUnionFields } from "type-fest";
+
 import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
 import { getTypeOrValue } from "../../model/json/getTypeOrValue";
-import type { LocomotiveItemType } from "../../model/json/itemConfigEnumerableValues";
+import type { LocomotiveItemType } from "../../model/json/itemConfigEnumerableValuesTable";
 import { emptyObject } from "../../utils/empty";
 import { entries } from "../../utils/entries";
 import { collisionOrders } from "../physics/mechanicsConstants";
@@ -19,6 +21,7 @@ import {
   nonRenderingItemFixedZIndex,
 } from "../render/sortZ/fixedZIndexes";
 import {
+  type ItemBehaviourCache,
   type ItemTypeAndConfigArgs,
   registerItemBehaviourCache,
 } from "./attachBehaviourToItem";
@@ -44,7 +47,7 @@ import { LiftBehaviour } from "./LiftBehaviour";
 import { LightBeamBehaviour } from "./LightBeamBehaviour";
 import {
   activationMixinFor,
-  type Disabled,
+  type WakesOnType,
 } from "./locomotion/activationMixinFor";
 import {
   type Locomotion,
@@ -94,7 +97,7 @@ type MultiBehaviourItemType = "pickup" | LocomotiveItemType;
  * identifies one behaviour: an item type, plus whatever config chooses between its behaviours
  */
 type ItemBehaviourCacheKey =
-  | `${LocomotiveItemType}/${Locomotion}/${Disabled}`
+  | `${LocomotiveItemType}/${Locomotion}/${WakesOnType}`
   | `pickup/${PickupGives}`
   | Exclude<ItemInPlayType, MultiBehaviourItemType>;
 
@@ -273,35 +276,52 @@ for (const [gives, pickupBehaviour] of entries(pickupBehaviours)) {
 }
 
 /**
- * get or make the correct ItemBehaviour for a given item
+ * get or make the behaviour of a locomotive item type, moving by the
+ * locomotion and woken by what wakes it
  */
-const itemBehaviourCache = (
-  ...typeAndConfig: ItemTypeAndConfigArgs
-): ItemBehaviour => {
-  if (isLocomotiveTypeAndConfig(typeAndConfig)) {
-    const [type, config] = typeAndConfig;
-    const movement = getTypeOrValue(config.movement);
-    // absent is false, so both share a behaviour:
-    const disabled = getTypeOrValue(config.disabled ?? false);
-    return behaviours.getOrInsertComputed(
-      `${type}/${movement}/${disabled}`,
-      () => {
-        const [LocomotiveClass, options] = locomotiveBehaviourRecipes[type];
-        return new (activationMixinFor(disabled)(
-          locomotionMixins[movement](LocomotiveClass),
-        ))(options);
-      },
-    );
-  }
+const locomotiveBehaviour = (
+  type: LocomotiveItemType,
+  locomotion: Locomotion,
+  wakesOn: WakesOnType,
+): ItemBehaviour =>
+  behaviours.getOrInsertComputed(`${type}/${locomotion}/${wakesOn}`, () => {
+    const [LocomotiveClass, options] = locomotiveBehaviourRecipes[type];
+    return new (activationMixinFor(wakesOn)(
+      locomotionMixins[locomotion](LocomotiveClass),
+    ))(options);
+  });
 
-  const [type, config] = typeAndConfig;
-  const maybeBehaviour = behaviours.get(
-    type === "pickup" ? `pickup/${config.gives}` : type,
-  );
-  if (import.meta.env.DEV && maybeBehaviour === undefined) {
-    throw new Error(`no behaviour for an item of type ${type}`);
-  }
-  return maybeBehaviour!;
+const itemBehaviourCache: ItemBehaviourCache = {
+  forTypeAndConfig(...typeAndConfig) {
+    if (isLocomotiveTypeAndConfig(typeAndConfig)) {
+      const [type, config] = typeAndConfig;
+      // only some locomotive types' configs have a wakesOn:
+      const { wakesOn }: AllUnionFields<typeof config> = config;
+      return locomotiveBehaviour(
+        type,
+        getTypeOrValue(config.locomotion),
+        getTypeOrValue(wakesOn),
+      );
+    }
+
+    const [type, config] = typeAndConfig;
+    const maybeBehaviour = behaviours.get(
+      type === "pickup" ? `pickup/${config.gives}` : type,
+    );
+    if (import.meta.env.DEV && maybeBehaviour === undefined) {
+      throw new Error(`no behaviour for an item of type ${type}`);
+    }
+    return maybeBehaviour!;
+  },
+  forLocomotiveItem({ type, config, state }) {
+    // only some locomotive types' configs have a wakesOn:
+    const { wakesOn }: AllUnionFields<typeof config> = config;
+    return locomotiveBehaviour(
+      type,
+      getTypeOrValue(state.locomotion),
+      getTypeOrValue(wakesOn),
+    );
+  },
 };
 
 registerItemBehaviourCache(itemBehaviourCache);

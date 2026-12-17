@@ -36,7 +36,7 @@ test("timer toggles a movingPlatform's disabled state on its period", () => {
         type: "movingPlatform",
         position: { x: 4, y: 4, z: 0 },
         config: {
-          movement: "back-forth",
+          locomotion: "back-forth",
           disabled: true,
           direction: "towards",
         },
@@ -100,7 +100,7 @@ test("timer respects delay before first fire", () => {
         type: "movingPlatform",
         position: { x: 4, y: 4, z: 0 },
         config: {
-          movement: "back-forth",
+          locomotion: "back-forth",
           disabled: true,
           direction: "towards",
         },
@@ -173,7 +173,7 @@ test("timer can be disabled by a switch", () => {
         type: "movingPlatform",
         position: { x: 4, y: 4, z: 0 },
         config: {
-          movement: "back-forth",
+          locomotion: "back-forth",
           disabled: true,
           direction: "towards",
         },

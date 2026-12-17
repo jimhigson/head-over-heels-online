@@ -45,21 +45,21 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "towards-tripped-on-axis-xy4",
+        locomotion: "towards-tripped-on-axis-xy4",
       },
       position: { x: 0, y: 4, z: 0 },
       type: "homingBot",
     },
     m1: {
       config: {
-        movement: "towards-tripped-on-axis-xy4",
+        locomotion: "towards-tripped-on-axis-xy4",
       },
       position: { x: 6, y: 2, z: 1 },
       type: "homingBot",
     },
     m2: {
       config: {
-        movement: "towards-tripped-on-axis-xy4",
+        locomotion: "towards-tripped-on-axis-xy4",
       },
       position: { x: 7, y: 5, z: 1 },
       type: "homingBot",

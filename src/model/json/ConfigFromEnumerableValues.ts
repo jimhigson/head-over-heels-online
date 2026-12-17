@@ -1,4 +1,7 @@
-import type { Simplify } from "type-fest";
+import type { Simplify, UnknownRecord } from "type-fest";
+
+import { entries, keys } from "../../utils/entries";
+import { isObject } from "../../utils/isObject";
 
 /**
  * the values each of a config's fields allows, as run-time lists
@@ -12,6 +15,34 @@ export type ConfigEnumerableValues = {
  */
 export const numberPlaceholder = "$number";
 export type NumberPlaceholder = typeof numberPlaceholder;
+
+/**
+ * whether a listed value allows a config value
+ */
+export const listedValueAllows = (
+  listedValue: unknown,
+  value: unknown,
+): boolean => {
+  if (listedValue === numberPlaceholder) {
+    return typeof value === "number";
+  }
+  if (!isObject(listedValue) || !isObject(value)) {
+    return listedValue === value;
+  }
+  const listedFields: UnknownRecord = listedValue;
+  const valueFields: UnknownRecord = value;
+  return (
+    // an object form allows no fields it doesn't list:
+    keys(valueFields).every((field) => field in listedFields) &&
+    entries(listedFields).every(
+      ([field, listedField]) =>
+        // an object form may leave out its placeholders' numbers:
+        (listedField === numberPlaceholder &&
+          valueFields[field] === undefined) ||
+        listedValueAllows(listedField, valueFields[field]),
+    )
+  );
+};
 
 /**
  * `T` as a list of allowed values gives it: each number is `NumberPlaceholder`

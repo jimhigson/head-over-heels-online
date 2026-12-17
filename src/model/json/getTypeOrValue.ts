@@ -4,8 +4,8 @@
 export type TypeOrValue<V> = V extends { type: infer Name } ? Name : V;
 
 /**
- * For a type that can be a primitive or a type-tagged object, get the primitive
- * or the object's type
+ * Some types are type:'foo', but sometimes instead just 'foo' as the shorthand,
+ * resolve it.
  */
 export const getTypeOrValue = <
   Value extends { type: boolean | string } | boolean | string | undefined,

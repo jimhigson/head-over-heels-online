@@ -1,5 +1,4 @@
 import type { XyzBox } from "../../utils/vectors/vectors";
-import type { Disappear } from "../Disappear";
 import type { Progression } from "../RoomState";
 import type { ItemInPlayType } from "./ItemInPlay";
 import type { ItemStateMap } from "./ItemStateMap";
@@ -41,14 +40,6 @@ export type BaseItemState<RoomItemId extends string = string> = {
    * - these are ids, not object references to maintain serialisability
    */
   stoodOnBy: StoodOnBy<RoomItemId>;
-
-  /**
-   * if given, the item disappears after the specified interaction.
-   * This must be null (not undefined) so switches can tell the difference
-   * between having no setting, and having a setting to change to null
-   * when they make something not disappearing
-   */
-  disappearing: Disappear | null;
 
   /**
    * the time when this item was last changed by a switch (or button) in the room -

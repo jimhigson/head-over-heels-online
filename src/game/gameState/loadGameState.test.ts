@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
 import blacktooth33v25 from "../../../e2e/fixtures/saves/v25/blacktooth33.json";
+import blacktooth37v25 from "../../../e2e/fixtures/saves/v25/blacktooth37.json";
 import bookworld21v25 from "../../../e2e/fixtures/saves/v25/bookworld21.json";
 import finalroomV25 from "../../../e2e/fixtures/saves/v25/finalroom.json";
 import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
@@ -191,6 +192,17 @@ test("an old save (bookworld21) loads with no item marking itself as next to pic
     .not.toHaveProperty("wouldPickUpNext");
 });
 
+// v25 saves give every item a disappearing state:
+test("an old save (blacktooth33) loads its monsters with no disappearing state", async () => {
+  const { head: headRoom } = await loadedCharacterRoomsFromFixture(
+    blacktooth33v25 as unknown as SaveFixture,
+  );
+
+  expect(headRoom.items["monster@112v59t"].state).not.toHaveProperty(
+    "disappearing",
+  );
+});
+
 test("an old save loads Heels with nothing to pick up next", async () => {
   const { heels: heelsRoom } = await loadedCharacterRoomsFromFixture(
     blacktooth33v25 as unknown as SaveFixture,
@@ -241,6 +253,15 @@ test("old saves of monsters load with disabled in place of activated", async () 
   expect.soft(dalek.state.disabled).toBe(false);
   expect.soft(cyberman.state.everEnabled).toBe(true);
   expect.soft(dalek.state.everEnabled).toBe(true);
+});
+
+test("old saves of monsters load moving by their configs' locomotion", async () => {
+  const { head: headRoom } = await loadedCharacterRoomsFromFixture(
+    blacktooth33v25 as unknown as SaveFixture,
+  );
+  const dalek = headRoom.items["monster@cxanqv"] as ItemTypeUnion<"dalek">;
+
+  expect(dalek.state.locomotion).toBe("patrol-randomly-diagonal");
 });
 
 test("old saves load rooms with their frame starting at their room time", async () => {
@@ -343,6 +364,39 @@ test('old saves of a lift going "down" load it as a downwards vector', async () 
   expect(
     (headRoom.items["lift@86frd2"] as ItemTypeUnion<"lift">).state.direction,
   ).toEqual<Xyz>(unitVectors.down);
+});
+
+test("old saves' switches flipping switches gang them, from the settings they are at", async () => {
+  const savedWithFlip = badJsonClone(blacktooth37v25) as unknown as SaveFixture;
+  const [savedGame] = valuesIter(
+    savedWithFlip.localStorage["persist:hohol/savedGames"].saves,
+  );
+  const savedItems = savedGame.gameState.characterRooms.head!
+    .items as unknown as Record<
+    string,
+    {
+      id: string;
+      jsonItemId: string;
+      config: { modifies: Array<{ expectType: "switch"; flip: true }> };
+      state: { setting: "left" | "right" };
+    }
+  >;
+  const savedSwitch = savedItems["switch@1ix8fg2"]!;
+  // old saves flip switches; this one is at "left" (on):
+  savedSwitch.config.modifies = [{ expectType: "switch", flip: true }];
+  savedItems["switch@other"] = {
+    ...badJsonClone(savedSwitch),
+    id: "switch@other",
+    jsonItemId: "switch@other",
+    state: { ...savedSwitch.state, setting: "right" },
+  };
+
+  const { head: headRoom } =
+    await loadedCharacterRoomsFromFixture(savedWithFlip);
+
+  expect(
+    (headRoom.items["switch@1ix8fg2"] as ItemTypeUnion<"switch">).config,
+  ).toHaveProperty("controls", [{ expectType: "switch", gang: false }]);
 });
 
 test("old saves' links to the room above load keyed up", async () => {

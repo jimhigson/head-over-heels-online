@@ -1,8 +1,8 @@
 import type { Disappear } from "../model/Disappear";
 import {
   isItemTypeWithConfigField,
-  itemConfigEnumerableValues,
-} from "../model/json/itemConfigEnumerableValues";
+  itemConfigEnumerableValuesTable,
+} from "../model/json/itemConfigEnumerableValuesTable";
 import type {
   EditorJsonDisappearableItem,
   EditorJsonItemUnion,
@@ -19,7 +19,7 @@ export const isDisappearable = (
 export const supportedDisappearOnValues = (
   item: EditorJsonDisappearableItem,
 ): readonly Disappear["on"][] =>
-  itemConfigEnumerableValues[item.type].disappearing
+  itemConfigEnumerableValuesTable[item.type].disappearing
     .filter((disappearing) => disappearing !== undefined)
     .map(({ on }) => on);
 

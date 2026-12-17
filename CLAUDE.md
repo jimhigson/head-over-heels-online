@@ -56,6 +56,13 @@ My name is Jim Higson and my tag on github is jimhigson
 * the item state is the values in an item that can change during gameplay
 * new properties in state should not be optional if they always have a value, preferring one-time migration on load (inc testing) over optionality that applies to every use of the value. `src/game/gameState/saving/migrateSavedCharacterRoomsInPlace.ts` handles the migration of room/item state
 
+### Migrations start from the latest release only
+* migrations of saves, settings and other persisted state only ever migrate from shapes in the latest release tag (eg `v27.0.0`) - check with `git grep <name> <tag>`
+* `main`, branches and stacks are unreleased: never migrate these from a shape that only existed there
+* each PR migrates its own change from the released shape. If a later change (in the same stack, or on `main` since the release) reshapes that state again, retarget the existing migration to go straight from the released shape to the new one - never chain a second migration from the intermediate shape
+* migration test inputs use released shapes only (or what an earlier migration step outputs from them)
+* campaign json is the exception: it migrates by format (see *Campaigns*), each format's step going from the format before, released or not, and its tests' inputs are in that format. Saves reuse the steps' room migrations, in format order
+
 ## Campaigns:
 * the player can play the original campaign, a sequel, or
 a community-contributed campaign made using the level editor.

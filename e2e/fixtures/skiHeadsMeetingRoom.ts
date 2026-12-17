@@ -26,7 +26,7 @@ export const skiHeadsMeetingRoom = inferRoomJson({
       config: {
         style: "greenAndPink",
         direction: "away",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 3, y: 2, z: 0 },
@@ -36,7 +36,7 @@ export const skiHeadsMeetingRoom = inferRoomJson({
       config: {
         style: "greenAndPink",
         direction: "towards",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 3, y: 3, z: 0 },
