@@ -87,7 +87,7 @@ export const spriteCssText = (spritesheetData: AppSpritesheetData): string => {
   // "something is broken" indicator, and is the default every per-texture rule
   // elides its matching values against - so it must come first
   const chunks = [
-    rule([".sprite"], {
+    rule([".sprite", ".sprite-in-monaco-editor-gutter"], {
       "--w": `${w}`,
       "--h": `${h}`,
       "--x": `${x}`,
