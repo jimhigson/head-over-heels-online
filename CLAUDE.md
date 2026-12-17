@@ -45,7 +45,6 @@ My name is Jim Higson and my tag on github is jimhigson
  *	Each level’s items field is an object (not array) mapping IDs to item data.
  *	All items have a type, position: Xyz, and config.
  *	Every wall carries a `tiles` array (one entry per block along the wall); the array length is the wall's length along its axis. Other multi-block items use a `times` (x/y/z) property for repetition - walls do not.
- * rooms for the original game are converted from xml to json via scripts in the `scripts/campaignXml2Json` dir
  * x and y co-ordinates are on the horizontal plane. The z dimension represents height/altitude in the game
 
 
@@ -690,6 +689,10 @@ created beneath it is accessible without prompting for permission.
   - cloud sandboxes ship a global git identity of `Claude <noreply@anthropic.com>` (and may set `GIT_AUTHOR_NAME` alone), so before the first commit check `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT`; the SessionStart hook sets the repo-local identity, and the pre-commit hook rejects any `@anthropic.com` identity
   - after every push, confirm on github (eg the github mcp `get_commit` for the branch) that the pushed head's author and committer are `Jim Higson <jim@blockstack.ing>` and linked to the `jimhigson` account; if not, fix the identity, amend, push and check again
 - do not prefix branch names with the name of the agent or a random suffix, WRONG: `claude/fix-menus-3dfa4d` CORRECT: `fix-menus`
+- NEVER do a blanket find-and-replace across the repo (eg `git grep -l foo | xargs perl -pi -e 's/foo/bar/g'`), least of all for common words such as `direction`, `type` or `id`
+  - a blanket edit can't tell current code from historical data - captured campaigns, old-format test inputs, saved-game fixtures, the legacy shapes migrations read - and rewrites it all, so tests stop testing what they claim to
+  - nor can it tell one meaning of a word from another, so it renames unrelated things and turns comments and test names into nonsense
+  - rename identifiers with the typechecker's help, and edit everything else file by file, deciding each one; historical data stays in the format it was captured in, and is migrated where it is loaded, never rewritten
 
 ## Comms
 
