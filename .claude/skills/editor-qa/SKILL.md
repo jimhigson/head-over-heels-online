@@ -1,6 +1,6 @@
 ---
 name: editor-qa
-description: QA the level editor via the chrome-devtools MCP — start the dev server, open it in a browser, dispatch actions, and verify Redux state. Use when testing editor features interactively.
+description: QA the level editor via the chrome-devtools MCP — start the dev server, open it in a browser, dispatch actions, and verify Redux state. Load BEFORE any browser use on the editor - checking, screenshotting, inspecting or driving it, including to verify your own change, before reaching for any browser tool (chrome-devtools, claude-in-chrome, playwright).
 ---
 
 ## Starting the editor
