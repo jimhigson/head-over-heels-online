@@ -4,6 +4,7 @@ import type { EditorRootState } from "../../store/store";
 import { MenuItemGlyphIcon } from "../../ui/menuBar/MenuItemGlyphIcon";
 import { copySelectedItemsToClipboard } from "../clipboard/copySelectedItemsToClipboard";
 import { pasteItemsFromClipboard } from "../clipboard/pasteItemsFromClipboard";
+import { showEditorCmdKThunk } from "../cmdK/showEditorCmdKThunk";
 import { campaignIsNamed } from "../editorTypes";
 import { playtest } from "../playtest";
 import { fitOpenRoomInViewThunk } from "../RoomEditingArea/viewport/fitOpenRoomInViewThunk";
@@ -40,7 +41,6 @@ import {
   confirmNewCampaignThunk,
 } from "../toolbar/confirmThunk";
 import { copyCampaignShareLink } from "../toolbar/copyCampaignShareLink";
-import { showEditorCmdKThunk } from "../toolbar/showEditorCmdKThunk";
 import { showVerifyIssuesThunk } from "../toolbar/showVerifyIssuesThunk";
 import { selectVerification } from "../verify/useVerifyCampaign";
 import type { EditorCommandDefinition } from "./EditorCommand";

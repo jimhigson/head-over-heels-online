@@ -20,8 +20,8 @@ export type CommandProps = Merge<
 >;
 
 /**
- * the items shown in a list, in visual positions (top to bottom as laid out) - which can differ
- * from DOM order, since items are ranked with css `order` - we need these to handle keyboard
+ * the items shown in a list, best match first - the order items are laid out in, which is by
+ * their css `order` and then their position in the DOM. We need these to handle keyboard
  * shortcuts on the items so that keys match visual order
  */
 const visibleItems = (
@@ -31,7 +31,7 @@ const visibleItems = (
   list === null ?
     []
   : [...list.querySelectorAll<HTMLElement>("[data-command-item]")].sort(
-      (a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top,
+      (a, b) => Number(a.style.order) - Number(b.style.order),
     );
 
 /**
@@ -56,6 +56,7 @@ export const Command = ({
   );
   const [resultCount, setResultCount] = useState(0);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const previousSearchRef = useRef(search);
 
   const setSearch = (next: string) => {
     if (controlledSearch === undefined) {
@@ -76,6 +77,18 @@ export const Command = ({
       setActiveValue(values[0]);
     }
   }, [search, activeValue]);
+
+  // changing the search highlights the best match: any earlier highlight was
+  // not a choice about these results. Passive, so it reads the items after they
+  // have re-filtered and re-ranked
+  useEffect(() => {
+    if (previousSearchRef.current === search) {
+      return;
+    }
+    previousSearchRef.current = search;
+    const [bestMatch] = visibleItems(listRef.current);
+    setActiveValue(bestMatch?.dataset.value);
+  }, [search]);
 
   // scroll the highlighted item into view *after* commit, so the DOM already
   // reflects the new selection (avoids the highlight landing off-screen)

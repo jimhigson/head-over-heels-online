@@ -39,9 +39,9 @@ import {
   changeRoomSelectors,
 } from "./reducers/changeRoomReducers";
 import {
-  cmdKSearchReducers,
-  cmdKSearchSelectors,
-} from "./reducers/cmdKSearchReducers";
+  cmdKRecentReducers,
+  cmdKRecentSelectors,
+} from "./reducers/cmdKRecentReducers";
 import { coalesceItemsReducers } from "./reducers/coalesceItemsReducers";
 import { coalesceRoomsReducers } from "./reducers/coalesceRoomsReducers";
 import {
@@ -220,8 +220,10 @@ export type LevelEditorState = {
    * the items of the item tool most recently chosen, so we can switch to the pointer and later switch back
    */
   lastItemToolItems: ItemToolItems | undefined;
-  /** the text currently typed into the cmd-k menu's search input, retained while the menu is closed */
-  cmdKSearch: string;
+  /**
+   * the keys of the cmd-k menu's most recently chosen entries, most recent first
+   */
+  cmdKRecentEntryKeys: string[];
   gridResolution: GridResolution;
   autoCoalesce: boolean;
   wallsFloorsLocked: boolean;
@@ -251,7 +253,7 @@ export const levelEditorSlice = createSlice({
   name: "levelEditor",
   initialState: initialLevelEditorSliceState,
   reducers: {
-    ...cmdKSearchReducers,
+    ...cmdKRecentReducers,
     ...setToolReducers,
     ...rotateViewReducers,
     ...editorSettingsReducers,
@@ -318,7 +320,7 @@ export const levelEditorSlice = createSlice({
     ...changeRoomSelectors,
     ...roomTabsSelectors,
     ...roomViewSelectors,
-    ...cmdKSearchSelectors,
+    ...cmdKRecentSelectors,
     ...setToolSelectors,
     ...rotateViewSelectors,
     ...playtestOptionsSelectors,
@@ -401,7 +403,7 @@ export const {
   setCampaignUserId,
   setCampaignVersion,
   setClickableAnnotationHovered,
-  setCmdKSearch,
+  cmdKEntryChosen,
   setHoveredItemInRoom,
   setRemoteCampaign,
   setRoomAboveOrBelow,
@@ -439,7 +441,7 @@ export const {
 export const {
   selectHistoryRoomsBackwards,
   selectPlaytestOptions,
-  selectCmdKSearch,
+  selectCmdKRecentEntryKeys,
   selectOpenRoomContextMenuXy,
   selectOpenRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
   selectOpenRoomSelection,

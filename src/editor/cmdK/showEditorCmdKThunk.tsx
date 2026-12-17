@@ -1,5 +1,5 @@
 import type { EditorThunk } from "../../store/store";
-import { showDialog } from "./showDialog";
+import { showDialog } from "../toolbar/showDialog";
 
 /** open the editor's command palette, resolving once it closes */
 export const showEditorCmdKThunk =

@@ -11,7 +11,7 @@ import { halfbriteHex } from "../../utils/colour/halfbrite";
 
 // https://tailwindcss.com/docs/plugins
 export const spritesTailwindPlugin = plugin(
-  ({ addUtilities, addBase, addVariant }) => {
+  ({ addUtilities, addBase, addComponents, addVariant }) => {
     const base: CSSRuleObject = {};
 
     // the HUD font, its native 8px-cell size, and single-line leading apply
@@ -325,6 +325,44 @@ export const spritesTailwindPlugin = plugin(
 
     addUtilities(utilities);
     addBase(base);
+
+    // a coloured command row: --command-secondary is its background (override it
+    // inline, or with command-recent); --command-primary is derived as the
+    // contrasting black or white. Foreground and background swap on the selected
+    // row and on matched text, and the two swaps cancel for matched text in the
+    // selected row
+    addComponents({
+      ".command-colours": {
+        "--command-secondary": "var(--colour-metallicBlue)",
+        "--command-primary":
+          "oklch(from var(--command-secondary) clamp(0, (0.65 - l) * 1000, 1) 0 0)",
+        backgroundColor: "var(--command-secondary)",
+        color: "var(--command-primary)",
+      },
+      ".zx .command-colours": {
+        "--command-secondary": "var(--colour-zxBlue)",
+      },
+      ".toppy-spritesheet .command-colours": {
+        "--command-secondary": "var(--colour-toppyCool3)",
+      },
+      ".command-colours.command-recent": {
+        "--command-secondary": "var(--colour-moss)",
+      },
+      ".zx .command-colours.command-recent": {
+        "--command-secondary": "var(--colour-zxYellowDimmed)",
+      },
+      ".toppy-spritesheet .command-colours.command-recent": {
+        "--command-secondary": "var(--colour-toppyWarm3)",
+      },
+      '.command-colours[data-selected="true"], .matched-text': {
+        backgroundColor: "var(--command-primary)",
+        color: "var(--command-secondary)",
+      },
+      '[data-selected="true"] .matched-text': {
+        backgroundColor: "var(--command-secondary)",
+        color: "var(--command-primary)",
+      },
+    });
     // add a variant for zx-spectrum-colour palette
     // this can be done differently in tw4: https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants
     addVariant("zx", ".zx &");

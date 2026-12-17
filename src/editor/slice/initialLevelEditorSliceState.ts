@@ -89,7 +89,7 @@ export const initialLevelEditorSliceState: LevelEditorState = {
   itemGrab: undefined,
   tool: { type: "pointer" },
   lastItemToolItems: undefined,
-  cmdKSearch: "",
+  cmdKRecentEntryKeys: [],
   gridResolution: 1,
   autoCoalesce: true,
   wallsFloorsLocked: true,

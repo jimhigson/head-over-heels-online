@@ -8,6 +8,7 @@ import { CommandInput } from "../../ui/command/CommandInput";
 import { CommandItem } from "../../ui/command/CommandItem";
 import { CommandList } from "../../ui/command/CommandList";
 import { CommandMatch } from "../../ui/command/CommandMatch";
+import { useCommandContext } from "../../ui/command/useCommandContext";
 import { shortcutHint } from "../../ui/menuBar/shortcutHint";
 import { useTip } from "../../ui/tip/useTip";
 import { entries } from "../../utils/entries";
@@ -15,7 +16,7 @@ import type {
   EditorCommandDefinition,
   EditorCommandPresentation,
 } from "../commands/EditorCommand";
-import { buttonSizeClassNames } from "./buttonSizeClassNames";
+import { buttonSizeClassNames } from "../toolbar/buttonSizeClassNames";
 import { cmdKSearchText } from "./cmdKSearchText";
 
 export type CmdKContentsProps<TCommand extends EditorCommandPresentation> = {
@@ -27,7 +28,15 @@ export type CmdKContentsProps<TCommand extends EditorCommandPresentation> = {
   resolveEntry: (
     commandDefinition: EditorCommandDefinition<TCommand>,
   ) => TCommand | undefined;
-  onSelect: (command: TCommand) => void;
+  /**
+   * called with the chosen command and the key of its entry
+   */
+  onSelect: (command: TCommand, entryKey: string) => void;
+  /**
+   * keys of entries chosen recently, most recent first. Listed at the top
+   * while nothing is typed; those not listable are skipped
+   */
+  recentEntryKeys: readonly string[];
   placeholder: string;
   /** called on escape; omit where something else handles escape */
   onClose?: () => void;
@@ -41,21 +50,38 @@ export type CmdKContentsProps<TCommand extends EditorCommandPresentation> = {
 type CmdKEntryProps<TCommand extends EditorCommandPresentation> = {
   entryKey: string;
   command: TCommand;
-  onSelect: (command: TCommand) => void;
+  onSelect: (command: TCommand, entryKey: string) => void;
+  /**
+   * this is the copy in the recent entries, shown only while nothing is typed
+   */
+  recent: boolean;
+  /**
+   * the entry is among the recent ones, so its copy in the rest of the list is
+   * not shown while nothing is typed
+   */
+  isAmongRecent: boolean;
 };
 
 const CmdKEntry = <TCommand extends EditorCommandPresentation>({
   entryKey,
   command,
   onSelect,
+  recent,
+  isAmongRecent,
 }: CmdKEntryProps<TCommand>) => {
   const { interestfor, tip } = useTip(command.cmdKTip);
+  const { search } = useCommandContext();
+
+  // while typing, entries are only listed once, among the ranked results
+  if (search === "" ? !recent && isAmongRecent : recent) {
+    return null;
+  }
 
   return (
     <CommandItem
       value={cmdKSearchText(entryKey, command)}
-      onSelect={() => onSelect(command)}
-      class="px-1"
+      onSelect={() => onSelect(command, entryKey)}
+      class={cn("px-1", recent && "command-recent")}
     >
       {/* div copies the form of the <button> in ToolbarButton without actually being a button - kept
           without an icon, so every label starts at the same x: */}
@@ -98,6 +124,7 @@ export const CmdKContents = <TCommand extends EditorCommandPresentation>({
   commandDefinitions,
   resolveEntry,
   onSelect,
+  recentEntryKeys,
   placeholder,
   onClose,
   search,
@@ -114,6 +141,10 @@ export const CmdKContents = <TCommand extends EditorCommandPresentation>({
       }),
   );
 
+  const recentEntries = recentEntryKeys.flatMap((recentKey) =>
+    listedEntries.filter(({ key }) => key === recentKey),
+  );
+
   return (
     <Command
       class="h-full text-white"
@@ -128,12 +159,26 @@ export const CmdKContents = <TCommand extends EditorCommandPresentation>({
           <span class="text-single-line">Nothing found</span>
         </CommandEmpty>
         <CommandGroup>
+          {recentEntries.map(({ key, command }) => (
+            <CmdKEntry
+              key={`recent ${key}`}
+              entryKey={key}
+              command={command}
+              onSelect={onSelect}
+              recent
+              isAmongRecent
+            />
+          ))}
           {listedEntries.map(({ key, command }) => (
             <CmdKEntry
               key={key}
               entryKey={key}
               command={command}
               onSelect={onSelect}
+              recent={false}
+              isAmongRecent={recentEntries.some(
+                ({ key: recentKey }) => recentKey === key,
+              )}
             />
           ))}
         </CommandGroup>

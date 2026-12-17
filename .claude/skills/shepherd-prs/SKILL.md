@@ -127,6 +127,9 @@ Applying it:
 
 For any in-scope branch without an open PR: `gh pr create -f` with **no extra params** — let `gh` derive title/body from the commit. (Commit messages are single-line with release-please prefixes; never add a Claude/AI watermark or co-author trailer.)
 
+- **Never shorten or reword a commit message the user wrote**, so long as its release-please prefix is valid. Only touch a message whose prefix is missing or wrong.
+- **PR titles don't matter; commit messages are what is used.** The repo's squash setting is `COMMIT_OR_PR_TITLE`, so a one-commit PR lands on `main` under its commit's title. (The PR title is only used for a PR with more than one commit.) Don't rename a PR to tidy its title, and don't ask the user about it.
+
 Consider that the number of agents is limited, so for a larger number of PRs, consider staggering them - several raised one or two at a time may merge all faster than raising all together. This is especially true given they will need to be rebased anyway as other PRs merge, running the checks on the agents again.
 
 ## Phase 5.5 — Local tests
