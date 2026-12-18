@@ -3,7 +3,6 @@ import { describe, expect, test } from "vitest";
 
 import { createNewRoom } from "../../../model/inPlaceMutators/createNewRoom";
 import { nowhereRoomId } from "../../../model/json/ItemConfigMap";
-import type { VerificationCampaign } from "../../../model/json/verification/verificationTypes";
 import { verifyCampaign } from "../../../model/json/verification/verifyCampaign";
 import {
   roomNonContiguousRelationship,
@@ -1117,9 +1116,7 @@ describe("makeHoleInSelectedFloor leaves the campaign without verification issue
       },
     );
     const issueMessages = (state: LevelEditorState) =>
-      verifyCampaign(state.campaignInProgress as VerificationCampaign).map(
-        ({ msg }) => msg,
-      );
+      verifyCampaign(state.campaignInProgress).map(({ msg }) => msg);
     const state1 = reduceLevelEditorActions(
       state0,
       makeHoleInSelectedFloor({ timestamp: 0 }),

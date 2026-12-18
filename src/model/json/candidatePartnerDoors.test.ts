@@ -5,10 +5,9 @@ import {
   doorLinkNeedsToDoor,
 } from "./candidatePartnerDoors";
 import { addDoor, campaignOf, newRoom } from "./verification/testUtils";
-import type { VerificationRoomId } from "./verification/verificationTypes";
 
-const roomB = "b" as VerificationRoomId;
-const roomA = "a" as VerificationRoomId;
+const roomB = "b";
+const roomA = "a";
 
 test("no door comes back, so a toDoor is not needed", () => {
   const a = newRoom();
