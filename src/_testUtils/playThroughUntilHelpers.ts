@@ -80,6 +80,19 @@ export const allHaveHeld = (
 };
 
 /**
+ * for playGameThrough's `until`: true iff any of the given conditions holds,
+ * like:
+ *
+ * ```ts
+ *   until(anyHolds(not(itemIsInRoom("pickup")), areTouching("head", "pickup")))
+ * ```
+ */
+export const anyHolds =
+  (...untilFunctions: Array<UntilFunction>): UntilFunction =>
+  (gameState) =>
+    untilFunctions.some((untilFunction) => untilFunction(gameState));
+
+/**
  * for playGameThrough's `until`: whether the given free item, in the current
  * room, is being acted on by the other item this tick (eg a charles controlled
  * by a joystick, a block being pushed)
@@ -171,6 +184,19 @@ export const isSwitchedOn =
     }
     return switchItem.state.isOn;
   };
+
+/**
+ * for playGameThrough's `until`: whether an item with the given id is in the
+ * current room
+ * call like until(not(itemIsInRoom("somePickup")))
+ */
+export const itemIsInRoom =
+  (
+    /** the item's id */
+    itemId: string,
+  ): UntilFunction =>
+  (gameState) =>
+    selectCurrentRoomState(gameState)?.items[itemId] !== undefined;
 
 export const itemIsOutOfBounds =
   (

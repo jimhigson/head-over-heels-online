@@ -1,0 +1,4771 @@
+{
+  "capturedFromVersion": "27.0.0",
+  "capturedDate": "2026-12-18",
+  "roomId": "finalroom",
+  "localStorage": {
+    "persist:hohol/savedGames": {
+      "saves": {
+        "{\"campaignName\":\"original\",\"userId\":\"@@original\"}": {
+          "saveTime": 1797631246590,
+          "gameState": {
+            "targetCameraAngle": {
+              "x": 1,
+              "y": 0
+            },
+            "characterRooms": {
+              "head": {
+                "color": {
+                  "hue": "yellow",
+                  "shade": "basic"
+                },
+                "id": "finalroom",
+                "items": {
+                  "b3": {
+                    "config": {
+                      "style": "organic"
+                    },
+                    "position": {
+                      "x": 7,
+                      "y": 2,
+                      "z": 1
+                    },
+                    "type": "block",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0.4982325213495642,
+                    "id": "b3",
+                    "jsonItemId": "b3",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.fullBlock"
+                    },
+                    "castsWholeShadows": true,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 112,
+                        "y": 32,
+                        "z": 12,
+                        "xd": 16,
+                        "yd": 16,
+                        "zd": 12
+                      }
+                    }
+                  },
+                  "block@1gmgc8m": {
+                    "config": {
+                      "style": "artificial",
+                      "times": {
+                        "x": 2
+                      }
+                    },
+                    "position": {
+                      "x": 0,
+                      "y": 2,
+                      "z": 1
+                    },
+                    "type": "block",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0.3353546548169106,
+                    "id": "block@1gmgc8m",
+                    "jsonItemId": "block@1gmgc8m",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.fullBlock"
+                    },
+                    "castsWholeShadows": true,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": 32,
+                        "z": 12,
+                        "xd": 32,
+                        "yd": 16,
+                        "zd": 12
+                      }
+                    }
+                  },
+                  "block@1ix8fg2": {
+                    "config": {
+                      "style": "organic",
+                      "times": {
+                        "x": 8
+                      }
+                    },
+                    "position": {
+                      "x": 0,
+                      "y": 7,
+                      "z": 0
+                    },
+                    "type": "block",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0.47143171238712966,
+                    "id": "block@1ix8fg2",
+                    "jsonItemId": "block@1ix8fg2",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.fullBlock"
+                    },
+                    "castsWholeShadows": true,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {
+                        "sceneryPlayer@154zl9c": true,
+                        "sceneryPlayer@15k55g6": true,
+                        "sceneryPlayer@1l552fe": true,
+                        "sceneryPlayer@1nhh429": true,
+                        "sceneryPlayer@aed0vy": true,
+                        "sceneryPlayer@mm3c8n": true,
+                        "sceneryPlayer@okyuh6": true,
+                        "sceneryPlayer@vweb23": true
+                      },
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": 112,
+                        "z": 0,
+                        "xd": 128,
+                        "yd": 16,
+                        "zd": 12
+                      }
+                    }
+                  },
+                  "block@piew9s": {
+                    "config": {
+                      "style": "organic",
+                      "times": {
+                        "y": 3
+                      }
+                    },
+                    "position": {
+                      "x": 7,
+                      "y": 1,
+                      "z": 0
+                    },
+                    "type": "block",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0.13891386426985264,
+                    "id": "block@piew9s",
+                    "jsonItemId": "block@piew9s",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.fullBlock"
+                    },
+                    "castsWholeShadows": true,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 112,
+                        "y": 16,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 48,
+                        "zd": 12
+                      }
+                    }
+                  },
+                  "door@9oximd/frameFar": {
+                    "config": {
+                      "direction": {
+                        "x": 0,
+                        "y": 1,
+                        "z": 0
+                      },
+                      "toRoom": "$$final",
+                      "onFloorEdge": true,
+                      "part": "far"
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 8,
+                      "z": 0
+                    },
+                    "type": "doorFrame",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0,
+                    "id": "door@9oximd/frameFar",
+                    "jsonItemId": "door@9oximd",
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 184,
+                        "y": 128,
+                        "z": 0,
+                        "xd": 8,
+                        "yd": 24,
+                        "zd": 48
+                      }
+                    }
+                  },
+                  "door@9oximd/frameNear": {
+                    "config": {
+                      "direction": {
+                        "x": 0,
+                        "y": 1,
+                        "z": 0
+                      },
+                      "toRoom": "$$final",
+                      "onFloorEdge": true,
+                      "part": "near"
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 8,
+                      "z": 0
+                    },
+                    "type": "doorFrame",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0,
+                    "id": "door@9oximd/frameNear",
+                    "jsonItemId": "door@9oximd",
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 160,
+                        "y": 128,
+                        "z": 0,
+                        "xd": 8,
+                        "yd": 24,
+                        "zd": 48
+                      }
+                    }
+                  },
+                  "door@9oximd/frameTop": {
+                    "config": {
+                      "direction": {
+                        "x": 0,
+                        "y": 1,
+                        "z": 0
+                      },
+                      "toRoom": "$$final",
+                      "onFloorEdge": true,
+                      "part": "top"
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 8,
+                      "z": 0
+                    },
+                    "type": "doorFrame",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0,
+                    "id": "door@9oximd/frameTop",
+                    "jsonItemId": "door@9oximd",
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 168,
+                        "y": 128,
+                        "z": 24,
+                        "xd": 16,
+                        "yd": 24,
+                        "zd": 24
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.doorFrame.top.d2",
+                      "flipX": true,
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "shadowOffset": {
+                      "x": -1,
+                      "y": 1
+                    },
+                    "noShadowCastOn": ["doorLegs"]
+                  },
+                  "door@9oximd/blockerAbove": {
+                    "config": {},
+                    "position": {
+                      "x": 10,
+                      "y": 8,
+                      "z": 0
+                    },
+                    "type": "blocker",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0,
+                    "id": "door@9oximd/blockerAbove",
+                    "jsonItemId": "door@9oximd",
+                    "renders": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 160,
+                        "y": 128,
+                        "z": 48,
+                        "xd": 32,
+                        "yd": 24,
+                        "zd": 9999
+                      }
+                    },
+                    "fixedZIndex": -2
+                  },
+                  "door@9oximd/portal": {
+                    "config": {
+                      "toRoom": "$$final",
+                      "relativePoint": {
+                        "x": 0,
+                        "y": -4,
+                        "z": 0
+                      },
+                      "direction": {
+                        "x": 0,
+                        "y": 1,
+                        "z": 0
+                      }
+                    },
+                    "position": {
+                      "x": 10,
+                      "y": 8,
+                      "z": 0
+                    },
+                    "type": "portal",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0,
+                    "id": "door@9oximd/portal",
+                    "jsonItemId": "door@9oximd",
+                    "fixedZIndex": -2,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": 0,
+                        "by": {
+                          "head": true
+                        },
+                        "actedInXY": true,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 169,
+                        "y": 136,
+                        "z": 0,
+                        "xd": 15,
+                        "yd": 16,
+                        "zd": 24
+                      }
+                    }
+                  },
+                  "door@9oximd/stopAutowalk": {
+                    "castsShadowWhileStoodOn": false,
+                    "type": "stopAutowalk",
+                    "hash": 0,
+                    "id": "door@9oximd/stopAutowalk",
+                    "jsonItemId": "door@9oximd",
+                    "config": {},
+                    "fixedZIndex": -2,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 172,
+                        "y": 112,
+                        "z": 0,
+                        "xd": 8,
+                        "yd": 8,
+                        "zd": 24
+                      }
+                    }
+                  },
+                  "emitter@aub51b": {
+                    "config": {
+                      "delay": 0,
+                      "emits": {
+                        "config": {
+                          "direction": "left"
+                        },
+                        "type": "firedDoughnut"
+                      },
+                      "maximum": 10,
+                      "period": 4000
+                    },
+                    "position": {
+                      "x": 2,
+                      "y": 2,
+                      "z": 1.5
+                    },
+                    "type": "emitter",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0.9861922354903072,
+                    "id": "emitter@aub51b",
+                    "jsonItemId": "emitter@aub51b",
+                    "fixedZIndex": -2,
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 40,
+                        "y": 40,
+                        "z": 18,
+                        "xd": 0,
+                        "yd": 0,
+                        "zd": 0
+                      },
+                      "delay": 0,
+                      "emits": {
+                        "config": {
+                          "direction": "left"
+                        },
+                        "type": "firedDoughnut"
+                      },
+                      "maximum": 10,
+                      "period": 4000,
+                      "lastEmittedAtRoomTime": -4000,
+                      "quantityEmitted": 0
+                    }
+                  },
+                  "floor@111mivd": {
+                    "castsShadowWhileStoodOn": false,
+                    "type": "floor",
+                    "hash": 0,
+                    "id": "floor@111mivd",
+                    "jsonItemId": "floor@111mivd",
+                    "config": {
+                      "floorType": "standable",
+                      "scenery": "penitentiary",
+                      "times": {
+                        "x": 12,
+                        "y": 8
+                      },
+                      "doorExpandedSides": [
+                        {
+                          "x": 0,
+                          "y": 1,
+                          "z": 0
+                        }
+                      ],
+                      "naturalFootprint": {
+                        "aabb": {
+                          "x": 192,
+                          "y": 128,
+                          "z": 36
+                        },
+                        "position": {
+                          "x": 0,
+                          "y": 0,
+                          "z": -36
+                        }
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.fullBlock"
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {
+                        "pushableBlock@1iuccxa": true,
+                        "sceneryPlayer@112v59t": true,
+                        "sceneryPlayer@113zhuo": true,
+                        "sceneryPlayer@13efcvq": true,
+                        "sceneryPlayer@1ejri0z": true,
+                        "sceneryPlayer@1qd5anz": true,
+                        "sceneryPlayer@1wihe3m": true,
+                        "sceneryPlayer@1ymxqzz": true,
+                        "sceneryPlayer@c6ggc0": true,
+                        "sceneryPlayer@dnqqi0": true,
+                        "sceneryPlayer@ottvcg": true,
+                        "sceneryPlayer@up2n5b": true,
+                        "sceneryPlayer@uqgcvy": true,
+                        "sceneryPlayer@url8if": true,
+                        "sceneryPlayer@uutkxa": true,
+                        "sceneryPlayer@z5jzzt": true,
+                        "sceneryPlayer@z8qyr6": true,
+                        "sceneryPlayer@z9x8q1": true
+                      },
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": 0,
+                        "z": -36,
+                        "xd": 192,
+                        "yd": 136,
+                        "zd": 36
+                      }
+                    }
+                  },
+                  "pickup@1qk9yd6": {
+                    "config": {
+                      "gives": "scroll",
+                      "markdown": "## Congratulations!\n\nYou have returned to *freedom*!\n\nExit this room to **finish the game**.\n\nFor a **100%** score:\n\n* Collect **all the crowns**\n\n* Explore **all rooms**\n\n* Both players must be free\n\nMaybe try **‘38 years later’** next",
+                      "source": "inline"
+                    },
+                    "position": {
+                      "x": 5,
+                      "y": 1,
+                      "z": 2
+                    },
+                    "type": "pickup",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.2575331968255341,
+                    "id": "pickup@1qk9yd6",
+                    "jsonItemId": "pickup@1qk9yd6",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.scroll"
+                    },
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": {
+                        "on": "touch",
+                        "byType": ["head", "heels", "headOverHeels"]
+                      },
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 80,
+                        "y": 22,
+                        "z": 24,
+                        "xd": 16,
+                        "yd": 4,
+                        "zd": 13
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": null,
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "pushableBlock@1iuccxa": {
+                    "config": {},
+                    "position": {
+                      "x": 0,
+                      "y": 2,
+                      "z": 0
+                    },
+                    "type": "pushableBlock",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.460349238011986,
+                    "id": "pushableBlock@1iuccxa",
+                    "jsonItemId": "pushableBlock@1iuccxa",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.fullBlock"
+                    },
+                    "castsWholeShadows": true,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": 32,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 16,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null
+                    }
+                  },
+                  "sceneryPlayer@112v59t": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "headOverHeels"
+                    },
+                    "position": {
+                      "x": 0,
+                      "y": 3,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.18540760572068393,
+                    "id": "sceneryPlayer@112v59t",
+                    "jsonItemId": "sceneryPlayer@112v59t",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 2,
+                        "y": 50,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 24
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@113zhuo": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0.7071067811865475,
+                        "y": -0.7071067811865475,
+                        "z": 0
+                      },
+                      "which": "heels"
+                    },
+                    "position": {
+                      "x": 0,
+                      "y": 6,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.24908068892545998,
+                    "id": "sceneryPlayer@113zhuo",
+                    "jsonItemId": "sceneryPlayer@113zhuo",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 2,
+                        "y": 98,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@13efcvq": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "heels"
+                    },
+                    "position": {
+                      "x": 4,
+                      "y": 6,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.9951984186191112,
+                    "id": "sceneryPlayer@13efcvq",
+                    "jsonItemId": "sceneryPlayer@13efcvq",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 66,
+                        "y": 98,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@154zl9c": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "heels"
+                    },
+                    "position": {
+                      "x": 6,
+                      "y": 7,
+                      "z": 1
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.472133188508451,
+                    "id": "sceneryPlayer@154zl9c",
+                    "jsonItemId": "sceneryPlayer@154zl9c",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 98,
+                        "y": 114,
+                        "z": 12,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "block@1ix8fg2",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@15k55g6": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "head"
+                    },
+                    "position": {
+                      "x": 4,
+                      "y": 7,
+                      "z": 1
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.12929340079426765,
+                    "id": "sceneryPlayer@15k55g6",
+                    "jsonItemId": "sceneryPlayer@15k55g6",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 66,
+                        "y": 114,
+                        "z": 12,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "block@1ix8fg2",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@1ejri0z": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "headOverHeels"
+                    },
+                    "position": {
+                      "x": 8,
+                      "y": 7,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.5382297660689801,
+                    "id": "sceneryPlayer@1ejri0z",
+                    "jsonItemId": "sceneryPlayer@1ejri0z",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 130,
+                        "y": 114,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 24
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@1l552fe": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0.7071067811865475,
+                        "y": -0.7071067811865475,
+                        "z": 0
+                      },
+                      "which": "head"
+                    },
+                    "position": {
+                      "x": 0,
+                      "y": 7,
+                      "z": 1
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.3623272746335715,
+                    "id": "sceneryPlayer@1l552fe",
+                    "jsonItemId": "sceneryPlayer@1l552fe",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 2,
+                        "y": 114,
+                        "z": 12,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "block@1ix8fg2",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@1nhh429": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "heels"
+                    },
+                    "position": {
+                      "x": 3,
+                      "y": 7,
+                      "z": 1
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.19868640112690628,
+                    "id": "sceneryPlayer@1nhh429",
+                    "jsonItemId": "sceneryPlayer@1nhh429",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 50,
+                        "y": 114,
+                        "z": 12,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "block@1ix8fg2",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@1qd5anz": {
+                    "config": {
+                      "startDirection": {
+                        "x": -0.7071067811865475,
+                        "y": -0.7071067811865475,
+                        "z": 0
+                      },
+                      "which": "headOverHeels"
+                    },
+                    "position": {
+                      "x": 9,
+                      "y": 7,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.23093626601621509,
+                    "id": "sceneryPlayer@1qd5anz",
+                    "jsonItemId": "sceneryPlayer@1qd5anz",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 146,
+                        "y": 114,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 24
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@1wihe3m": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0.7071067811865475,
+                        "y": -0.7071067811865475,
+                        "z": 0
+                      },
+                      "which": "head"
+                    },
+                    "position": {
+                      "x": 1,
+                      "y": 6,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.004774781409651041,
+                    "id": "sceneryPlayer@1wihe3m",
+                    "jsonItemId": "sceneryPlayer@1wihe3m",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 18,
+                        "y": 98,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@1ymxqzz": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "head"
+                    },
+                    "position": {
+                      "x": 3,
+                      "y": 6,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.07150215026922524,
+                    "id": "sceneryPlayer@1ymxqzz",
+                    "jsonItemId": "sceneryPlayer@1ymxqzz",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 50,
+                        "y": 98,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@aed0vy": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "heels"
+                    },
+                    "position": {
+                      "x": 7,
+                      "y": 7,
+                      "z": 1
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.6274563148617744,
+                    "id": "sceneryPlayer@aed0vy",
+                    "jsonItemId": "sceneryPlayer@aed0vy",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 114,
+                        "y": 114,
+                        "z": 12,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "block@1ix8fg2",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@c6ggc0": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "heels"
+                    },
+                    "position": {
+                      "x": 6,
+                      "y": 6,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.08830965822562575,
+                    "id": "sceneryPlayer@c6ggc0",
+                    "jsonItemId": "sceneryPlayer@c6ggc0",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 98,
+                        "y": 98,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@dnqqi0": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "heels"
+                    },
+                    "position": {
+                      "x": 2,
+                      "y": 6,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.36991838132962584,
+                    "id": "sceneryPlayer@dnqqi0",
+                    "jsonItemId": "sceneryPlayer@dnqqi0",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 34,
+                        "y": 98,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@mm3c8n": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "head"
+                    },
+                    "position": {
+                      "x": 5,
+                      "y": 7,
+                      "z": 1
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.461392063414678,
+                    "id": "sceneryPlayer@mm3c8n",
+                    "jsonItemId": "sceneryPlayer@mm3c8n",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 82,
+                        "y": 114,
+                        "z": 12,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "block@1ix8fg2",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@okyuh6": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "heels"
+                    },
+                    "position": {
+                      "x": 2,
+                      "y": 7,
+                      "z": 1
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.738779973005876,
+                    "id": "sceneryPlayer@okyuh6",
+                    "jsonItemId": "sceneryPlayer@okyuh6",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 34,
+                        "y": 114,
+                        "z": 12,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "block@1ix8fg2",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@ottvcg": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "head"
+                    },
+                    "position": {
+                      "x": 5,
+                      "y": 6,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.32566674798727036,
+                    "id": "sceneryPlayer@ottvcg",
+                    "jsonItemId": "sceneryPlayer@ottvcg",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 82,
+                        "y": 98,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@up2n5b": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "which": "head"
+                    },
+                    "position": {
+                      "x": 7,
+                      "y": 6,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.250598639016971,
+                    "id": "sceneryPlayer@up2n5b",
+                    "jsonItemId": "sceneryPlayer@up2n5b",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 114,
+                        "y": 98,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@uqgcvy": {
+                    "config": {
+                      "startDirection": {
+                        "x": -1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "which": "headOverHeels"
+                    },
+                    "position": {
+                      "x": 11,
+                      "y": 3,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.4950393734034151,
+                    "id": "sceneryPlayer@uqgcvy",
+                    "jsonItemId": "sceneryPlayer@uqgcvy",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 178,
+                        "y": 50,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 24
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@url8if": {
+                    "config": {
+                      "startDirection": {
+                        "x": -1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "which": "headOverHeels"
+                    },
+                    "position": {
+                      "x": 11,
+                      "y": 1,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.5232160771265626,
+                    "id": "sceneryPlayer@url8if",
+                    "jsonItemId": "sceneryPlayer@url8if",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 178,
+                        "y": 18,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 24
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@uutkxa": {
+                    "config": {
+                      "startDirection": {
+                        "x": -0.7071067811865475,
+                        "y": -0.7071067811865475,
+                        "z": 0
+                      },
+                      "which": "headOverHeels"
+                    },
+                    "position": {
+                      "x": 11,
+                      "y": 5,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.4058939185924828,
+                    "id": "sceneryPlayer@uutkxa",
+                    "jsonItemId": "sceneryPlayer@uutkxa",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 178,
+                        "y": 82,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 24
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@vweb23": {
+                    "config": {
+                      "startDirection": {
+                        "x": 0.7071067811865475,
+                        "y": -0.7071067811865475,
+                        "z": 0
+                      },
+                      "which": "head"
+                    },
+                    "position": {
+                      "x": 1,
+                      "y": 7,
+                      "z": 1
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.6708124324213713,
+                    "id": "sceneryPlayer@vweb23",
+                    "jsonItemId": "sceneryPlayer@vweb23",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 18,
+                        "y": 114,
+                        "z": 12,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "block@1ix8fg2",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@z5jzzt": {
+                    "config": {
+                      "startDirection": {
+                        "x": -1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "which": "headOverHeels"
+                    },
+                    "position": {
+                      "x": 11,
+                      "y": 2,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.5013564631808549,
+                    "id": "sceneryPlayer@z5jzzt",
+                    "jsonItemId": "sceneryPlayer@z5jzzt",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 178,
+                        "y": 34,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 24
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@z8qyr6": {
+                    "config": {
+                      "startDirection": {
+                        "x": -0.7071067811865475,
+                        "y": 0.7071067811865475,
+                        "z": 0
+                      },
+                      "which": "headOverHeels"
+                    },
+                    "position": {
+                      "x": 11,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.5161090441979468,
+                    "id": "sceneryPlayer@z8qyr6",
+                    "jsonItemId": "sceneryPlayer@z8qyr6",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 178,
+                        "y": 2,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 24
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "sceneryPlayer@z9x8q1": {
+                    "config": {
+                      "startDirection": {
+                        "x": -1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "which": "headOverHeels"
+                    },
+                    "position": {
+                      "x": 11,
+                      "y": 4,
+                      "z": 0
+                    },
+                    "type": "sceneryPlayer",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.41069999034516513,
+                    "id": "sceneryPlayer@z9x8q1",
+                    "jsonItemId": "sceneryPlayer@z9x8q1",
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 178,
+                        "y": 66,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 24
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "wall@111mivd": {
+                    "type": "wall",
+                    "hash": 0.089895851444453,
+                    "id": "wall@111mivd",
+                    "jsonItemId": "wall@111mivd",
+                    "config": {
+                      "direction": {
+                        "x": -1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "tiles": [
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars"
+                      ]
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": -16,
+                        "y": 0,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 128,
+                        "zd": 9999
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.wall.d2",
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "castsShadowWhileStoodOn": false
+                  },
+                  "wall@111mivd~1": {
+                    "type": "wall",
+                    "hash": 0.5196832646615803,
+                    "id": "wall@111mivd~1",
+                    "jsonItemId": "wall@111mivd~1",
+                    "config": {
+                      "direction": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "tiles": [
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars"
+                      ]
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": -16,
+                        "z": 0,
+                        "xd": 192,
+                        "yd": 16,
+                        "zd": 9999
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.wall.d2",
+                      "flipX": true,
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "castsShadowWhileStoodOn": false
+                  },
+                  "wall@113pnem": {
+                    "type": "wall",
+                    "hash": 0.39679956063628197,
+                    "id": "wall@113pnem",
+                    "jsonItemId": "wall@113pnem",
+                    "config": {
+                      "direction": {
+                        "x": 0,
+                        "y": 1,
+                        "z": 0
+                      },
+                      "tiles": [
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars"
+                      ]
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": 128,
+                        "z": 0,
+                        "xd": 160,
+                        "yd": 16,
+                        "zd": 9999
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.wall.d2",
+                      "flipX": true,
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "castsShadowWhileStoodOn": false
+                  },
+                  "wall@12dl5en": {
+                    "type": "wall",
+                    "hash": 0.7879153399262577,
+                    "id": "wall@12dl5en",
+                    "jsonItemId": "wall@12dl5en",
+                    "config": {
+                      "direction": {
+                        "x": 1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "tiles": [
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars"
+                      ]
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 192,
+                        "y": 0,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 128,
+                        "zd": 9999
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.wall.d2",
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "castsShadowWhileStoodOn": false
+                  },
+                  "outOfBounds": {
+                    "castsShadowWhileStoodOn": false,
+                    "type": "outOfBounds",
+                    "hash": 0,
+                    "id": "outOfBounds",
+                    "fixedZIndex": -2,
+                    "config": {},
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": -64,
+                        "y": -64,
+                        "z": -120,
+                        "xd": 224,
+                        "yd": 224,
+                        "zd": 12
+                      }
+                    }
+                  },
+                  "head": {
+                    "id": "head",
+                    "jsonItemId": "head",
+                    "type": "head",
+                    "hash": 0,
+                    "castsShadowWhileStoodOn": true,
+                    "config": {},
+                    "shadowCastTexture": {
+                      "textureId": "shadow.playable"
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 18,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": 0,
+                        "by": {},
+                        "actedInXY": true,
+                        "actedInZ": false
+                      },
+                      "vels": {
+                        "walking": {
+                          "x": -0.030000000000000006,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": null,
+                      "standingOnUntilRoomTime": 500.03999999999974,
+                      "previousStandingOnItemId": "floor@111mivd",
+                      "action": "moving",
+                      "jumped": false,
+                      "teleporting": null,
+                      "autoWalk": true,
+                      "facing": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "visualFacingVector": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "walkStartFacing": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "walkDistance": 12.127215805714291,
+                      "jumpStartZ": 0,
+                      "lives": 8,
+                      "lastDiedAt": -9007199254740991,
+                      "switchedToAt": -9007199254740991,
+                      "gameTime": 3059.999999999989,
+                      "hasHooter": false,
+                      "gameWalkDistance": 36.43686480868572,
+                      "fastStepsStartedAtDistance": -9007199254740991,
+                      "shieldCollectedAt": -9007199254740991,
+                      "doughnuts": 0,
+                      "box": {
+                        "x": 169,
+                        "y": 132,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      },
+                      "stoppedWalkingAtGameTime": 2420.039999999992,
+                      "stoppedWalkingSpeed": 0.030000000000000006
+                    }
+                  },
+                  "doorEntry/3059.999999999989": {
+                    "id": "doorEntry/3059.999999999989",
+                    "type": "soundEffect",
+                    "hash": 0,
+                    "fixedZIndex": -2,
+                    "config": {
+                      "soundOptions": {
+                        "soundId": "door",
+                        "gain": 1,
+                        "playbackRate": 1
+                      }
+                    },
+                    "castsShadowWhileStoodOn": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 19,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 169,
+                        "y": 132,
+                        "z": 0,
+                        "xd": 0,
+                        "yd": 0,
+                        "zd": 0
+                      },
+                      "played": false
+                    },
+                    "noSoundPan": false
+                  }
+                },
+                "meta": {
+                  "subRooms": {
+                    "*": {
+                      "nonContiguousRelationship": {
+                        "gridOffset": {
+                          "x": -7,
+                          "y": -5,
+                          "z": 0
+                        },
+                        "with": {
+                          "room": "blacktooth83tofreedom"
+                        }
+                      }
+                    }
+                  }
+                },
+                "planet": "jail",
+                "roomJson": {
+                  "color": {
+                    "hue": "yellow",
+                    "shade": "basic"
+                  },
+                  "id": "finalroom",
+                  "items": {
+                    "b3": {
+                      "config": {
+                        "style": "organic"
+                      },
+                      "position": {
+                        "x": 7,
+                        "y": 2,
+                        "z": 1
+                      },
+                      "type": "block"
+                    },
+                    "block@1gmgc8m": {
+                      "config": {
+                        "style": "artificial",
+                        "times": {
+                          "x": 2
+                        }
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 2,
+                        "z": 1
+                      },
+                      "type": "block"
+                    },
+                    "block@1ix8fg2": {
+                      "config": {
+                        "style": "organic",
+                        "times": {
+                          "x": 8
+                        }
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 7,
+                        "z": 0
+                      },
+                      "type": "block"
+                    },
+                    "block@piew9s": {
+                      "config": {
+                        "style": "organic",
+                        "times": {
+                          "y": 3
+                        }
+                      },
+                      "position": {
+                        "x": 7,
+                        "y": 1,
+                        "z": 0
+                      },
+                      "type": "block"
+                    },
+                    "door@9oximd": {
+                      "config": {
+                        "direction": "away",
+                        "toRoom": "$$final"
+                      },
+                      "position": {
+                        "x": 10,
+                        "y": 8,
+                        "z": 0
+                      },
+                      "type": "door"
+                    },
+                    "emitter@aub51b": {
+                      "config": {
+                        "delay": 0,
+                        "emits": {
+                          "config": {
+                            "direction": "left"
+                          },
+                          "type": "firedDoughnut"
+                        },
+                        "maximum": 10,
+                        "period": 4000
+                      },
+                      "position": {
+                        "x": 2,
+                        "y": 2,
+                        "z": 1.5
+                      },
+                      "type": "emitter"
+                    },
+                    "floor@111mivd": {
+                      "config": {
+                        "floorType": "standable",
+                        "scenery": "penitentiary",
+                        "times": {
+                          "x": 12,
+                          "y": 8
+                        }
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "floor"
+                    },
+                    "pickup@1qk9yd6": {
+                      "config": {
+                        "gives": "scroll",
+                        "markdown": "## Congratulations!\n\nYou have returned to *freedom*!\n\nExit this room to **finish the game**.\n\nFor a **100%** score:\n\n* Collect **all the crowns**\n\n* Explore **all rooms**\n\n* Both players must be free\n\nMaybe try **‘38 years later’** next",
+                        "source": "inline"
+                      },
+                      "position": {
+                        "x": 5,
+                        "y": 1,
+                        "z": 2
+                      },
+                      "type": "pickup"
+                    },
+                    "pushableBlock@1iuccxa": {
+                      "config": {},
+                      "position": {
+                        "x": 0,
+                        "y": 2,
+                        "z": 0
+                      },
+                      "type": "pushableBlock"
+                    },
+                    "sceneryCrown@cxanqv": {
+                      "config": {
+                        "planet": "egyptus"
+                      },
+                      "position": {
+                        "x": 7,
+                        "y": 4,
+                        "z": 0
+                      },
+                      "type": "sceneryCrown"
+                    },
+                    "sceneryCrown@rqb52w": {
+                      "config": {
+                        "planet": "bookworld"
+                      },
+                      "position": {
+                        "x": 7,
+                        "y": 1,
+                        "z": 1
+                      },
+                      "type": "sceneryCrown"
+                    },
+                    "sceneryCrown@rqi85i": {
+                      "config": {
+                        "planet": "safari"
+                      },
+                      "position": {
+                        "x": 7,
+                        "y": 3,
+                        "z": 1
+                      },
+                      "type": "sceneryCrown"
+                    },
+                    "sceneryCrown@txz6f1": {
+                      "config": {
+                        "planet": "penitentiary"
+                      },
+                      "position": {
+                        "x": 7,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "sceneryCrown"
+                    },
+                    "sceneryCrown@ty69i3": {
+                      "config": {
+                        "planet": "blacktooth"
+                      },
+                      "position": {
+                        "x": 7,
+                        "y": 2,
+                        "z": 8
+                      },
+                      "type": "sceneryCrown"
+                    },
+                    "sceneryPlayer@112v59t": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "headOverHeels"
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 3,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@113zhuo": {
+                      "config": {
+                        "startDirection": "towardsLeft",
+                        "which": "heels"
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 6,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@13efcvq": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "heels"
+                      },
+                      "position": {
+                        "x": 4,
+                        "y": 6,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@154zl9c": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "heels"
+                      },
+                      "position": {
+                        "x": 6,
+                        "y": 7,
+                        "z": 1
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@15k55g6": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "head"
+                      },
+                      "position": {
+                        "x": 4,
+                        "y": 7,
+                        "z": 1
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@1ejri0z": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "headOverHeels"
+                      },
+                      "position": {
+                        "x": 8,
+                        "y": 7,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@1l552fe": {
+                      "config": {
+                        "startDirection": "towardsLeft",
+                        "which": "head"
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 7,
+                        "z": 1
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@1nhh429": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "heels"
+                      },
+                      "position": {
+                        "x": 3,
+                        "y": 7,
+                        "z": 1
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@1qd5anz": {
+                      "config": {
+                        "startDirection": "towardsRight",
+                        "which": "headOverHeels"
+                      },
+                      "position": {
+                        "x": 9,
+                        "y": 7,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@1wihe3m": {
+                      "config": {
+                        "startDirection": "towardsLeft",
+                        "which": "head"
+                      },
+                      "position": {
+                        "x": 1,
+                        "y": 6,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@1ymxqzz": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "head"
+                      },
+                      "position": {
+                        "x": 3,
+                        "y": 6,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@aed0vy": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "heels"
+                      },
+                      "position": {
+                        "x": 7,
+                        "y": 7,
+                        "z": 1
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@c6ggc0": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "heels"
+                      },
+                      "position": {
+                        "x": 6,
+                        "y": 6,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@dnqqi0": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "heels"
+                      },
+                      "position": {
+                        "x": 2,
+                        "y": 6,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@mm3c8n": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "head"
+                      },
+                      "position": {
+                        "x": 5,
+                        "y": 7,
+                        "z": 1
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@okyuh6": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "heels"
+                      },
+                      "position": {
+                        "x": 2,
+                        "y": 7,
+                        "z": 1
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@ottvcg": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "head"
+                      },
+                      "position": {
+                        "x": 5,
+                        "y": 6,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@up2n5b": {
+                      "config": {
+                        "startDirection": "towards",
+                        "which": "head"
+                      },
+                      "position": {
+                        "x": 7,
+                        "y": 6,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@uqgcvy": {
+                      "config": {
+                        "startDirection": "right",
+                        "which": "headOverHeels"
+                      },
+                      "position": {
+                        "x": 11,
+                        "y": 3,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@url8if": {
+                      "config": {
+                        "startDirection": "right",
+                        "which": "headOverHeels"
+                      },
+                      "position": {
+                        "x": 11,
+                        "y": 1,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@uutkxa": {
+                      "config": {
+                        "startDirection": "towardsRight",
+                        "which": "headOverHeels"
+                      },
+                      "position": {
+                        "x": 11,
+                        "y": 5,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@vweb23": {
+                      "config": {
+                        "startDirection": "towardsLeft",
+                        "which": "head"
+                      },
+                      "position": {
+                        "x": 1,
+                        "y": 7,
+                        "z": 1
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@z5jzzt": {
+                      "config": {
+                        "startDirection": "right",
+                        "which": "headOverHeels"
+                      },
+                      "position": {
+                        "x": 11,
+                        "y": 2,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@z8qyr6": {
+                      "config": {
+                        "startDirection": "awayRight",
+                        "which": "headOverHeels"
+                      },
+                      "position": {
+                        "x": 11,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "sceneryPlayer@z9x8q1": {
+                      "config": {
+                        "startDirection": "right",
+                        "which": "headOverHeels"
+                      },
+                      "position": {
+                        "x": 11,
+                        "y": 4,
+                        "z": 0
+                      },
+                      "type": "sceneryPlayer"
+                    },
+                    "wall@111mivd": {
+                      "config": {
+                        "direction": "right",
+                        "tiles": [
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars"
+                        ]
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "wall"
+                    },
+                    "wall@111mivd~1": {
+                      "config": {
+                        "direction": "towards",
+                        "tiles": [
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars"
+                        ]
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "wall"
+                    },
+                    "wall@113pnem": {
+                      "config": {
+                        "direction": "away",
+                        "tiles": [
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars"
+                        ]
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 8,
+                        "z": 0
+                      },
+                      "type": "wall"
+                    },
+                    "wall@12dl5en": {
+                      "config": {
+                        "direction": "left",
+                        "tiles": [
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars"
+                        ]
+                      },
+                      "position": {
+                        "x": 12,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "wall"
+                    }
+                  },
+                  "meta": {
+                    "subRooms": {
+                      "*": {
+                        "nonContiguousRelationship": {
+                          "gridOffset": {
+                            "x": -7,
+                            "y": -5,
+                            "z": 0
+                          },
+                          "with": {
+                            "room": "blacktooth83tofreedom"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "planet": "jail"
+                },
+                "roomTime": 0,
+                "progression": 19
+              },
+              "heels": {
+                "color": {
+                  "hue": "cyan",
+                  "shade": "basic"
+                },
+                "id": "blacktooth23heels",
+                "items": {
+                  "barrier@3tiy5o": {
+                    "config": {
+                      "axis": "y",
+                      "times": {
+                        "y": 8,
+                        "z": 3
+                      }
+                    },
+                    "position": {
+                      "x": 4,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "type": "barrier",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0.8795341032091528,
+                    "id": "barrier@3tiy5o",
+                    "jsonItemId": "barrier@3tiy5o",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.barrier.d2",
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 70,
+                        "y": 0,
+                        "z": 0,
+                        "xd": 4,
+                        "yd": 127,
+                        "zd": 36
+                      }
+                    }
+                  },
+                  "conveyor@113887z": {
+                    "config": {
+                      "direction": {
+                        "x": 0,
+                        "y": 1,
+                        "z": 0
+                      },
+                      "times": {
+                        "y": 6
+                      }
+                    },
+                    "position": {
+                      "x": 0,
+                      "y": 1,
+                      "z": 0
+                    },
+                    "type": "conveyor",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0.519370858091861,
+                    "id": "conveyor@113887z",
+                    "jsonItemId": "conveyor@113887z",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.fullBlock"
+                    },
+                    "castsWholeShadows": true,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": 16,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 96,
+                        "zd": 12
+                      },
+                      "direction": {
+                        "x": 0,
+                        "y": 1,
+                        "z": 0
+                      },
+                      "times": {
+                        "y": 6
+                      }
+                    }
+                  },
+                  "deadlyBlock@1ix8fg2": {
+                    "config": {
+                      "style": "volcano"
+                    },
+                    "position": {
+                      "x": 0,
+                      "y": 7,
+                      "z": 0
+                    },
+                    "type": "deadlyBlock",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0.47143171238712966,
+                    "id": "deadlyBlock@1ix8fg2",
+                    "jsonItemId": "deadlyBlock@1ix8fg2",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.fullBlock"
+                    },
+                    "castsWholeShadows": true,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": 112,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 16,
+                        "zd": 12
+                      },
+                      "disabled": false
+                    }
+                  },
+                  "door@1ddn18m/frameFar": {
+                    "config": {
+                      "direction": {
+                        "x": 1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "toRoom": "blacktooth1head",
+                      "onFloorEdge": true,
+                      "part": "far"
+                    },
+                    "position": {
+                      "x": 8,
+                      "y": 3,
+                      "z": 0
+                    },
+                    "type": "doorFrame",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0,
+                    "id": "door@1ddn18m/frameFar",
+                    "jsonItemId": "door@1ddn18m",
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 128,
+                        "y": 72,
+                        "z": 0,
+                        "xd": 24,
+                        "yd": 8,
+                        "zd": 48
+                      }
+                    }
+                  },
+                  "door@1ddn18m/frameNear": {
+                    "config": {
+                      "direction": {
+                        "x": 1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "toRoom": "blacktooth1head",
+                      "onFloorEdge": true,
+                      "part": "near"
+                    },
+                    "position": {
+                      "x": 8,
+                      "y": 3,
+                      "z": 0
+                    },
+                    "type": "doorFrame",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0,
+                    "id": "door@1ddn18m/frameNear",
+                    "jsonItemId": "door@1ddn18m",
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 128,
+                        "y": 48,
+                        "z": 0,
+                        "xd": 24,
+                        "yd": 8,
+                        "zd": 48
+                      }
+                    }
+                  },
+                  "door@1ddn18m/frameTop": {
+                    "config": {
+                      "direction": {
+                        "x": 1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "toRoom": "blacktooth1head",
+                      "onFloorEdge": true,
+                      "part": "top"
+                    },
+                    "position": {
+                      "x": 8,
+                      "y": 3,
+                      "z": 0
+                    },
+                    "type": "doorFrame",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0,
+                    "id": "door@1ddn18m/frameTop",
+                    "jsonItemId": "door@1ddn18m",
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 128,
+                        "y": 56,
+                        "z": 24,
+                        "xd": 24,
+                        "yd": 16,
+                        "zd": 24
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.doorFrame.top.d2",
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "shadowOffset": {
+                      "y": -1,
+                      "x": 1
+                    },
+                    "noShadowCastOn": ["doorLegs"]
+                  },
+                  "door@1ddn18m/blockerAbove": {
+                    "config": {},
+                    "position": {
+                      "x": 8,
+                      "y": 3,
+                      "z": 0
+                    },
+                    "type": "blocker",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0,
+                    "id": "door@1ddn18m/blockerAbove",
+                    "jsonItemId": "door@1ddn18m",
+                    "renders": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 128,
+                        "y": 48,
+                        "z": 48,
+                        "xd": 24,
+                        "yd": 32,
+                        "zd": 9999
+                      }
+                    },
+                    "fixedZIndex": -2
+                  },
+                  "door@1ddn18m/portal": {
+                    "config": {
+                      "toRoom": "blacktooth1head",
+                      "relativePoint": {
+                        "x": -4,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "direction": {
+                        "x": 1,
+                        "y": 0,
+                        "z": 0
+                      }
+                    },
+                    "position": {
+                      "x": 8,
+                      "y": 3,
+                      "z": 0
+                    },
+                    "type": "portal",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0,
+                    "id": "door@1ddn18m/portal",
+                    "jsonItemId": "door@1ddn18m",
+                    "fixedZIndex": -2,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 136,
+                        "y": 57,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 15,
+                        "zd": 24
+                      }
+                    }
+                  },
+                  "door@1ddn18m/stopAutowalk": {
+                    "castsShadowWhileStoodOn": false,
+                    "type": "stopAutowalk",
+                    "hash": 0,
+                    "id": "door@1ddn18m/stopAutowalk",
+                    "jsonItemId": "door@1ddn18m",
+                    "config": {},
+                    "fixedZIndex": -2,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 112,
+                        "y": 60,
+                        "z": 0,
+                        "xd": 8,
+                        "yd": 8,
+                        "zd": 24
+                      }
+                    }
+                  },
+                  "floor@111mivd": {
+                    "castsShadowWhileStoodOn": false,
+                    "type": "floor",
+                    "hash": 0,
+                    "id": "floor@111mivd",
+                    "jsonItemId": "floor@111mivd",
+                    "config": {
+                      "floorType": "standable",
+                      "scenery": "jail",
+                      "times": {
+                        "x": 8,
+                        "y": 8
+                      },
+                      "doorExpandedSides": [
+                        {
+                          "x": 1,
+                          "y": 0,
+                          "z": 0
+                        }
+                      ],
+                      "naturalFootprint": {
+                        "aabb": {
+                          "x": 128,
+                          "y": 128,
+                          "z": 36
+                        },
+                        "position": {
+                          "x": 0,
+                          "y": 0,
+                          "z": -36
+                        }
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.fullBlock"
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {
+                        "heels": true,
+                        "pickup@1ppdvu1": true,
+                        "pickup@piew9s": true
+                      },
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": 0,
+                        "z": -36,
+                        "xd": 136,
+                        "yd": 128,
+                        "zd": 36
+                      }
+                    }
+                  },
+                  "heels": {
+                    "id": "heels",
+                    "jsonItemId": "heels",
+                    "type": "heels",
+                    "hash": 0,
+                    "castsShadowWhileStoodOn": true,
+                    "config": {},
+                    "shadowCastTexture": {
+                      "textureId": "shadow.playable"
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "vels": {
+                        "walking": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "action": "idle",
+                      "jumped": false,
+                      "teleporting": null,
+                      "autoWalk": false,
+                      "facing": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "visualFacingVector": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "walkStartFacing": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "walkDistance": 0,
+                      "jumpStartZ": 0,
+                      "lives": 8,
+                      "lastDiedAt": -9007199254740991,
+                      "switchedToAt": -9007199254740991,
+                      "gameTime": 0,
+                      "carrying": null,
+                      "hasBag": false,
+                      "bigJumps": 0,
+                      "isBigJump": false,
+                      "shieldCollectedAt": -9007199254740991,
+                      "box": {
+                        "x": 49,
+                        "y": 57,
+                        "z": 0,
+                        "xd": 12,
+                        "yd": 12,
+                        "zd": 12
+                      }
+                    }
+                  },
+                  "pickup@1ppdvu1": {
+                    "config": {
+                      "gives": "scroll",
+                      "page": "heels",
+                      "source": "manual"
+                    },
+                    "position": {
+                      "x": 3,
+                      "y": 7,
+                      "z": 0
+                    },
+                    "type": "pickup",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.1416606002021581,
+                    "id": "pickup@1ppdvu1",
+                    "jsonItemId": "pickup@1ppdvu1",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.scroll"
+                    },
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": {
+                        "on": "touch",
+                        "byType": ["head", "heels", "headOverHeels"]
+                      },
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 48,
+                        "y": 118,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 4,
+                        "zd": 13
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "pickup@piew9s": {
+                    "config": {
+                      "gives": "scroll",
+                      "page": "head",
+                      "source": "manual"
+                    },
+                    "position": {
+                      "x": 7,
+                      "y": 1,
+                      "z": 0
+                    },
+                    "type": "pickup",
+                    "castsShadowWhileStoodOn": true,
+                    "hash": 0.3800847490783781,
+                    "id": "pickup@piew9s",
+                    "jsonItemId": "pickup@piew9s",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.scroll"
+                    },
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": {
+                        "on": "touch",
+                        "byType": ["head", "heels", "headOverHeels"]
+                      },
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 112,
+                        "y": 22,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 4,
+                        "zd": 13
+                      },
+                      "vels": {
+                        "gravity": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        },
+                        "movingFloor": {
+                          "x": 0,
+                          "y": 0,
+                          "z": 0
+                        }
+                      },
+                      "latentMovement": [],
+                      "collidedWith": {
+                        "roomTime": -9007199254740991,
+                        "by": {}
+                      },
+                      "controlledWithJoystickAtRoomTime": -9007199254740991,
+                      "standingOnItemId": "floor@111mivd",
+                      "standingOnUntilRoomTime": -9007199254740991,
+                      "previousStandingOnItemId": null,
+                      "wouldPickUpNext": false
+                    }
+                  },
+                  "teleporter@111mivd": {
+                    "config": {
+                      "toRoom": "blacktooth24"
+                    },
+                    "position": {
+                      "x": 0,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "type": "teleporter",
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0.5215357562992722,
+                    "id": "teleporter@111mivd",
+                    "jsonItemId": "teleporter@111mivd",
+                    "shadowCastTexture": {
+                      "textureId": "shadow.fullBlock"
+                    },
+                    "castsWholeShadows": true,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 16,
+                        "zd": 12
+                      },
+                      "toRoom": "blacktooth24"
+                    }
+                  },
+                  "teleporter@111mivd-help": {
+                    "type": "emitter",
+                    "position": {
+                      "x": 0,
+                      "y": 0,
+                      "z": 1
+                    },
+                    "config": {
+                      "emits": {
+                        "type": "floatingText",
+                        "config": {
+                          "textLines": ["Press jump", "to teleport"],
+                          "sway": true
+                        }
+                      },
+                      "period": 8000,
+                      "delay": 2000,
+                      "maximum": null,
+                      "whenPlayerInside": true,
+                      "offset": {
+                        "z": 0.5
+                      },
+                      "times": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 0.1
+                      },
+                      "sound": null
+                    },
+                    "castsShadowWhileStoodOn": false,
+                    "hash": 0.39652881980873644,
+                    "id": "teleporter@111mivd-help",
+                    "jsonItemId": "teleporter@111mivd-help",
+                    "fixedZIndex": -2,
+                    "castsWholeShadows": false,
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 12,
+                        "xd": 16,
+                        "yd": 16,
+                        "zd": 1.1999999999999993
+                      },
+                      "emits": {
+                        "type": "floatingText",
+                        "config": {
+                          "textLines": ["Press jump", "to teleport"],
+                          "sway": true
+                        }
+                      },
+                      "period": 8000,
+                      "delay": 2000,
+                      "maximum": null,
+                      "lastEmittedAtRoomTime": -6000,
+                      "quantityEmitted": 0
+                    }
+                  },
+                  "wall@111mivd": {
+                    "type": "wall",
+                    "hash": 0.089895851444453,
+                    "id": "wall@111mivd",
+                    "jsonItemId": "wall@111mivd",
+                    "config": {
+                      "direction": {
+                        "x": -1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "tiles": [
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars"
+                      ]
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": -16,
+                        "y": 0,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 128,
+                        "zd": 9999
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.wall.d2",
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "castsShadowWhileStoodOn": false
+                  },
+                  "wall@111mivd~1": {
+                    "type": "wall",
+                    "hash": 0.5196832646615803,
+                    "id": "wall@111mivd~1",
+                    "jsonItemId": "wall@111mivd~1",
+                    "config": {
+                      "direction": {
+                        "x": 0,
+                        "y": -1,
+                        "z": 0
+                      },
+                      "tiles": [
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars"
+                      ]
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": -16,
+                        "z": 0,
+                        "xd": 128,
+                        "yd": 16,
+                        "zd": 9999
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.wall.d2",
+                      "flipX": true,
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "castsShadowWhileStoodOn": false
+                  },
+                  "wall@113pnem": {
+                    "type": "wall",
+                    "hash": 0.39679956063628197,
+                    "id": "wall@113pnem",
+                    "jsonItemId": "wall@113pnem",
+                    "config": {
+                      "direction": {
+                        "x": 0,
+                        "y": 1,
+                        "z": 0
+                      },
+                      "tiles": [
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars",
+                        "bars"
+                      ]
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 0,
+                        "y": 128,
+                        "z": 0,
+                        "xd": 128,
+                        "yd": 16,
+                        "zd": 9999
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.wall.d2",
+                      "flipX": true,
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "castsShadowWhileStoodOn": false
+                  },
+                  "wall@15nwyjg": {
+                    "type": "wall",
+                    "hash": 0.9435178302228451,
+                    "id": "wall@15nwyjg",
+                    "jsonItemId": "wall@15nwyjg",
+                    "config": {
+                      "direction": {
+                        "x": 1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "tiles": ["bars", "bars", "bars"]
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 128,
+                        "y": 80,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 48,
+                        "zd": 9999
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.wall.d2",
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "castsShadowWhileStoodOn": false
+                  },
+                  "wall@1htc4g5": {
+                    "type": "wall",
+                    "hash": 0.9093668411951512,
+                    "id": "wall@1htc4g5",
+                    "jsonItemId": "wall@1htc4g5",
+                    "config": {
+                      "direction": {
+                        "x": 1,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "tiles": ["bars", "bars", "bars"]
+                    },
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": 128,
+                        "y": 0,
+                        "z": 0,
+                        "xd": 16,
+                        "yd": 48,
+                        "zd": 9999
+                      }
+                    },
+                    "shadowCastTexture": {
+                      "textureId": "shadow.wall.d2",
+                      "flipsOnOddQuarterCameraTurns": true
+                    },
+                    "castsShadowWhileStoodOn": false
+                  },
+                  "outOfBounds": {
+                    "castsShadowWhileStoodOn": false,
+                    "type": "outOfBounds",
+                    "hash": 0,
+                    "id": "outOfBounds",
+                    "fixedZIndex": -2,
+                    "config": {},
+                    "state": {
+                      "movedOrResizedOnProgression": 0,
+                      "expires": null,
+                      "stoodOnBy": {},
+                      "disappearing": null,
+                      "switchedAtRoomTime": -9007199254740991,
+                      "stoodOnUntilRoomTime": -9007199254740991,
+                      "actedOnAt": {
+                        "roomTime": -9007199254740991,
+                        "by": {},
+                        "actedInXY": false,
+                        "actedInZ": false
+                      },
+                      "box": {
+                        "x": -64,
+                        "y": -64,
+                        "z": -120,
+                        "xd": 224,
+                        "yd": 224,
+                        "zd": 12
+                      }
+                    }
+                  }
+                },
+                "planet": "jail",
+                "roomJson": {
+                  "color": {
+                    "hue": "cyan",
+                    "shade": "basic"
+                  },
+                  "id": "blacktooth23heels",
+                  "items": {
+                    "barrier@3tiy5o": {
+                      "config": {
+                        "axis": "y",
+                        "times": {
+                          "y": 8,
+                          "z": 3
+                        }
+                      },
+                      "position": {
+                        "x": 4,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "barrier"
+                    },
+                    "conveyor@113887z": {
+                      "config": {
+                        "direction": "away",
+                        "times": {
+                          "y": 6
+                        }
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 1,
+                        "z": 0
+                      },
+                      "type": "conveyor"
+                    },
+                    "deadlyBlock@1ix8fg2": {
+                      "config": {
+                        "style": "volcano"
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 7,
+                        "z": 0
+                      },
+                      "type": "deadlyBlock"
+                    },
+                    "door@1ddn18m": {
+                      "config": {
+                        "direction": "left",
+                        "toRoom": "blacktooth1head"
+                      },
+                      "position": {
+                        "x": 8,
+                        "y": 3,
+                        "z": 0
+                      },
+                      "type": "door"
+                    },
+                    "floor@111mivd": {
+                      "config": {
+                        "floorType": "standable",
+                        "scenery": "jail",
+                        "times": {
+                          "x": 8,
+                          "y": 8
+                        }
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "floor"
+                    },
+                    "heels": {
+                      "config": {
+                        "which": "heels"
+                      },
+                      "position": {
+                        "x": 3,
+                        "y": 3.5,
+                        "z": 0
+                      },
+                      "type": "player"
+                    },
+                    "pickup@1ppdvu1": {
+                      "config": {
+                        "gives": "scroll",
+                        "page": "heels",
+                        "source": "manual"
+                      },
+                      "position": {
+                        "x": 3,
+                        "y": 7,
+                        "z": 0
+                      },
+                      "type": "pickup"
+                    },
+                    "pickup@piew9s": {
+                      "config": {
+                        "gives": "scroll",
+                        "page": "head",
+                        "source": "manual"
+                      },
+                      "position": {
+                        "x": 7,
+                        "y": 1,
+                        "z": 0
+                      },
+                      "type": "pickup"
+                    },
+                    "teleporter@111mivd": {
+                      "config": {
+                        "toRoom": "blacktooth24"
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "teleporter"
+                    },
+                    "wall@111mivd": {
+                      "config": {
+                        "direction": "right",
+                        "tiles": [
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars"
+                        ]
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "wall"
+                    },
+                    "wall@111mivd~1": {
+                      "config": {
+                        "direction": "towards",
+                        "tiles": [
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars"
+                        ]
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "wall"
+                    },
+                    "wall@113pnem": {
+                      "config": {
+                        "direction": "away",
+                        "tiles": [
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars",
+                          "bars"
+                        ]
+                      },
+                      "position": {
+                        "x": 0,
+                        "y": 8,
+                        "z": 0
+                      },
+                      "type": "wall"
+                    },
+                    "wall@15nwyjg": {
+                      "config": {
+                        "direction": "left",
+                        "tiles": ["bars", "bars", "bars"]
+                      },
+                      "position": {
+                        "x": 8,
+                        "y": 5,
+                        "z": 0
+                      },
+                      "type": "wall"
+                    },
+                    "wall@1htc4g5": {
+                      "config": {
+                        "direction": "left",
+                        "tiles": ["bars", "bars", "bars"]
+                      },
+                      "position": {
+                        "x": 8,
+                        "y": 0,
+                        "z": 0
+                      },
+                      "type": "wall"
+                    }
+                  },
+                  "planet": "jail"
+                },
+                "roomTime": 0,
+                "progression": 0
+              }
+            },
+            "currentCharacterName": "head",
+            "entryState": {
+              "head": {
+                "box": {
+                  "x": 169,
+                  "y": 132,
+                  "z": 0,
+                  "xd": 12,
+                  "yd": 12,
+                  "zd": 12
+                },
+                "facing": {
+                  "x": 0,
+                  "y": -1,
+                  "z": 0
+                },
+                "autoWalk": true,
+                "action": "moving",
+                "teleporting": null,
+                "vels": {
+                  "walking": {
+                    "x": -0.030000000000000006,
+                    "y": 0,
+                    "z": 0
+                  },
+                  "gravity": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                  },
+                  "movingFloor": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                  }
+                },
+                "jumped": false,
+                "jumpStartZ": 0,
+                "visualFacingVector": {
+                  "x": 0,
+                  "y": -1,
+                  "z": 0
+                }
+              },
+              "heels": {
+                "box": {
+                  "x": 49,
+                  "y": 57,
+                  "z": 0,
+                  "xd": 12,
+                  "yd": 12,
+                  "zd": 12
+                },
+                "facing": {
+                  "x": 0,
+                  "y": -1,
+                  "z": 0
+                },
+                "autoWalk": false,
+                "action": "idle",
+                "teleporting": null,
+                "vels": {
+                  "walking": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                  },
+                  "gravity": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                  },
+                  "movingFloor": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                  }
+                },
+                "jumped": false,
+                "jumpStartZ": 0,
+                "visualFacingVector": {
+                  "x": 0,
+                  "y": -1,
+                  "z": 0
+                }
+              }
+            },
+            "gameTime": 3059.999999999989,
+            "pickupsCollected": {}
+          },
+          "gameInPlay": {
+            "planetsLiberated": {
+              "blacktooth": false,
+              "bookworld": false,
+              "egyptus": false,
+              "penitentiary": false,
+              "safari": false
+            },
+            "roomsExplored": {
+              "finalroom": true,
+              "blacktooth23heels": true,
+              "blacktooth33": true,
+              "bookworld21": true,
+              "blacktooth63": true,
+              "moonbase13": true
+            },
+            "scrollsRead": {},
+            "freeCharacters": {},
+            "campaignLocator": {
+              "userId": "@@original",
+              "campaignName": "original",
+              "version": -1
+            }
+          }
+        }
+      },
+      "_persist": {
+        "version": 23,
+        "rehydrated": true
+      },
+      "lastSavedCampaignLocator": {
+        "userId": "@@original",
+        "campaignName": "original",
+        "version": -1
+      }
+    },
+    "persist:hohol/spritesheetOverride": {
+      "overrides": {},
+      "_persist": {
+        "version": 23,
+        "rehydrated": true
+      }
+    },
+    "persist:hohol/userSettings": {
+      "userSettings": {
+        "displaySettings": {},
+        "soundSettings": {},
+        "pokesEnabled": {}
+      },
+      "_persist": {
+        "version": 23,
+        "rehydrated": true
+      }
+    }
+  }
+}

@@ -163,12 +163,12 @@ export const itemConfigEnumerableValuesTable = {
   barrier: {
     // the axis the barrier runs along
     axis: axesXy,
-    // barriers can only disappear on touch:
-    disappearing: [undefined, { on: "touch" }],
+    // disappearing barriers disappear on being touched:
+    disappearing: optionalBooleanValues,
   },
   block: {
-    // blocks can only disappear on stand (never touch):
-    disappearing: [undefined, { on: "stand" }],
+    // disappearing blocks disappear on being stood on (never touched):
+    disappearing: optionalBooleanValues,
   },
   deadlyBlock: {
     style: deadlyBlockStyles,
@@ -186,8 +186,8 @@ export const itemConfigEnumerableValuesTable = {
   },
   conveyor: {
     disabled: optionalBooleanValues,
-    // conveyors can only disappear on stand (never touch):
-    disappearing: [undefined, { on: "stand" }],
+    // disappearing conveyors disappear on being stood on (never touched):
+    disappearing: optionalBooleanValues,
   },
   player: {
     which: individualCharacterNames,

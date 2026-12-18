@@ -1,4 +1,8 @@
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
+import type { ItemState } from "../../model/itemInPlay/ItemState";
+import type { JsonItemUnion } from "../../model/json/JsonItem";
+import { unitVectors } from "../../utils/vectors/unitVectors";
+import type { Aabb } from "../../utils/vectors/vectors";
 import {
   collisionOrders,
   terminalVelocityPixPerMs,
@@ -17,6 +21,16 @@ export class SceneryPlayerBehaviour extends FreeItemBehaviour {
   }
 
   override readonly collisionOrder = collisionOrders.moveable;
+
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId, "sceneryPlayer">,
+    aabb: Aabb,
+  ): ItemState<"sceneryPlayer", RoomId, RoomItemId> {
+    return {
+      ...super.initialState(jsonItem, aabb),
+      visualFacingVector: unitVectors[jsonItem.config.direction],
+    };
+  }
 
   override terminalFallVelocity<
     RoomId extends string,

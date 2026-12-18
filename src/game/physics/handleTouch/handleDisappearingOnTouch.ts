@@ -1,4 +1,3 @@
-import type { Disappear } from "../../../model/Disappear";
 import {
   itemBehaviourKey,
   type ItemInPlayType,
@@ -26,98 +25,74 @@ export const handleDisappearingOnTouch = <
 >(
   e: ItemTouchEvent<RoomId, RoomItemId>,
 ) => {
-  const touchedItemDisappear = e.touchedItem[itemBehaviourKey].disappearing(
-    e.touchedItem,
-  );
-  if (touchedItemDisappear !== null) {
-    handleItemTouchingDissapearing(e, touchedItemDisappear);
+  if (
+    e.touchedItem[itemBehaviourKey].disappearing(
+      e.touchedItem,
+      e.movingItem,
+      e.movementVector,
+    )
+  ) {
+    touchedItemDisappears(e);
   }
   // is the thing that moved has disappearing (more unusual case but could be a powerup falling on player for example,
   // flip and treat like it is the thing that was touched):
   // this could even mean that the 'wall' touches a firedDoughnut when the doughnut (which is dissapearing on touch)
   // hits the wall
-  const movingItemDisappear = e.movingItem[itemBehaviourKey].disappearing(
-    e.movingItem,
-  );
   if (
-    movingItemDisappear !== null &&
-    // solid check: eg, firedDoughnuts don't disappear on touching the stopAutowalk in front of a door
-    !e.touchedItem[itemBehaviourKey].isNonSolid(e.touchedItem, e.movingItem)
+    e.movingItem[itemBehaviourKey].disappearing(
+      e.movingItem,
+      e.touchedItem,
+      e.movementVector,
+    )
   ) {
-    handleItemTouchingDissapearing(
-      {
-        ...e,
-        movingItem: e.touchedItem,
-        touchedItem: e.movingItem,
-      },
-      movingItemDisappear,
-    );
+    touchedItemDisappears({
+      ...e,
+      movingItem: e.touchedItem,
+      touchedItem: e.movingItem,
+    });
   }
 };
 
-const handleItemTouchingDissapearing = <
+/**
+ * the touched item fades out, and a playable landing on it jumps off it
+ */
+const touchedItemDisappears = <
   RoomId extends string,
   RoomItemId extends string,
 >(
   e: ItemTouchEvent<RoomId, RoomItemId>,
-  /**
-   * how the touched item disappears
-   */
-  disappear: Disappear,
 ) => {
   if (
-    // TODO: this could probably be replaced with a more generic 'notByType' like 'byType'
-    e.touchedItem.type === "firedDoughnut" &&
-    (e.movingItem.type === "head" ||
-      e.movingItem.type === "headOverHeels" ||
-      e.movingItem.type === "firedDoughnut")
+    touchTriggersOnStand(e) &&
+    movingItemIsPlayable(e) &&
+    // an approx test for if we are landing on top - could
+    // jumping off it. Shouldn't be able to jump off something that's not
+    // below us
+    e.movementVector.z < 0
   ) {
-    // special case - head can't collide with his own doughnuts as he fires them,
-    // and the previous doughnut can't collide with the next one
-    return;
+    // before setting standing on, we need to remove any existing standing on
+    // to avoid broken two-way linking:
+    removeStandingOn(e.movingItem, e.room);
+    setStandingOnWithoutRemovingOldFirst({
+      above: e.movingItem,
+      below: e.touchedItem as UnionOfAllItemInPlayTypes<RoomId>,
+    });
+    const controlMechanicalResults: Array<
+      MechanicResult<ItemInPlayType, RoomId, RoomItemId>
+    > = [];
+    jumping(e.movingItem, e.room, e.gameState, controlMechanicalResults);
+    // jumping is no use without also walking - eg, heels needs to be able to head forward at the
+    // start of a jump or she will come to a stop after a few jumps:
+    controlMechanicalResults.push(
+      walking(e.movingItem, e.room, e.gameState, e.deltaMS),
+    );
+    applyMechanicsResults(
+      unusedBuffer,
+      e.movingItem,
+      e.room,
+      controlMechanicalResults,
+    );
   }
 
-  const shouldDisappear =
-    // needs to not care about the type, or be touched by the right type:
-    (disappear.byType === undefined ||
-      disappear.byType.includes(e.movingItem.type)) &&
-    // needs to be either touched, or onStand and stood on:
-    (disappear.on === "touch" ||
-      (disappear.on === "stand" && touchTriggersOnStand(e)));
-
-  if (shouldDisappear) {
-    if (
-      touchTriggersOnStand(e) &&
-      movingItemIsPlayable(e) &&
-      // an approx test for if we are landing on top - could
-      // jumping off it. Shouldn't be able to jump off something that's not
-      // below us
-      e.movementVector.z < 0
-    ) {
-      // before setting standing on, we need to remove any existing standing on
-      // to avoid broken two-way linking:
-      removeStandingOn(e.movingItem, e.room);
-      setStandingOnWithoutRemovingOldFirst({
-        above: e.movingItem,
-        below: e.touchedItem as UnionOfAllItemInPlayTypes<RoomId>,
-      });
-      const controlMechanicalResults: Array<
-        MechanicResult<ItemInPlayType, RoomId, RoomItemId>
-      > = [];
-      jumping(e.movingItem, e.room, e.gameState, controlMechanicalResults);
-      // jumping is no use without also walking - eg, heels needs to be able to head forward at the
-      // start of a jump or she will come to a stop after a few jumps:
-      controlMechanicalResults.push(
-        walking(e.movingItem, e.room, e.gameState, e.deltaMS),
-      );
-      applyMechanicsResults(
-        unusedBuffer,
-        e.movingItem,
-        e.room,
-        controlMechanicalResults,
-      );
-    }
-
-    makeItemFadeOut(e);
-  }
+  makeItemFadeOut(e);
 };
