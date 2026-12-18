@@ -1,5 +1,4 @@
 import type { TextureTailwindClass } from "../../sprites/spritesheet/spritesheetData/TextureTailwindClass";
-import { editorCampaignsApiSlice } from "../../store/slices/campaigns/editorCampaignsApiSlice";
 import type { EditorRootState } from "../../store/store";
 import { MenuItemGlyphIcon } from "../../ui/menuBar/MenuItemGlyphIcon";
 import { copySelectedItemsToClipboard } from "../clipboard/copySelectedItemsToClipboard";
@@ -52,14 +51,6 @@ const selectSomethingSelected = (state: EditorRootState) =>
 
 const selectCampaignIsNamed = (state: EditorRootState) =>
   campaignIsNamed(selectCurrentCampaignInProgress(state));
-
-const selectSupabaseUser =
-  editorCampaignsApiSlice.endpoints.getSupabaseUser.select();
-
-const selectIsLoggedIn = (state: EditorRootState) => {
-  const user = selectSupabaseUser(state).data;
-  return user !== null && user !== undefined;
-};
 
 /** the editor's commands other than placing items */
 export const actionCommandDefinitions = {
@@ -313,8 +304,8 @@ Put your campaign on cassette tape, or even floppy disk! - to be shared or worke
 
 (really, saves to a cloud database)
 `,
-    selectIsAvailable: (state) =>
-      selectIsLoggedIn(state) && selectCampaignHasUnsavedChanges(state),
+    selectIsAvailable: (state, isLoggedIn) =>
+      isLoggedIn && selectCampaignHasUnsavedChanges(state),
     action: () => savePressed(),
   },
   saveCampaignAs: {
@@ -322,7 +313,7 @@ Put your campaign on cassette tape, or even floppy disk! - to be shared or worke
     label: "Save as…",
     // save's icon, its arrow recoloured to tell them apart:
     menuIcon: <SaveIcon arrowClass="text-midRed" />,
-    selectIsAvailable: selectIsLoggedIn,
+    selectIsAvailable: (_state, isLoggedIn) => isLoggedIn,
     action: () => saveAsDialogShown(),
   },
   copyShareLink: {

@@ -1,59 +1,50 @@
-import type { QueryReturnValue } from "@reduxjs/toolkit/query";
-
-import type { CampaignGetLocator } from "../../../db/campaign";
+import {
+  getLatestCampaignVersion,
+  saveCampaignToDb,
+  type SaveResult,
+} from "../../../db/campaign";
+import { importCampaignDbClient } from "../../../db/campaignDbClient.import";
 import type { EditorCampaign } from "../../../editor/editorTypes";
-import type { Campaign, CampaignLocator } from "../../../model/modelTypes";
-import { emptyObject } from "../../../utils/empty";
-import type { SerialisableError } from "../../../utils/redux/createSerialisableErrors";
-import { editorStore, store } from "../../store";
-import { campaignsApiSlice } from "./campaignsApiSlice";
-import { editorCampaignsApiSlice } from "./editorCampaignsApiSlice";
-
-/**
- * a simple loader function using the RTKQuery api slice,
- * and dispatching to the store
- */
-export const loadCampaignFromApi = async <RoomId extends string>(
-  campaignLocator: CampaignGetLocator,
-  { forceRefetch }: { forceRefetch?: boolean } = emptyObject,
-) => {
-  const result = await store.dispatch(
-    campaignsApiSlice.endpoints.getCampaign.initiate(campaignLocator, {
-      forceRefetch,
-    }),
-  );
-
-  return result as QueryReturnValue<Campaign<RoomId>, SerialisableError[]>;
-};
+import type { CampaignLocator } from "../../../model/modelTypes";
 
 /**
  * fresh (uncached) lookup of the latest version the db holds for a
- * (user, campaign) - 0 if it has never been saved
+ * (user, campaign) - 0 if it has never been saved, undefined if it couldn't
+ * be looked up
  */
 export const getLatestCampaignVersionViaApi = async (
   locator: Pick<CampaignLocator, "campaignName" | "userId">,
-) =>
-  editorStore.dispatch(
-    editorCampaignsApiSlice.endpoints.getLatestCampaignVersion.initiate(
+): Promise<number | undefined> => {
+  try {
+    return await getLatestCampaignVersion(
+      await importCampaignDbClient(),
       locator,
-      { forceRefetch: true },
-    ),
-  );
+    );
+  } catch (e) {
+    console.error(
+      new Error(
+        `getting the latest version of ${JSON.stringify(locator)} failed`,
+        { cause: e },
+      ),
+    );
+    return undefined;
+  }
+};
 
 /**
- * Save a campaign using the RTKQuery api slice mutation
+ * save a campaign to the db - undefined if the save couldn't be made
  */
 export const saveCampaignViaApi = async (
   campaign: EditorCampaign,
   { baseVersion, force }: { baseVersion: null | number; force: boolean },
-) => {
-  const result = await editorStore.dispatch(
-    editorCampaignsApiSlice.endpoints.saveCampaign.initiate({
-      campaign,
+): Promise<SaveResult | undefined> => {
+  try {
+    return await saveCampaignToDb(await importCampaignDbClient(), campaign, {
       baseVersion,
       force,
-    }),
-  );
-
-  return result;
+    });
+  } catch (e) {
+    console.error(new Error("saving the campaign failed", { cause: e }));
+    return undefined;
+  }
 };

@@ -6,6 +6,7 @@ import {
   keyboardEventMatchesShortcutKeys,
 } from "../../ui/useKeyboardShortcut";
 import { valuesIter } from "../../utils/entries";
+import { useIsLoggedIn } from "../toolbar/useSupabaseUser";
 import { commandDefinitions } from "./commandDefinitions";
 import { type EditorCommand, resolveCommandDefinition } from "./EditorCommand";
 import { runCommand } from "./runCommand";
@@ -17,6 +18,7 @@ import { selectCommandIsAvailable } from "./selectCommandIsAvailable";
  * so a key can fall back to another command while its first is unavailable
  */
 export const useCommandShortcuts = () => {
+  const isLoggedIn = useIsLoggedIn();
   useEffect(() => {
     const handleKeydown = (event: KeyboardEvent) => {
       if (isInNoKeyboardShortcutsArea(event, window)) {
@@ -39,7 +41,7 @@ export const useCommandShortcuts = () => {
       // even when unavailable, so the browser doesn't act on the keys instead (eg save the page):
       event.preventDefault();
       const availableCommand = matchingCommands.find((command) =>
-        selectCommandIsAvailable(command, state),
+        selectCommandIsAvailable(command, state, isLoggedIn),
       );
       if (availableCommand !== undefined) {
         runCommand(availableCommand);
@@ -48,5 +50,5 @@ export const useCommandShortcuts = () => {
 
     window.addEventListener("keydown", handleKeydown);
     return () => window.removeEventListener("keydown", handleKeydown);
-  }, []);
+  }, [isLoggedIn]);
 };

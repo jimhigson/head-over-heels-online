@@ -30,9 +30,13 @@ test("moving down is available with only a lift's top editor ghost selected", ()
   );
 
   expect(
-    selectCommandIsAvailable(nudgeCommandDefinitions["move.down"], {
-      levelEditor: levelEditorState,
-    } as EditorRootState),
+    selectCommandIsAvailable(
+      nudgeCommandDefinitions["move.down"],
+      {
+        levelEditor: levelEditorState,
+      } as EditorRootState,
+      false,
+    ),
   ).toBe(true);
 });
 
@@ -61,8 +65,12 @@ test("moving down is available with only an emitter's editor ghost selected", ()
   );
 
   expect(
-    selectCommandIsAvailable(nudgeCommandDefinitions["move.down"], {
-      levelEditor: levelEditorState,
-    } as EditorRootState),
+    selectCommandIsAvailable(
+      nudgeCommandDefinitions["move.down"],
+      {
+        levelEditor: levelEditorState,
+      } as EditorRootState,
+      false,
+    ),
   ).toBe(true);
 });

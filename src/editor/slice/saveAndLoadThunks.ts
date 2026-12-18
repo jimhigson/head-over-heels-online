@@ -1,14 +1,19 @@
+import { mutate } from "swr";
+
 import type { SaveResult } from "../../db/campaign";
 import { importSupabaseDb } from "../../db/supabaseDb.import";
 import type { CampaignLocator } from "../../model/modelTypes";
+import { withFetchCountedThunk } from "../../store/slices/assetsLoading/withFetchCountedThunk";
 import {
   getLatestCampaignVersionViaApi,
-  loadCampaignFromApi,
   saveCampaignViaApi,
 } from "../../store/slices/campaigns/campaignApiHelpers";
+import { latestCampaignVersionSwrKey } from "../../store/slices/campaigns/latestCampaignVersionSwrKey";
+import { importLoadCampaignOnce } from "../../store/slices/campaigns/loadCampaign.import";
 import type { EditorThunk } from "../../store/store";
 import { campaignIsNamed, type EditorCampaign } from "../editorTypes";
 import {
+  campaignLoadStarted,
   overwriteConfirmationShown,
   saveAsDialogShown,
   saveDialogClosed,
@@ -72,9 +77,13 @@ export const saveCampaign =
     const baseVersion =
       isFork || campaign.locator.version <= 0 ? null : campaign.locator.version;
 
-    const { data: saveResult } = await saveCampaignViaApi(
-      selectCurrentCampaignInProgress(getState()),
-      { baseVersion, force },
+    const saveResult = await dispatch(
+      withFetchCountedThunk(() =>
+        saveCampaignViaApi(selectCurrentCampaignInProgress(getState()), {
+          baseVersion,
+          force,
+        }),
+      ),
     );
     if (saveResult === undefined) {
       return { ok: false, failure: { type: "other", message: "save failed" } };
@@ -134,10 +143,11 @@ export const saveCampaignAs =
       };
     }
 
-    const { data: latest } = await getLatestCampaignVersionViaApi({
-      campaignName,
-      userId,
-    });
+    const latest = await dispatch(
+      withFetchCountedThunk(() =>
+        getLatestCampaignVersionViaApi({ campaignName, userId }),
+      ),
+    );
     if (latest === undefined) {
       return {
         needsConfirmation: false,
@@ -150,6 +160,10 @@ export const saveCampaignAs =
         },
       };
     }
+    // fresher than any version the stale check has cached for this name:
+    mutate(latestCampaignVersionSwrKey({ campaignName, userId }), latest, {
+      revalidate: false,
+    });
 
     if (latest > 0 && !overwriteConfirmed) {
       return { needsConfirmation: true, latest };
@@ -285,15 +299,20 @@ export const openCampaignSubmitted =
 export const loadCampaignIntoEditor =
   (campaignLocator: CampaignLocator): EditorThunk<Promise<void>> =>
   async (dispatch) => {
-    const result = await loadCampaignFromApi(campaignLocator, {
-      forceRefetch: true,
-    });
-
-    if (result.data) {
-      const campaign = result.data as EditorCampaign;
+    dispatch(campaignLoadStarted());
+    try {
+      const { loadCampaign: loadCampaignFromItsLocator } =
+        await importLoadCampaignOnce();
+      const campaign = (await dispatch(
+        withFetchCountedThunk(() =>
+          loadCampaignFromItsLocator(campaignLocator),
+        ),
+      )) as EditorCampaign;
       console.info("loaded", campaign);
       dispatch(loadCampaign({ campaign }));
-    } else if (result.error) {
-      console.error("Failed to load:", result.error);
+    } catch (e) {
+      console.error(new Error("loading the campaign failed", { cause: e }));
+    } finally {
+      dispatch(saveDialogClosed());
     }
   };

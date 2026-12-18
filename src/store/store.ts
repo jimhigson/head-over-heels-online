@@ -49,8 +49,6 @@ import {
 import { recentActionsMiddleware } from "./recentActions";
 import { reportUncaughtErrorsToStore } from "./reportUncaughtErrorsToStore";
 import { assetsLoadingSlice } from "./slices/assetsLoading/assetsLoadingSlice";
-import { editorCampaignsApiSlice } from "./slices/campaigns/editorCampaignsApiSlice";
-import { gameCampaignsApiSlice } from "./slices/campaigns/gameCampaignsApiSlice";
 import { debugSlice } from "./slices/debug/debugSlice";
 import { errorsSlice } from "./slices/errors/errorsSlice";
 import { gameInPlaySlice } from "./slices/gameInPlay/gameInPlaySlice";
@@ -58,8 +56,7 @@ import { registerGameMenusListeners } from "./slices/gameMenus/gameMenusListener
 import { gameMenusSlice } from "./slices/gameMenus/gameMenusSlice";
 import { playMenuSoundsOnStoreChanges } from "./slices/gameMenus/playMenuSoundsOnStoreChanges";
 import { gamepadsSlice } from "./slices/gamepads/gamepadsSlice";
-import { githubApiSlice } from "./slices/githubApiSlice";
-import { registerRtkQueryClearAllDataListeners } from "./slices/registerRtkQueryClearAllDataListeners";
+import { registerSwrClearAllDataListener } from "./slices/registerSwrClearAllDataListener";
 import { registerSavedGamesListeners } from "./slices/savedGames/savedGamesListeners";
 import { savedGamesSlice } from "./slices/savedGames/savedGamesSlice";
 import { smoothingSlice } from "./slices/smoothing/smoothingSlice";
@@ -86,18 +83,15 @@ const appReducer = combineSlices({
       levelEditor: levelEditorPersistedReducer,
       [editorSaveSlice.reducerPath]: editorSaveSlice.reducer,
       [editorRoomPreviewSlice.reducerPath]: editorRoomPreviewSlice.reducer,
-      [editorCampaignsApiSlice.reducerPath]: editorCampaignsApiSlice.reducer,
     }
   : {
       // game-specific, not loaded into the editors:
-      [githubApiSlice.reducerPath]: githubApiSlice.reducer,
       [spritesheetOverrideSlice.reducerPath]:
         spritesheetOverridePersistedReducer,
       [gameInPlaySlice.reducerPath]: gameInPlaySlice.reducer,
       [savedGamesSlice.reducerPath]: savedGamesPersistedReducer,
       [gameMenusSlice.reducerPath]: gameMenusSlice.reducer,
       [smoothingSlice.reducerPath]: smoothingPersistedReducer,
-      [gameCampaignsApiSlice.reducerPath]: gameCampaignsApiSlice.reducer,
       [debugSlice.reducerPath]: debugSlice.reducer,
       [gamepadsSlice.reducerPath]: gamepadsSlice.reducer,
     }),
@@ -124,12 +118,6 @@ export const store = configureStore({
       },
     })
       .prepend(listenerMiddleware.middleware)
-      .concat(
-        import.meta.env.VITE_APP === "editor" ?
-          editorCampaignsApiSlice.middleware
-        : gameCampaignsApiSlice.middleware,
-      )
-      .concat(githubApiSlice.middleware)
       .concat(import.meta.env.DEV ? [recentActionsMiddleware] : []),
 });
 
@@ -145,7 +133,7 @@ if (import.meta.env.VITE_APP !== "editor") {
   registerSavedGamesListeners();
   registerGameMenusListeners();
 }
-registerRtkQueryClearAllDataListeners();
+registerSwrClearAllDataListener();
 if (typeof window !== "undefined") {
   reportUncaughtErrorsToStore(store);
 }

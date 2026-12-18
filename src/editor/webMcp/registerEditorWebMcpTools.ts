@@ -1,4 +1,5 @@
 import nanoEqual from "nano-equal";
+import { mutate } from "swr";
 import type { UnknownRecord } from "type-fest";
 
 import type { SaveResult } from "../../db/campaign";
@@ -9,7 +10,11 @@ import { fixAllVerificationIssues } from "../../model/json/verification/fixAllVe
 import { verificationGraph } from "../../model/json/verification/helpers/verificationGraph";
 import type { VerificationCampaign } from "../../model/json/verification/verificationTypes";
 import type { CampaignLocator } from "../../model/modelTypes";
-import { editorCampaignsApiSlice } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { withFetchCountedThunk } from "../../store/slices/assetsLoading/withFetchCountedThunk";
+import {
+  allUsersLatestCampaignsSwrKey,
+  fetchAllUsersLatestCampaigns,
+} from "../../store/slices/campaigns/useAllUsersLatestCampaigns";
 import { type EditorRootState, editorStore } from "../../store/store";
 import { objectEntriesIter, valuesIter } from "../../utils/entries";
 import { queryJsonPattern } from "../../utils/jsonPattern/queryJsonPattern";
@@ -163,12 +168,12 @@ const playtestUrlForInput = async ({
  * lists; users without a username all show as `anon`
  */
 const userIdsForUsername = async (username: string): Promise<string[]> => {
-  const { data: campaignDirectory = {} } = await editorStore.dispatch(
-    editorCampaignsApiSlice.endpoints.getAllUsersLatestCampaigns.initiate(
-      { publishedOnly: false },
-      { forceRefetch: true },
-    ),
+  const key = allUsersLatestCampaignsSwrKey(false);
+  // fetched fresh, and kept for the Open dialog:
+  const campaignDirectory = await editorStore.dispatch(
+    withFetchCountedThunk(() => fetchAllUsersLatestCampaigns(key)),
   );
+  await mutate(key, campaignDirectory, { revalidate: false });
   return valuesIter(campaignDirectory)
     .filter(({ user }) => user.username === username)
     .map(({ user }) => user.id)
