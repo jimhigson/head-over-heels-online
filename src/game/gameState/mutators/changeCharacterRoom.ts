@@ -25,10 +25,7 @@ import {
   characterRoomChange,
   roomExplored,
 } from "../../../store/slices/gameInPlay/gameInPlaySlice";
-import {
-  selectCurrentCampaign,
-  selectRoomPickupsCollected,
-} from "../../../store/slices/gameMenus/gameMenusSelectors";
+import { selectRoomPickupsCollected } from "../../../store/slices/gameMenus/gameMenusSelectors";
 import { store } from "../../../store/store";
 import { emptyObject } from "../../../utils/empty";
 import { neverTime } from "../../../utils/neverTime";
@@ -471,8 +468,10 @@ export function changeCharacterRoom<
       ] as RoomState<RoomId, RoomItemId>);
 
   const storeState = store.getState();
-  const campaign = selectCurrentCampaign(storeState);
-  const toRoomJson = campaign.rooms[toRoomId] as RoomJson<RoomId, RoomItemId>;
+  const toRoomJson = gameState.campaign.rooms[toRoomId] as RoomJson<
+    RoomId,
+    RoomItemId
+  >;
   if (toRoomJson === undefined) {
     throw new Error(`room ${toRoomId} does not exist in campaign`);
   }

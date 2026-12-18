@@ -2,6 +2,7 @@ import type { ComponentChildren } from "preact";
 
 import { useEditorAppSelector } from "../../store/store";
 import { ToolbarButton } from "../toolbar/buttons/ToolbarButton";
+import { useIsLoggedIn } from "../toolbar/useSupabaseUser";
 import type { EditorCommand } from "./EditorCommand";
 import { runCommand } from "./runCommand";
 import { selectCommandIsActive } from "./selectCommandIsActive";
@@ -30,8 +31,9 @@ export const CommandToolbarButton = ({
   const isActive = useEditorAppSelector(
     (state) => selectCommandIsActive(command, state) ?? false,
   );
+  const isLoggedIn = useIsLoggedIn();
   const isAvailable = useEditorAppSelector((state) =>
-    selectCommandIsAvailable(command, state),
+    selectCommandIsAvailable(command, state, isLoggedIn),
   );
 
   return (

@@ -1,7 +1,11 @@
-import { skipToken } from "@reduxjs/toolkit/query/react";
+import useSWR from "swr";
 
 import { originalUserId } from "../../../gameInfo";
-import { useGetLatestCampaignVersionQuery } from "../../../store/slices/campaigns/editorCampaignsApiSlice";
+import { getLatestCampaignVersionViaApi } from "../../../store/slices/campaigns/campaignApiHelpers";
+import {
+  type LatestCampaignVersionSwrKey,
+  latestCampaignVersionSwrKey,
+} from "../../../store/slices/campaigns/latestCampaignVersionSwrKey";
 import { useEditorAppSelector } from "../../../store/store";
 import { selectCurrentCampaignVersion } from "../../slice/levelEditorSlice";
 
@@ -13,6 +17,13 @@ export type CampaignStaleness = {
   /** the db's latest version, or undefined while unknown (loading/offline/skipped) */
   latest: number | undefined;
 };
+
+const fetchLatestCampaignVersion = ([
+  ,
+  userId,
+  campaignName,
+]: LatestCampaignVersionSwrKey) =>
+  getLatestCampaignVersionViaApi({ userId, campaignName });
 
 /**
  * Compares the version of the loaded campaign (authoritative in the store) with
@@ -27,17 +38,17 @@ export const useCampaignIsStale = (): CampaignStaleness => {
     (state) => state.levelEditor.campaignInProgress.locator,
   );
 
-  const queryArg =
+  const latestVersionKey: LatestCampaignVersionSwrKey | null =
     (
       campaignName !== undefined &&
       userId !== originalUserId &&
       !campaignName.startsWith("data:")
     ) ?
-      { userId, campaignName }
-    : skipToken;
+      latestCampaignVersionSwrKey({ userId, campaignName })
+    : null;
 
-  // currentData, not data: data keeps the previous campaign's result after switching
-  const { currentData: latest } = useGetLatestCampaignVersionQuery(queryArg);
+  // checked again on focus, so a version saved elsewhere meanwhile shows:
+  const { data: latest } = useSWR(latestVersionKey, fetchLatestCampaignVersion);
 
   return {
     isStale: latest !== undefined && latest > currentCampaignVersion,

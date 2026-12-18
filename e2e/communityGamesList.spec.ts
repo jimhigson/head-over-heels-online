@@ -183,10 +183,12 @@ test("the community dialog says so when its list can't be loaded", async ({
   ).toBeVisible();
 });
 
-test("the community dialog shows the list the main menu is fetching, and reopening it lists a campaign saved since", async ({
+test("the community dialog shows the list the main menu is fetching, and reopening it later lists a campaign saved since", async ({
   page,
 }, testInfo) => {
   const formattedName = formatProjectName(testInfo.project.name);
+  // the list is only fetched afresh once it is a couple of seconds old:
+  await page.clock.install();
   let directoryInDb = campaignDirectory;
   const heldList = await holdSupabaseRpc(page, listFunctionName);
   const listCalls = recordSupabaseRpcCalls(page, listFunctionName);
@@ -205,7 +207,7 @@ test("the community dialog shows the list the main menu is fetching, and reopeni
     expect(listCalls).toHaveLength(1);
   });
 
-  await test.step("carol saves a campaign; back out, and open again", async () => {
+  await test.step("carol saves a campaign; back out, and later open again", async () => {
     directoryInDb = {
       ...campaignDirectory,
       "e2e-user-c": {
@@ -221,6 +223,7 @@ test("the community dialog shows the list the main menu is fetching, and reopeni
     };
     await clickBackButton(page, formattedName);
     await waitForDialog(page, "whichGame");
+    await page.clock.fastForward(2_000);
     await navigateToSubmenu(page, "community", formattedName);
   });
 

@@ -12,6 +12,12 @@
       "sourceType": "github",
       "skillPath": ".claude/skills/guided-review/SKILL.md",
       "computedHash": "04d758f7019a6ae7c64faca3ebf82062902ba37c611985c5251e441615ebb436"
+    },
+    "swr": {
+      "source": "openai/plugins",
+      "sourceType": "github",
+      "skillPath": "plugins/vercel/skills/swr/SKILL.md",
+      "computedHash": "45b2ca58f78a76b6b5fa4ad39b87263ebfd9cf22b069dc7a53602351eb0d9a23"
     }
   }
 }

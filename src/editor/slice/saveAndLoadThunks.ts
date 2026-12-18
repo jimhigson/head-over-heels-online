@@ -1,14 +1,19 @@
+import { mutate } from "swr";
+
 import type { SaveResult } from "../../db/campaign";
 import { importSupabaseDb } from "../../db/supabaseDb.import";
 import type { CampaignLocator } from "../../model/modelTypes";
+import { withFetchCountedThunk } from "../../store/slices/assetsLoading/withFetchCountedThunk";
 import {
   getLatestCampaignVersionViaApi,
-  loadCampaignFromApi,
   saveCampaignViaApi,
 } from "../../store/slices/campaigns/campaignApiHelpers";
+import { latestCampaignVersionSwrKey } from "../../store/slices/campaigns/latestCampaignVersionSwrKey";
+import { importLoadCampaignOnce } from "../../store/slices/campaigns/loadCampaign.import";
 import type { EditorThunk } from "../../store/store";
 import { campaignIsNamed, type EditorCampaign } from "../editorTypes";
 import {
+  campaignLoadStarted,
   overwriteConfirmationShown,
   saveAsDialogShown,
   saveDialogClosed,
@@ -72,9 +77,25 @@ export const saveCampaign =
     const baseVersion =
       isFork || campaign.locator.version <= 0 ? null : campaign.locator.version;
 
-    const { data: saveResult } = await saveCampaignViaApi(
-      selectCurrentCampaignInProgress(getState()),
-      { baseVersion, force },
+    const saveResult = await mutate<number | undefined, SaveResult | undefined>(
+      latestCampaignVersionSwrKey({
+        userId,
+        campaignName: campaign.locator.campaignName,
+      }),
+      dispatch(
+        withFetchCountedThunk(() =>
+          saveCampaignViaApi(selectCurrentCampaignInProgress(getState()), {
+            baseVersion,
+            force,
+          }),
+        ),
+      ),
+      {
+        // a saved version is now the db's latest:
+        populateCache: (savedResult, cachedLatest) =>
+          savedResult?.ok ? savedResult.version : cachedLatest,
+        revalidate: false,
+      },
     );
     if (saveResult === undefined) {
       return { ok: false, failure: { type: "other", message: "save failed" } };
@@ -134,10 +155,20 @@ export const saveCampaignAs =
       };
     }
 
-    const { data: latest } = await getLatestCampaignVersionViaApi({
-      campaignName,
-      userId,
-    });
+    // fetched into the cache, fresher than any version the stale check holds for this name:
+    const latest = await mutate<number | undefined>(
+      latestCampaignVersionSwrKey({ campaignName, userId }),
+      dispatch(
+        withFetchCountedThunk(() =>
+          getLatestCampaignVersionViaApi({ campaignName, userId }),
+        ),
+      ),
+      {
+        populateCache: (fetchedLatest, cachedLatest) =>
+          fetchedLatest ?? cachedLatest,
+        revalidate: false,
+      },
+    );
     if (latest === undefined) {
       return {
         needsConfirmation: false,
@@ -285,15 +316,20 @@ export const openCampaignSubmitted =
 export const loadCampaignIntoEditor =
   (campaignLocator: CampaignLocator): EditorThunk<Promise<void>> =>
   async (dispatch) => {
-    const result = await loadCampaignFromApi(campaignLocator, {
-      forceRefetch: true,
-    });
-
-    if (result.data) {
-      const campaign = result.data as EditorCampaign;
+    dispatch(campaignLoadStarted());
+    try {
+      const { loadCampaign: loadCampaignFromItsLocator } =
+        await importLoadCampaignOnce();
+      const campaign = (await dispatch(
+        withFetchCountedThunk(() =>
+          loadCampaignFromItsLocator(campaignLocator),
+        ),
+      )) as EditorCampaign;
       console.info("loaded", campaign);
       dispatch(loadCampaign({ campaign }));
-    } else if (result.error) {
-      console.error("Failed to load:", result.error);
+    } catch (e) {
+      console.error(new Error("loading the campaign failed", { cause: e }));
+    } finally {
+      dispatch(saveDialogClosed());
     }
   };

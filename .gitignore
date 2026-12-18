@@ -57,3 +57,4 @@ scripts/font/.venv
 .agents/
 .claude/skills/guided-review
 .claude/skills/gh-stack
+.claude/skills/swr

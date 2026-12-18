@@ -107,9 +107,11 @@ test("when the campaign list can’t be fetched, the open dialog says so, and st
   ).toHaveText(["original"]);
 });
 
-test("reopening the open dialog lists a campaign saved since it last opened", async ({
+test("reopening the open dialog later lists a campaign saved since it last opened", async ({
   page,
 }) => {
+  // the list is only fetched afresh once it is a couple of seconds old:
+  await page.clock.install();
   let campaignNameInDb = "first-campaign";
   await mockSupabase(page, {
     rpc: {
@@ -141,6 +143,7 @@ test("reopening the open dialog lists a campaign saved since it last opened", as
   await expect(openDialog).toHaveCount(0);
   // alice saves another campaign while the dialog is closed:
   campaignNameInDb = "second-campaign";
+  await page.clock.fastForward(2_000);
 
   await openButton.click();
 

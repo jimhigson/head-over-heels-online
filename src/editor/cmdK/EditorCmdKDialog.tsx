@@ -18,11 +18,16 @@ import {
   cmdKEntryChosen,
   selectCmdKRecentEntryKeys,
 } from "../slice/levelEditorSlice";
+import { useIsLoggedIn } from "../toolbar/useSupabaseUser";
 import { CmdKContents } from "./CmdKContents";
 
 /** lists the commands that can run now, other than opening this menu */
 const resolveEntryForEditor = (
   commandDefinition: EditorCommandDefinition,
+  /**
+   * the user is logged in - known outside the store
+   */
+  isLoggedIn: boolean,
 ): EditorCommand | undefined => {
   if (commandDefinition === actionCommandDefinitions.commandPalette) {
     return undefined;
@@ -32,7 +37,9 @@ const resolveEntryForEditor = (
     commandDefinition,
     state,
   );
-  return selectCommandIsAvailable(command, state) ? command : undefined;
+  return selectCommandIsAvailable(command, state, isLoggedIn) ? command : (
+      undefined
+    );
 };
 
 export type EditorCmdKDialogProps = {
@@ -46,6 +53,7 @@ export type EditorCmdKDialogProps = {
  */
 export const EditorCmdKDialog = ({ onClose }: EditorCmdKDialogProps) => {
   const recentEntryKeys = useEditorAppSelector(selectCmdKRecentEntryKeys);
+  const isLoggedIn = useIsLoggedIn();
   // the rooms can't change while the palette is open:
   const [commandAndRoomDefinitions] = useState(() => ({
     ...commandDefinitions,
@@ -60,7 +68,9 @@ export const EditorCmdKDialog = ({ onClose }: EditorCmdKDialogProps) => {
         <Dialog wide class="scale-editor p-1 bg-metallicBlueHalfbrite">
           <CmdKContents
             commandDefinitions={commandAndRoomDefinitions}
-            resolveEntry={resolveEntryForEditor}
+            resolveEntry={(commandDefinition) =>
+              resolveEntryForEditor(commandDefinition, isLoggedIn)
+            }
             placeholder="Search items, commands and rooms..."
             recentEntryKeys={recentEntryKeys}
             onSelect={(command, entryKey) => {

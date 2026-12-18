@@ -4,4 +4,8 @@ import type { EditorCommand } from "./EditorCommand";
 export const selectCommandIsAvailable = (
   command: EditorCommand,
   state: EditorRootState,
-): boolean => command.selectIsAvailable?.(state) ?? true;
+  /**
+   * the user is logged in - known outside the store
+   */
+  isLoggedIn: boolean,
+): boolean => command.selectIsAvailable?.(state, isLoggedIn) ?? true;

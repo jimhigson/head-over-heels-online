@@ -17,6 +17,7 @@ export type PendingOverwrite = {
 export type EditorSaveDialog =
   | { failure: SaveFailure; type: "saveFailed" }
   | ({ type: "confirmOverwrite" } & PendingOverwrite)
+  | { type: "loadingCampaign" }
   | { type: "openCampaign" }
   | { type: "saveAs" };
 
@@ -48,6 +49,9 @@ export const editorSaveSlice = createSlice({
     ) {
       state.dialog = { type: "confirmOverwrite", ...payload };
     },
+    campaignLoadStarted(state) {
+      state.dialog = { type: "loadingCampaign" };
+    },
     saveFailed(state, { payload: failure }: PayloadAction<SaveFailure>) {
       state.dialog = { type: "saveFailed", failure };
     },
@@ -75,6 +79,7 @@ export type EditorSaveSliceAction = ReturnType<
 >;
 
 export const {
+  campaignLoadStarted,
   openCampaignDialogShown,
   overwriteConfirmationShown,
   saveAsDialogShown,

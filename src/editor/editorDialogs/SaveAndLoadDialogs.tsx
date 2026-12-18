@@ -28,7 +28,7 @@ export const SaveAndLoadDialogs = () => {
 
   return (
     <>
-      <LoadingCampaignDialog />
+      {dialog?.type === "loadingCampaign" && <LoadingCampaignDialog />}
 
       {dialog?.type === "saveAs" && (
         <SaveAsDialog

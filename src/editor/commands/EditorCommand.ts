@@ -35,7 +35,13 @@ export type EditorCommandPresentation = {
    * false greys the command out (context menus leave it out) and its shortcut
    * does nothing
    */
-  selectIsAvailable?: (state: EditorRootState) => boolean;
+  selectIsAvailable?: (
+    state: EditorRootState,
+    /**
+     * the user is logged in - known outside the store
+     */
+    isLoggedIn: boolean,
+  ) => boolean;
 };
 
 /** picks an item tool, to place its items in the editor (or summon them for in-game cheats) */

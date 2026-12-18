@@ -19,7 +19,6 @@ import {
 } from "../../store/slices/errors/errorsSlice";
 import type { PlanetsLiberated } from "../../store/slices/gameInPlay/gameInPlaySlice";
 import {
-  selectCurrentCampaign,
   selectInputDirectionMode,
   selectIsPaused,
   selectIsPointerOnTube,
@@ -559,7 +558,7 @@ export class MainLoop<RoomId extends string> {
       // until it is, like a spritesheet variant load
       const roomSoundsPromise = ensureRoomSoundsLoaded(
         tickEndRoom,
-        selectCurrentCampaign<RoomId>(tickState),
+        this.#gameState.campaign,
       );
       if (roomSoundsPromise !== undefined) {
         this.#holdRenderingFor("roomSounds", roomSoundsPromise);
