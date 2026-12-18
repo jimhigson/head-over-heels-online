@@ -66,7 +66,7 @@ const caster = (
   state: {
     ...defaultBaseState(),
     box: { x, y, z: 0, xd: w, yd: h, zd: 0 },
-    disappearing: null,
+    disappearing: false,
   },
   [itemBehaviourKey]: new TestCasterBehaviour(
     opts?.castsWholeShadows ?? true,

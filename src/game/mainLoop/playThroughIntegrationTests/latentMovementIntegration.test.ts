@@ -3,6 +3,7 @@ import { beforeEach, expect, test } from "vitest";
 import { setUpBasicGame } from "../../../_testUtils/basicRoom";
 import { heelsState, itemState } from "../../../_testUtils/characterState";
 import { describedForAllFrameRates } from "../../../_testUtils/describedForAllFrameRates";
+import { goIntoSymbiosis } from "../../../_testUtils/goIntoSymbiosis";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
 import { epsilon } from "../../../utils/epsilon";
@@ -227,15 +228,7 @@ describedForAllFrameRates((frameRate) => {
       },
     });
 
-    playGameThrough(gameState, {
-      setupInitialInput(mockInputStateTracker) {
-        mockInputStateTracker.mockPressing("swop");
-      },
-      frameRate,
-      until: (gameState) => gameState.currentCharacterName === "headOverHeels",
-      failAfter: 1_000,
-    });
-    gameState.inputStateTracker.mockNotPressing("swop");
+    goIntoSymbiosis(gameState);
     const bottomStart = {
       ...itemState<"portableBlock">(gameState, "bottom").box,
     };

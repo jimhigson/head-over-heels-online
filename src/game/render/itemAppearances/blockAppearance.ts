@@ -19,9 +19,7 @@ import { createSprite } from "../createSprite";
 import { cameraQuarterAngleEqual, type ItemAppearance } from "./ItemAppearance";
 
 type BlockRenderProps = {
-  // flatten disappear down to a single value, since all we care about is if it is on or not
-  // for the sake of rendering
-  isDissapearing: boolean;
+  disappearing: boolean;
   /** the flip (and any multiplied tiling) resolves per camera angle */
   renderedAtAngle: Xy;
 };
@@ -33,7 +31,7 @@ type BaseBlockTextureId = BaseTextureIdWithPrefix<
 const blockTextureId = (
   isDark: boolean,
   style: BlockStyle,
-  isDissapearing: boolean,
+  disappearing: boolean,
   scenery: SceneryName,
   spritesheetData: AppSpritesheetData,
 ): BaseBlockTextureId => {
@@ -45,7 +43,7 @@ const blockTextureId = (
     return `book.d${octantIndexOfDirection("left")}`;
   }
   const base = `block.${style}` as const;
-  const suffix = isDissapearing ? ".disappearing" : "";
+  const suffix = disappearing ? ".disappearing" : "";
   if (isDark) {
     const darkId = `${base}.dark${suffix}` as const;
     if (isTextureId(darkId, spritesheetData)) {
@@ -61,7 +59,7 @@ export const blockAppearance: ItemAppearance<"block", BlockRenderProps> = ({
     general: { pixiRenderer, spritesheets, cameraAngle },
     item: {
       config: { style, times },
-      state: { disappearing: disappear },
+      state: { disappearing },
     },
     room,
   },
@@ -69,10 +67,9 @@ export const blockAppearance: ItemAppearance<"block", BlockRenderProps> = ({
 }) => {
   const cameraQuarterAngle = nearestQuarterAngle(cameraAngle);
   const currentlyRenderedProps = currentRendering?.renderProps;
-  const isDissapearing = disappear !== null;
   const render =
     currentlyRenderedProps === undefined ||
-    currentlyRenderedProps.isDissapearing !== isDissapearing ||
+    currentlyRenderedProps.disappearing !== disappearing ||
     !cameraQuarterAngleEqual(
       currentlyRenderedProps.renderedAtAngle,
       cameraQuarterAngle,
@@ -90,7 +87,7 @@ export const blockAppearance: ItemAppearance<"block", BlockRenderProps> = ({
           blockTextureId(
             room.color.shade === "dimmed",
             style,
-            isDissapearing,
+            disappearing,
             room.planet,
             spritesheets.originalSpritesheet.data,
           ),
@@ -111,6 +108,9 @@ export const blockAppearance: ItemAppearance<"block", BlockRenderProps> = ({
       // multiplied bake is the same size at every quarter turn):
       asReuseSprite(currentRendering?.output),
     ),
-    renderProps: { isDissapearing, renderedAtAngle: cameraQuarterAngle },
+    renderProps: {
+      disappearing,
+      renderedAtAngle: cameraQuarterAngle,
+    },
   };
 };

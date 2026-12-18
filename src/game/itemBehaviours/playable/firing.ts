@@ -99,7 +99,6 @@ export const firing = <RoomId extends string, RoomItemId extends string>(
         vels: {
           fired: scaleXyz(direction, moveSpeedPixPerMs.firedDoughnut),
         },
-        disappearing: { on: "touch" },
       },
     };
 

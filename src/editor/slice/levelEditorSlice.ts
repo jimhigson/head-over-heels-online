@@ -51,7 +51,6 @@ import {
   contextMenuSelectors,
 } from "./reducers/contextMenuReducers";
 import { directionReducers } from "./reducers/directionReducers";
-import { disappearingReducers } from "./reducers/disappearingReducers";
 import { doorGameEndReducers } from "./reducers/doorGameEndReducers";
 import {
   dragToMoveReducers,
@@ -286,7 +285,6 @@ export const levelEditorSlice = createSlice({
     ...coalesceItemsReducers,
     ...explodeItemsReducers,
     ...configFieldReducers,
-    ...disappearingReducers,
     ...blockDeadlinessAndStyleReducers,
     ...floorReducers,
     ...itemGrabReducers,
@@ -424,7 +422,6 @@ export const {
   setRoomAboveOrBelow,
   makeHoleInSelectedFloor,
   setSelectedItemsConfigField,
-  setSelectedItemsDisappearing,
   setSelectedBlocksDeadly,
   setSelectedItemsSubtype,
   setSelectedFloorsScenery,

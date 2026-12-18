@@ -1,15 +1,26 @@
-import type { Constructor } from "type-fest";
+import type { Constructor, Simplify } from "type-fest";
 
 import type { ItemTypeUnion } from "../../../_generated/types/ItemInPlayUnion";
 import {
   itemBehaviourKey,
   type ItemInPlayType,
 } from "../../../model/itemInPlay/ItemInPlay";
-import type { ItemState } from "../../../model/itemInPlay/ItemState";
+import type {
+  BaseItemState,
+  ItemState,
+} from "../../../model/itemInPlay/ItemState";
+import type {
+  DisabledItemState,
+  FreeItemState,
+  LocomotiveItemState,
+} from "../../../model/itemInPlay/ItemStateMap";
 import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValuesTable";
+import type { JsonItemUnion } from "../../../model/json/JsonItem";
 import type { RoomState } from "../../../model/RoomState";
-import { originXyz } from "../../../utils/vectors/vectors";
+import { unitVectors } from "../../../utils/vectors/unitVectors";
+import { type Aabb, originXyz } from "../../../utils/vectors/vectors";
 import type { GameState } from "../../gameState/GameState";
+import { defaultFreeItemStateVels } from "../../gameState/loadRoom/itemDefaultState";
 import type { ItemTouchEvent } from "../../physics/handleTouch/ItemTouchEvent";
 import {
   type MechanicResult,
@@ -51,6 +62,34 @@ export type LocomotiveMixin = <B extends LocomotiveBehaviourClass>(
  * state's `locomotion` and their config's `disabled`
  */
 export class LocomotiveBehaviour extends DisabledStateMixin(FreeItemBehaviour) {
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId, LocomotiveItemType>,
+    aabb: Aabb,
+  ): BaseItemState<RoomItemId> &
+    FreeItemState<RoomItemId> &
+    LocomotiveItemState<LocomotiveItemType> {
+    const { config } = jsonItem;
+
+    // typescript can't infer the correct type of the mixed-in super.initialState
+    type SuperInitialState = Simplify<
+      BaseItemState<RoomItemId> & FreeItemState<RoomItemId> & DisabledItemState
+    >;
+
+    return {
+      ...(super.initialState(jsonItem, aabb) as SuperInitialState),
+      // walks under its own power:
+      vels: { ...defaultFreeItemStateVels(), walking: originXyz },
+      everEnabled: !config.disabled,
+      timeOfLastDirectionChange: Number.NEGATIVE_INFINITY,
+      durationOfTouch: 0,
+      facing:
+        "direction" in config ?
+          unitVectors[config.direction]
+        : unitVectors.towards,
+      locomotion: config.locomotion,
+    };
+  }
+
   override mechanicResults<RoomId extends string, RoomItemId extends string>(
     locomotiveItem: LocomotiveItem<RoomId, RoomItemId>,
     room: RoomState<RoomId, RoomItemId>,

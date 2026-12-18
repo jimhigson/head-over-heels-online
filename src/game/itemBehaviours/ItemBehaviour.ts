@@ -1,5 +1,4 @@
 import type { ExportedSoundId } from "../../_generated/sfxdex/soundIds";
-import type { Disappear } from "../../model/Disappear";
 import {
   itemBehaviourKey,
   type ItemInPlayType,
@@ -11,13 +10,24 @@ import type {
   SlidingItem,
   UnionOfAllItemInPlayTypes,
 } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
-import type { ItemState } from "../../model/itemInPlay/ItemState";
+import type {
+  BaseItemState,
+  ItemState,
+} from "../../model/itemInPlay/ItemState";
+import type { JsonItemUnion } from "../../model/json/JsonItem";
 import type { Campaign, CharacterName } from "../../model/modelTypes";
 import type { RoomState } from "../../model/RoomState";
 import type { PlanetsLiberated } from "../../store/slices/gameInPlay/gameInPlaySlice";
 import { emptyArray } from "../../utils/empty";
-import type { Xy, Xyz } from "../../utils/vectors/vectors";
+import {
+  type Aabb,
+  boxWithSize,
+  type Xy,
+  type Xyz,
+} from "../../utils/vectors/vectors";
 import type { GameState } from "../gameState/GameState";
+import { defaultBaseState } from "../gameState/loadRoom/itemDefaultState";
+import { positionCentredInBlock } from "../gameState/loadRoom/positionCentredInBlock";
 import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
 import type { MechanicResult } from "../physics/MechanicResult";
 import {
@@ -145,6 +155,25 @@ export class ItemBehaviour {
     this.isExemptFromNearCornerOffset = isExemptFromNearCornerOffset;
     this.snagsHelpfulMovement = snagsHelpfulMovement;
   }
+
+  // ---- creation ----
+
+  /**
+   * the state an item loaded from json starts play in
+   */
+  initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId>,
+    /**
+     * the item's collision dimensions, for its state box
+     */
+    aabb: Aabb,
+  ): BaseItemState<RoomItemId> {
+    return {
+      ...defaultBaseState<RoomItemId>(),
+      box: boxWithSize(positionCentredInBlock(jsonItem), aabb),
+    };
+  }
+
   // ---- capabilities ----
 
   /**
@@ -284,12 +313,21 @@ export class ItemBehaviour {
   }
 
   /**
-   * the interaction that makes the item disappear, or null if none does
+   * whether another item touching this one makes it disappear
    */
   disappearing<RoomId extends string, RoomItemId extends string>(
     _item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
-  ): Disappear | null {
-    return null;
+    /**
+     * the item touching it
+     */
+    _toucher: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
+    /**
+     * the movement that brought the two into touch - zero where they were
+     * already in touch, eg one standing on the other
+     */
+    _movementVector: Xyz,
+  ): boolean {
+    return false;
   }
 
   /**

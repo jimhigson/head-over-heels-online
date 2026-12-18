@@ -1,5 +1,8 @@
 import type { ItemTypeUnion } from "../../../_generated/types/ItemInPlayUnion";
+import type { ItemState } from "../../../model/itemInPlay/ItemState";
+import type { JsonItemUnion } from "../../../model/json/JsonItem";
 import type { MonsterItemType } from "../../../model/json/MonsterItemType";
+import type { Aabb } from "../../../utils/vectors/vectors";
 import type { ItemTouchEvent } from "../../physics/handleTouch/ItemTouchEvent";
 import {
   collisionOrderDeadly,
@@ -26,6 +29,16 @@ export class MonsterBehaviour extends LocomotiveBehaviour {
   override readonly collisionOrder = collisionOrderDeadly;
 
   override readonly tickOrder = tickOrderMonster;
+
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId, MonsterItemType>,
+    aabb: Aabb,
+  ): ItemState<MonsterItemType, RoomId, RoomItemId> {
+    return {
+      ...super.initialState(jsonItem, aabb),
+      busyLickingDoughnutsOffFace: false,
+    };
+  }
 
   // monsters will not walk through light beams (behaviour copied from Spore on ZX Spectrum, remember that? probably not):
   override readonly isBlockedByLightBeam = true;

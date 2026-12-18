@@ -5,13 +5,13 @@ export const room = inferRoomJson({
   color: { hue: "yellow", shade: "basic" },
   items: {
     b: {
-      config: { disappearing: { on: "stand" }, style: "artificial" },
+      config: { disappearing: true, style: "artificial" },
       position: { x: 0, y: 0, z: 0 },
       type: "block",
     },
     b1: {
       config: {
-        disappearing: { on: "stand" },
+        disappearing: true,
         style: "artificial",
         times: { y: 2 },
       },

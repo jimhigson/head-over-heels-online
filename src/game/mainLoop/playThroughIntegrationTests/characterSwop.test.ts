@@ -7,6 +7,7 @@ import {
   heelsState,
   itemState,
 } from "../../../_testUtils/characterState";
+import { goIntoSymbiosis } from "../../../_testUtils/goIntoSymbiosis";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
 import { addXyz, roundXyz, scaleXyz } from "../../../utils/vectors/vectors";
@@ -125,14 +126,7 @@ test("going into symbiosis with a block also on top of heels", () => {
   const heelsStartPosition = { ...heelsState(gameState).box };
   const headStartPosition = { ...headState(gameState).box };
 
-  playGameThrough(gameState, {
-    setupInitialInput(mockInputStateTracker) {
-      mockInputStateTracker.mockPressing("swop");
-    },
-    until(gameState) {
-      return gameState.currentCharacterName === "headOverHeels";
-    },
-  });
+  goIntoSymbiosis(gameState);
 
   // give the block a little time to fall down:
   playGameThrough(gameState, {
@@ -218,14 +212,7 @@ test("going into symbiosis with a block on top of heels and requiring movement f
     z: heelsStartZ,
   } = heelsState(gameState).box;
 
-  playGameThrough(gameState, {
-    setupInitialInput(mockInputStateTracker) {
-      mockInputStateTracker.mockPressing("swop");
-    },
-    until(gameState) {
-      return gameState.currentCharacterName === "headOverHeels";
-    },
-  });
+  goIntoSymbiosis(gameState);
 
   // heels had to move too to get under Head this time:
   expect(headOverHeelsState(gameState).box).not.toMatchObject({

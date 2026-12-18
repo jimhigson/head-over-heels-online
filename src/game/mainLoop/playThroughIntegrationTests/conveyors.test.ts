@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { setUpBasicGame } from "../../../_testUtils/basicRoom";
 import { heelsState, itemState } from "../../../_testUtils/characterState";
 import { describedForAllFrameRates } from "../../../_testUtils/describedForAllFrameRates";
+import { goIntoSymbiosis } from "../../../_testUtils/goIntoSymbiosis";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
 import { hasCollided } from "../../../_testUtils/playThroughUntilHelpers";
@@ -277,16 +278,7 @@ test.for([
   });
 
   if (which === "headOverHeels") {
-    // switch to be in symbiosis:
-    playGameThrough(gameState, {
-      setupInitialInput(mockInputStateTracker) {
-        mockInputStateTracker.setMockPressing("swop", true);
-      },
-      tearDownInput(mockInputStateTracker) {
-        mockInputStateTracker.setMockPressing("swop", false);
-      },
-      until: (gameState) => gameState.currentCharacterName === "headOverHeels",
-    });
+    goIntoSymbiosis(gameState);
   }
 
   playGameThrough(gameState, {

@@ -56,7 +56,7 @@ export const room = inferRoomJson({
       type: "block",
     },
     b3: {
-      config: { disappearing: { on: "stand" }, style: "organic" },
+      config: { disappearing: true, style: "organic" },
       position: { x: 1, y: 4, z: 6 },
       type: "block",
     },
@@ -66,7 +66,7 @@ export const room = inferRoomJson({
       type: "block",
     },
     b5: {
-      config: { disappearing: { on: "stand" }, style: "organic" },
+      config: { disappearing: true, style: "organic" },
       position: { x: 2, y: 4, z: 5 },
       type: "block",
     },
@@ -76,17 +76,17 @@ export const room = inferRoomJson({
       type: "block",
     },
     b7: {
-      config: { disappearing: { on: "stand" }, style: "organic" },
+      config: { disappearing: true, style: "organic" },
       position: { x: 4, y: 1, z: 1 },
       type: "block",
     },
     b8: {
-      config: { disappearing: { on: "stand" }, style: "organic" },
+      config: { disappearing: true, style: "organic" },
       position: { x: 4, y: 2, z: 2 },
       type: "block",
     },
     b9: {
-      config: { disappearing: { on: "stand" }, style: "organic" },
+      config: { disappearing: true, style: "organic" },
       position: { x: 4, y: 3, z: 3 },
       type: "block",
     },

@@ -20,7 +20,7 @@ export const room = inferRoomJson({
       type: "conveyor",
     },
     co10: {
-      config: { direction: "right", disappearing: { on: "stand" } },
+      config: { direction: "right", disappearing: true },
       position: { x: 9, y: 5, z: 0 },
       type: "conveyor",
     },
@@ -35,7 +35,7 @@ export const room = inferRoomJson({
       type: "conveyor",
     },
     co4: {
-      config: { direction: "right", disappearing: { on: "stand" } },
+      config: { direction: "right", disappearing: true },
       position: { x: 2, y: 0, z: 0 },
       type: "conveyor",
     },
@@ -50,7 +50,7 @@ export const room = inferRoomJson({
       type: "conveyor",
     },
     co7: {
-      config: { direction: "towards", disappearing: { on: "stand" } },
+      config: { direction: "towards", disappearing: true },
       position: { x: 4, y: 3, z: 0 },
       type: "conveyor",
     },

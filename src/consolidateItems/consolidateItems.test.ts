@@ -1032,12 +1032,12 @@ test("consolidates disappearing blocks", () => {
   const items: Record<string, JsonItem<"block">> = {
     block1: {
       type: "block",
-      config: { style: "organic", disappearing: { on: "stand" } },
+      config: { style: "organic", disappearing: true },
       position: { x: 0, y: 0, z: 0 },
     },
     block2: {
       type: "block",
-      config: { style: "organic", disappearing: { on: "stand" } },
+      config: { style: "organic", disappearing: true },
       position: { x: 0, y: 1, z: 0 },
     },
   };
@@ -1050,9 +1050,7 @@ test("consolidates disappearing blocks", () => {
     {
       type: "block",
       config: {
-        disappearing: {
-          on: "stand",
-        },
+        disappearing: true,
         style: "organic",
         times: {
           y: 2,
@@ -1107,12 +1105,12 @@ test("does not consolidate disappearing barriers", () => {
   const items: Record<string, JsonItem<"barrier">> = {
     barrier1: {
       type: "barrier",
-      config: { axis: "y", disappearing: { on: "touch" } },
+      config: { axis: "y", disappearing: true },
       position: { x: 0, y: 0, z: 0 },
     },
     barrier2: {
       type: "barrier",
-      config: { axis: "y", disappearing: { on: "touch" } },
+      config: { axis: "y", disappearing: true },
       position: { x: 0, y: 1, z: 0 },
     },
   };
@@ -1126,9 +1124,7 @@ test("does not consolidate disappearing barriers", () => {
       type: "barrier",
       config: {
         axis: "y",
-        disappearing: {
-          on: "touch",
-        },
+        disappearing: true,
       },
       position: {
         x: 0,
@@ -1140,9 +1136,7 @@ test("does not consolidate disappearing barriers", () => {
       type: "barrier",
       config: {
         axis: "y",
-        disappearing: {
-          on: "touch",
-        },
+        disappearing: true,
       },
       position: {
         x: 0,

@@ -16,6 +16,7 @@ import {
 } from "../../model/stoodOnItemsLookup";
 import {
   addXyzInPlace,
+  originXyz,
   scaleXyzWriteInto,
   type Xyz,
 } from "../../utils/vectors/vectors";
@@ -53,14 +54,8 @@ const tickItemStandingOn = <RoomId extends string, RoomItemId extends string>(
   // handle standing on an item with dissppear='onStand' - eg, if got onto this item
   // by walking onto it from another item, there would have been no collision with it
   // to set the standing on property
-  const standingOnDisappear =
-    standingOn[itemBehaviourKey].disappearing(standingOn);
-
-  if (
-    standingOnDisappear !== null &&
-    (standingOnDisappear.byType === undefined ||
-      standingOnDisappear.byType.includes(item.type))
-  ) {
+  // (the two are already in touch, so nothing moved them into it):
+  if (standingOn[itemBehaviourKey].disappearing(standingOn, item, originXyz)) {
     makeItemFadeOut({
       touchedItem: standingOn,
       room,
@@ -68,14 +63,7 @@ const tickItemStandingOn = <RoomId extends string, RoomItemId extends string>(
   }
 
   // opposite case - disappear if item is standing on player (we already know item is free)
-  const disappearItem = item[itemBehaviourKey].disappearing(item);
-
-  if (
-    disappearItem !== null &&
-    disappearItem.on === "touch" &&
-    (disappearItem.byType === undefined ||
-      disappearItem.byType.includes(standingOn.type))
-  ) {
+  if (item[itemBehaviourKey].disappearing(item, standingOn, originXyz)) {
     makeItemFadeOut({
       touchedItem: item,
       room,

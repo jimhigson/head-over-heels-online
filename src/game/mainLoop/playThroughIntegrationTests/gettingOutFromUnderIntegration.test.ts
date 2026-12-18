@@ -1,6 +1,7 @@
 import { beforeEach, describe, test } from "vitest";
 
 import { setUpBasicGame } from "../../../_testUtils/basicRoom";
+import { goIntoSymbiosis } from "../../../_testUtils/goIntoSymbiosis";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
 import { isStandingOn, not } from "../../../_testUtils/playThroughUntilHelpers";
@@ -64,14 +65,7 @@ describe.for(characterNames)("%s", (characterName) => {
       });
 
       if (characterName === "headOverHeels") {
-        playGameThrough(gameState, {
-          setupInitialInput(mockInputStateTracker) {
-            mockInputStateTracker.mockPressing("swop");
-          },
-          until() {
-            return gameState.currentCharacterName === "headOverHeels";
-          },
-        });
+        goIntoSymbiosis(gameState);
       }
 
       playGameThrough(gameState, {
