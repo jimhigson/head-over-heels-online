@@ -10,7 +10,7 @@ export const room = inferRoomJson({
       type: "barrier",
     },
     br1: {
-      config: { axis: "y", disappearing: { on: "touch" } },
+      config: { axis: "y", disappearing: true },
       position: { x: 4, y: 0, z: 3 },
       type: "barrier",
     },

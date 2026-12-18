@@ -63,11 +63,11 @@ const textureClassForItem = (
     case "block":
       switch (item.config.style) {
         case "organic":
-          return item.config.disappearing?.on === "stand" ?
+          return item.config.disappearing ?
               twClass(`texture-block_organic_disappearing`)
             : twClass(`texture-block_organic`);
         case "artificial":
-          return item.config.disappearing?.on === "stand" ?
+          return item.config.disappearing ?
               twClass(`texture-block_artificial_disappearing`)
             : twClass(`texture-block_artificial`);
         case "book":

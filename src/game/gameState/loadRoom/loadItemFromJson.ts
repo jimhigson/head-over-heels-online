@@ -25,7 +25,6 @@ import {
   buildRoomJsonDirectionalIndex,
   type RoomDirectionalIndex,
 } from "./buildRoomJsonDirectionalIndex";
-import { itemInitialState } from "./itemInitialState";
 import { type DoorPartType, loadDoor } from "./loadDoor";
 import { loadFloor } from "./loadFloor";
 import { loadPlayer } from "./loadPlayer";
@@ -134,7 +133,7 @@ export function* loadItemFromJson<
 
     // this is a multiple dissapearing blocks - recursively load as multiple individual blocks (with the same jsonItemId)
     case jsonItem.type === "block" &&
-      jsonItem.config.disappearing !== undefined &&
+      jsonItem.config.disappearing === true &&
       lengthXyz(getJsonItemTimes(jsonItem)) >= 2: {
       const times = getJsonItemTimes(jsonItem);
       for (let x = 0; x < times.x; x++) {
@@ -181,16 +180,6 @@ export function* loadItemFromJson<
 
       const aabb = multiplyBoundingBox(singleItemAabb, times);
 
-      let state;
-      try {
-        state = itemInitialState(jsonItem, aabb);
-      } catch (e: unknown) {
-        throw new Error(
-          `loadItemFromJson: error creating initial state for jsonItem ${JSON.stringify(jsonItem, null, 2)}`,
-          { cause: e },
-        );
-      }
-
       const inPlayConfig =
         "direction" in jsonConfig ?
           {
@@ -201,6 +190,21 @@ export function* loadItemFromJson<
           }
         : { ...jsonConfig, times };
 
+      const behaviour = getBehaviourForItemTypeAndConfig(
+        jsonItem.type,
+        inPlayConfig,
+      );
+
+      let state;
+      try {
+        state = behaviour.initialState(jsonItem, aabb);
+      } catch (e: unknown) {
+        throw new Error(
+          `loadItemFromJson: error creating initial state for jsonItem ${JSON.stringify(jsonItem, null, 2)}`,
+          { cause: e },
+        );
+      }
+
       // each type's state matches its type, but ts can't follow that through
       // the union of json item types:
       yield {
@@ -210,10 +214,7 @@ export function* loadItemFromJson<
         jsonItemId,
         config: inPlayConfig,
         state,
-        [itemBehaviourKey]: getBehaviourForItemTypeAndConfig(
-          jsonItem.type,
-          inPlayConfig,
-        ),
+        [itemBehaviourKey]: behaviour,
       } as UnionOfAllItemInPlayTypes<RoomId>;
 
       if (jsonItem.type === "teleporter") {

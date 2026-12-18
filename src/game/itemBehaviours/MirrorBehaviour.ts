@@ -1,8 +1,10 @@
 import type { ItemInPlay } from "../../model/itemInPlay/ItemInPlay";
 import type { ItemState } from "../../model/itemInPlay/ItemState";
+import type { JsonItemUnion } from "../../model/json/JsonItem";
 import { flippedMirrorOrientation } from "../../model/MirrorOrientation";
 import type { RoomState } from "../../model/RoomState";
 import { neverTime } from "../../utils/neverTime";
+import type { Aabb } from "../../utils/vectors/vectors";
 import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
 import {
   collisionOrders,
@@ -23,6 +25,17 @@ export class MirrorBehaviour extends ItemBehaviour {
   }
 
   override readonly collisionOrder = collisionOrders.toggledOnTouch;
+
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId, "mirror">,
+    aabb: Aabb,
+  ): ItemState<"mirror", RoomId, RoomItemId> {
+    return {
+      ...super.initialState(jsonItem, aabb),
+      orientation: jsonItem.config.orientation,
+      lastFlippedAtRoomTime: neverTime,
+    };
+  }
 
   /**
    * mirrors flip like switches do - anything colliding with a mirror rotates

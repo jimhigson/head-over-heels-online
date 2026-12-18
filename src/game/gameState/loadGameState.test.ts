@@ -2,10 +2,11 @@ import type { PersistedState } from "redux-persist/es/types";
 import { expect, test } from "vitest";
 
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
-import blacktooth33v25 from "../../../e2e/fixtures/saves/v25/blacktooth33.json";
-import blacktooth37v25 from "../../../e2e/fixtures/saves/v25/blacktooth37.json";
-import bookworld21v25 from "../../../e2e/fixtures/saves/v25/bookworld21.json";
-import finalroomV25 from "../../../e2e/fixtures/saves/v25/finalroom.json";
+import blacktooth33v27 from "../../../e2e/fixtures/saves/v27/blacktooth33.json";
+import blacktooth63v27 from "../../../e2e/fixtures/saves/v27/blacktooth63.json";
+import bookworld21v27 from "../../../e2e/fixtures/saves/v27/bookworld21.json";
+import finalroomV27 from "../../../e2e/fixtures/saves/v27/finalroom.json";
+import moonbase13v27 from "../../../e2e/fixtures/saves/v27/moonbase13.json";
 import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
 import type { FreeItem } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import { roomVerticalLink } from "../../model/RoomJson";
@@ -142,11 +143,11 @@ const loadedCharacterRoomsFromFixture = async (
   return { head: head!, heels: heels! };
 };
 
-// v25 saves mark the item Heels would pick up next on the item itself:
+// v27 saves mark the item Heels would pick up next on the item itself:
 test("an old save (blacktooth33) loads with no item marking itself as next to pick up", async () => {
   const { head: headRoom, heels: heelsRoom } =
     await loadedCharacterRoomsFromFixture(
-      blacktooth33v25 as unknown as SaveFixture,
+      blacktooth33v27 as unknown as SaveFixture,
     );
 
   expect
@@ -169,7 +170,7 @@ test("an old save (blacktooth33) loads with no item marking itself as next to pi
 test("an old save (bookworld21) loads with no item marking itself as next to pick up", async () => {
   const { head: headRoom, heels: heelsRoom } =
     await loadedCharacterRoomsFromFixture(
-      bookworld21v25 as unknown as SaveFixture,
+      bookworld21v27 as unknown as SaveFixture,
     );
 
   expect
@@ -192,10 +193,10 @@ test("an old save (bookworld21) loads with no item marking itself as next to pic
     .not.toHaveProperty("wouldPickUpNext");
 });
 
-// v25 saves give every item a disappearing state:
+// v27 saves give every item a disappearing state:
 test("an old save (blacktooth33) loads its monsters with no disappearing state", async () => {
   const { head: headRoom } = await loadedCharacterRoomsFromFixture(
-    blacktooth33v25 as unknown as SaveFixture,
+    blacktooth33v27 as unknown as SaveFixture,
   );
 
   expect(headRoom.items["monster@112v59t"].state).not.toHaveProperty(
@@ -203,9 +204,30 @@ test("an old save (blacktooth33) loads its monsters with no disappearing state",
   );
 });
 
+// v27 saves give how an item disappears, or null for not:
+test("an old save (blacktooth63) loads whether its blocks are disappearing, and its pickups with no disappearing state", async () => {
+  const { head: headRoom } = await loadedCharacterRoomsFromFixture(
+    blacktooth63v27 as unknown as SaveFixture,
+  );
+
+  expect({
+    disappearingBlock: (
+      headRoom.items["block@15nub15_0_0_0"] as ItemTypeUnion<"block">
+    ).state.disappearing,
+    stableBlock: (headRoom.items["block@w5vlg5"] as ItemTypeUnion<"block">)
+      .state.disappearing,
+    pickupHasDisappearing:
+      "disappearing" in headRoom.items["pickup@1ss6v82"].state,
+  }).toEqual({
+    disappearingBlock: true,
+    stableBlock: false,
+    pickupHasDisappearing: false,
+  });
+});
+
 test("an old save loads Heels with nothing to pick up next", async () => {
   const { heels: heelsRoom } = await loadedCharacterRoomsFromFixture(
-    blacktooth33v25 as unknown as SaveFixture,
+    blacktooth33v27 as unknown as SaveFixture,
   );
   const heels = heelsRoom.items.heels as ItemTypeUnion<"heels">;
 
@@ -214,7 +236,7 @@ test("an old save loads Heels with nothing to pick up next", async () => {
 
 test("old saves migrate monster .config.which to .type", async () => {
   const { head: headRoom } = await loadedCharacterRoomsFromFixture(
-    blacktooth33v25 as unknown as SaveFixture,
+    blacktooth33v27 as unknown as SaveFixture,
   );
 
   expect<ItemInPlayType[]>([
@@ -225,7 +247,7 @@ test("old saves migrate monster .config.which to .type", async () => {
 
 test("old saves of monsters load with their touch timing initialised", async () => {
   const { head: headRoom } = await loadedCharacterRoomsFromFixture(
-    blacktooth33v25 as unknown as SaveFixture,
+    blacktooth33v27 as unknown as SaveFixture,
   );
   const cyberman = headRoom.items[
     "monster@112v59t"
@@ -238,7 +260,7 @@ test("old saves of monsters load with their touch timing initialised", async () 
 
 test("old saves of monsters load with disabled in place of activated", async () => {
   const { head: headRoom } = await loadedCharacterRoomsFromFixture(
-    blacktooth33v25 as unknown as SaveFixture,
+    blacktooth33v27 as unknown as SaveFixture,
   );
   // both saved enabled:
   const cyberman = headRoom.items[
@@ -255,9 +277,25 @@ test("old saves of monsters load with disabled in place of activated", async () 
   expect.soft(dalek.state.everEnabled).toBe(true);
 });
 
+test("old saves of monsters switched off load disabled, never enabled", async () => {
+  const { head: headRoom } = await loadedCharacterRoomsFromFixture(
+    moonbase13v27 as unknown as SaveFixture,
+  );
+  // one of the four cybermen, all saved off and never activated:
+  const cyberman = headRoom.items[
+    "monster@13aryq1"
+  ] as ItemTypeUnion<"cyberman">;
+
+  expect({
+    configDisabled: cyberman.config.disabled,
+    disabled: cyberman.state.disabled,
+    everEnabled: cyberman.state.everEnabled,
+  }).toEqual({ configDisabled: true, disabled: true, everEnabled: false });
+});
+
 test("old saves of monsters load moving by their configs' locomotion", async () => {
   const { head: headRoom } = await loadedCharacterRoomsFromFixture(
-    blacktooth33v25 as unknown as SaveFixture,
+    blacktooth33v27 as unknown as SaveFixture,
   );
   const dalek = headRoom.items["monster@cxanqv"] as ItemTypeUnion<"dalek">;
 
@@ -267,7 +305,7 @@ test("old saves of monsters load moving by their configs' locomotion", async () 
 test("old saves load rooms with their frame starting at their room time", async () => {
   const { head: headRoom, heels: heelsRoom } =
     await loadedCharacterRoomsFromFixture(
-      blacktooth33v25 as unknown as SaveFixture,
+      blacktooth33v27 as unknown as SaveFixture,
     );
 
   expect.soft(headRoom.roomFrameStartTime).toBe(headRoom.roomTime);
@@ -277,7 +315,7 @@ test("old saves load rooms with their frame starting at their room time", async 
 test("old saves load free items with no carried speed", async () => {
   const { head: headRoom, heels: heelsRoom } =
     await loadedCharacterRoomsFromFixture(
-      blacktooth33v25 as unknown as SaveFixture,
+      blacktooth33v27 as unknown as SaveFixture,
     );
   const head = headRoom.items.head as FreeItem;
   const cyberman = headRoom.items["monster@112v59t"] as FreeItem;
@@ -298,7 +336,7 @@ test("old saves load free items with no carried speed", async () => {
 
 test("old saves of scenery players load facing their start direction", async () => {
   const { head: headRoom } = await loadedCharacterRoomsFromFixture(
-    finalroomV25 as unknown as SaveFixture,
+    finalroomV27 as unknown as SaveFixture,
   );
   // one of each start direction in the room:
   const facingTowards = headRoom.items[
@@ -336,7 +374,7 @@ test("old saves of scenery players load facing their start direction", async () 
 
 test("old saves of lifts with no direction load going up, which leaving it out meant", async () => {
   const { head: headRoom } = await loadedCharacterRoomsFromFixture(
-    blacktooth33v25 as unknown as SaveFixture,
+    blacktooth33v27 as unknown as SaveFixture,
   );
 
   expect(
@@ -346,7 +384,7 @@ test("old saves of lifts with no direction load going up, which leaving it out m
 
 test('old saves of a lift going "down" load it as a downwards vector', async () => {
   const savedGoingDown = badJsonClone(
-    blacktooth33v25,
+    blacktooth33v27,
   ) as unknown as SaveFixture;
   const [savedGame] = valuesIter(
     savedGoingDown.localStorage["persist:hohol/savedGames"].saves,
@@ -366,42 +404,35 @@ test('old saves of a lift going "down" load it as a downwards vector', async () 
   ).toEqual<Xyz>(unitVectors.down);
 });
 
-test("old saves' switches flipping switches gang them, from the settings they are at", async () => {
-  const savedWithFlip = badJsonClone(blacktooth37v25) as unknown as SaveFixture;
-  const [savedGame] = valuesIter(
-    savedWithFlip.localStorage["persist:hohol/savedGames"].saves,
-  );
-  const savedItems = savedGame.gameState.characterRooms.head!
-    .items as unknown as Record<
-    string,
-    {
-      id: string;
-      jsonItemId: string;
-      config: { modifies: Array<{ expectType: "switch"; flip: true }> };
-      state: { setting: "left" | "right" };
-    }
-  >;
-  const savedSwitch = savedItems["switch@1ix8fg2"]!;
-  // old saves flip switches; this one is at "left" (on):
-  savedSwitch.config.modifies = [{ expectType: "switch", flip: true }];
-  savedItems["switch@other"] = {
-    ...badJsonClone(savedSwitch),
-    id: "switch@other",
-    jsonItemId: "switch@other",
-    state: { ...savedSwitch.state, setting: "right" },
-  };
+// moonbase13's two switches each flip the other, and are saved both at "right" (off):
+test.for([
+  { otherSwitchSetting: "right", gang: true },
+  { otherSwitchSetting: "left", gang: false },
+] as const)(
+  "old saves' switches flipping switches gang them, from the settings they are at (other switch at $otherSwitchSetting)",
+  async ({ otherSwitchSetting, gang }) => {
+    const savedWithFlip = badJsonClone(moonbase13v27) as unknown as SaveFixture;
+    const [savedGame] = valuesIter(
+      savedWithFlip.localStorage["persist:hohol/savedGames"].saves,
+    );
+    (
+      savedGame.gameState.characterRooms.head!.items[
+        "switch@113887z"
+      ] as unknown as { state: { setting: "left" | "right" } }
+    ).state.setting = otherSwitchSetting;
 
-  const { head: headRoom } =
-    await loadedCharacterRoomsFromFixture(savedWithFlip);
+    const { head: headRoom } =
+      await loadedCharacterRoomsFromFixture(savedWithFlip);
 
-  expect(
-    (headRoom.items["switch@1ix8fg2"] as ItemTypeUnion<"switch">).config,
-  ).toHaveProperty("controls", [{ expectType: "switch", gang: false }]);
-});
+    expect(
+      (headRoom.items["switch@113zhuo"] as ItemTypeUnion<"switch">).config,
+    ).toHaveProperty("controls", [{ expectType: "switch", gang }]);
+  },
+);
 
 test("old saves' links to the room above load keyed up", async () => {
   const { head: headRoom } = await loadedCharacterRoomsFromFixture(
-    blacktooth33v25 as unknown as SaveFixture,
+    blacktooth33v27 as unknown as SaveFixture,
   );
 
   expect(roomVerticalLink(headRoom.roomJson, "up")).toEqual({
@@ -411,7 +442,7 @@ test("old saves' links to the room above load keyed up", async () => {
 
 test("saves without a playable's visual facing load it from its facing", async () => {
   const savedWithoutVisualFacing = badJsonClone(
-    blacktooth33v25,
+    blacktooth33v27,
   ) as unknown as SaveFixture;
   const [savedGame] = valuesIter(
     savedWithoutVisualFacing.localStorage["persist:hohol/savedGames"].saves,
@@ -467,7 +498,7 @@ test.for([
   "an old save loads %s's room's %s with its times complete",
   async ([characterName, itemId, expectedTimes]) => {
     const characterRooms = await loadedCharacterRoomsFromFixture(
-      blacktooth33v25 as unknown as SaveFixture,
+      blacktooth33v27 as unknown as SaveFixture,
     );
     const item = characterRooms[characterName].items[itemId] as ItemTypeUnion<
       | "barrier"
@@ -488,7 +519,7 @@ test.for([
 test("old saves load emitters with their times complete", async () => {
   const { head: headRoom, heels: heelsRoom } =
     await loadedCharacterRoomsFromFixture(
-      finalroomV25 as unknown as SaveFixture,
+      finalroomV27 as unknown as SaveFixture,
     );
   const headRoomEmitter = headRoom.items[
     "emitter@aub51b"

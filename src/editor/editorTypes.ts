@@ -4,10 +4,7 @@ import type { ItemTypeUnion } from "../_generated/types/ItemInPlayUnion";
 import type { RoomRenderer } from "../game/render/room/RoomRenderer";
 import type { ItemInPlayType } from "../model/itemInPlay/ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "../model/itemInPlay/ItemInPlayNarrowedUnions";
-import type {
-  DirectionalItemType,
-  ItemTypeWithConfigField,
-} from "../model/json/itemConfigEnumerableValuesTable";
+import type { DirectionalItemType } from "../model/json/itemConfigEnumerableValuesTable";
 import type {
   JsonItem,
   JsonItemType,
@@ -88,12 +85,3 @@ export type EditorJsonItemWithChangeableDirection = JsonItemUnion<
 > & {
   config: { direction: DirectionXyz8 };
 };
-
-/**
- * Item the editor can make disappearing
- */
-export type EditorJsonDisappearableItem = JsonItemUnion<
-  EditorRoomId,
-  EditorRoomItemId,
-  ItemTypeWithConfigField<"disappearing">
->;

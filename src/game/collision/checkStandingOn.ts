@@ -42,6 +42,12 @@ const itemBelowBuffer: WritableDeep<CollideableItem> = {
   id: "itemMaybeBeingStoodOn",
 };
 
+/**
+ * the overlap allowed for an item resting on another, absorbing floating
+ * point error
+ */
+export const restingZOverlapAllowed = 0.001;
+
 export const spatiallyCheckStandingOn = <
   RoomId extends string,
   RoomItemId extends string,
@@ -56,7 +62,7 @@ export const spatiallyCheckStandingOn = <
     A value can be given if item moved in this frame, since they cover a range
     of values during the frame before they overlap it
   */
-  zOverlapAllowed: number = 0.001,
+  zOverlapAllowed: number = restingZOverlapAllowed,
 ): boolean => {
   if (
     itemMaybeBeingStoodOn[itemBehaviourKey].isNonSolid(

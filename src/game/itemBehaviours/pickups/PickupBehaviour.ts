@@ -28,7 +28,6 @@ import type { ItemTouchEvent } from "../../physics/handleTouch/ItemTouchEvent";
 import { blockSizePx, collisionOrders } from "../../physics/mechanicsConstants";
 import { shadowSmallRound } from "../../render/shadows/shadowCastTextures";
 import { getBehaviourForItemTypeAndConfig } from "../attachBehaviourToItem";
-import { DisappearingStateMixin } from "../DisappearingStateMixin";
 import { FreeItemBehaviour } from "../freeItem/FreeItemBehaviour";
 
 /**
@@ -57,9 +56,7 @@ export type PickupThatGives<
  * the behaviour common to all pickups. Subclasses give what each kind of
  * pickup (by the config's `gives`) gives to the playable that collects it
  */
-export abstract class PickupBehaviour extends DisappearingStateMixin(
-  FreeItemBehaviour,
-) {
+export abstract class PickupBehaviour extends FreeItemBehaviour {
   constructor() {
     super({
       castsShadowWhileStoodOn: true,
@@ -69,6 +66,26 @@ export abstract class PickupBehaviour extends DisappearingStateMixin(
   }
 
   override readonly collisionOrder = collisionOrders.collectable;
+
+  /**
+   * pickups disappear on being touched by a playable character that can
+   * collect them
+   */
+  override disappearing<RoomId extends string, RoomItemId extends string>(
+    { config: { gives } }: ItemInPlay<"pickup", RoomId, RoomItemId>,
+    toucher: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
+  ): boolean {
+    return (
+      gives === "bag" || gives === "jumps" ?
+        // only heels (or hoh) can pick up these pickups:
+        toucher.type === "heels" || toucher.type === "headOverHeels"
+      : gives === "doughnuts" || gives === "hooter" || gives === "fast" ?
+        // only head (or hoh) can pick up these pickups:
+        toucher.type === "head" || toucher.type === "headOverHeels"
+        // all others can be picked up by any playable character
+      : toucher[itemBehaviourKey].isPlayable(toucher)
+    );
+  }
 
   override onTouch<RoomId extends string, RoomItemId extends string>(
     pickup: ItemInPlay<"pickup", RoomId, RoomItemId>,
