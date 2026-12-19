@@ -37,7 +37,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "patrol-randomly-diagonal",
+        locomotion: "patrol-randomly-diagonal",
       },
       position: { x: 0, y: 5, z: 0 },
       type: "dalek",
@@ -45,7 +45,7 @@ export const room = inferRoomJson({
     m1: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "right",
       },
       position: { x: 7, y: 1, z: 1 },
@@ -54,7 +54,7 @@ export const room = inferRoomJson({
     m2: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "right",
       },
       position: { x: 7, y: 2, z: 1 },
@@ -63,7 +63,7 @@ export const room = inferRoomJson({
     m3: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "right",
       },
       position: { x: 7, y: 3, z: 1 },
@@ -72,7 +72,7 @@ export const room = inferRoomJson({
     m4: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "right",
       },
       position: { x: 7, y: 4, z: 1 },

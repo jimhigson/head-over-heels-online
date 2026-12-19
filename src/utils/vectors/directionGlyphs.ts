@@ -24,3 +24,11 @@ export const directionXyz8Glyphs = {
 } as const satisfies Record<DirectionXyz8, string>;
 
 export type DirectionXyz4Glyph = ValueOf<typeof directionXyz4Glyphs>;
+
+/**
+ * the glyph for each sense of rotation, as seen from above
+ */
+export const rotationSenseGlyphs = {
+  clockwise: "↻",
+  anticlockwise: "↺",
+} as const;

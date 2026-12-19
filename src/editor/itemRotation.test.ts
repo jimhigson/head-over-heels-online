@@ -34,7 +34,7 @@ const rotatableItems: ReadonlyArray<[string, EditorJsonItemUnion]> = [
       type: "cyberman",
       config: {
         disabled: false,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "towards",
       },
       position: at0,
@@ -45,7 +45,7 @@ const rotatableItems: ReadonlyArray<[string, EditorJsonItemUnion]> = [
     {
       type: "movingPlatform",
       config: {
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
         direction: "away",
       },

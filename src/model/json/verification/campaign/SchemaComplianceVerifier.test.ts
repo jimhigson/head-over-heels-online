@@ -11,7 +11,7 @@ import {
 } from "../../../../sprites/planets";
 import type { RoomJson } from "../../../RoomJson";
 import { roomJsonItemsIterable } from "../../../RoomJsonItemIterators";
-import { itemConfigEnumerableValues } from "../../itemConfigEnumerableValues";
+import { itemConfigEnumerableValuesTable } from "../../itemConfigEnumerableValuesTable";
 import type { JsonItemUnion } from "../../JsonItem";
 import { addItem, campaignOf, newRoom, runCheck } from "../testUtils";
 import { SchemaComplianceVerifier } from "./SchemaComplianceVerifier";
@@ -33,7 +33,7 @@ const without = (config: UnknownRecord, key: string): UnknownRecord => {
 
 const computerBotConfig = {
   disabled: true,
-  movement: "patrol-randomly-xy4-and-reverse",
+  locomotion: "patrol-randomly-xy4-and-reverse",
   direction: "away",
 };
 
@@ -96,7 +96,7 @@ test("describes a root-level violation without a path", () => {
       severity: "error",
       roomId: "roomA",
       itemIds: [],
-      msg: "JSON schema violated (*required*)",
+      msg: "Room missing ‘*color*’",
       fixable: false,
       fixText: "Needs hand-editing",
       issueData: { roomId: "roomA", instancePath: "", enumValue: undefined },
@@ -116,7 +116,7 @@ test("describes a fixable enum mismatch with its path and replacement", () => {
       severity: "error",
       roomId: "roomA",
       itemIds: [],
-      msg: "Disallowed value: *planet* = ‘*notARealPlanet*’",
+      msg: "Room *planet* expected ‘*blacktooth*’, ‘*bookworld*’, ‘*egyptus*’, ‘*jail*’, ‘*market*’, ‘*moonbase*’, ‘*penitentiary*’ or ‘*safari*’ but got ‘*notARealPlanet*’",
       fixable: true,
       fixText: expect.toBeOneOf(
         sceneryNames.map((sceneryName) => `Set to ‘${sceneryName}’`),
@@ -131,10 +131,10 @@ test("describes a fixable enum mismatch with its path and replacement", () => {
   ]);
 });
 
-test("a computerBot missing its movement is fixable to an allowed movement", () => {
+test("a computerBot missing its locomotion is fixable to an allowed locomotion", () => {
   const campaign = campaignWithItem({
     type: "computerBot",
-    config: without(computerBotConfig, "movement"),
+    config: without(computerBotConfig, "locomotion"),
     position: { x: 6, y: 7, z: 2 },
   } as JsonItemUnion<string, string>);
 
@@ -143,9 +143,9 @@ test("a computerBot missing its movement is fixable to an allowed movement", () 
   expect(issues.map((issue) => issue.issueData)).toEqual([
     {
       roomId: "roomA",
-      instancePath: "/items/m/config/movement",
+      instancePath: "/items/m/config/locomotion",
       enumValue: expect.toBeOneOf([
-        ...itemConfigEnumerableValues.computerBot.movement,
+        ...itemConfigEnumerableValuesTable.computerBot.locomotion,
       ]),
     },
   ]);
@@ -165,7 +165,7 @@ test("a computerBot missing its direction is fixable to an allowed direction", (
       roomId: "roomA",
       instancePath: "/items/m/config/direction",
       enumValue: expect.toBeOneOf([
-        ...itemConfigEnumerableValues.computerBot.direction,
+        ...itemConfigEnumerableValuesTable.computerBot.direction,
       ]),
     },
   ]);
@@ -185,7 +185,7 @@ test("a sceneryPlayer missing its which is fixable to an allowed character", () 
       roomId: "roomA",
       instancePath: "/items/m/config/which",
       enumValue: expect.toBeOneOf([
-        ...itemConfigEnumerableValues.sceneryPlayer.which,
+        ...itemConfigEnumerableValuesTable.sceneryPlayer.which,
       ]),
     },
   ]);
@@ -205,7 +205,7 @@ test("a sceneryPlayer missing its direction is fixable to an allowed direction",
       roomId: "roomA",
       instancePath: "/items/m/config/direction",
       enumValue: expect.toBeOneOf([
-        ...itemConfigEnumerableValues.sceneryPlayer.direction,
+        ...itemConfigEnumerableValuesTable.sceneryPlayer.direction,
       ]),
     },
   ]);
@@ -288,7 +288,7 @@ test("a slidingDeadly missing its startingPhase is fixable to an allowed value",
       roomId: "roomA",
       instancePath: "/items/m/config/startingPhase",
       enumValue: expect.toBeOneOf([
-        ...itemConfigEnumerableValues.slidingDeadly.startingPhase,
+        ...itemConfigEnumerableValuesTable.slidingDeadly.startingPhase,
       ]),
     },
   ]);
@@ -309,7 +309,7 @@ test("a missing non-enum required property can't be auto-fixed", () => {
       severity: "error",
       roomId: "roomA",
       itemIds: ["m"],
-      msg: "JSON schema violated at: *items\\.m\\.config* (*required*)",
+      msg: "Item ‘**m**’ *config* missing ‘*top*’",
       fixable: false,
       fixText: "Needs hand-editing",
       issueData: {
@@ -340,7 +340,7 @@ test("a scroll pickup is narrowed by two discriminators and reports only the rea
       severity: "error",
       roomId: "roomA",
       itemIds: ["m"],
-      msg: "JSON schema violated at: *items\\.m\\.config* (*required*)",
+      msg: "Item ‘**m**’ *config* missing ‘*markdown*’",
       fixable: false,
       fixText: "Needs hand-editing",
       issueData: {
@@ -351,4 +351,236 @@ test("a scroll pickup is narrowed by two discriminators and reports only the rea
       verifier: schemaComplianceVerifier,
     },
   ]);
+});
+
+test("a switch's setting from before booleans says what was expected and what it got", () => {
+  const campaign = campaignWithItem({
+    type: "switch",
+    config: { initialSetting: "left", controls: [] },
+    position: { x: 1, y: 1, z: 0 },
+  } as unknown as JsonItemUnion<string, string>);
+
+  const issues = runCheck(schemaComplianceVerifier, campaign);
+
+  expect(issues.map(({ msg }) => msg)).toEqual([
+    "Item ‘**m**’ *config* missing ‘*initiallyOn*’",
+    "Item ‘**m**’ *config* has unexpected ‘*initialSetting*’ - expected ‘*controls*’, ‘*disabled*’, ‘*initiallyOn*’ or ‘*type*’",
+  ]);
+});
+
+// each `controls` entry is narrowed by its own `expectType`
+test("an unexpected property of a controls entry lists the properties its target type allows", () => {
+  const campaign = campaignWithItem({
+    type: "switch",
+    config: {
+      initiallyOn: true,
+      controls: [{ expectType: "lift", itemIds: ["l"], leftState: { top: 3 } }],
+    },
+    position: { x: 1, y: 1, z: 0 },
+  } as unknown as JsonItemUnion<string, string>);
+
+  const issues = runCheck(schemaComplianceVerifier, campaign);
+
+  expect(issues.map(({ msg }) => msg)).toEqual([
+    "Item ‘**m**’ *config\\.controls\\[0\\]* has unexpected ‘*leftState*’ - expected ‘*disabled*’, ‘*expectType*’, ‘*falseState*’, ‘*itemIds*’ or ‘*trueState*’",
+  ]);
+});
+
+test("a controls entry of no known target type is described by its expectType alone", () => {
+  const campaign = campaignWithItem({
+    type: "switch",
+    config: {
+      initiallyOn: true,
+      controls: [{ expectType: "lifft", itemIds: ["l"] }],
+    },
+    position: { x: 1, y: 1, z: 0 },
+  } as unknown as JsonItemUnion<string, string>);
+
+  const issues = runCheck(schemaComplianceVerifier, campaign);
+
+  expect(issues.map(({ msg }) => msg)).toEqual([
+    "Item ‘**m**’ *config\\.controls\\[0\\]\\.expectType* expected ‘*barrier*’, ‘*block*’, ‘*bubbleRobot*’, ‘*button*’, ‘*charles*’, ‘*computerBot*’, ‘*conveyor*’, ‘*cyberman*’ or 20 more but got ‘*lifft*’",
+  ]);
+});
+
+test("an item of no known type is described by its type alone", () => {
+  const campaign = campaignWithItem({
+    type: "blok",
+    config: {},
+    position: { x: 1, y: 1, z: 0 },
+  } as unknown as JsonItemUnion<string, string>);
+
+  const issues = runCheck(schemaComplianceVerifier, campaign);
+
+  expect(issues.map(({ msg }) => msg)).toEqual([
+    "Item ‘**m**’ *type* expected ‘*ball*’, ‘*barrier*’, ‘*block*’, ‘*bubbleRobot*’, ‘*bubbles*’, ‘*button*’, ‘*charles*’, ‘*computerBot*’ or 40 more but got ‘*blok*’",
+  ]);
+});
+
+test("a value of the wrong type says which type it is", () => {
+  const campaign = campaignWithItem({
+    type: "lift",
+    config: { top: "5", bottom: 5, direction: "up" },
+    position: { x: 1, y: 1, z: 0 },
+  } as unknown as JsonItemUnion<string, string>);
+
+  const issues = runCheck(schemaComplianceVerifier, campaign);
+
+  expect(issues.map(({ msg }) => msg)).toEqual([
+    "Item ‘**m**’ *config\\.top* expected a *number* but got a *string* ‘*5*’",
+  ]);
+});
+
+test("a property in a config that takes none is unexpected", () => {
+  const campaign = campaignWithItem({
+    type: "ball",
+    config: { bounces: true },
+    position: { x: 1, y: 1, z: 0 },
+  } as unknown as JsonItemUnion<string, string>);
+
+  const issues = runCheck(schemaComplianceVerifier, campaign);
+
+  expect(issues.map(({ msg }) => msg)).toEqual([
+    "Item ‘**m**’ *config* has unexpected ‘*bounces*’",
+  ]);
+});
+
+// sub-rooms' two forms carry no discriminator, so neither is assumed
+test("a room's sub-rooms are not reported when only one of its items is wrong", () => {
+  const roomA = newRoom();
+  (roomA as UnknownRecord).meta = {
+    subRooms: {
+      "0": {
+        gridPosition: { x: 0, y: 0 },
+        physicalPosition: { from: { x: 0, y: 0 }, to: { x: 4, y: 8 } },
+      },
+      "1": {
+        gridPosition: { x: 1, y: 0 },
+        physicalPosition: { from: { x: 4, y: 0 }, to: { x: 8, y: 8 } },
+      },
+    },
+  };
+  addItem(roomA, "m", {
+    type: "lift",
+    config: { bottom: 5, direction: "up" },
+    position: { x: 1, y: 1, z: 0 },
+  } as unknown as JsonItemUnion<string, string>);
+
+  const issues = runCheck(schemaComplianceVerifier, campaignOf({ roomA }));
+
+  expect(issues.map(({ msg }) => msg)).toEqual([
+    "Item ‘**m**’ *config* missing ‘*top*’",
+  ]);
+});
+
+test.for<{ about: string; control: UnknownRecord }>([
+  {
+    about: "a block made stable for on",
+    control: { expectType: "block", disappearing: null },
+  },
+  {
+    about: "a block made to disappear when stood on for on",
+    control: { expectType: "block", disappearing: { on: "stand" } },
+  },
+  {
+    about: "a barrier made to disappear when touched for on",
+    control: { expectType: "barrier", disappearing: { on: "touch" } },
+  },
+  {
+    about: "a switch ganged and enabled at once",
+    control: { expectType: "switch", gang: true, disabled: false },
+  },
+  {
+    about: "a monster's states disabling and enabling it",
+    control: {
+      expectType: "dalek",
+      trueState: { disabled: false },
+      falseState: { disabled: true },
+    },
+  },
+  {
+    about: "an emitter's count reset",
+    control: { expectType: "emitter", trueState: { quantityEmitted: 0 } },
+  },
+  {
+    about: "a conveyor's states setting its direction",
+    control: { expectType: "conveyor", trueState: { direction: "left" } },
+  },
+  {
+    about: "a lift's states sending it up and down",
+    control: {
+      expectType: "lift",
+      trueState: { direction: "down" },
+      falseState: { direction: "up" },
+    },
+  },
+  {
+    about: "a monster's states turning it",
+    control: { expectType: "computerBot", trueState: { facing: "left" } },
+  },
+])("a switch's controls entry for $about passes", ({ control }) => {
+  const campaign = campaignWithItem({
+    type: "switch",
+    config: { initiallyOn: true, controls: [control] },
+    position: { x: 1, y: 1, z: 0 },
+  } as unknown as JsonItemUnion<string, string>);
+
+  expect(runCheck(schemaComplianceVerifier, campaign)).toEqual([]);
+});
+
+test.for<{ about: string; control: UnknownRecord }>([
+  {
+    about: "a block disappearing when touched",
+    control: { expectType: "block", disappearing: { on: "touch" } },
+  },
+  {
+    about: "a block's states disappearing when touched",
+    control: {
+      expectType: "block",
+      trueState: { disappearing: { on: "touch" } },
+    },
+  },
+  {
+    about: "a block's makesStable",
+    control: { expectType: "block", makesStable: true },
+  },
+  {
+    about: "a barrier disappearing when stood on",
+    control: { expectType: "barrier", disappearing: { on: "stand" } },
+  },
+  {
+    about: "a conveyor's states running it up",
+    control: { expectType: "conveyor", trueState: { direction: "up" } },
+  },
+  {
+    about: "a lift's states sending it left",
+    control: { expectType: "lift", trueState: { direction: "left" } },
+  },
+  {
+    about: "a monster's states turning it by vector",
+    control: {
+      expectType: "computerBot",
+      trueState: { facing: { x: 1, y: 0, z: 0 } },
+    },
+  },
+  {
+    about: "a monster's states saying it was ever enabled",
+    control: { expectType: "dalek", trueState: { everEnabled: true } },
+  },
+  {
+    about: "a monster's states scheduling its removal",
+    control: { expectType: "dalek", trueState: { expires: -1 } },
+  },
+  {
+    about: "a mirror rotating a way mirrors can't",
+    control: { expectType: "mirror", rotates: "left" },
+  },
+])("a switch's controls entry for $about fails", ({ control }) => {
+  const campaign = campaignWithItem({
+    type: "switch",
+    config: { initiallyOn: true, controls: [control] },
+    position: { x: 1, y: 1, z: 0 },
+  } as unknown as JsonItemUnion<string, string>);
+
+  expect(runCheck(schemaComplianceVerifier, campaign)).not.toEqual([]);
 });

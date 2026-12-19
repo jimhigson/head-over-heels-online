@@ -3,9 +3,10 @@ import {
   shadowBarrier,
   shadowBarrierFlipX,
 } from "../render/shadows/shadowCastTextures";
+import { DisappearingStateMixin } from "./DisappearingStateMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
-export class BarrierBehaviour extends ItemBehaviour {
+export class BarrierBehaviour extends DisappearingStateMixin(ItemBehaviour) {
   constructor() {
     super({
       isCuboidWarped: true,

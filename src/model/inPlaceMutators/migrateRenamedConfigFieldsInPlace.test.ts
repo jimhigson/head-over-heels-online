@@ -5,13 +5,13 @@ import { migrateRenamedConfigFieldsInPlace } from "./migrateRenamedConfigFieldsI
 
 test.for([
   // false is the default, so is left out:
-  { activated: "on", disabled: undefined },
-  { activated: "off", disabled: true },
-  { activated: "after-player-near", disabled: "until-player-near" },
-  { activated: "while-player-near", disabled: true },
+  { activated: "on", disabled: undefined, wakesOn: undefined },
+  { activated: "off", disabled: true, wakesOn: undefined },
+  { activated: "after-player-near", disabled: true, wakesOn: "player-near" },
+  { activated: "while-player-near", disabled: true, wakesOn: undefined },
 ] as const)(
-  "a monster activated $activated becomes disabled $disabled",
-  ({ activated, disabled }) => {
+  "a monster activated $activated becomes disabled $disabled, waking on $wakesOn",
+  ({ activated, disabled, wakesOn }) => {
     const room = {
       id: "room",
       planet: "egyptus",
@@ -33,13 +33,14 @@ test.for([
 
     expect(room.items["m"]?.config).toEqual({
       disabled,
-      movement: "towards-on-shortest-axis-xy4",
+      wakesOn,
+      locomotion: "towards-on-shortest-axis-xy4",
       direction: "left",
     });
   },
 );
 
-test("a moving platform activated on-stand becomes disabled until-stand", () => {
+test("a moving platform activated on-stand becomes disabled, waking on stand", () => {
   const room = {
     id: "room",
     planet: "egyptus",
@@ -59,8 +60,9 @@ test("a moving platform activated on-stand becomes disabled until-stand", () => 
   migrateRenamedConfigFieldsInPlace(room);
 
   expect(room.items["p"]?.config).toEqual({
-    movement: "clockwise",
-    disabled: "until-stand",
+    locomotion: "clockwise",
+    disabled: true,
+    wakesOn: "stand",
     direction: "left",
   });
 });
@@ -91,7 +93,7 @@ test("lamps and charles bots have their activated boolean inverted to disabled",
   ]);
 });
 
-test("a controller's shorthands are named after the state they set, and its states' activation becomes disabled", () => {
+test("a controller's shorthands are named after the state they set, its states' activation becomes disabled, and their everActivated is dropped, since the engine records it", () => {
   const room = {
     id: "room",
     planet: "egyptus",
@@ -128,7 +130,7 @@ test("a controller's shorthands are named after the state they set, and its stat
       { expectType: "monster", facing: "left" },
       {
         expectType: "movingPlatform",
-        trueState: { disabled: false, everEnabled: true },
+        trueState: { disabled: false },
         falseState: { disabled: true },
       },
     ],
@@ -204,7 +206,7 @@ test("an emitter's recipes, cyclic and probabilistic, have their activation migr
             emits: {
               type: "dalek",
               config: {
-                movement: "patrol-randomly-diagonal",
+                locomotion: "patrol-randomly-diagonal",
               },
             },
           },
@@ -225,7 +227,7 @@ test("a room already using disabled is left as it is", () => {
         position: { x: 0, y: 0, z: 0 },
         config: {
           disabled: true,
-          movement: "patrol-randomly-diagonal",
+          locomotion: "patrol-randomly-diagonal",
         },
       },
       t: {
@@ -249,12 +251,12 @@ test.for([
   {
     type: "monster",
     config: { which: "skiHead", movement: "free" },
-    migrated: { type: "skiHead", config: { movement: "free" } },
+    migrated: { type: "skiHead", config: { locomotion: "free" } },
   },
   {
     type: "movingPlatform",
     config: { movement: "clockwise" },
-    migrated: { type: "movingPlatform", config: { movement: "clockwise" } },
+    migrated: { type: "movingPlatform", config: { locomotion: "clockwise" } },
   },
   {
     type: "sceneryPlayer",
@@ -364,7 +366,7 @@ test("an emitter's monster recipe has its startDirection named direction", () =>
   expect(room.items["e"]?.config).toEqual({
     emits: {
       type: "turtle",
-      config: { movement: "clockwise", direction: "left" },
+      config: { locomotion: "clockwise", direction: "left" },
     },
     period: 1_000,
     maximum: null,
@@ -389,6 +391,60 @@ test("a monster has its kind as its type", () => {
   expect(room.items["m"]).toEqual({
     type: "dalek",
     position: { x: 0, y: 0, z: 0 },
-    config: { movement: "patrol-randomly-diagonal" },
+    config: { locomotion: "patrol-randomly-diagonal" },
   });
 });
+
+test.for(["monster", "movingPlatform"] as const)(
+  "a %s's movement becomes its locomotion",
+  (type) => {
+    const room = {
+      id: "room",
+      planet: "egyptus",
+      color: { hue: "cyan", shade: "basic" },
+      items: {
+        i: {
+          type,
+          position: { x: 0, y: 0, z: 0 },
+          config: { movement: "back-forth", direction: "left" },
+        },
+      },
+    } as unknown as AnyRoomJson;
+    migrateRenamedConfigFieldsInPlace(room);
+
+    expect(room.items["i"]?.config).toEqual({
+      locomotion: "back-forth",
+      direction: "left",
+    });
+  },
+);
+
+test.for([
+  { makesStable: true, disappearing: null },
+  { makesStable: false, disappearing: { on: "stand" } },
+] as const)(
+  "a block's makesStable $makesStable becomes disappearing $disappearing, the state it gives for on",
+  ({ makesStable, disappearing }) => {
+    const room = {
+      id: "room",
+      planet: "egyptus",
+      color: { hue: "cyan", shade: "basic" },
+      items: {
+        s: {
+          type: "switch",
+          position: { x: 0, y: 0, z: 0 },
+          config: {
+            initiallyOn: false,
+            controls: [{ expectType: "block", itemIds: ["b"], makesStable }],
+          },
+        },
+      },
+    } as unknown as AnyRoomJson;
+    migrateRenamedConfigFieldsInPlace(room);
+
+    expect(room.items["s"]?.config).toEqual({
+      initiallyOn: false,
+      controls: [{ expectType: "block", itemIds: ["b"], disappearing }],
+    });
+  },
+);

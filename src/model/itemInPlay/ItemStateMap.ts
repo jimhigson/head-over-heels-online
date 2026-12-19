@@ -9,6 +9,12 @@ import type {
 
 import type { SceneryName } from "../../sprites/planets";
 import type { Xy, Xyz } from "../../utils/vectors/vectors";
+import type { Disappear } from "../Disappear";
+import type {
+  ItemConfigFromEnumerableValues,
+  ItemTypeWithConfigField,
+  LocomotiveItemType,
+} from "../json/itemConfigEnumerableValuesTable";
 import type { ItemConfigMap } from "../json/ItemConfigMap";
 import type { MonsterItemType } from "../json/MonsterItemType";
 import type { MirrorOrientation } from "../MirrorOrientation";
@@ -250,7 +256,20 @@ export type HeelsAbilities<
   wouldPickUpNextItemId: null | RoomItemId;
 };
 
-type ItemWithMovementState = {
+/**
+ * how an item of type T moves itself: one of the locomotions its config lists
+ */
+type LocomotionState<T extends LocomotiveItemType> =
+  ItemConfigFromEnumerableValues<T> extends { locomotion: infer Listed } ?
+    Listed
+  : never;
+
+type ItemWithMovementState<T extends LocomotiveItemType> = {
+  /**
+   * how the item moves itself. Starts as its config's, and controllers can
+   * change it
+   */
+  locomotion: LocomotionState<T>;
   /**
    * enemies turn around when they hit things but they have to be touching
    * for a certain amount of time before they do, so they can push items more
@@ -281,8 +300,11 @@ type ItemWithMovementState = {
   };
 };
 
-type MonsterState<RoomItemId extends string> = FreeItemState<RoomItemId> &
-  ItemWithMovementState & {
+type MonsterState<
+  T extends MonsterItemType,
+  RoomItemId extends string,
+> = FreeItemState<RoomItemId> &
+  ItemWithMovementState<T> & {
     busyLickingDoughnutsOffFace: boolean;
   };
 
@@ -333,8 +355,31 @@ export type LiftState<
   >
 >;
 
+// copying the config into the state means that these settings are mutable at run-time. eg, by switches
+type TeleporterState<
+  RoomId extends string,
+  RoomItemId extends string,
+> = SetRequired<
+  Omit<ItemConfigMap<RoomId, RoomItemId, SceneryName>["teleporter"], "times">,
+  "disabled"
+>;
+
+/**
+ * the disappearing state of an item type whose config lists what it can
+ * disappear on: one of those, or null for not disappearing. Null, not
+ * undefined, so switches can set it to not disappearing
+ */
+type ListedDisappearingState<
+  T extends ItemTypeWithConfigField<"disappearing">,
+> =
+  ItemConfigFromEnumerableValues<T> extends { disappearing?: infer Listed } ?
+    NonNullable<Listed> | null
+  : never;
+
 export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
   head: HeadState<RoomItemId>;
+  block: { disappearing: ListedDisappearingState<"block"> };
+  barrier: { disappearing: ListedDisappearingState<"barrier"> };
   heels: HeelsState<RoomItemId, RoomId>;
   headOverHeels: HeadOverHeelsState<RoomItemId, RoomId>;
   spring: FreeItemState<RoomItemId>;
@@ -368,18 +413,16 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     // optional in the config, but always set in the state:
     "disabled"
   >;
-  teleporter: Omit<
-    ItemConfigMap<RoomId, RoomItemId, SceneryName>["teleporter"],
-    "times"
-  >; // copying the config into the state means that these settings are mutable at run-time. eg, by switches
+  teleporter: TeleporterState<RoomId, RoomItemId>;
   portableTeleporter: FreeItemState<RoomItemId> &
-    Omit<ItemConfigMap<RoomId, RoomItemId, SceneryName>["teleporter"], "times">; // copying the config into the state means that these settings are mutable at run-time. eg, by switches
+    TeleporterState<RoomId, RoomItemId>;
 
   deadlyBlock: {
     disabled: boolean;
   };
   pushableBlock: FreeItemState<RoomItemId>;
-  movingPlatform: FreeItemState<RoomItemId> & ItemWithMovementState;
+  movingPlatform: FreeItemState<RoomItemId> &
+    ItemWithMovementState<"movingPlatform">;
   moveableDeadly: FreeItemState<RoomItemId>;
   sceneryCrown: FreeItemState<RoomItemId>;
   slidingDeadly: SlidingItemState<RoomItemId>;
@@ -430,12 +473,18 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     flippedAtRoomTime?: number;
   };
 
-  pickup: FreeItemState<RoomItemId>;
+  pickup: FreeItemState<RoomItemId> & {
+    /**
+     * the interaction that collects the pickup
+     */
+    disappearing: Disappear;
+  };
   lift: LiftState<RoomId, RoomItemId>; // copying the config into the state means that these settings are mutable at run-time. eg, by switches;
   firedDoughnut: {
     vels: {
       fired: Xyz;
     };
+    disappearing: Disappear;
   };
 
   stopAutowalk: EmptyObject;
@@ -443,14 +492,14 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     SetRequired<
       Omit<
         ItemInPlayConfig<"conveyor", RoomId, RoomItemId>,
-        /** omit disappearing since it gets this now from @see BaseItemState.disappearing with a slightly different type */
+        // optional in the config, but in the state null for not disappearing:
         | "disappearing"
         // switches can't change times, so they stay in the config:
         | "times"
       >, // copying the config into the state means that these settings are mutable at run-time. eg, by switches
       // optional in the config, but always set in the state:
       "disabled"
-    >
+    > & { disappearing: ListedDisappearingState<"conveyor"> }
   >;
   switch: {
     /**
@@ -500,5 +549,5 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     played: boolean;
   };
 } & {
-  [T in MonsterItemType]: MonsterState<RoomItemId>;
+  [T in MonsterItemType]: MonsterState<T, RoomItemId>;
 };

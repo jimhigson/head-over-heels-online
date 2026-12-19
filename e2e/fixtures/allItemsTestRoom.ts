@@ -540,7 +540,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     movingPlatform: {
       config: {
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: true,
         direction: "away",
       },
@@ -569,7 +569,7 @@ export const allItemsTestRoom = inferRoomJson({
     turtleAwayOn: {
       config: {
         direction: "away",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 15, y: 9, z: 0 },
@@ -578,7 +578,7 @@ export const allItemsTestRoom = inferRoomJson({
     turtleTowardsOn: {
       config: {
         direction: "towards",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 0, y: 11, z: 0 },
@@ -587,7 +587,7 @@ export const allItemsTestRoom = inferRoomJson({
     turtleLeftOn: {
       config: {
         direction: "left",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 2, y: 11, z: 0 },
@@ -596,7 +596,7 @@ export const allItemsTestRoom = inferRoomJson({
     turtleRightOn: {
       config: {
         direction: "right",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 3, y: 11, z: 0 },
@@ -605,7 +605,7 @@ export const allItemsTestRoom = inferRoomJson({
     cybermanAwayOn: {
       config: {
         direction: "away",
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         disabled: false,
       },
       position: { x: 5, y: 11, z: 0 },
@@ -614,7 +614,7 @@ export const allItemsTestRoom = inferRoomJson({
     cybermanTowardsOn: {
       config: {
         direction: "towards",
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         disabled: false,
       },
       position: { x: 6, y: 11, z: 0 },
@@ -623,7 +623,7 @@ export const allItemsTestRoom = inferRoomJson({
     cybermanLeftOn: {
       config: {
         direction: "left",
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         disabled: false,
       },
       position: { x: 8, y: 11, z: 0 },
@@ -632,7 +632,7 @@ export const allItemsTestRoom = inferRoomJson({
     cybermanRightOn: {
       config: {
         direction: "right",
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         disabled: false,
       },
       position: { x: 9, y: 11, z: 0 },
@@ -640,7 +640,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     helicopterBugOn: {
       config: {
-        movement: "patrol-randomly-xy8",
+        locomotion: "patrol-randomly-xy8",
         disabled: false,
       },
       position: { x: 11, y: 11, z: 0 },
@@ -648,7 +648,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     bubbleRobotOn: {
       config: {
-        movement: "patrol-randomly-xy8",
+        locomotion: "patrol-randomly-xy8",
         disabled: false,
       },
       position: { x: 12, y: 11, z: 0 },
@@ -656,7 +656,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     homingBotOn: {
       config: {
-        movement: "towards-tripped-on-axis-xy4",
+        locomotion: "towards-tripped-on-axis-xy4",
         disabled: false,
       },
       position: { x: 14, y: 11, z: 0 },
@@ -664,7 +664,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     dalekOn: {
       config: {
-        movement: "patrol-randomly-diagonal",
+        locomotion: "patrol-randomly-diagonal",
         disabled: false,
       },
       position: { x: 15, y: 11, z: 0 },
@@ -672,7 +672,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     elephantOn: {
       config: {
-        movement: "patrol-randomly-xy4",
+        locomotion: "patrol-randomly-xy4",
         disabled: false,
       },
       position: { x: 2, y: 12, z: 0 },
@@ -680,7 +680,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     emperorOn: {
       config: {
-        movement: "towards-analogue",
+        locomotion: "towards-analogue",
         disabled: false,
       },
       position: { x: 3, y: 12, z: 0 },
@@ -688,7 +688,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     emperorsGuardianOn: {
       config: {
-        movement: "towards-analogue-unless-planet-crowns",
+        locomotion: "towards-analogue-unless-planet-crowns",
         disabled: false,
       },
       position: { x: 5, y: 12, z: 0 },
@@ -697,7 +697,7 @@ export const allItemsTestRoom = inferRoomJson({
     computerBotAwayOn: {
       config: {
         direction: "away",
-        movement: "patrol-randomly-xy4-and-reverse",
+        locomotion: "patrol-randomly-xy4-and-reverse",
         disabled: false,
       },
       position: { x: 6, y: 12, z: 0 },
@@ -706,7 +706,7 @@ export const allItemsTestRoom = inferRoomJson({
     computerBotTowardsOn: {
       config: {
         direction: "towards",
-        movement: "patrol-randomly-xy4-and-reverse",
+        locomotion: "patrol-randomly-xy4-and-reverse",
         disabled: false,
       },
       position: { x: 8, y: 12, z: 0 },
@@ -715,7 +715,7 @@ export const allItemsTestRoom = inferRoomJson({
     computerBotLeftOn: {
       config: {
         direction: "left",
-        movement: "patrol-randomly-xy4-and-reverse",
+        locomotion: "patrol-randomly-xy4-and-reverse",
         disabled: false,
       },
       position: { x: 9, y: 12, z: 0 },
@@ -724,7 +724,7 @@ export const allItemsTestRoom = inferRoomJson({
     computerBotRightOn: {
       config: {
         direction: "right",
-        movement: "patrol-randomly-xy4-and-reverse",
+        locomotion: "patrol-randomly-xy4-and-reverse",
         disabled: false,
       },
       position: { x: 11, y: 12, z: 0 },
@@ -733,7 +733,7 @@ export const allItemsTestRoom = inferRoomJson({
     monkeyAwayOn: {
       config: {
         direction: "away",
-        movement: "patrol-randomly-xy4",
+        locomotion: "patrol-randomly-xy4",
         disabled: false,
       },
       position: { x: 12, y: 12, z: 0 },
@@ -742,7 +742,7 @@ export const allItemsTestRoom = inferRoomJson({
     monkeyTowardsOn: {
       config: {
         direction: "towards",
-        movement: "patrol-randomly-xy4",
+        locomotion: "patrol-randomly-xy4",
         disabled: false,
       },
       position: { x: 14, y: 12, z: 0 },
@@ -751,7 +751,7 @@ export const allItemsTestRoom = inferRoomJson({
     monkeyLeftOn: {
       config: {
         direction: "left",
-        movement: "patrol-randomly-xy4",
+        locomotion: "patrol-randomly-xy4",
         disabled: false,
       },
       position: { x: 15, y: 12, z: 0 },
@@ -760,7 +760,7 @@ export const allItemsTestRoom = inferRoomJson({
     monkeyRightOn: {
       config: {
         direction: "right",
-        movement: "patrol-randomly-xy4",
+        locomotion: "patrol-randomly-xy4",
         disabled: false,
       },
       position: { x: 0, y: 14, z: 0 },
@@ -770,7 +770,7 @@ export const allItemsTestRoom = inferRoomJson({
       config: {
         style: "greenAndPink",
         direction: "away",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 2, y: 14, z: 0 },
@@ -780,7 +780,7 @@ export const allItemsTestRoom = inferRoomJson({
       config: {
         style: "greenAndPink",
         direction: "towards",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 3, y: 14, z: 0 },
@@ -790,7 +790,7 @@ export const allItemsTestRoom = inferRoomJson({
       config: {
         style: "greenAndPink",
         direction: "left",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 5, y: 14, z: 0 },
@@ -800,7 +800,7 @@ export const allItemsTestRoom = inferRoomJson({
       config: {
         style: "greenAndPink",
         direction: "right",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 6, y: 14, z: 0 },
@@ -810,7 +810,7 @@ export const allItemsTestRoom = inferRoomJson({
       config: {
         style: "starsAndStripes",
         direction: "away",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 8, y: 14, z: 0 },
@@ -820,7 +820,7 @@ export const allItemsTestRoom = inferRoomJson({
       config: {
         style: "starsAndStripes",
         direction: "towards",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 9, y: 14, z: 0 },
@@ -830,7 +830,7 @@ export const allItemsTestRoom = inferRoomJson({
       config: {
         style: "starsAndStripes",
         direction: "left",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 11, y: 14, z: 0 },
@@ -840,7 +840,7 @@ export const allItemsTestRoom = inferRoomJson({
       config: {
         style: "starsAndStripes",
         direction: "right",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
       },
       position: { x: 12, y: 14, z: 0 },
@@ -849,7 +849,7 @@ export const allItemsTestRoom = inferRoomJson({
     elephantHeadAwayOn: {
       config: {
         direction: "away",
-        movement: "turn-to-player",
+        locomotion: "turn-to-player",
         disabled: false,
       },
       position: { x: 14, y: 14, z: 0 },
@@ -858,7 +858,7 @@ export const allItemsTestRoom = inferRoomJson({
     elephantHeadTowardsOn: {
       config: {
         direction: "towards",
-        movement: "turn-to-player",
+        locomotion: "turn-to-player",
         disabled: false,
       },
       position: { x: 15, y: 14, z: 0 },
@@ -867,7 +867,7 @@ export const allItemsTestRoom = inferRoomJson({
     elephantHeadLeftOn: {
       config: {
         direction: "left",
-        movement: "turn-to-player",
+        locomotion: "turn-to-player",
         disabled: false,
       },
       position: { x: 0, y: 15, z: 0 },
@@ -876,7 +876,7 @@ export const allItemsTestRoom = inferRoomJson({
     elephantHeadRightOn: {
       config: {
         direction: "right",
-        movement: "turn-to-player",
+        locomotion: "turn-to-player",
         disabled: false,
       },
       position: { x: 2, y: 15, z: 0 },
@@ -887,7 +887,7 @@ export const allItemsTestRoom = inferRoomJson({
     // which none of the "on" monsters above ever sample:
     bubbleRobotOff: {
       config: {
-        movement: "patrol-randomly-xy8",
+        locomotion: "patrol-randomly-xy8",
         disabled: true,
       },
       position: { x: 0, y: 15, z: 4 },
@@ -896,7 +896,7 @@ export const allItemsTestRoom = inferRoomJson({
     computerBotOff: {
       config: {
         direction: "towards",
-        movement: "patrol-randomly-xy4-and-reverse",
+        locomotion: "patrol-randomly-xy4-and-reverse",
         disabled: true,
       },
       position: { x: 1, y: 15, z: 4 },
@@ -905,7 +905,7 @@ export const allItemsTestRoom = inferRoomJson({
     cybermanOff: {
       config: {
         direction: "towards",
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         disabled: true,
       },
       position: { x: 2, y: 15, z: 4 },
@@ -913,7 +913,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     elephantOff: {
       config: {
-        movement: "patrol-randomly-xy4",
+        locomotion: "patrol-randomly-xy4",
         disabled: true,
       },
       position: { x: 4, y: 15, z: 4 },
@@ -922,7 +922,7 @@ export const allItemsTestRoom = inferRoomJson({
     elephantHeadOff: {
       config: {
         direction: "towards",
-        movement: "turn-to-player",
+        locomotion: "turn-to-player",
         disabled: true,
       },
       position: { x: 5, y: 15, z: 4 },
@@ -930,7 +930,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     emperorOff: {
       config: {
-        movement: "towards-analogue",
+        locomotion: "towards-analogue",
         disabled: true,
       },
       position: { x: 6, y: 15, z: 4 },
@@ -938,7 +938,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     emperorsGuardianOff: {
       config: {
-        movement: "towards-analogue-unless-planet-crowns",
+        locomotion: "towards-analogue-unless-planet-crowns",
         disabled: true,
       },
       position: { x: 8, y: 15, z: 4 },
@@ -946,7 +946,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     helicopterBugOff: {
       config: {
-        movement: "patrol-randomly-xy8",
+        locomotion: "patrol-randomly-xy8",
         disabled: true,
       },
       position: { x: 9, y: 15, z: 4 },
@@ -954,7 +954,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     homingBotOff: {
       config: {
-        movement: "towards-tripped-on-axis-xy4",
+        locomotion: "towards-tripped-on-axis-xy4",
         disabled: true,
       },
       position: { x: 10, y: 15, z: 4 },
@@ -963,7 +963,7 @@ export const allItemsTestRoom = inferRoomJson({
     monkeyOff: {
       config: {
         direction: "towards",
-        movement: "patrol-randomly-xy4",
+        locomotion: "patrol-randomly-xy4",
         disabled: true,
       },
       position: { x: 12, y: 15, z: 4 },
@@ -973,7 +973,7 @@ export const allItemsTestRoom = inferRoomJson({
       config: {
         style: "greenAndPink",
         direction: "towards",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: true,
       },
       position: { x: 13, y: 15, z: 4 },
@@ -982,7 +982,7 @@ export const allItemsTestRoom = inferRoomJson({
     turtleOff: {
       config: {
         direction: "towards",
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: true,
       },
       position: { x: 14, y: 15, z: 4 },
@@ -990,7 +990,7 @@ export const allItemsTestRoom = inferRoomJson({
     },
     dalekOff: {
       config: {
-        movement: "patrol-randomly-diagonal",
+        locomotion: "patrol-randomly-diagonal",
         disabled: true,
       },
       position: { x: 15, y: 15, z: 4 },

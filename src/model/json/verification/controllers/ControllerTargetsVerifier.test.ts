@@ -33,7 +33,7 @@ const blockSwitch = (targets: string[]) => ({
       {
         expectType: "block" as const,
         itemIds: targets,
-        makesStable: true,
+        disappearing: null,
       },
     ],
   },

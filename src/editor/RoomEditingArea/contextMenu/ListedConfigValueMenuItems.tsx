@@ -7,36 +7,47 @@ import { entries } from "../../../utils/entries";
 import { isObject } from "../../../utils/isObject";
 import type { EditorCommandDispatchable } from "../../commands/EditorCommand";
 import {
-  configValueLabel,
+  leftOutValueLabel,
   placeholderFieldLabel,
 } from "../../configValueLabel";
+import { ConfigFieldSwitchMenuItem } from "./ConfigFieldSwitchMenuItem";
 import { NumberInputMenuItem } from "./NumberInputMenuItem";
-import { SwitchMenuItem } from "./SwitchMenuItem";
 
 /**
  * a config value, or one a config field lists: a name, or an object form
  * named by its type, whose other fields are numbers or placeholders for them
  */
-type NamedValue =
+export type NamedValue =
   | { readonly type: string; readonly [field: string]: number | string }
   | boolean
   | string;
 
 /**
+ * the name a value is chosen by - a value left out by the left-out label
+ */
+const nameOf = (value: NamedValue | undefined): boolean | string =>
+  value === undefined ? leftOutValueLabel : getTypeOrValue(value);
+
+/**
  * the listed value chosen with a name: the plain name where it is listed, or
  * else its object form
  */
-const listedValueNamed = <Listed extends NamedValue>(
+const listedValueNamed = <Listed extends NamedValue | undefined>(
   listedValues: readonly Listed[],
   name: boolean | string,
 ): Listed => {
-  const maybeListed =
-    listedValues.find((listedValue) => listedValue === name) ??
-    listedValues.find((listedValue) => getTypeOrValue(listedValue) === name);
-  if (import.meta.env.DEV && maybeListed === undefined) {
+  const plainIndex = listedValues.findIndex(
+    (listedValue) => listedValue === name,
+  );
+  // left out is listed as undefined, so it is found by its index:
+  const listedIndex =
+    plainIndex !== -1 ? plainIndex : (
+      listedValues.findIndex((listedValue) => nameOf(listedValue) === name)
+    );
+  if (import.meta.env.DEV && listedIndex === -1) {
     throw new Error(`no listed value is named ${name}`);
   }
-  return maybeListed!;
+  return listedValues[listedIndex];
 };
 
 /**
@@ -53,7 +64,7 @@ const placeholderFieldsOf = (listedValue: NamedValue): string[] =>
  * the number a config value gives a placeholder field, if it gives one
  */
 const placeholderNumberOf = (
-  value: NamedValue,
+  value: NamedValue | undefined,
   field: string,
 ): number | undefined =>
   isObject(value) && typeof value[field] === "number" ?
@@ -89,16 +100,23 @@ const configValueOfListedWithNumber = <Listed,>(
   [field]: placeholderNumber,
 });
 
-export type ListedConfigValueMenuItemsProps<Listed extends NamedValue> = {
-  label: string;
+export type ListedConfigValueMenuItemsProps<
+  Listed extends NamedValue | undefined,
+> = {
   /**
-   * the values every selected item allows
+   * the config field the values are for, which the switch's label is made
+   * from
+   */
+  field: string;
+  /**
+   * the values every selected item allows - undefined for leaving the value
+   * out
    */
   listedValues: readonly Listed[];
   /**
-   * each selected item's value
+   * each selected item's value - undefined where it is left out
    */
-  values: readonly NamedValue[];
+  values: readonly (NamedValue | undefined)[];
   action: (value: WithoutPlaceholders<Listed>) => EditorCommandDispatchable;
 };
 
@@ -106,22 +124,20 @@ export type ListedConfigValueMenuItemsProps<Listed extends NamedValue> = {
  * a switch between the names of the listed values, and an input for each
  * number the selected items' name takes in its object form
  */
-export const ListedConfigValueMenuItems = <Listed extends NamedValue>({
-  label,
+export const ListedConfigValueMenuItems = <
+  Listed extends NamedValue | undefined,
+>({
+  field,
   listedValues,
   values,
   action,
 }: ListedConfigValueMenuItemsProps<Listed>) => {
   // a name may be listed both plain and in an object form:
-  const names = new Set(
-    listedValues.values().map((listedValue) => getTypeOrValue(listedValue)),
-  )
-    .values()
-    .toArray();
+  const names = new Set(listedValues.values().map(nameOf)).values().toArray();
 
   // undefined (shown as mixed) unless every selected item has the same name:
   const shownName = names.find((name) =>
-    values.every((value) => getTypeOrValue(value) === name),
+    values.every((value) => nameOf(value) === name),
   );
 
   const shownObjectForm = listedValues.find(
@@ -132,10 +148,9 @@ export const ListedConfigValueMenuItems = <Listed extends NamedValue>({
   return (
     <>
       {names.length > 1 && (
-        <SwitchMenuItem
-          label={label}
-          values={names}
-          valueLabels={names.map(configValueLabel)}
+        <ConfigFieldSwitchMenuItem
+          field={field}
+          listedValues={names}
           value={shownName}
           action={(name) =>
             action(configValueOfListed(listedValueNamed(listedValues, name)))
@@ -143,14 +158,14 @@ export const ListedConfigValueMenuItems = <Listed extends NamedValue>({
         />
       )}
       {shownObjectForm !== undefined &&
-        placeholderFieldsOf(shownObjectForm).map((field) => {
+        placeholderFieldsOf(shownObjectForm).map((placeholderField) => {
           const [firstNumber, ...otherNumbers] = values.map((value) =>
-            placeholderNumberOf(value, field),
+            placeholderNumberOf(value, placeholderField),
           );
           return (
             <NumberInputMenuItem
-              key={field}
-              label={placeholderFieldLabel(field)}
+              key={placeholderField}
+              label={placeholderFieldLabel(placeholderField)}
               // undefined (shown empty) unless every selected item has the same number:
               value={
                 otherNumbers.every((number) => number === firstNumber) ?
@@ -167,9 +182,9 @@ export const ListedConfigValueMenuItems = <Listed extends NamedValue>({
                         getTypeOrValue(shownObjectForm),
                       ),
                     )
-                  : configValueOfListedWithNumber(
+                  : configValueOfListedWithNumber<Listed>(
                       shownObjectForm,
-                      field,
+                      placeholderField,
                       number,
                     ),
                 )

@@ -8,12 +8,11 @@ import {
 import { itemState } from "../../../_testUtils/characterState";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
-import { isSwitchedOn } from "../../../_testUtils/playThroughUntilHelpers";
-import type {
-  SwitchConfig,
-  SwitchItemModificationUnion,
-} from "../../../model/json/SwitchConfig";
+import { isSwitchedOn, not } from "../../../_testUtils/playThroughUntilHelpers";
+import type { SwitchConfig } from "../../../model/json/SwitchConfig";
+import type { SwitchItemModificationUnion } from "../../../model/json/SwitchItemModificationUnion";
 import type { MirrorOrientation } from "../../../model/MirrorOrientation";
+import { unitVectors } from "../../../utils/vectors/unitVectors";
 
 beforeEach(() => {
   resetStore();
@@ -174,12 +173,12 @@ test("a disabled switch can't be toggled", () => {
   expect(itemState<"switch">(gameState, "controller").isOn).toBe(false);
 });
 
-test("a disabled switch isn't flipped by a ganged switch", () => {
+test("a disabled switch isn't switched by a ganged switch", () => {
   const gameState = setUpBallDroppedOntoController(
     {
       type: "in-room",
       initiallyOn: false,
-      controls: [{ expectType: "switch", flip: true, itemIds: ["ganged"] }],
+      controls: [{ expectType: "switch", gang: true, itemIds: ["ganged"] }],
     },
     {
       ganged: {
@@ -316,12 +315,12 @@ test("a switch can disable itself", () => {
   expect(itemState<"switch">(gameState, "controller").disabled).toBe(true);
 });
 
-test("a switch flipped by a ganged switch can disable the switch that flipped it", () => {
+test("a switch switched by a ganged switch can disable the switch that switched it", () => {
   const gameState = setUpBallDroppedOntoController(
     {
       type: "in-room",
       initiallyOn: false,
-      controls: [{ expectType: "switch", flip: true, itemIds: ["ganged"] }],
+      controls: [{ expectType: "switch", gang: true, itemIds: ["ganged"] }],
     },
     {
       ganged: {
@@ -345,4 +344,163 @@ test("a switch flipped by a ganged switch can disable the switch that flipped it
   });
 
   expect(itemState<"switch">(gameState, "controller").disabled).toBe(true);
+});
+
+test("a switch turning on can make a block that disappears when stood on stable", () => {
+  const gameState = setUpBallDroppedOntoController(
+    {
+      type: "in-room",
+      initiallyOn: false,
+      controls: [
+        { expectType: "block", disappearing: null, itemIds: ["block"] },
+      ],
+    },
+    {
+      block: {
+        type: "block",
+        position: { x: 2, y: 2, z: 0 },
+        config: { style: "organic", disappearing: { on: "stand" } },
+      },
+    },
+  );
+
+  playGameThrough(gameState, {
+    until: isSwitchedOn("controller"),
+    failAfter: 3_000,
+  });
+
+  expect(itemState<"block">(gameState, "block").disappearing).toBeNull();
+});
+
+test("a switch turning off gives a block the disappearing it doesn't give for on", () => {
+  const gameState = setUpBallDroppedOntoController(
+    {
+      type: "in-room",
+      initiallyOn: true,
+      controls: [
+        { expectType: "block", disappearing: null, itemIds: ["block"] },
+      ],
+    },
+    {
+      block: {
+        type: "block",
+        position: { x: 2, y: 2, z: 0 },
+        config: { style: "organic" },
+      },
+    },
+  );
+
+  playGameThrough(gameState, {
+    until: not(isSwitchedOn("controller")),
+    failAfter: 3_000,
+  });
+
+  expect(itemState<"block">(gameState, "block").disappearing).toEqual({
+    on: "stand",
+  });
+});
+
+test("a switch can enable and switch a switch at once", () => {
+  const gameState = setUpBallDroppedOntoController(
+    {
+      type: "in-room",
+      initiallyOn: false,
+      controls: [
+        {
+          expectType: "switch",
+          gang: true,
+          disabled: false,
+          itemIds: ["targetSwitch"],
+        },
+      ],
+    },
+    {
+      targetSwitch: {
+        type: "switch",
+        position: { x: 2, y: 2, z: 0 },
+        config: {
+          type: "in-room",
+          initiallyOn: false,
+          disabled: true,
+          controls: [],
+        },
+      },
+    },
+  );
+
+  playGameThrough(gameState, {
+    until: isSwitchedOn("controller"),
+    failAfter: 3_000,
+  });
+
+  expect(itemState<"switch">(gameState, "targetSwitch")).toMatchObject({
+    isOn: true,
+    disabled: false,
+  });
+});
+
+test("a monster a switch's state enables is recorded as having ever been enabled", () => {
+  const gameState = setUpBallDroppedOntoController(
+    {
+      type: "in-room",
+      initiallyOn: false,
+      controls: [
+        {
+          expectType: "dalek",
+          trueState: { disabled: false },
+          itemIds: ["dalek"],
+        },
+      ],
+    },
+    {
+      dalek: {
+        type: "dalek",
+        position: { x: 2, y: 2, z: 0 },
+        config: { disabled: true, locomotion: "patrol-randomly-diagonal" },
+      },
+    },
+  );
+
+  playGameThrough(gameState, {
+    until: isSwitchedOn("controller"),
+    failAfter: 3_000,
+  });
+
+  expect(itemState<"dalek">(gameState, "dalek").everEnabled).toBe(true);
+});
+
+test("a switch's state turns a monster to face the direction it names", () => {
+  const gameState = setUpBallDroppedOntoController(
+    {
+      type: "in-room",
+      initiallyOn: false,
+      controls: [
+        {
+          expectType: "computerBot",
+          trueState: { facing: "left" },
+          itemIds: ["computerBot"],
+        },
+      ],
+    },
+    {
+      computerBot: {
+        type: "computerBot",
+        position: { x: 2, y: 2, z: 0 },
+        config: {
+          disabled: true,
+          locomotion: "patrol-randomly-xy4-and-reverse",
+          direction: "away",
+        },
+      },
+    },
+  );
+
+  playGameThrough(gameState, {
+    until: isSwitchedOn("controller"),
+    failAfter: 3_000,
+  });
+
+  expect(itemState<"computerBot">(gameState, "computerBot").facing).toEqual(
+    unitVectors.left,
+  );
 });
