@@ -55,10 +55,25 @@ export const anchorPopovers = plugin(({ addBase, addComponents }) => {
       "min-width": "anchor-size(width)",
     },
     // panel shown at an arbitrary viewport point (eg a context menu at the
-    // mouse cursor), positioned with inline left/top
+    // mouse cursor), anchored to an element placed there: below and after the
+    // point, flipping to stay in the viewport as it opens or grows
     ".popover-point": {
       ...uaPopoverReset,
       position: "fixed",
+      "position-area": "block-end span-inline-end",
+      "position-try-fallbacks":
+        "flip-block, flip-inline, flip-block flip-inline, --popover-point-tall, --popover-point-tall flip-inline",
+    },
+  });
+
+  addBase({
+    // a point panel too tall for above or below its point: by the point, kept
+    // in the viewport, and no taller than it, scrolling the rest
+    "@position-try --popover-point-tall": {
+      "position-area": "span-all span-inline-end",
+      "align-self": "anchor-center",
+      // a length, not a percentage, so the panel's content can inherit it:
+      "max-block-size": "100dvh",
     },
   });
 });
