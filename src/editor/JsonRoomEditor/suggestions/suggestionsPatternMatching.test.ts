@@ -110,13 +110,13 @@ describe("matchesPattern", () => {
     );
   });
 
-  it("matches the above.subRoom and below.subRoom patterns of a sub-room", () => {
+  it("matches the up.subRoom and down.subRoom patterns of a sub-room", () => {
     const jsonContent = {
       meta: {
         subRooms: {
           "*": {
-            above: { room: "upRoom", subRoom: "upSub" },
-            below: { room: "downRoom", subRoom: "downSub" },
+            up: { room: "upRoom", subRoom: "upSub" },
+            down: { room: "downRoom", subRoom: "downSub" },
           },
         },
       },
@@ -131,11 +131,7 @@ describe("matchesPattern", () => {
     );
     const abovePath = getLocation(jsonString, aboveOffset).path.toReversed();
     expect(
-      matchesPattern(
-        "meta.subRooms.*.above.subRoom",
-        abovePath,
-        aboveAncestors,
-      ),
+      matchesPattern("meta.subRooms.*.up.subRoom", abovePath, aboveAncestors),
     ).toBe(true);
 
     const belowOffset = jsonString.indexOf('"downSub"') + 1;
@@ -144,11 +140,7 @@ describe("matchesPattern", () => {
     );
     const belowPath = getLocation(jsonString, belowOffset).path.toReversed();
     expect(
-      matchesPattern(
-        "meta.subRooms.*.below.subRoom",
-        belowPath,
-        belowAncestors,
-      ),
+      matchesPattern("meta.subRooms.*.down.subRoom", belowPath, belowAncestors),
     ).toBe(true);
   });
 
@@ -161,7 +153,7 @@ describe("matchesPattern", () => {
       meta: {
         subRooms: {
           "0": {
-            above: { room: "upRoom", subRoom: "upSub" },
+            up: { room: "upRoom", subRoom: "upSub" },
             nonContiguousRelationship: {
               with: { room: "ncrRoom", subRoom: "ncrSub" },
             },
@@ -179,11 +171,7 @@ describe("matchesPattern", () => {
     );
     const abovePath = getLocation(jsonString, aboveOffset).path.toReversed();
     expect(
-      matchesPattern(
-        "meta.subRooms.*.above.subRoom",
-        abovePath,
-        aboveAncestors,
-      ),
+      matchesPattern("meta.subRooms.*.up.subRoom", abovePath, aboveAncestors),
     ).toBe(true);
 
     const ncrOffset = jsonString.indexOf('"ncrSub"') + 1;
@@ -447,7 +435,7 @@ describe("matchesPattern", () => {
   });
 
   describe("attribute selector syntax", () => {
-    it("matches [type=door].config.toDoor from real editor scenario", () => {
+    it("matches [type=door].config.toItemId from real editor scenario", () => {
       // Simulate what happens in real editor - JSON at room level
       const roomJson = {
         items: {
@@ -456,7 +444,7 @@ describe("matchesPattern", () => {
             position: { x: 0, y: 0, z: 0 },
             config: {
               toRoom: "otherRoom",
-              toDoor: "someDoor", // cursor here
+              toItemId: "someDoor", // cursor here
               direction: "away" as const,
             },
           },
@@ -468,8 +456,8 @@ describe("matchesPattern", () => {
 
       // Find offset of "someDoor" value
       const offset = jsonString.indexOf('"someDoor"') + 1;
-      const toDoorValueNode = findNodeAtOffset(tree!, offset);
-      const nodeAncestors = getNodeAncestors(toDoorValueNode);
+      const toItemIdValueNode = findNodeAtOffset(tree!, offset);
+      const nodeAncestors = getNodeAncestors(toItemIdValueNode);
 
       // Get the actual path like the hook does
       const { path } = getLocation(jsonString, offset);
@@ -477,14 +465,14 @@ describe("matchesPattern", () => {
 
       expect(
         matchesPattern(
-          "[type=door].config.toDoor",
+          "[type=door].config.toItemId",
           reversedPath,
           nodeAncestors,
         ),
       ).toBe(true);
     });
 
-    it("matches [type=door].config.toDoor when cursor is at toDoor value", () => {
+    it("matches [type=door].config.toItemId when cursor is at toItemId value", () => {
       const jsonContent = {
         items: {
           door1: {
@@ -492,7 +480,7 @@ describe("matchesPattern", () => {
             position: { x: 0, y: 0, z: 0 },
             config: {
               toRoom: "otherRoom",
-              toDoor: "otherDoor",
+              toItemId: "otherDoor",
               direction: "away" as const,
             },
           },
@@ -504,8 +492,8 @@ describe("matchesPattern", () => {
 
       // Find offset of "otherDoor" value
       const offset = jsonString.indexOf('"otherDoor"') + 1;
-      const toDoorValueNode = findNodeAtOffset(tree!, offset);
-      const nodeAncestors = getNodeAncestors(toDoorValueNode);
+      const toItemIdValueNode = findNodeAtOffset(tree!, offset);
+      const nodeAncestors = getNodeAncestors(toItemIdValueNode);
 
       // Get the actual path like the hook does
       const { path } = getLocation(jsonString, offset);
@@ -513,7 +501,7 @@ describe("matchesPattern", () => {
 
       expect(
         matchesPattern(
-          "[type=door].config.toDoor",
+          "[type=door].config.toItemId",
           reversedPath,
           nodeAncestors,
         ),
@@ -528,7 +516,7 @@ describe("matchesPattern", () => {
             position: { x: 0, y: 0, z: 0 },
             config: {
               toRoom: "otherRoom",
-              toDoor: "otherDoor",
+              toItemId: "otherDoor",
               direction: "away" as const,
             },
           },
@@ -540,8 +528,8 @@ describe("matchesPattern", () => {
 
       // Find offset of "otherDoor" value
       const offset = jsonString.indexOf('"otherDoor"') + 1;
-      const toDoorValueNode = findNodeAtOffset(tree!, offset);
-      const nodeAncestors = getNodeAncestors(toDoorValueNode);
+      const toItemIdValueNode = findNodeAtOffset(tree!, offset);
+      const nodeAncestors = getNodeAncestors(toItemIdValueNode);
 
       // Get the actual path like the hook does
       const { path } = getLocation(jsonString, offset);
@@ -549,7 +537,7 @@ describe("matchesPattern", () => {
 
       expect(
         matchesPattern(
-          "[type=door].config.toDoor",
+          "[type=door].config.toItemId",
           reversedPath,
           nodeAncestors,
         ),
@@ -558,16 +546,16 @@ describe("matchesPattern", () => {
       // Should not match with wrong type selector
       expect(
         matchesPattern(
-          "[type=wall].config.toDoor",
+          "[type=wall].config.toItemId",
           reversedPath,
           nodeAncestors,
         ),
       ).toBe(false);
 
       // Should still match without type selector (pattern matches at leaf)
-      expect(matchesPattern("config.toDoor", reversedPath, nodeAncestors)).toBe(
-        true,
-      );
+      expect(
+        matchesPattern("config.toItemId", reversedPath, nodeAncestors),
+      ).toBe(true);
     });
 
     it("does not match attribute selector when type doesn't match", () => {

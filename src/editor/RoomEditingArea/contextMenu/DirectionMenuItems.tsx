@@ -5,11 +5,14 @@ import { MenuItem } from "../../../ui/menuBar/MenuItem";
 import { camelToSpaced } from "../../../utils/casing";
 import { directionXyz8Glyphs } from "../../../utils/vectors/directionGlyphs";
 import type { DirectionXyz8 } from "../../../utils/vectors/vectors";
-import { directionForItem } from "../../itemDirection";
+import {
+  isDirectionalItem,
+  supportedDirectionsForItem,
+} from "../../itemDirection";
 import {
   selectCurrentCommittedRoomJson,
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
-  setSelectedItemsStartDirection,
+  setSelectedItemsDirection,
 } from "../../slice/levelEditorSlice";
 
 const directionLabel = (direction: DirectionXyz8): string =>
@@ -20,10 +23,10 @@ const directionLabel = (direction: DirectionXyz8): string =>
  * selected item (4-way, or 8-way when all are sceneryPlayers), the current one
  * highlighted. Choosing an arrow sets it, leaving the menu open. Works for any item with an editable facing -
  * a monster's start direction, a lamp's beam direction, a conveyor's direction
- * or a lift's up or down (see directionForItem)
+ * or a lift's up or down (see supportedDirectionsForItem)
  * - and is hidden unless every selected item has one.
  */
-export const StartDirectionMenuItems = () => {
+export const DirectionMenuItems = () => {
   const dispatch = useAppDispatch();
   const selectedJsonItemIds = useEditorAppSelector(
     selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
@@ -37,13 +40,12 @@ export const StartDirectionMenuItems = () => {
   const supportedPerItem: (readonly DirectionXyz8[])[] = [];
   const currents = new Set<DirectionXyz8>();
   for (const item of items) {
-    const itemDirection = directionForItem(item);
-    if (itemDirection === undefined) {
+    if (!isDirectionalItem(item)) {
       // not every selected item has an editable direction:
       return null;
     }
-    supportedPerItem.push(itemDirection.supported);
-    currents.add(itemDirection.current);
+    supportedPerItem.push(supportedDirectionsForItem(item));
+    currents.add(item.config.direction);
   }
 
   if (supportedPerItem.length === 0) {
@@ -82,8 +84,8 @@ export const StartDirectionMenuItems = () => {
               )}
               onClick={() =>
                 dispatch(
-                  setSelectedItemsStartDirection({
-                    startDirection: direction,
+                  setSelectedItemsDirection({
+                    direction,
                     timestamp: Date.now(),
                   }),
                 )

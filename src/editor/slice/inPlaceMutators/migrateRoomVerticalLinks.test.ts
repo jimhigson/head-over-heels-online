@@ -43,7 +43,7 @@ test("undivided room: top-level link moves to the whole-room ('*') sub-room", ()
 
   const subRooms = result.rooms["room_0" as EditorRoomId].meta!.subRooms!;
   expect<boolean>(isWholeRoomSubRooms(subRooms)).toBe(true);
-  expect(isWholeRoomSubRooms(subRooms) && subRooms["*"].above).toEqual({
+  expect(isWholeRoomSubRooms(subRooms) && subRooms["*"].up).toEqual({
     room: "room_1",
   });
 });
@@ -89,7 +89,7 @@ test("divided room: the link lands on the origin (0,0) cell", () => {
 
   const subRooms = result.rooms["big" as EditorRoomId].meta!.subRooms!;
   expect(
-    isWholeRoomSubRooms(subRooms) ? undefined : subRooms["0"].below,
+    isWholeRoomSubRooms(subRooms) ? undefined : subRooms["0"].down,
   ).toEqual({ room: "other" });
 });
 
@@ -99,7 +99,7 @@ test("idempotent: a campaign already in the new format is returned unchanged", (
       ...baseRoom,
       id: "room_0" as EditorRoomId,
       meta: {
-        subRooms: { "*": { above: { room: "room_1" as EditorRoomId } } },
+        subRooms: { "*": { up: { room: "room_1" as EditorRoomId } } },
       },
     } as EditorRoomJson,
   });

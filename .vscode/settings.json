@@ -34,6 +34,8 @@
     "Deadzone",
     "despeckle",
     "desync",
+    "Disableable",
+    "Disappearable",
     "Dismissable",
     "Dispatchable",
     "dissapearing",

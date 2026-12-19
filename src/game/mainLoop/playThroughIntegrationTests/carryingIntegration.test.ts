@@ -150,12 +150,11 @@ test.for<{
   },
   {
     itemJson: {
-      type: "monster",
+      type: "turtle",
       config: {
-        which: "turtle",
-        activated: "off",
+        disabled: true,
         movement: "back-forth",
-        startDirection: "away",
+        direction: "away",
       },
     },
     // a deactivated turtle can be picked up:
@@ -163,16 +162,15 @@ test.for<{
   },
   {
     itemJson: {
-      type: "monster",
+      type: "cyberman",
       config: {
-        which: "cyberman",
-        activated: "on",
+        disabled: false,
         // this monster should stay where it is:
         movement: "towards-on-shortest-axis-xy4",
-        startDirection: "away",
+        direction: "away",
       },
     },
-    // an activated monster can not be picked up (player will lose a life instead)
+    // an enabled monster can not be picked up (player will lose a life instead)
     expectedPortable: false,
   },
 ])(
@@ -1417,7 +1415,7 @@ describe("putting down pushes Heels through a ceiling portal", () => {
         },
       },
       firstRoomProps: {
-        meta: { subRooms: { "*": { above: { room: secondRoomId } } } },
+        meta: { subRooms: { "*": { up: { room: secondRoomId } } } },
       },
       secondRoomItems: {
         landing: {
@@ -1429,7 +1427,7 @@ describe("putting down pushes Heels through a ceiling portal", () => {
         },
       },
       secondRoomProps: {
-        meta: { subRooms: { "*": { below: { room: firstRoomId } } } },
+        meta: { subRooms: { "*": { down: { room: firstRoomId } } } },
       },
     });
     giveHeelsCarriedCube(gameState);

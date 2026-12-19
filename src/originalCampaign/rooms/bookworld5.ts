@@ -25,21 +25,17 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy8",
-        which: "helicopterBug",
       },
       position: { x: 1, y: 3, z: 0 },
-      type: "monster",
+      type: "helicopterBug",
     },
     m1: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy8",
-        which: "helicopterBug",
       },
       position: { x: 2, y: 4, z: 0 },
-      type: "monster",
+      type: "helicopterBug",
     },
     w: {
       config: {

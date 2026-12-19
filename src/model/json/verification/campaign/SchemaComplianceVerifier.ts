@@ -162,29 +162,6 @@ const enumAt = (
   return Array.isArray(node.enum) ? node.enum : undefined;
 };
 
-/**
- * preferred fill values for well-known properties, used instead of the first
- * allowed value when the preference is itself one of the allowed values. Keyed by
- * property name, so eg a monster's `startDirection` faces the player rather than
- * landing on whichever direction the enum happens to list first
- */
-const preferredEnumDefaults: UnknownRecord = {
-  startDirection: "towards",
-  activated: "on",
-};
-
-/** the value to fill an enum property with: its well-known default if allowed, else the first */
-const pickEnumValue = (
-  propertyName: string,
-  allowedValues: undefined | unknown[],
-): unknown => {
-  if (allowedValues === undefined) {
-    return undefined;
-  }
-  const preferred = preferredEnumDefaults[propertyName];
-  return allowedValues.includes(preferred) ? preferred : allowedValues[0];
-};
-
 type ErrorFix = {
   /** JSON Pointer to the value to change (for a missing property, the property itself) */
   path: string;
@@ -202,10 +179,9 @@ type ErrorFix = {
 const errorFix = (error: ErrorObject, narrowed: SchemaNode): ErrorFix => {
   if (error.keyword === "enum") {
     const { allowedValues } = error.params as { allowedValues?: unknown[] };
-    const segments = pathSegments(error.instancePath);
     return {
       path: error.instancePath,
-      enumValue: pickEnumValue(segments.at(-1) ?? "", allowedValues),
+      enumValue: allowedValues?.[0],
       verb: "Disallowed value",
     };
   }
@@ -220,7 +196,7 @@ const errorFix = (error: ErrorObject, narrowed: SchemaNode): ErrorFix => {
         allowed === undefined ?
           error.instancePath
         : `${error.instancePath}/${missingProperty}`,
-      enumValue: pickEnumValue(missingProperty, allowed),
+      enumValue: allowed?.[0],
       verb: "Missing value",
     };
   }

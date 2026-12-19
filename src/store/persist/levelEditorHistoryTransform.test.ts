@@ -118,7 +118,7 @@ test("an undo item for an editor ghost survives being stored and read back", () 
                 {
                   type: "lift",
                   position: { x: 0, y: 0, z: 0 },
-                  config: { bottom: 0, top: 4 },
+                  config: { direction: "up", bottom: 0, top: 4 },
                 },
               ],
             ],

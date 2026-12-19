@@ -67,14 +67,14 @@ test("rotates a selected lamp a quarter-turn clockwise", () => {
     rotateSelected(
       {
         type: "lamp",
-        config: { direction: "towards", activated: true },
+        config: { direction: "towards", disabled: false },
         position: { x: 0, y: 0, z: 0 },
       },
       "clockwise",
     ),
   ).toEqual({
     type: "lamp",
-    config: { direction: "left", activated: true },
+    config: { direction: "left", disabled: false },
     position: { x: 0, y: 0, z: 0 },
   });
 });
@@ -84,7 +84,7 @@ test("rotates a selected lamp a quarter-turn anticlockwise", () => {
     rotateSelected(
       {
         type: "lamp",
-        config: { direction: "towards", activated: true },
+        config: { direction: "towards", disabled: false },
         position: { x: 0, y: 0, z: 0 },
       },
       "anticlockwise",
@@ -148,12 +148,12 @@ test("rotates a selected scenery player by 45° (8-way)", () => {
     rotateSelected(
       {
         type: "sceneryPlayer",
-        config: { which: "head", startDirection: "towards" },
+        config: { which: "head", direction: "towards" },
         position: { x: 0, y: 0, z: 0 },
       },
       "clockwise",
     ),
-  ).toMatchObject({ config: { startDirection: "towardsLeft" } });
+  ).toMatchObject({ config: { direction: "towardsLeft" } });
 });
 
 test("turns a multi-block conveyor run about its middle", () => {

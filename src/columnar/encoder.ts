@@ -63,7 +63,7 @@ const deltaEncode = (values: number[]): number[] => {
  *    `controls` names an id in the same room (a string value equal to one of
  *    that room's ids).
  *  - cross-room: a door/teleporter pairs `toRoom` with an id field
- *    (`toDoor` / `toItemId`) naming an item in *that* room. Detected by taking
+ *    (`toItemId`) naming an item in *that* room. Detected by taking
  *    any config object carrying a `toRoom` and matching its sibling strings
  *    against the target room's ids.
  *

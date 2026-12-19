@@ -1,4 +1,4 @@
-import { defaultBaseState } from "../../game/gameState/loadRoom/itemDefaultStates";
+import { defaultBaseState } from "../../game/gameState/loadRoom/itemDefaultState";
 import { getBehaviourForItemTypeAndConfig } from "../../game/itemBehaviours/attachBehaviourToItem";
 import { itemBehaviourKey } from "../../model/itemInPlay/ItemInPlay";
 import { unitXyz } from "../../utils/vectors/vectors";

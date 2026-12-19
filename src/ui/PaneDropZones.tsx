@@ -1,16 +1,13 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 
-/**
- * the side of a pane something is put beside
- */
-type DropSide = "bottom" | "left" | "right" | "top";
+import type { PaneSide } from "../editor/slice/PaneLayout";
 
 /**
  * where over a pane something dragged there would go: beside it, or into it
  * (the centre)
  */
-export type PaneDropPlace = "centre" | DropSide;
+export type PaneDropPlace = "centre" | PaneSide;
 
 /**
  * how near a pane's edge (as a fraction of its size) a drop must be to go
@@ -32,7 +29,7 @@ const paneDropPlace = (
       ["right", 1 - fractionAcross],
       ["top", fractionDown],
       ["bottom", 1 - fractionDown],
-    ] satisfies Array<[DropSide, number]>
+    ] satisfies Array<[PaneSide, number]>
   ).toSorted(([, a], [, b]) => a - b);
   return nearestDistance < edgeFraction ? nearestSide : "centre";
 };

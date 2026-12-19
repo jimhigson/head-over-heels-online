@@ -1382,17 +1382,16 @@ test("does not consolidate if a gap between two blocks", () => {
 });
 
 test("ignores non-consolidatable items", () => {
-  const items: Record<string, JsonItem<"block"> | JsonItem<"monster">> = {
+  const items: Record<string, JsonItem<"block"> | JsonItem<"dalek">> = {
     block1: {
       type: "block",
       config: { style: "organic" },
       position: { x: 0, y: 0, z: 0 },
     },
     dalek1: {
-      type: "monster",
+      type: "dalek",
       config: {
-        which: "dalek",
-        activated: "on",
+        disabled: false,
         movement: "patrol-randomly-diagonal",
       },
       position: { x: 0, y: 0, z: 1 },
@@ -1409,7 +1408,7 @@ test("ignores non-consolidatable items", () => {
 
   expect(resultValues).toHaveLength(3);
   expect(resultValues).toContainConsolidatedItems<
-    JsonItem<"block"> | JsonItem<"monster">
+    JsonItem<"block"> | JsonItem<"dalek">
   >([
     {
       type: "block",
@@ -1434,11 +1433,10 @@ test("ignores non-consolidatable items", () => {
       },
     },
     {
-      type: "monster",
+      type: "dalek",
       config: {
-        activated: "on",
+        disabled: false,
         movement: "patrol-randomly-diagonal",
-        which: "dalek",
       },
       position: {
         x: 0,
@@ -2028,7 +2026,7 @@ test("consolidateItems does not mutate input", () => {
   const originalItems: Record<
     string,
     | JsonItem<"block">
-    | JsonItem<"monster">
+    | JsonItem<"dalek">
     | JsonItem<"teleporter">
     | JsonItem<"wall">
   > = {
@@ -2084,10 +2082,9 @@ test("consolidateItems does not mutate input", () => {
     },
     // Non-consolidatable item
     monster1: {
-      type: "monster",
+      type: "dalek",
       config: {
-        which: "dalek",
-        activated: "on",
+        disabled: false,
         movement: "patrol-randomly-diagonal",
       },
       position: { x: 3, y: 3, z: 0 },

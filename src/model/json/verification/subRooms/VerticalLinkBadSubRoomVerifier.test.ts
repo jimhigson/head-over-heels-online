@@ -9,7 +9,7 @@ test("flags a link naming a sub-room that the target doesn't have", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   setWholeRoomCell(roomA, {
-    below: { room: "roomB", subRoom: "ghost" },
+    down: { room: "roomB", subRoom: "ghost" },
   });
 
   const [issue] = runCheck(
@@ -32,7 +32,7 @@ test("accepts a link naming a real sub-room of the target", () => {
     ],
   });
   setWholeRoomCell(roomA, {
-    below: { room: "roomB", subRoom: "0" },
+    down: { room: "roomB", subRoom: "0" },
   });
 
   expect(

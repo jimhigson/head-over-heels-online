@@ -1,6 +1,7 @@
 import { useAppDispatch } from "../../../store/hooks";
 import { useEditorAppSelector } from "../../../store/store";
 import { RoomSelect } from "../../../ui/RoomSelect";
+import type { DirectionZ } from "../../../utils/vectors/vectors";
 import type { EditorRoomId } from "../../editorTypes";
 import {
   selectCursorRoomIdFromLevelEditorState,
@@ -18,7 +19,7 @@ const RoomsAboveOrBelowSelectOrCreate = ({
   direction,
 }: {
   currentRoomId: EditorRoomId | undefined;
-  direction: "above" | "below";
+  direction: DirectionZ;
 }) => {
   const campaignRoomHues = useEditorAppSelector(selectRoomHues);
   const currentlyEditingRoomId = useEditorAppSelector(({ levelEditor }) =>
@@ -26,7 +27,7 @@ const RoomsAboveOrBelowSelectOrCreate = ({
   );
   const dispatch = useAppDispatch();
 
-  const directionArrow = direction === "above" ? "⬆" : "⬇";
+  const directionArrow = direction === "up" ? "⬆" : "⬇";
   return (
     <>
       <div class="flex flex-row gap-oneScaledPix w-full flex-wrap pt-1 items-center">
@@ -37,9 +38,9 @@ const RoomsAboveOrBelowSelectOrCreate = ({
         <div class="flex flex-row gap-oneScaledPix">
           <ToolbarButton
             small
-            ariaLabel={`Switch to room ${direction}`}
+            ariaLabel={`Switch to room ${directionArrow}`}
             class="bg-highlightBeige w-max px-half"
-            tooltipContent={`Switch to the room *${direction}*`}
+            tooltipContent={`Switch to the room *${directionArrow}*`}
             disabled={!currentRoomId}
           >
             <span
@@ -53,9 +54,9 @@ const RoomsAboveOrBelowSelectOrCreate = ({
           </ToolbarButton>
           <ToolbarButton
             small
-            ariaLabel={`Add new room ${direction}`}
+            ariaLabel={`Add new room ${directionArrow}`}
             class=" bg-moss"
-            tooltipContent={`Add a new room *${direction}* this one`}
+            tooltipContent={`Add a new room *${directionArrow}*`}
           >
             <span
               class="text-single-line"
@@ -73,9 +74,9 @@ const RoomsAboveOrBelowSelectOrCreate = ({
           </ToolbarButton>
           <ToolbarButton
             small
-            ariaLabel={`Break link with room ${direction}`}
+            ariaLabel={`Break link with room ${directionArrow}`}
             class="bg-midRed"
-            tooltipContent={`Break the link with the room *${direction}*`}
+            tooltipContent={`Break the link with the room *${directionArrow}*`}
           >
             <span
               class="text-single-line"
@@ -109,7 +110,7 @@ const RoomsAboveOrBelowSelectOrCreate = ({
               }),
             );
           }}
-          tooltipContent={`Select a room to place *${direction}* this one`}
+          tooltipContent={`Select a room to place *${directionArrow}*`}
         />
       </div>
     </>
@@ -118,14 +119,14 @@ const RoomsAboveOrBelowSelectOrCreate = ({
 
 export const RoomAboveSelectOrCreate = () => {
   const roomAboveId = useEditorAppSelector(({ levelEditor }) => {
-    return selectCursorSubRoomVerticalLink(levelEditor, "above")?.room;
+    return selectCursorSubRoomVerticalLink(levelEditor, "up")?.room;
   });
 
   return (
     <>
       <RoomsAboveOrBelowSelectOrCreate
         currentRoomId={roomAboveId}
-        direction="above"
+        direction="up"
       />
     </>
   );
@@ -133,14 +134,14 @@ export const RoomAboveSelectOrCreate = () => {
 
 export const RoomBelowSelectOrCreate = () => {
   const roomBelowId = useEditorAppSelector(({ levelEditor }) => {
-    return selectCursorSubRoomVerticalLink(levelEditor, "below")?.room;
+    return selectCursorSubRoomVerticalLink(levelEditor, "down")?.room;
   });
 
   return (
     <>
       <RoomsAboveOrBelowSelectOrCreate
         currentRoomId={roomBelowId}
-        direction="below"
+        direction="down"
       />
     </>
   );

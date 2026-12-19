@@ -6,7 +6,10 @@ import { store } from "../../../store/store";
 import { objectEmpty } from "../../../utils/objectEmpty";
 import type { GameState } from "../../gameState/GameState";
 import type { MechanicResult } from "../../physics/MechanicResult";
-import { buttonStayPressedAfterReleasePeriod } from "../../physics/mechanicsConstants";
+import {
+  buttonStayPressedAfterReleasePeriod,
+  collisionOrders,
+} from "../../physics/mechanicsConstants";
 import { ItemBehaviour } from "../ItemBehaviour";
 import { applyControlsList } from "./applyControlsList";
 
@@ -24,9 +27,7 @@ const releasedMechanicResult: MechanicResult<"button", string, string> = {
 };
 
 export class ButtonBehaviour extends ItemBehaviour {
-  constructor() {
-    super({});
-  }
+  override readonly collisionOrder = collisionOrders.toggledOnTouch;
 
   /**
    * pressed while stood on, released a while after it is stood off. Disabled

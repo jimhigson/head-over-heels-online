@@ -39,7 +39,7 @@ export const matchesPattern = (
  * Find a matching pattern for the given JSON path.
  *
  * Matches patterns against the leaf node and its ancestors, allowing patterns
- * to match at any depth in the tree. For example, a pattern "config.toDoor"
+ * to match at any depth in the tree. For example, a pattern "config.toItemId"
  * will match whether it appears at the root level or nested inside other objects.
  *
  * Both path and nodeAncestors arrays are ordered from leaf to root.

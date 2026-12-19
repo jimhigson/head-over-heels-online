@@ -22,20 +22,20 @@ test("a teleporter conditional on a store path names the planet instead", () => 
 
   expect(room.items["t"]?.config).toEqual({
     toRoom: "elsewhere",
-    activatedIfPlanetLiberated: "egyptus",
+    disabledUntilPlanetLiberated: "egyptus",
   });
 });
 
 test("a teleporter already naming its planet is left as it is", () => {
   const room = roomWithTeleporterConfig({
     toRoom: "elsewhere",
-    activatedIfPlanetLiberated: "safari",
+    disabledUntilPlanetLiberated: "safari",
   });
   migrateTeleporterActivationInPlace(room);
 
   expect(room.items["t"]?.config).toEqual({
     toRoom: "elsewhere",
-    activatedIfPlanetLiberated: "safari",
+    disabledUntilPlanetLiberated: "safari",
   });
 });
 

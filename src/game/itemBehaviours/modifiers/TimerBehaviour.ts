@@ -4,6 +4,7 @@ import type { RoomState } from "../../../model/RoomState";
 import type { GameState } from "../../gameState/GameState";
 import type { MechanicResult } from "../../physics/MechanicResult";
 import { periodicItemShouldAct } from "../../physics/mechanics/periodicItemShouldAct";
+import { collisionOrders } from "../../physics/mechanicsConstants";
 import { nonRenderingItemFixedZIndex } from "../../render/sortZ/fixedZIndexes";
 import { ItemBehaviour } from "../ItemBehaviour";
 import { applyControlsList } from "./applyControlsList";
@@ -15,6 +16,8 @@ export class TimerBehaviour extends ItemBehaviour {
       isNonSolid: true,
     });
   }
+
+  override readonly collisionOrder = collisionOrders.untouchable;
 
   /**
    * timers only keep time - they have no place in the room's space

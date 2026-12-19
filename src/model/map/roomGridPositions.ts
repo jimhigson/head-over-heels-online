@@ -3,6 +3,7 @@ import { Graph } from "../../utils/graph/Graph";
 import { unitVectors } from "../../utils/vectors/unitVectors";
 import {
   addXyz,
+  directionsZ,
   type DirectionXy4,
   originXy,
   originXyz,
@@ -240,15 +241,13 @@ const visit = <RoomId extends string>(
     }
   }
 
-  // above / below
-  for (const [direction, vector] of [
-    ["above", unitVectors.up],
-    ["below", unitVectors.down],
-  ] as const) {
+  // up / down
+  for (const direction of directionsZ) {
     const link = currentSubRoom?.[direction];
     if (link === undefined) {
       continue;
     }
+    const vector = unitVectors[direction];
     queueEdge(
       cellKey(
         link.room,

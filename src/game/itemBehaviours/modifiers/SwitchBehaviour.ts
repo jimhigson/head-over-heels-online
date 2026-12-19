@@ -6,7 +6,10 @@ import { toggleUserSetting } from "../../../store/slices/userSettings/userSettin
 import { store } from "../../../store/store";
 import { neverTime } from "../../../utils/neverTime";
 import type { ItemTouchEvent } from "../../physics/handleTouch/ItemTouchEvent";
-import { switchMinTimeBetweenToggleMs } from "../../physics/mechanicsConstants";
+import {
+  collisionOrders,
+  switchMinTimeBetweenToggleMs,
+} from "../../physics/mechanicsConstants";
 import { shadowSmallBlock } from "../../render/shadows/shadowCastTextures";
 import { ItemBehaviour } from "../ItemBehaviour";
 import { applyControlsList } from "./applyControlsList";
@@ -18,6 +21,8 @@ export class SwitchBehaviour extends ItemBehaviour {
       shadowCastTexture: shadowSmallBlock,
     });
   }
+
+  override readonly collisionOrder = collisionOrders.toggledOnTouch;
 
   override onTouch<RoomId extends string, RoomItemId extends string>(
     switchItem: ItemInPlay<"switch", RoomId, RoomItemId>,

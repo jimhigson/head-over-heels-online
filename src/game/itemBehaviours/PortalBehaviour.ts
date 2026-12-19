@@ -22,6 +22,7 @@ import {
   type ItemTouchEvent,
   movingItemIsPlayable,
 } from "../physics/handleTouch/ItemTouchEvent";
+import { collisionOrders } from "../physics/mechanicsConstants";
 import { nonRenderingItemFixedZIndex } from "../render/sortZ/fixedZIndexes";
 import { entryTuneSoundsForRoom } from "./entryTuneSoundsForRoom";
 import { ItemBehaviour } from "./ItemBehaviour";
@@ -36,6 +37,9 @@ export class PortalBehaviour extends ItemBehaviour {
       fixedZIndex: nonRenderingItemFixedZIndex,
     });
   }
+
+  /** least impactful for most items touching, for players moves to a different room */
+  override readonly collisionOrder = collisionOrders.leastImpactful;
 
   /**
    * portals are usually solid, so baddies and other items don't fall out of the
