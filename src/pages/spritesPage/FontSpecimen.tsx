@@ -6,6 +6,7 @@ const emSpace = "\u2003";
 const specimenText = `pack my box with five dozen liquor jugs
 PACK${emSpace}MY${emSpace}BOX${emSpace}WITH${emSpace}FIVE${emSpace}DOZEN${emSpace}LIQUOR${emSpace}JUGS
 0123456789
+？！．，；：／＼＇＂＄－
 ?!.,;:/\\'\`‘’-=+_|%#@*^&<>()[]§©∞☰•★⚡⬅➡⬆⬇↖↗↘↙⇧⌥⌘⎌⟳↻↺
 🛡♨🕹\uf1ff\ue709\uea78\uf50e\u{f10a9}\uf457\u{ff0e}^^>><<
 https://blockstack.ing`;
