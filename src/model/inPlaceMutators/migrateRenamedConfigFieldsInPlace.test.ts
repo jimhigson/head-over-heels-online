@@ -420,8 +420,8 @@ test.for(["monster", "movingPlatform"] as const)(
 );
 
 test.for([
-  { makesStable: true, disappearing: null },
-  { makesStable: false, disappearing: { on: "stand" } },
+  { makesStable: true, disappearing: false },
+  { makesStable: false, disappearing: true },
 ] as const)(
   "a block's makesStable $makesStable becomes disappearing $disappearing, the state it gives for on",
   ({ makesStable, disappearing }) => {
@@ -446,5 +446,75 @@ test.for([
       initiallyOn: false,
       controls: [{ expectType: "block", itemIds: ["b"], disappearing }],
     });
+  },
+);
+
+test.for([
+  { disappearing: null, becomes: false },
+  { disappearing: { on: "stand" }, becomes: true },
+  { disappearing: { on: "touch" }, becomes: true },
+] as const)(
+  "a controller state's disappearing $disappearing becomes $becomes",
+  ({ disappearing, becomes }) => {
+    const room = {
+      id: "room",
+      planet: "egyptus",
+      color: { hue: "cyan", shade: "basic" },
+      items: {
+        s: {
+          type: "switch",
+          position: { x: 0, y: 0, z: 0 },
+          config: {
+            initiallyOn: false,
+            controls: [
+              {
+                expectType: "block",
+                trueState: { disappearing },
+                falseState: { disappearing },
+              },
+            ],
+          },
+        },
+      },
+    } as unknown as AnyRoomJson;
+    migrateRenamedConfigFieldsInPlace(room);
+
+    expect(room.items["s"]?.config).toEqual({
+      initiallyOn: false,
+      controls: [
+        {
+          expectType: "block",
+          trueState: { disappearing: becomes },
+          falseState: { disappearing: becomes },
+        },
+      ],
+    });
+  },
+);
+
+test.for([
+  { type: "barrier", config: { axis: "x", disappearing: { on: "touch" } } },
+  {
+    type: "block",
+    config: { style: "organic", disappearing: { on: "stand" } },
+  },
+  {
+    type: "conveyor",
+    config: { direction: "left", disappearing: { on: "stand" } },
+  },
+] as const)(
+  "a $type's disappearing, naming how it disappears, becomes true",
+  ({ type, config }) => {
+    const room = {
+      id: "room",
+      planet: "egyptus",
+      color: { hue: "cyan", shade: "basic" },
+      items: {
+        i: { type, position: { x: 0, y: 0, z: 0 }, config: { ...config } },
+      },
+    } as unknown as AnyRoomJson;
+    migrateRenamedConfigFieldsInPlace(room);
+
+    expect(room.items["i"]?.config).toEqual({ ...config, disappearing: true });
   },
 );

@@ -1,9 +1,12 @@
 import type { ItemTypeUnion } from "../../../_generated/types/ItemInPlayUnion";
 import type { ItemInPlayType } from "../../../model/itemInPlay/ItemInPlay";
+import type { ItemState } from "../../../model/itemInPlay/ItemState";
+import type { JsonItemUnion } from "../../../model/json/JsonItem";
 import type { RoomState } from "../../../model/RoomState";
 import { nextSpritesheetName } from "../../../store/slices/userSettings/userSettingsSlice";
 import { store } from "../../../store/store";
 import { objectEmpty } from "../../../utils/objectEmpty";
+import type { Aabb } from "../../../utils/vectors/vectors";
 import type { GameState } from "../../gameState/GameState";
 import type { MechanicResult } from "../../physics/MechanicResult";
 import {
@@ -29,6 +32,13 @@ const releasedMechanicResult: MechanicResult<"button", string, string> = {
 
 export class ButtonBehaviour extends DisabledStateMixin(ItemBehaviour) {
   override readonly collisionOrder = collisionOrders.toggledOnTouch;
+
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId, "button">,
+    aabb: Aabb,
+  ): ItemState<"button", RoomId, RoomItemId> {
+    return { ...super.initialState(jsonItem, aabb), pressed: false };
+  }
 
   /**
    * pressed while stood on, released a while after it is stood off. Disabled

@@ -9,10 +9,8 @@ import type {
 
 import type { SceneryName } from "../../sprites/planets";
 import type { Xy, Xyz } from "../../utils/vectors/vectors";
-import type { Disappear } from "../Disappear";
 import type {
   ItemConfigFromEnumerableValues,
-  ItemTypeWithConfigField,
   LocomotiveItemType,
 } from "../json/itemConfigEnumerableValuesTable";
 import type { ItemConfigMap } from "../json/ItemConfigMap";
@@ -114,7 +112,14 @@ export type FreeItemState<RoomItemId extends string> = {
   };
 };
 
-type SlidingItemState<RoomItemId extends string> = SetProperty<
+/**
+ * for items that can be disabled, so not doing what they do
+ */
+export type DisabledItemState = {
+  disabled: boolean;
+};
+
+export type SlidingItemState<RoomItemId extends string> = SetProperty<
   FreeItemState<RoomItemId>,
   "vels.sliding",
   Xyz
@@ -259,52 +264,50 @@ export type HeelsAbilities<
 /**
  * how an item of type T moves itself: one of the locomotions its config lists
  */
-type LocomotionState<T extends LocomotiveItemType> =
+type Locomotion<T extends LocomotiveItemType> =
   ItemConfigFromEnumerableValues<T> extends { locomotion: infer Listed } ?
     Listed
   : never;
 
-type ItemWithMovementState<T extends LocomotiveItemType> = {
-  /**
-   * how the item moves itself. Starts as its config's, and controllers can
-   * change it
-   */
-  locomotion: LocomotionState<T>;
-  /**
-   * enemies turn around when they hit things but they have to be touching
-   * for a certain amount of time before they do, so they can push items more
-   * than a miniscule amount in a single frame
-   */
-  durationOfTouch: number;
+export type LocomotiveItemState<T extends LocomotiveItemType> =
+  // disabled in state is a simple boolean, not the multiple-options from the
+  // json config that describes when the item is on or off:
+  DisabledItemState & {
+    /**
+     * how the item moves itself. Starts as its config's, and controllers can
+     * change it
+     */
+    locomotion: Locomotion<T>;
+    /**
+     * enemies turn around when they hit things but they have to be touching
+     * for a certain amount of time before they do, so they can push items more
+     * than a miniscule amount in a single frame
+     */
+    durationOfTouch: number;
 
-  /**
-   * some enemies need to be protected from changing direction too often
-   * so track when they last changed. This looks bad at 60fps if they start to
-   * change every frame.
-   */
-  timeOfLastDirectionChange: number;
-  facing: Xyz; // used for moving platforms
-  /**
-   * disabled in state is a simple boolean, not the multiple-options from the json config
-   * that describes when the item is on or off
-   */
-  disabled: boolean;
-  /**
-   * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
-   * have this flag as false so long as they are charging
-   */
-  everEnabled: boolean;
-  vels: {
-    // for movable blocks that function as movable platforms, these are treated as 'walking':
-    walking: Xyz;
+    /**
+     * some enemies need to be protected from changing direction too often
+     * so track when they last changed. This looks bad at 60fps if they start to
+     * change every frame.
+     */
+    timeOfLastDirectionChange: number;
+    facing: Xyz; // used for moving platforms
+    /**
+     * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
+     * have this flag as false so long as they are charging
+     */
+    everEnabled: boolean;
+    vels: {
+      // for movable blocks that function as movable platforms, these are treated as 'walking':
+      walking: Xyz;
+    };
   };
-};
 
-type MonsterState<
+type MonsterItemState<
   T extends MonsterItemType,
   RoomItemId extends string,
 > = FreeItemState<RoomItemId> &
-  ItemWithMovementState<T> & {
+  LocomotiveItemState<T> & {
     busyLickingDoughnutsOffFace: boolean;
   };
 
@@ -356,7 +359,7 @@ export type LiftState<
 >;
 
 // copying the config into the state means that these settings are mutable at run-time. eg, by switches
-type TeleporterState<
+export type TeleporterState<
   RoomId extends string,
   RoomItemId extends string,
 > = SetRequired<
@@ -365,21 +368,18 @@ type TeleporterState<
 >;
 
 /**
- * the disappearing state of an item type whose config lists what it can
- * disappear on: one of those, or null for not disappearing. Null, not
- * undefined, so switches can set it to not disappearing
+ * for items that can be made to disappear. The state only toggles
+ * if they are currently disappearing, how they disappear (on touch
+ * or on being stood on) is given by the item's ItemBehaviour.
  */
-type ListedDisappearingState<
-  T extends ItemTypeWithConfigField<"disappearing">,
-> =
-  ItemConfigFromEnumerableValues<T> extends { disappearing?: infer Listed } ?
-    NonNullable<Listed> | null
-  : never;
+export type DisappearingItemState = {
+  disappearing: boolean;
+};
 
 export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
   head: HeadState<RoomItemId>;
-  block: { disappearing: ListedDisappearingState<"block"> };
-  barrier: { disappearing: ListedDisappearingState<"barrier"> };
+  block: DisappearingItemState;
+  barrier: DisappearingItemState;
   heels: HeelsState<RoomItemId, RoomId>;
   headOverHeels: HeadOverHeelsState<RoomItemId, RoomId>;
   spring: FreeItemState<RoomItemId>;
@@ -417,23 +417,18 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
   portableTeleporter: FreeItemState<RoomItemId> &
     TeleporterState<RoomId, RoomItemId>;
 
-  deadlyBlock: {
-    disabled: boolean;
-  };
+  deadlyBlock: DisabledItemState;
   pushableBlock: FreeItemState<RoomItemId>;
   movingPlatform: FreeItemState<RoomItemId> &
-    ItemWithMovementState<"movingPlatform">;
+    LocomotiveItemState<"movingPlatform">;
   moveableDeadly: FreeItemState<RoomItemId>;
   sceneryCrown: FreeItemState<RoomItemId>;
   slidingDeadly: SlidingItemState<RoomItemId>;
   slidingBlock: SlidingItemState<RoomItemId>;
   ball: SlidingItemState<RoomItemId>;
 
-  lamp: {
-    /**
-     * if true, the lamp is not shining (emitting its light beam)
-     */
-    disabled: boolean;
+  // disabled lamps are not shining (emitting their light beam):
+  lamp: DisabledItemState & {
     /**
      * the first segment of the beam this lamp is currently emitting - the head
      * of a linked list chained through each segment's `next`. Undefined when the
@@ -473,18 +468,12 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     flippedAtRoomTime?: number;
   };
 
-  pickup: FreeItemState<RoomItemId> & {
-    /**
-     * the interaction that collects the pickup
-     */
-    disappearing: Disappear;
-  };
+  pickup: FreeItemState<RoomItemId>;
   lift: LiftState<RoomId, RoomItemId>; // copying the config into the state means that these settings are mutable at run-time. eg, by switches;
   firedDoughnut: {
     vels: {
       fired: Xyz;
     };
-    disappearing: Disappear;
   };
 
   stopAutowalk: EmptyObject;
@@ -492,16 +481,18 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     SetRequired<
       Omit<
         ItemInPlayConfig<"conveyor", RoomId, RoomItemId>,
-        // optional in the config, but in the state null for not disappearing:
+        // an object in the config, but a boolean in the state:
         | "disappearing"
         // switches can't change times, so they stay in the config:
         | "times"
       >, // copying the config into the state means that these settings are mutable at run-time. eg, by switches
       // optional in the config, but always set in the state:
       "disabled"
-    > & { disappearing: ListedDisappearingState<"conveyor"> }
+    > &
+      DisappearingItemState
   >;
-  switch: {
+  // disabled switches can't be toggled:
+  switch: DisabledItemState & {
     /**
      * the frame this switch was last touched on. Some touches (switched, scrolls) only count if they are touched and weren't
      * already touched on the previous frame
@@ -511,27 +502,23 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
      */
     lastToggledAtRoomTime?: number;
     isOn: boolean;
-    /** disabled switches can't be toggled */
-    disabled: boolean;
   };
-  button: {
+  // disabled buttons can't be pressed:
+  button: DisabledItemState & {
     pressed: boolean;
-    /** disabled buttons can't be pressed */
-    disabled: boolean;
   };
   timer: Merge<
     ItemConfigMap<RoomId, RoomItemId, SceneryName>["timer"],
-    {
+    // disabled timers don't fire:
+    DisabledItemState & {
       lastFiredAtRoomTime: number;
       isOn: boolean;
-      /** disabled timers don't fire */
-      disabled: boolean;
     }
   >;
-  charles: FreeItemState<RoomItemId> & {
-    facing: Xy;
-    disabled: boolean;
-  };
+  charles: FreeItemState<RoomItemId> &
+    DisabledItemState & {
+      facing: Xy;
+    };
 
   scroll: FreeItemState<RoomItemId>;
 
@@ -549,5 +536,5 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     played: boolean;
   };
 } & {
-  [T in MonsterItemType]: MonsterState<T, RoomItemId>;
+  [T in MonsterItemType]: MonsterItemState<T, RoomItemId>;
 };

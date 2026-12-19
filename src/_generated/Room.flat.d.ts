@@ -62,9 +62,7 @@ export type RoomJsonSchema = {
             z?: number;
           };
           axis: "x" | "y";
-          disappearing?: {
-            on: "touch";
-          };
+          disappearing?: boolean;
         };
       }
     | {
@@ -80,9 +78,7 @@ export type RoomJsonSchema = {
               times?: {
                 z?: number;
               };
-              disappearing?: {
-                on: "stand";
-              };
+              disappearing?: boolean;
             }
           | {
               times?: {
@@ -91,9 +87,7 @@ export type RoomJsonSchema = {
                 z?: number;
               };
               style: "artificial" | "book" | "organic";
-              disappearing?: {
-                on: "stand";
-              };
+              disappearing?: boolean;
             };
       }
     | {
@@ -105,7 +99,7 @@ export type RoomJsonSchema = {
         };
         config: {
           locomotion: "patrol-randomly-xy8";
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -160,7 +154,7 @@ export type RoomJsonSchema = {
               /**
                * disabled buttons can't be pressed until a controller enables them
                */
-              disabled?: false | true;
+              disabled?: boolean;
               /**
                * this button targets items in the room. This is the default, so
                * also used if undefined
@@ -171,47 +165,35 @@ export type RoomJsonSchema = {
                     expectType: "barrier";
                     itemIds?: string[];
                     trueState?: {
-                      disappearing?: {
-                        on: "touch";
-                      } | null;
+                      disappearing?: boolean;
                     };
                     falseState?: {
-                      disappearing?: {
-                        on: "touch";
-                      } | null;
+                      disappearing?: boolean;
                     };
                     /**
-                     * the targets' disappearing state for the on setting, and the other for
+                     * whether the targets disappear for the on setting, and the opposite for
                      * the off setting:
-                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
-                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                     *   true: {trueState: {disappearing: true}, falseState: {disappearing: false}},
+                     *   false: {trueState: {disappearing: false}, falseState: {disappearing: true}},
                      */
-                    disappearing?: {
-                      on: "touch";
-                    } | null;
+                    disappearing?: boolean;
                   }
                 | {
                     expectType: "block";
                     itemIds?: string[];
                     trueState?: {
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
+                      disappearing?: boolean;
                     };
                     falseState?: {
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
+                      disappearing?: boolean;
                     };
                     /**
-                     * the targets' disappearing state for the on setting, and the other for
+                     * whether the targets disappear for the on setting, and the opposite for
                      * the off setting:
-                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
-                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                     *   true: {trueState: {disappearing: true}, falseState: {disappearing: false}},
+                     *   false: {trueState: {disappearing: false}, falseState: {disappearing: true}},
                      */
-                    disappearing?: {
-                      on: "stand";
-                    } | null;
+                    disappearing?: boolean;
                   }
                 | {
                     expectType: "bubbleRobot";
@@ -222,11 +204,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-xy8";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -234,11 +212,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-xy8";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -246,22 +220,16 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "button";
                     itemIds?: string[];
                     trueState?: {
-                      /**
-                       * disabled buttons can't be pressed
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
-                      /**
-                       * disabled buttons can't be pressed
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -269,16 +237,16 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "charles";
                     itemIds?: string[];
                     trueState?: {
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -286,7 +254,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "computerBot";
@@ -299,11 +267,7 @@ export type RoomJsonSchema = {
                       locomotion?:
                         | "patrol-randomly-xy4-and-reverse"
                         | "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -324,11 +288,7 @@ export type RoomJsonSchema = {
                       locomotion?:
                         | "patrol-randomly-xy4-and-reverse"
                         | "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -357,53 +317,47 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "conveyor";
                     itemIds?: string[];
                     trueState?: {
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * the direction the belt carries items, as a cardinal unit vector
                        */
                       direction?: "away" | "left" | "right" | "towards";
+                      disappearing?: boolean;
                     };
                     falseState?: {
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * the direction the belt carries items, as a cardinal unit vector
                        */
                       direction?: "away" | "left" | "right" | "towards";
+                      disappearing?: boolean;
                     };
                     /**
                      * true means the on setting reverses the conveyor (opposite of config direction),
                      * false means the off setting reverses it.
                      * "reverse" = set direction to the opposite of the item's config.direction.
                      */
-                    reverses?: false | true;
+                    reverses?: boolean;
                     /**
-                     * the targets' disappearing state for the on setting, and the other for
+                     * whether the targets disappear for the on setting, and the opposite for
                      * the off setting:
-                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
-                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                     *   true: {trueState: {disappearing: true}, falseState: {disappearing: false}},
+                     *   false: {trueState: {disappearing: false}, falseState: {disappearing: true}},
                      */
-                    disappearing?: {
-                      on: "stand";
-                    } | null;
+                    disappearing?: boolean;
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "cyberman";
@@ -414,11 +368,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -437,11 +387,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -470,7 +416,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "dalek";
@@ -481,11 +427,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-diagonal";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -493,11 +435,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-diagonal";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -505,16 +443,16 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "deadlyBlock";
                     itemIds?: string[];
                     trueState?: {
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -522,7 +460,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "elephant";
@@ -533,11 +471,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -545,11 +479,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -557,7 +487,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "elephantHead";
@@ -568,11 +498,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "turn-to-player";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -591,11 +517,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "turn-to-player";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -624,7 +546,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "emitter";
@@ -641,7 +563,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled emitters don't emit until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       quantityEmitted?: number;
                     };
                     falseState?: {
@@ -656,7 +578,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled emitters don't emit until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       quantityEmitted?: number;
                     };
                     /**
@@ -665,7 +587,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "emperor";
@@ -681,11 +603,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -698,11 +616,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -710,7 +624,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "emperorsGuardian";
@@ -726,11 +640,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue-unless-planet-crowns";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -743,11 +653,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue-unless-planet-crowns";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -755,7 +661,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "helicopterBug";
@@ -772,11 +678,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -790,11 +692,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -802,7 +700,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "homingBot";
@@ -813,11 +711,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "towards-tripped-on-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -825,11 +719,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "towards-tripped-on-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -837,7 +727,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "joystick";
@@ -846,7 +736,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled joysticks don't control anything until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -858,7 +748,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled joysticks don't control anything until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -872,22 +762,16 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "lamp";
                     itemIds?: string[];
                     trueState?: {
-                      /**
-                       * if true, the lamp is not shining (emitting its light beam)
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
-                      /**
-                       * if true, the lamp is not shining (emitting its light beam)
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -895,7 +779,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "lift";
@@ -906,7 +790,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled lifts don't move until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * the way the lift is going, as a unit vector straight up or down
                        * (not a DirectionZ string like in the config)
@@ -919,7 +803,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled lifts don't move until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * the way the lift is going, as a unit vector straight up or down
                        * (not a DirectionZ string like in the config)
@@ -932,7 +816,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "mirror";
@@ -969,11 +853,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?:
                         "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -993,11 +873,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?:
                         "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -1026,7 +902,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "movingPlatform";
@@ -1044,11 +920,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -1074,11 +946,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -1107,7 +975,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "skiHead";
@@ -1118,11 +986,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "back-forth" | "clockwise" | "forwards";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -1141,11 +1005,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "back-forth" | "clockwise" | "forwards";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -1174,24 +1034,18 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "switch";
                     itemIds?: string[];
                     trueState?: {
-                      /**
-                       * disabled switches can't be toggled
-                       */
-                      disabled?: false | true;
-                      isOn?: false | true;
+                      disabled?: boolean;
+                      isOn?: boolean;
                     };
                     falseState?: {
-                      /**
-                       * disabled switches can't be toggled
-                       */
-                      disabled?: false | true;
-                      isOn?: false | true;
+                      disabled?: boolean;
+                      isOn?: boolean;
                     };
                     /**
                      * whether the targeted switches are on: as this switch is, or the
@@ -1205,14 +1059,14 @@ export type RoomJsonSchema = {
                      *  * original/#moonbase13
                      *  * sequel/turtle_dance
                      */
-                    gang?: false | true;
+                    gang?: boolean;
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "teleporter";
@@ -1221,7 +1075,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled teleporters don't teleport until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * an item in the destination room this teleporter should go to - the
                        * player will be moved to atop this item
@@ -1242,7 +1096,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled teleporters don't teleport until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * an item in the destination room this teleporter should go to - the
                        * player will be moved to atop this item
@@ -1265,22 +1119,16 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "timer";
                     itemIds?: string[];
                     trueState?: {
-                      /**
-                       * disabled timers don't fire
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
-                      /**
-                       * disabled timers don't fire
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -1288,7 +1136,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "turtle";
@@ -1303,11 +1151,7 @@ export type RoomJsonSchema = {
                         | "back-forth"
                         | "clockwise"
                         | "forwards";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -1330,11 +1174,7 @@ export type RoomJsonSchema = {
                         | "back-forth"
                         | "clockwise"
                         | "forwards";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -1370,7 +1210,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
               )[];
             }
@@ -1378,7 +1218,7 @@ export type RoomJsonSchema = {
               /**
                * disabled buttons can't be pressed until a controller enables them
                */
-              disabled?: false | true;
+              disabled?: boolean;
               type: "in-store";
               action: "nextSpritesheetName";
             };
@@ -1391,7 +1231,7 @@ export type RoomJsonSchema = {
           z: number;
         };
         config: {
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -1405,7 +1245,7 @@ export type RoomJsonSchema = {
           locomotion:
             "patrol-randomly-xy4-and-reverse" | "towards-on-shortest-axis-xy4";
           direction: "away" | "left" | "right" | "towards";
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -1421,10 +1261,8 @@ export type RoomJsonSchema = {
                * speed multiplier — undefined is treated as 1 (original game speed)
                */
               speed?: number;
-              disabled?: false | true;
-              disappearing?: {
-                on: "stand";
-              };
+              disabled?: boolean;
+              disappearing?: boolean;
               direction: "away" | "towards";
               times?: {
                 y?: number;
@@ -1435,10 +1273,8 @@ export type RoomJsonSchema = {
                * speed multiplier — undefined is treated as 1 (original game speed)
                */
               speed?: number;
-              disabled?: false | true;
-              disappearing?: {
-                on: "stand";
-              };
+              disabled?: boolean;
+              disappearing?: boolean;
               direction: "left" | "right";
               times?: {
                 x?: number;
@@ -1455,7 +1291,7 @@ export type RoomJsonSchema = {
         config: {
           locomotion: "towards-on-shortest-axis-xy4";
           direction: "away" | "left" | "right" | "towards";
-          disabled?: false | true;
+          disabled?: boolean;
           wakesOn?:
             | "player-near"
             | {
@@ -1473,7 +1309,7 @@ export type RoomJsonSchema = {
         };
         config: {
           locomotion: "patrol-randomly-diagonal";
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -1490,7 +1326,7 @@ export type RoomJsonSchema = {
             z?: number;
           };
           style: "toaster" | "volcano";
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -1524,7 +1360,7 @@ export type RoomJsonSchema = {
         };
         config: {
           locomotion: "patrol-randomly-xy4";
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -1537,7 +1373,7 @@ export type RoomJsonSchema = {
         config: {
           locomotion: "turn-to-player";
           direction: "away" | "left" | "right" | "towards";
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -1562,13 +1398,13 @@ export type RoomJsonSchema = {
                 type: "bubbleRobot";
                 config: {
                   locomotion: "patrol-randomly-xy8";
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
                 type: "charles";
                 config: {
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
@@ -1578,7 +1414,7 @@ export type RoomJsonSchema = {
                     | "patrol-randomly-xy4-and-reverse"
                     | "towards-on-shortest-axis-xy4";
                   direction: "away" | "left" | "right" | "towards";
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
@@ -1586,7 +1422,7 @@ export type RoomJsonSchema = {
                 config: {
                   locomotion: "towards-on-shortest-axis-xy4";
                   direction: "away" | "left" | "right" | "towards";
-                  disabled?: false | true;
+                  disabled?: boolean;
                   wakesOn?:
                     | "player-near"
                     | {
@@ -1610,13 +1446,13 @@ export type RoomJsonSchema = {
                         type: "bubbleRobot";
                         config: {
                           locomotion: "patrol-randomly-xy8";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
                         type: "charles";
                         config: {
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1626,7 +1462,7 @@ export type RoomJsonSchema = {
                             | "patrol-randomly-xy4-and-reverse"
                             | "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1634,7 +1470,7 @@ export type RoomJsonSchema = {
                         config: {
                           locomotion: "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                           wakesOn?:
                             | "player-near"
                             | {
@@ -1647,14 +1483,14 @@ export type RoomJsonSchema = {
                         type: "dalek";
                         config: {
                           locomotion: "patrol-randomly-diagonal";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
                         type: "elephant";
                         config: {
                           locomotion: "patrol-randomly-xy4";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1662,7 +1498,7 @@ export type RoomJsonSchema = {
                         config: {
                           locomotion: "turn-to-player";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1674,7 +1510,7 @@ export type RoomJsonSchema = {
                                 type: "towards-analogue";
                                 walkTowardsRadius?: number;
                               };
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1686,7 +1522,7 @@ export type RoomJsonSchema = {
                                 type: "towards-analogue-unless-planet-crowns";
                                 walkTowardsRadius?: number;
                               };
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1719,7 +1555,7 @@ export type RoomJsonSchema = {
                           /**
                            * if true, lines oscillate horizontally as they rise
                            */
-                          sway?: false | true;
+                          sway?: boolean;
                         };
                       }
                     | {
@@ -1732,14 +1568,14 @@ export type RoomJsonSchema = {
                                 type: "towards-analogue";
                                 walkTowardsRadius?: number;
                               };
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
                         type: "homingBot";
                         config: {
                           locomotion: "towards-tripped-on-axis-xy4";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1749,7 +1585,7 @@ export type RoomJsonSchema = {
                             | "patrol-randomly-xy4"
                             | "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1770,7 +1606,7 @@ export type RoomJsonSchema = {
                                 walkTowardsRadius?: number;
                               };
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                           wakesOn?: "stand";
                         };
                       }
@@ -1877,7 +1713,7 @@ export type RoomJsonSchema = {
                           /**
                            * disabled teleporters don't teleport until a controller enables them
                            */
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1916,7 +1752,7 @@ export type RoomJsonSchema = {
                           locomotion: "back-forth" | "clockwise" | "forwards";
                           direction: "away" | "left" | "right" | "towards";
                           style: "greenAndPink" | "starsAndStripes";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1945,7 +1781,7 @@ export type RoomJsonSchema = {
                             | "clockwise"
                             | "forwards";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                   ),
@@ -1958,13 +1794,13 @@ export type RoomJsonSchema = {
                         type: "bubbleRobot";
                         config: {
                           locomotion: "patrol-randomly-xy8";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
                         type: "charles";
                         config: {
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1974,7 +1810,7 @@ export type RoomJsonSchema = {
                             | "patrol-randomly-xy4-and-reverse"
                             | "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -1982,7 +1818,7 @@ export type RoomJsonSchema = {
                         config: {
                           locomotion: "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                           wakesOn?:
                             | "player-near"
                             | {
@@ -1995,14 +1831,14 @@ export type RoomJsonSchema = {
                         type: "dalek";
                         config: {
                           locomotion: "patrol-randomly-diagonal";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
                         type: "elephant";
                         config: {
                           locomotion: "patrol-randomly-xy4";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -2010,7 +1846,7 @@ export type RoomJsonSchema = {
                         config: {
                           locomotion: "turn-to-player";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -2022,7 +1858,7 @@ export type RoomJsonSchema = {
                                 type: "towards-analogue";
                                 walkTowardsRadius?: number;
                               };
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -2034,7 +1870,7 @@ export type RoomJsonSchema = {
                                 type: "towards-analogue-unless-planet-crowns";
                                 walkTowardsRadius?: number;
                               };
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -2067,7 +1903,7 @@ export type RoomJsonSchema = {
                           /**
                            * if true, lines oscillate horizontally as they rise
                            */
-                          sway?: false | true;
+                          sway?: boolean;
                         };
                       }
                     | {
@@ -2080,14 +1916,14 @@ export type RoomJsonSchema = {
                                 type: "towards-analogue";
                                 walkTowardsRadius?: number;
                               };
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
                         type: "homingBot";
                         config: {
                           locomotion: "towards-tripped-on-axis-xy4";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -2097,7 +1933,7 @@ export type RoomJsonSchema = {
                             | "patrol-randomly-xy4"
                             | "towards-on-shortest-axis-xy4";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -2118,7 +1954,7 @@ export type RoomJsonSchema = {
                                 walkTowardsRadius?: number;
                               };
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                           wakesOn?: "stand";
                         };
                       }
@@ -2225,7 +2061,7 @@ export type RoomJsonSchema = {
                           /**
                            * disabled teleporters don't teleport until a controller enables them
                            */
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -2264,7 +2100,7 @@ export type RoomJsonSchema = {
                           locomotion: "back-forth" | "clockwise" | "forwards";
                           direction: "away" | "left" | "right" | "towards";
                           style: "greenAndPink" | "starsAndStripes";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                     | {
@@ -2293,7 +2129,7 @@ export type RoomJsonSchema = {
                             | "clockwise"
                             | "forwards";
                           direction: "away" | "left" | "right" | "towards";
-                          disabled?: false | true;
+                          disabled?: boolean;
                         };
                       }
                   )[],
@@ -2303,14 +2139,14 @@ export type RoomJsonSchema = {
                 type: "dalek";
                 config: {
                   locomotion: "patrol-randomly-diagonal";
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
                 type: "elephant";
                 config: {
                   locomotion: "patrol-randomly-xy4";
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
@@ -2318,7 +2154,7 @@ export type RoomJsonSchema = {
                 config: {
                   locomotion: "turn-to-player";
                   direction: "away" | "left" | "right" | "towards";
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
@@ -2330,7 +2166,7 @@ export type RoomJsonSchema = {
                         type: "towards-analogue";
                         walkTowardsRadius?: number;
                       };
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
@@ -2342,7 +2178,7 @@ export type RoomJsonSchema = {
                         type: "towards-analogue-unless-planet-crowns";
                         walkTowardsRadius?: number;
                       };
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
@@ -2375,7 +2211,7 @@ export type RoomJsonSchema = {
                   /**
                    * if true, lines oscillate horizontally as they rise
                    */
-                  sway?: false | true;
+                  sway?: boolean;
                 };
               }
             | {
@@ -2388,14 +2224,14 @@ export type RoomJsonSchema = {
                         type: "towards-analogue";
                         walkTowardsRadius?: number;
                       };
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
                 type: "homingBot";
                 config: {
                   locomotion: "towards-tripped-on-axis-xy4";
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
@@ -2404,7 +2240,7 @@ export type RoomJsonSchema = {
                   locomotion:
                     "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
                   direction: "away" | "left" | "right" | "towards";
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
@@ -2425,7 +2261,7 @@ export type RoomJsonSchema = {
                         walkTowardsRadius?: number;
                       };
                   direction: "away" | "left" | "right" | "towards";
-                  disabled?: false | true;
+                  disabled?: boolean;
                   wakesOn?: "stand";
                 };
               }
@@ -2532,7 +2368,7 @@ export type RoomJsonSchema = {
                   /**
                    * disabled teleporters don't teleport until a controller enables them
                    */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
@@ -2553,13 +2389,13 @@ export type RoomJsonSchema = {
                           type: "bubbleRobot";
                           config: {
                             locomotion: "patrol-randomly-xy8";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
                           type: "charles";
                           config: {
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2569,7 +2405,7 @@ export type RoomJsonSchema = {
                               | "patrol-randomly-xy4-and-reverse"
                               | "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2577,7 +2413,7 @@ export type RoomJsonSchema = {
                           config: {
                             locomotion: "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                             wakesOn?:
                               | "player-near"
                               | {
@@ -2590,14 +2426,14 @@ export type RoomJsonSchema = {
                           type: "dalek";
                           config: {
                             locomotion: "patrol-randomly-diagonal";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
                           type: "elephant";
                           config: {
                             locomotion: "patrol-randomly-xy4";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2605,7 +2441,7 @@ export type RoomJsonSchema = {
                           config: {
                             locomotion: "turn-to-player";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2617,7 +2453,7 @@ export type RoomJsonSchema = {
                                   type: "towards-analogue";
                                   walkTowardsRadius?: number;
                                 };
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2629,7 +2465,7 @@ export type RoomJsonSchema = {
                                   type: "towards-analogue-unless-planet-crowns";
                                   walkTowardsRadius?: number;
                                 };
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2668,14 +2504,14 @@ export type RoomJsonSchema = {
                                   type: "towards-analogue";
                                   walkTowardsRadius?: number;
                                 };
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
                           type: "homingBot";
                           config: {
                             locomotion: "towards-tripped-on-axis-xy4";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2685,7 +2521,7 @@ export type RoomJsonSchema = {
                               | "patrol-randomly-xy4"
                               | "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2706,7 +2542,7 @@ export type RoomJsonSchema = {
                                   walkTowardsRadius?: number;
                                 };
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                             wakesOn?: "stand";
                           };
                         }
@@ -2813,7 +2649,7 @@ export type RoomJsonSchema = {
                             /**
                              * disabled teleporters don't teleport until a controller enables them
                              */
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2852,7 +2688,7 @@ export type RoomJsonSchema = {
                             locomotion: "back-forth" | "clockwise" | "forwards";
                             direction: "away" | "left" | "right" | "towards";
                             style: "greenAndPink" | "starsAndStripes";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2881,7 +2717,7 @@ export type RoomJsonSchema = {
                               | "clockwise"
                               | "forwards";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         };
                     /**
@@ -2902,13 +2738,13 @@ export type RoomJsonSchema = {
                           type: "bubbleRobot";
                           config: {
                             locomotion: "patrol-randomly-xy8";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
                           type: "charles";
                           config: {
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2918,7 +2754,7 @@ export type RoomJsonSchema = {
                               | "patrol-randomly-xy4-and-reverse"
                               | "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2926,7 +2762,7 @@ export type RoomJsonSchema = {
                           config: {
                             locomotion: "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                             wakesOn?:
                               | "player-near"
                               | {
@@ -2939,14 +2775,14 @@ export type RoomJsonSchema = {
                           type: "dalek";
                           config: {
                             locomotion: "patrol-randomly-diagonal";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
                           type: "elephant";
                           config: {
                             locomotion: "patrol-randomly-xy4";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2954,7 +2790,7 @@ export type RoomJsonSchema = {
                           config: {
                             locomotion: "turn-to-player";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2966,7 +2802,7 @@ export type RoomJsonSchema = {
                                   type: "towards-analogue";
                                   walkTowardsRadius?: number;
                                 };
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -2978,7 +2814,7 @@ export type RoomJsonSchema = {
                                   type: "towards-analogue-unless-planet-crowns";
                                   walkTowardsRadius?: number;
                                 };
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -3017,14 +2853,14 @@ export type RoomJsonSchema = {
                                   type: "towards-analogue";
                                   walkTowardsRadius?: number;
                                 };
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
                           type: "homingBot";
                           config: {
                             locomotion: "towards-tripped-on-axis-xy4";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -3034,7 +2870,7 @@ export type RoomJsonSchema = {
                               | "patrol-randomly-xy4"
                               | "towards-on-shortest-axis-xy4";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -3055,7 +2891,7 @@ export type RoomJsonSchema = {
                                   walkTowardsRadius?: number;
                                 };
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                             wakesOn?: "stand";
                           };
                         }
@@ -3162,7 +2998,7 @@ export type RoomJsonSchema = {
                             /**
                              * disabled teleporters don't teleport until a controller enables them
                              */
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -3201,7 +3037,7 @@ export type RoomJsonSchema = {
                             locomotion: "back-forth" | "clockwise" | "forwards";
                             direction: "away" | "left" | "right" | "towards";
                             style: "greenAndPink" | "starsAndStripes";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         }
                       | {
@@ -3230,7 +3066,7 @@ export type RoomJsonSchema = {
                               | "clockwise"
                               | "forwards";
                             direction: "away" | "left" | "right" | "towards";
-                            disabled?: false | true;
+                            disabled?: boolean;
                           };
                         };
                     /**
@@ -3279,7 +3115,7 @@ export type RoomJsonSchema = {
                   locomotion: "back-forth" | "clockwise" | "forwards";
                   direction: "away" | "left" | "right" | "towards";
                   style: "greenAndPink" | "starsAndStripes";
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               }
             | {
@@ -3305,7 +3141,7 @@ export type RoomJsonSchema = {
                   locomotion:
                     "anticlockwise" | "back-forth" | "clockwise" | "forwards";
                   direction: "away" | "left" | "right" | "towards";
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
               };
           /**
@@ -3350,7 +3186,7 @@ export type RoomJsonSchema = {
           /**
            * if true, only emits while the currently selected player overlaps the emitter's bounds; timing resets on each entry
            */
-          whenPlayerInside?: false | true;
+          whenPlayerInside?: boolean;
           /**
            * The sound to play on emit, undefined to use the default sound, or null for no sound
            */
@@ -3438,7 +3274,7 @@ export type RoomJsonSchema = {
           /**
            * disabled emitters don't emit until a controller enables them
            */
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -3455,7 +3291,7 @@ export type RoomJsonSchema = {
                 type: "towards-analogue";
                 walkTowardsRadius?: number;
               };
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -3472,7 +3308,7 @@ export type RoomJsonSchema = {
                 type: "towards-analogue-unless-planet-crowns";
                 walkTowardsRadius?: number;
               };
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -3515,7 +3351,7 @@ export type RoomJsonSchema = {
           /**
            * if true, lines oscillate horizontally as they rise
            */
-          sway?: false | true;
+          sway?: boolean;
         };
       }
     | {
@@ -3575,7 +3411,7 @@ export type RoomJsonSchema = {
                 type: "towards-analogue";
                 walkTowardsRadius?: number;
               };
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -3587,7 +3423,7 @@ export type RoomJsonSchema = {
         };
         config: {
           locomotion: "towards-tripped-on-axis-xy4";
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -3622,7 +3458,7 @@ export type RoomJsonSchema = {
           /**
            * disabled joysticks don't control anything until a controller enables them
            */
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -3641,7 +3477,7 @@ export type RoomJsonSchema = {
            * if the lamp starts disabled (not shining) when the room loads.
            * undefined is treated as false
            */
-          disabled?: false | true;
+          disabled?: boolean;
           /**
            * lamps can be stacked to double/triple height - a beam is then emitted
            * from every block of the stack
@@ -3668,7 +3504,7 @@ export type RoomJsonSchema = {
           /**
            * disabled lifts don't move until a controller enables them
            */
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -3702,7 +3538,7 @@ export type RoomJsonSchema = {
         config: {
           locomotion: "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
           direction: "away" | "left" | "right" | "towards";
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -3733,7 +3569,7 @@ export type RoomJsonSchema = {
                 walkTowardsRadius?: number;
               };
           direction: "away" | "left" | "right" | "towards";
-          disabled?: false | true;
+          disabled?: boolean;
           wakesOn?: "stand";
         };
       }
@@ -3862,7 +3698,7 @@ export type RoomJsonSchema = {
           /**
            * disabled teleporters don't teleport until a controller enables them
            */
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -3917,7 +3753,7 @@ export type RoomJsonSchema = {
           locomotion: "back-forth" | "clockwise" | "forwards";
           direction: "away" | "left" | "right" | "towards";
           style: "greenAndPink" | "starsAndStripes";
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -3980,7 +3816,7 @@ export type RoomJsonSchema = {
               /**
                * disabled switches can't be toggled until a controller enables them
                */
-              disabled?: false | true;
+              disabled?: boolean;
               /**
                * this switch targets items in the room. This is the default, so
                * also used if undefined
@@ -3991,47 +3827,35 @@ export type RoomJsonSchema = {
                     expectType: "barrier";
                     itemIds?: string[];
                     trueState?: {
-                      disappearing?: {
-                        on: "touch";
-                      } | null;
+                      disappearing?: boolean;
                     };
                     falseState?: {
-                      disappearing?: {
-                        on: "touch";
-                      } | null;
+                      disappearing?: boolean;
                     };
                     /**
-                     * the targets' disappearing state for the on setting, and the other for
+                     * whether the targets disappear for the on setting, and the opposite for
                      * the off setting:
-                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
-                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                     *   true: {trueState: {disappearing: true}, falseState: {disappearing: false}},
+                     *   false: {trueState: {disappearing: false}, falseState: {disappearing: true}},
                      */
-                    disappearing?: {
-                      on: "touch";
-                    } | null;
+                    disappearing?: boolean;
                   }
                 | {
                     expectType: "block";
                     itemIds?: string[];
                     trueState?: {
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
+                      disappearing?: boolean;
                     };
                     falseState?: {
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
+                      disappearing?: boolean;
                     };
                     /**
-                     * the targets' disappearing state for the on setting, and the other for
+                     * whether the targets disappear for the on setting, and the opposite for
                      * the off setting:
-                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
-                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                     *   true: {trueState: {disappearing: true}, falseState: {disappearing: false}},
+                     *   false: {trueState: {disappearing: false}, falseState: {disappearing: true}},
                      */
-                    disappearing?: {
-                      on: "stand";
-                    } | null;
+                    disappearing?: boolean;
                   }
                 | {
                     expectType: "bubbleRobot";
@@ -4042,11 +3866,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-xy8";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -4054,11 +3874,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-xy8";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -4066,22 +3882,16 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "button";
                     itemIds?: string[];
                     trueState?: {
-                      /**
-                       * disabled buttons can't be pressed
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
-                      /**
-                       * disabled buttons can't be pressed
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -4089,16 +3899,16 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "charles";
                     itemIds?: string[];
                     trueState?: {
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -4106,7 +3916,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "computerBot";
@@ -4119,11 +3929,7 @@ export type RoomJsonSchema = {
                       locomotion?:
                         | "patrol-randomly-xy4-and-reverse"
                         | "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4144,11 +3950,7 @@ export type RoomJsonSchema = {
                       locomotion?:
                         | "patrol-randomly-xy4-and-reverse"
                         | "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4177,53 +3979,47 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "conveyor";
                     itemIds?: string[];
                     trueState?: {
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * the direction the belt carries items, as a cardinal unit vector
                        */
                       direction?: "away" | "left" | "right" | "towards";
+                      disappearing?: boolean;
                     };
                     falseState?: {
-                      disappearing?: {
-                        on: "stand";
-                      } | null;
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * the direction the belt carries items, as a cardinal unit vector
                        */
                       direction?: "away" | "left" | "right" | "towards";
+                      disappearing?: boolean;
                     };
                     /**
                      * true means the on setting reverses the conveyor (opposite of config direction),
                      * false means the off setting reverses it.
                      * "reverse" = set direction to the opposite of the item's config.direction.
                      */
-                    reverses?: false | true;
+                    reverses?: boolean;
                     /**
-                     * the targets' disappearing state for the on setting, and the other for
+                     * whether the targets disappear for the on setting, and the opposite for
                      * the off setting:
-                     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
-                     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                     *   true: {trueState: {disappearing: true}, falseState: {disappearing: false}},
+                     *   false: {trueState: {disappearing: false}, falseState: {disappearing: true}},
                      */
-                    disappearing?: {
-                      on: "stand";
-                    } | null;
+                    disappearing?: boolean;
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "cyberman";
@@ -4234,11 +4030,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4257,11 +4049,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4290,7 +4078,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "dalek";
@@ -4301,11 +4089,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-diagonal";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -4313,11 +4097,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-diagonal";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -4325,16 +4105,16 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "deadlyBlock";
                     itemIds?: string[];
                     trueState?: {
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -4342,7 +4122,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "elephant";
@@ -4353,11 +4133,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -4365,11 +4141,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "patrol-randomly-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -4377,7 +4149,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "elephantHead";
@@ -4388,11 +4160,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "turn-to-player";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4411,11 +4179,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "turn-to-player";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4444,7 +4208,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "emitter";
@@ -4461,7 +4225,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled emitters don't emit until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       quantityEmitted?: number;
                     };
                     falseState?: {
@@ -4476,7 +4240,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled emitters don't emit until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       quantityEmitted?: number;
                     };
                     /**
@@ -4485,7 +4249,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "emperor";
@@ -4501,11 +4265,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -4518,11 +4278,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -4530,7 +4286,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "emperorsGuardian";
@@ -4546,11 +4302,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue-unless-planet-crowns";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -4563,11 +4315,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue-unless-planet-crowns";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -4575,7 +4323,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "helicopterBug";
@@ -4592,11 +4340,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -4610,11 +4354,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -4622,7 +4362,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "homingBot";
@@ -4633,11 +4373,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "towards-tripped-on-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
                       /**
@@ -4645,11 +4381,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "towards-tripped-on-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -4657,7 +4389,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "joystick";
@@ -4666,7 +4398,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled joysticks don't control anything until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -4678,7 +4410,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled joysticks don't control anything until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -4692,22 +4424,16 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "lamp";
                     itemIds?: string[];
                     trueState?: {
-                      /**
-                       * if true, the lamp is not shining (emitting its light beam)
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
-                      /**
-                       * if true, the lamp is not shining (emitting its light beam)
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -4715,7 +4441,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "lift";
@@ -4726,7 +4452,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled lifts don't move until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * the way the lift is going, as a unit vector straight up or down
                        * (not a DirectionZ string like in the config)
@@ -4739,7 +4465,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled lifts don't move until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * the way the lift is going, as a unit vector straight up or down
                        * (not a DirectionZ string like in the config)
@@ -4752,7 +4478,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "mirror";
@@ -4789,11 +4515,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?:
                         "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4813,11 +4535,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?:
                         "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4846,7 +4564,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "movingPlatform";
@@ -4864,11 +4582,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4894,11 +4608,7 @@ export type RoomJsonSchema = {
                             type: "towards-analogue";
                             walkTowardsRadius?: number;
                           };
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4927,7 +4637,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "skiHead";
@@ -4938,11 +4648,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "back-forth" | "clockwise" | "forwards";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4961,11 +4667,7 @@ export type RoomJsonSchema = {
                        * change it
                        */
                       locomotion?: "back-forth" | "clockwise" | "forwards";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -4994,24 +4696,18 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "switch";
                     itemIds?: string[];
                     trueState?: {
-                      /**
-                       * disabled switches can't be toggled
-                       */
-                      disabled?: false | true;
-                      isOn?: false | true;
+                      disabled?: boolean;
+                      isOn?: boolean;
                     };
                     falseState?: {
-                      /**
-                       * disabled switches can't be toggled
-                       */
-                      disabled?: false | true;
-                      isOn?: false | true;
+                      disabled?: boolean;
+                      isOn?: boolean;
                     };
                     /**
                      * whether the targeted switches are on: as this switch is, or the
@@ -5025,14 +4721,14 @@ export type RoomJsonSchema = {
                      *  * original/#moonbase13
                      *  * sequel/turtle_dance
                      */
-                    gang?: false | true;
+                    gang?: boolean;
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "teleporter";
@@ -5041,7 +4737,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled teleporters don't teleport until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * an item in the destination room this teleporter should go to - the
                        * player will be moved to atop this item
@@ -5062,7 +4758,7 @@ export type RoomJsonSchema = {
                       /**
                        * disabled teleporters don't teleport until a controller enables them
                        */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       /**
                        * an item in the destination room this teleporter should go to - the
                        * player will be moved to atop this item
@@ -5085,22 +4781,16 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "timer";
                     itemIds?: string[];
                     trueState?: {
-                      /**
-                       * disabled timers don't fire
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     falseState?: {
-                      /**
-                       * disabled timers don't fire
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                     };
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
@@ -5108,7 +4798,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
                 | {
                     expectType: "turtle";
@@ -5123,11 +4813,7 @@ export type RoomJsonSchema = {
                         | "back-forth"
                         | "clockwise"
                         | "forwards";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -5150,11 +4836,7 @@ export type RoomJsonSchema = {
                         | "back-forth"
                         | "clockwise"
                         | "forwards";
-                      /**
-                       * disabled in state is a simple boolean, not the multiple-options from the json config
-                       * that describes when the item is on or off
-                       */
-                      disabled?: false | true;
+                      disabled?: boolean;
                       facing?:
                         | "away"
                         | "awayLeft"
@@ -5190,7 +4872,7 @@ export type RoomJsonSchema = {
                      *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                      *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                      */
-                    disabled?: false | true;
+                    disabled?: boolean;
                   }
               )[];
             }
@@ -5199,7 +4881,7 @@ export type RoomJsonSchema = {
               /**
                * disabled switches can't be toggled until a controller enables them
                */
-              disabled?: false | true;
+              disabled?: boolean;
               /**
                * this switch targets the redux store
                */
@@ -5244,7 +4926,7 @@ export type RoomJsonSchema = {
           /**
            * disabled teleporters don't teleport until a controller enables them
            */
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {
@@ -5260,7 +4942,7 @@ export type RoomJsonSchema = {
            * If true, the timer will start disabled until a controller enables it.
            * Default is false (enabled on load)
            */
-          disabled?: false | true;
+          disabled?: boolean;
           period: number;
           delay?: number;
           controls: (
@@ -5268,47 +4950,35 @@ export type RoomJsonSchema = {
                 expectType: "barrier";
                 itemIds?: string[];
                 trueState?: {
-                  disappearing?: {
-                    on: "touch";
-                  } | null;
+                  disappearing?: boolean;
                 };
                 falseState?: {
-                  disappearing?: {
-                    on: "touch";
-                  } | null;
+                  disappearing?: boolean;
                 };
                 /**
-                 * the targets' disappearing state for the on setting, and the other for
+                 * whether the targets disappear for the on setting, and the opposite for
                  * the off setting:
-                 *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
-                 *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                 *   true: {trueState: {disappearing: true}, falseState: {disappearing: false}},
+                 *   false: {trueState: {disappearing: false}, falseState: {disappearing: true}},
                  */
-                disappearing?: {
-                  on: "touch";
-                } | null;
+                disappearing?: boolean;
               }
             | {
                 expectType: "block";
                 itemIds?: string[];
                 trueState?: {
-                  disappearing?: {
-                    on: "stand";
-                  } | null;
+                  disappearing?: boolean;
                 };
                 falseState?: {
-                  disappearing?: {
-                    on: "stand";
-                  } | null;
+                  disappearing?: boolean;
                 };
                 /**
-                 * the targets' disappearing state for the on setting, and the other for
+                 * whether the targets disappear for the on setting, and the opposite for
                  * the off setting:
-                 *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
-                 *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                 *   true: {trueState: {disappearing: true}, falseState: {disappearing: false}},
+                 *   false: {trueState: {disappearing: false}, falseState: {disappearing: true}},
                  */
-                disappearing?: {
-                  on: "stand";
-                } | null;
+                disappearing?: boolean;
               }
             | {
                 expectType: "bubbleRobot";
@@ -5319,11 +4989,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "patrol-randomly-xy8";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
                   /**
@@ -5331,11 +4997,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "patrol-randomly-xy8";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -5343,22 +5005,16 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "button";
                 itemIds?: string[];
                 trueState?: {
-                  /**
-                   * disabled buttons can't be pressed
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
-                  /**
-                   * disabled buttons can't be pressed
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -5366,16 +5022,16 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "charles";
                 itemIds?: string[];
                 trueState?: {
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -5383,7 +5039,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "computerBot";
@@ -5396,11 +5052,7 @@ export type RoomJsonSchema = {
                   locomotion?:
                     | "patrol-randomly-xy4-and-reverse"
                     | "towards-on-shortest-axis-xy4";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -5421,11 +5073,7 @@ export type RoomJsonSchema = {
                   locomotion?:
                     | "patrol-randomly-xy4-and-reverse"
                     | "towards-on-shortest-axis-xy4";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -5454,53 +5102,47 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "conveyor";
                 itemIds?: string[];
                 trueState?: {
-                  disappearing?: {
-                    on: "stand";
-                  } | null;
-                  disabled?: false | true;
+                  disabled?: boolean;
                   /**
                    * the direction the belt carries items, as a cardinal unit vector
                    */
                   direction?: "away" | "left" | "right" | "towards";
+                  disappearing?: boolean;
                 };
                 falseState?: {
-                  disappearing?: {
-                    on: "stand";
-                  } | null;
-                  disabled?: false | true;
+                  disabled?: boolean;
                   /**
                    * the direction the belt carries items, as a cardinal unit vector
                    */
                   direction?: "away" | "left" | "right" | "towards";
+                  disappearing?: boolean;
                 };
                 /**
                  * true means the on setting reverses the conveyor (opposite of config direction),
                  * false means the off setting reverses it.
                  * "reverse" = set direction to the opposite of the item's config.direction.
                  */
-                reverses?: false | true;
+                reverses?: boolean;
                 /**
-                 * the targets' disappearing state for the on setting, and the other for
+                 * whether the targets disappear for the on setting, and the opposite for
                  * the off setting:
-                 *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
-                 *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
+                 *   true: {trueState: {disappearing: true}, falseState: {disappearing: false}},
+                 *   false: {trueState: {disappearing: false}, falseState: {disappearing: true}},
                  */
-                disappearing?: {
-                  on: "stand";
-                } | null;
+                disappearing?: boolean;
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
                  * off setting:
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "cyberman";
@@ -5511,11 +5153,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "towards-on-shortest-axis-xy4";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -5534,11 +5172,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "towards-on-shortest-axis-xy4";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -5567,7 +5201,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "dalek";
@@ -5578,11 +5212,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "patrol-randomly-diagonal";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
                   /**
@@ -5590,11 +5220,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "patrol-randomly-diagonal";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -5602,16 +5228,16 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "deadlyBlock";
                 itemIds?: string[];
                 trueState?: {
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -5619,7 +5245,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "elephant";
@@ -5630,11 +5256,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "patrol-randomly-xy4";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
                   /**
@@ -5642,11 +5264,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "patrol-randomly-xy4";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -5654,7 +5272,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "elephantHead";
@@ -5665,11 +5283,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "turn-to-player";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -5688,11 +5302,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "turn-to-player";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -5721,7 +5331,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "emitter";
@@ -5738,7 +5348,7 @@ export type RoomJsonSchema = {
                   /**
                    * disabled emitters don't emit until a controller enables them
                    */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   quantityEmitted?: number;
                 };
                 falseState?: {
@@ -5753,7 +5363,7 @@ export type RoomJsonSchema = {
                   /**
                    * disabled emitters don't emit until a controller enables them
                    */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   quantityEmitted?: number;
                 };
                 /**
@@ -5762,7 +5372,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "emperor";
@@ -5778,11 +5388,7 @@ export type RoomJsonSchema = {
                         type: "towards-analogue";
                         walkTowardsRadius?: number;
                       };
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
                   /**
@@ -5795,11 +5401,7 @@ export type RoomJsonSchema = {
                         type: "towards-analogue";
                         walkTowardsRadius?: number;
                       };
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -5807,7 +5409,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "emperorsGuardian";
@@ -5823,11 +5425,7 @@ export type RoomJsonSchema = {
                         type: "towards-analogue-unless-planet-crowns";
                         walkTowardsRadius?: number;
                       };
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
                   /**
@@ -5840,11 +5438,7 @@ export type RoomJsonSchema = {
                         type: "towards-analogue-unless-planet-crowns";
                         walkTowardsRadius?: number;
                       };
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -5852,7 +5446,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "helicopterBug";
@@ -5869,11 +5463,7 @@ export type RoomJsonSchema = {
                         type: "towards-analogue";
                         walkTowardsRadius?: number;
                       };
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
                   /**
@@ -5887,11 +5477,7 @@ export type RoomJsonSchema = {
                         type: "towards-analogue";
                         walkTowardsRadius?: number;
                       };
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -5899,7 +5485,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "homingBot";
@@ -5910,11 +5496,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "towards-tripped-on-axis-xy4";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
                   /**
@@ -5922,11 +5504,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "towards-tripped-on-axis-xy4";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -5934,7 +5512,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "joystick";
@@ -5943,7 +5521,7 @@ export type RoomJsonSchema = {
                   /**
                    * disabled joysticks don't control anything until a controller enables them
                    */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   /**
                    * item ids of all the items (probably Charles) that this joystick controls.
                    * if omitted, the joystick controls every charles in its room — which is
@@ -5955,7 +5533,7 @@ export type RoomJsonSchema = {
                   /**
                    * disabled joysticks don't control anything until a controller enables them
                    */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   /**
                    * item ids of all the items (probably Charles) that this joystick controls.
                    * if omitted, the joystick controls every charles in its room — which is
@@ -5969,22 +5547,16 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "lamp";
                 itemIds?: string[];
                 trueState?: {
-                  /**
-                   * if true, the lamp is not shining (emitting its light beam)
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
-                  /**
-                   * if true, the lamp is not shining (emitting its light beam)
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -5992,7 +5564,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "lift";
@@ -6003,7 +5575,7 @@ export type RoomJsonSchema = {
                   /**
                    * disabled lifts don't move until a controller enables them
                    */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   /**
                    * the way the lift is going, as a unit vector straight up or down
                    * (not a DirectionZ string like in the config)
@@ -6016,7 +5588,7 @@ export type RoomJsonSchema = {
                   /**
                    * disabled lifts don't move until a controller enables them
                    */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   /**
                    * the way the lift is going, as a unit vector straight up or down
                    * (not a DirectionZ string like in the config)
@@ -6029,7 +5601,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "mirror";
@@ -6066,11 +5638,7 @@ export type RoomJsonSchema = {
                    */
                   locomotion?:
                     "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -6090,11 +5658,7 @@ export type RoomJsonSchema = {
                    */
                   locomotion?:
                     "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -6123,7 +5687,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "movingPlatform";
@@ -6141,11 +5705,7 @@ export type RoomJsonSchema = {
                         type: "towards-analogue";
                         walkTowardsRadius?: number;
                       };
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -6171,11 +5731,7 @@ export type RoomJsonSchema = {
                         type: "towards-analogue";
                         walkTowardsRadius?: number;
                       };
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -6204,7 +5760,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "skiHead";
@@ -6215,11 +5771,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "back-forth" | "clockwise" | "forwards";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -6238,11 +5790,7 @@ export type RoomJsonSchema = {
                    * change it
                    */
                   locomotion?: "back-forth" | "clockwise" | "forwards";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -6271,24 +5819,18 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "switch";
                 itemIds?: string[];
                 trueState?: {
-                  /**
-                   * disabled switches can't be toggled
-                   */
-                  disabled?: false | true;
-                  isOn?: false | true;
+                  disabled?: boolean;
+                  isOn?: boolean;
                 };
                 falseState?: {
-                  /**
-                   * disabled switches can't be toggled
-                   */
-                  disabled?: false | true;
-                  isOn?: false | true;
+                  disabled?: boolean;
+                  isOn?: boolean;
                 };
                 /**
                  * whether the targeted switches are on: as this switch is, or the
@@ -6302,14 +5844,14 @@ export type RoomJsonSchema = {
                  *  * original/#moonbase13
                  *  * sequel/turtle_dance
                  */
-                gang?: false | true;
+                gang?: boolean;
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
                  * off setting:
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "teleporter";
@@ -6318,7 +5860,7 @@ export type RoomJsonSchema = {
                   /**
                    * disabled teleporters don't teleport until a controller enables them
                    */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   /**
                    * an item in the destination room this teleporter should go to - the
                    * player will be moved to atop this item
@@ -6339,7 +5881,7 @@ export type RoomJsonSchema = {
                   /**
                    * disabled teleporters don't teleport until a controller enables them
                    */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   /**
                    * an item in the destination room this teleporter should go to - the
                    * player will be moved to atop this item
@@ -6362,22 +5904,16 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "timer";
                 itemIds?: string[];
                 trueState?: {
-                  /**
-                   * disabled timers don't fire
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 falseState?: {
-                  /**
-                   * disabled timers don't fire
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                 };
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
@@ -6385,7 +5921,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
             | {
                 expectType: "turtle";
@@ -6397,11 +5933,7 @@ export type RoomJsonSchema = {
                    */
                   locomotion?:
                     "anticlockwise" | "back-forth" | "clockwise" | "forwards";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -6421,11 +5953,7 @@ export type RoomJsonSchema = {
                    */
                   locomotion?:
                     "anticlockwise" | "back-forth" | "clockwise" | "forwards";
-                  /**
-                   * disabled in state is a simple boolean, not the multiple-options from the json config
-                   * that describes when the item is on or off
-                   */
-                  disabled?: false | true;
+                  disabled?: boolean;
                   facing?:
                     | "away"
                     | "awayLeft"
@@ -6461,7 +5989,7 @@ export type RoomJsonSchema = {
                  *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
                  *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
                  */
-                disabled?: false | true;
+                disabled?: boolean;
               }
           )[];
         };
@@ -6476,7 +6004,7 @@ export type RoomJsonSchema = {
         config: {
           locomotion: "anticlockwise" | "back-forth" | "clockwise" | "forwards";
           direction: "away" | "left" | "right" | "towards";
-          disabled?: false | true;
+          disabled?: boolean;
         };
       }
     | {

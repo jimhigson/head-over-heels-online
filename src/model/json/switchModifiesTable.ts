@@ -2,11 +2,9 @@ import { unitVectors } from "../../utils/vectors/unitVectors";
 import { directionsXy4, scaleXyz } from "../../utils/vectors/vectors";
 import type { ItemInPlay, ItemInPlayType } from "../itemInPlay/ItemInPlay";
 import type { ItemState } from "../itemInPlay/ItemState";
+import type { ItemTypeWithDisappearingState } from "../itemInPlay/ItemTypeWithDisappearingState";
 import type { RoomState } from "../RoomState";
-import {
-  type DirectionalLocomotiveItemType,
-  itemConfigEnumerableValuesTable,
-} from "./itemConfigEnumerableValuesTable";
+import type { DirectionalLocomotiveItemType } from "./itemConfigEnumerableValuesTable";
 import type { JsonItemType } from "./JsonItem";
 import type { MonsterItemType } from "./MonsterItemType";
 import { otherListedValue } from "./otherListedValue";
@@ -174,11 +172,6 @@ type DisableableItemType =
   | DisabledOnlyItemType
   | UndirectionalMonsterItemType;
 
-/**
- * the item types whose config lists what they can disappear on
- */
-type ListedDisappearingItemType = "barrier" | "block" | "conveyor";
-
 const disabledShorthand = {
   /**
    * the targets' disabled state for the on setting, and the opposite for the
@@ -241,46 +234,20 @@ const senseShorthand = {
   }),
 } as const;
 
-/**
- * what an item type's config lists it can disappear on
- */
-type ListedDisappearing<T extends ListedDisappearingItemType> = Exclude<
-  (typeof itemConfigEnumerableValuesTable)[T]["disappearing"][number],
-  undefined
->;
-
-/**
- * the disappearing shorthand of an item type whose config lists what it can
- * disappear on
- */
-const disappearingShorthandFor = <T extends ListedDisappearingItemType>(
-  type: T,
-) => {
-  const values: readonly (ListedDisappearing<T> | null)[] = [
-    null,
-    // the config's leaving it out is null in the state:
-    ...itemConfigEnumerableValuesTable[type].disappearing.filter(
-      (listedValue): listedValue is ListedDisappearing<T> =>
-        listedValue !== undefined,
-    ),
-  ];
-  return {
-    /**
-     * the targets' disappearing state for the on setting, and the other for
-     * the off setting:
-     *   null: {trueState: {disappearing: null}, falseState: {disappearing: {on: ...}}},
-     *   {on: ...}: {trueState: {disappearing: {on: ...}}, falseState: {disappearing: null}},
-     */
-    disappearing: shorthand<ListedDisappearingItemType>()({
-      values,
-      field: "disappearing",
-      nextValue: (_item, controllerIsOn, disappearingForOn) =>
-        controllerIsOn ? disappearingForOn : (
-          otherListedValue(values, disappearingForOn)
-        ),
-    }),
-  } as const;
-};
+const disappearingShorthand = {
+  /**
+   * whether the targets disappear for the on setting, and the opposite for
+   * the off setting:
+   *   true: {trueState: {disappearing: true}, falseState: {disappearing: false}},
+   *   false: {trueState: {disappearing: false}, falseState: {disappearing: true}},
+   */
+  disappearing: shorthand<ItemTypeWithDisappearingState>()({
+    values: booleanValues,
+    field: "disappearing",
+    nextValue: (_item, controllerIsOn, isDisappearingForOn) =>
+      controllerIsOn === isDisappearingForOn,
+  }),
+} as const;
 
 const rotatesShorthand = {
   /**
@@ -406,18 +373,18 @@ export const switchModifiesTable = {
   timer: disabledOnlySwitchModifiesRow,
   block: switchModifiesRow<"block">()({
     fields: ["disappearing"],
-    shorthands: disappearingShorthandFor("block"),
+    shorthands: disappearingShorthand,
   }),
   barrier: switchModifiesRow<"barrier">()({
     fields: ["disappearing"],
-    shorthands: disappearingShorthandFor("barrier"),
+    shorthands: disappearingShorthand,
   }),
   charles: disabledOnlySwitchModifiesRow,
   conveyor: switchModifiesRow<"conveyor">()({
     fields: ["direction", "disabled", "disappearing"],
     shorthands: {
       ...disabledShorthand,
-      ...disappearingShorthandFor("conveyor"),
+      ...disappearingShorthand,
       ...reversesShorthand,
     },
   }),

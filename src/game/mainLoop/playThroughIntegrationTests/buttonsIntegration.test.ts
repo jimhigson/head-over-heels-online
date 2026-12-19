@@ -31,7 +31,7 @@ test("an item landing on a button can activate it", () => {
               expectType: "block",
               itemIds: ["block"],
               // when pressed, this button will make the block disappear when stood on
-              disappearing: { on: "stand" },
+              disappearing: true,
             },
           ],
         },

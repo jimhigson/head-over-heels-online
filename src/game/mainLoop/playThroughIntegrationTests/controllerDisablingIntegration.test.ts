@@ -5,10 +5,14 @@ import {
   setUpBasicGame,
   type TestRoomId,
 } from "../../../_testUtils/basicRoom";
-import { itemState } from "../../../_testUtils/characterState";
+import { item, itemState } from "../../../_testUtils/characterState";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
-import { isSwitchedOn, not } from "../../../_testUtils/playThroughUntilHelpers";
+import {
+  isStandingOn,
+  isSwitchedOn,
+  not,
+} from "../../../_testUtils/playThroughUntilHelpers";
 import type { SwitchConfig } from "../../../model/json/SwitchConfig";
 import type { SwitchItemModificationUnion } from "../../../model/json/SwitchItemModificationUnion";
 import type { MirrorOrientation } from "../../../model/MirrorOrientation";
@@ -352,14 +356,15 @@ test("a switch turning on can make a block that disappears when stood on stable"
       type: "in-room",
       initiallyOn: false,
       controls: [
-        { expectType: "block", disappearing: null, itemIds: ["block"] },
+        { expectType: "block", disappearing: false, itemIds: ["block"] },
       ],
     },
     {
+      // beside heels, for her to jump onto:
       block: {
         type: "block",
-        position: { x: 2, y: 2, z: 0 },
-        config: { style: "organic", disappearing: { on: "stand" } },
+        position: { x: 1, y: 0, z: 0 },
+        config: { style: "organic", disappearing: true },
       },
     },
   );
@@ -369,7 +374,23 @@ test("a switch turning on can make a block that disappears when stood on stable"
     failAfter: 3_000,
   });
 
-  expect(itemState<"block">(gameState, "block").disappearing).toBeNull();
+  expect(itemState<"block">(gameState, "block").disappearing).toBe(false);
+
+  playGameThrough(gameState, {
+    setupInitialInput(mockInputStateTracker) {
+      mockInputStateTracker.mockDirectionPressed = "left";
+      mockInputStateTracker.mockPressing("jump");
+    },
+    tearDownInput(mockInputStateTracker) {
+      mockInputStateTracker.mockDirectionPressed = undefined;
+      mockInputStateTracker.mockNotPressing("jump");
+    },
+    until: isStandingOn("heels", "block"),
+    failAfter: 2_000,
+  });
+
+  // standing on it didn't make it disappear:
+  expect(item(gameState, "block")).toBeDefined();
 });
 
 test("a switch turning off gives a block the disappearing it doesn't give for on", () => {
@@ -378,7 +399,7 @@ test("a switch turning off gives a block the disappearing it doesn't give for on
       type: "in-room",
       initiallyOn: true,
       controls: [
-        { expectType: "block", disappearing: null, itemIds: ["block"] },
+        { expectType: "block", disappearing: false, itemIds: ["block"] },
       ],
     },
     {
@@ -395,9 +416,7 @@ test("a switch turning off gives a block the disappearing it doesn't give for on
     failAfter: 3_000,
   });
 
-  expect(itemState<"block">(gameState, "block").disappearing).toEqual({
-    on: "stand",
-  });
+  expect(itemState<"block">(gameState, "block").disappearing).toBe(true);
 });
 
 test("a switch can enable and switch a switch at once", () => {

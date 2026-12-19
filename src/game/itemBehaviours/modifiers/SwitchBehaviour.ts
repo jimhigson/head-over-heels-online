@@ -1,10 +1,12 @@
 import type { ItemInPlay } from "../../../model/itemInPlay/ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { ItemState } from "../../../model/itemInPlay/ItemState";
+import type { JsonItemUnion } from "../../../model/json/JsonItem";
 import type { RoomState } from "../../../model/RoomState";
 import { toggleUserSetting } from "../../../store/slices/userSettings/userSettingsSlice";
 import { store } from "../../../store/store";
 import { neverTime } from "../../../utils/neverTime";
+import type { Aabb } from "../../../utils/vectors/vectors";
 import type { ItemTouchEvent } from "../../physics/handleTouch/ItemTouchEvent";
 import {
   collisionOrders,
@@ -24,6 +26,17 @@ export class SwitchBehaviour extends DisabledStateMixin(ItemBehaviour) {
   }
 
   override readonly collisionOrder = collisionOrders.toggledOnTouch;
+
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId, "switch">,
+    aabb: Aabb,
+  ): ItemState<"switch", RoomId, RoomItemId> {
+    return {
+      ...super.initialState(jsonItem, aabb),
+      isOn: jsonItem.config.initiallyOn,
+      lastToggledAtRoomTime: neverTime,
+    };
+  }
 
   override onTouch<RoomId extends string, RoomItemId extends string>(
     switchItem: ItemInPlay<"switch", RoomId, RoomItemId>,

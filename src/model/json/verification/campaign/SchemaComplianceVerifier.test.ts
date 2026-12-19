@@ -476,15 +476,15 @@ test("a room's sub-rooms are not reported when only one of its items is wrong", 
 test.for<{ about: string; control: UnknownRecord }>([
   {
     about: "a block made stable for on",
-    control: { expectType: "block", disappearing: null },
+    control: { expectType: "block", disappearing: false },
   },
   {
-    about: "a block made to disappear when stood on for on",
-    control: { expectType: "block", disappearing: { on: "stand" } },
+    about: "a block made disappearing for on",
+    control: { expectType: "block", disappearing: true },
   },
   {
-    about: "a barrier made to disappear when touched for on",
-    control: { expectType: "barrier", disappearing: { on: "touch" } },
+    about: "a barrier made disappearing for on",
+    control: { expectType: "barrier", disappearing: true },
   },
   {
     about: "a switch ganged and enabled at once",
@@ -530,14 +530,14 @@ test.for<{ about: string; control: UnknownRecord }>([
 
 test.for<{ about: string; control: UnknownRecord }>([
   {
-    about: "a block disappearing when touched",
-    control: { expectType: "block", disappearing: { on: "touch" } },
+    about: "a block given how it disappears",
+    control: { expectType: "block", disappearing: { on: "stand" } },
   },
   {
-    about: "a block's states disappearing when touched",
+    about: "a block's states giving how it disappears",
     control: {
       expectType: "block",
-      trueState: { disappearing: { on: "touch" } },
+      trueState: { disappearing: { on: "stand" } },
     },
   },
   {
@@ -545,8 +545,8 @@ test.for<{ about: string; control: UnknownRecord }>([
     control: { expectType: "block", makesStable: true },
   },
   {
-    about: "a barrier disappearing when stood on",
-    control: { expectType: "barrier", disappearing: { on: "stand" } },
+    about: "a barrier made stable by null",
+    control: { expectType: "barrier", disappearing: null },
   },
   {
     about: "a conveyor's states running it up",

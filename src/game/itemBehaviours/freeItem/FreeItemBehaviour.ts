@@ -7,10 +7,14 @@ import type {
   FreeItemTypes,
   UnionOfAllItemInPlayTypes,
 } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
+import type { BaseItemState } from "../../../model/itemInPlay/ItemState";
+import type { FreeItemState } from "../../../model/itemInPlay/ItemStateMap";
+import type { JsonItemUnion } from "../../../model/json/JsonItem";
 import type { RoomState } from "../../../model/RoomState";
 import { stoodOnItem } from "../../../model/stoodOnItemsLookup";
-import { originXyz } from "../../../utils/vectors/vectors";
+import { type Aabb, originXyz } from "../../../utils/vectors/vectors";
 import type { GameState } from "../../gameState/GameState";
+import { defaultFreeItemState } from "../../gameState/loadRoom/itemDefaultState";
 import type { MechanicResult } from "../../physics/MechanicResult";
 import { terminalVelocityPixPerMs } from "../../physics/mechanicsConstants";
 import { recordActedOnBy } from "../../physics/recordActedOnBy";
@@ -31,6 +35,16 @@ const fallTerminalFallVelocity = terminalVelocityPixPerMs.fall;
  * along by whatever they stand on
  */
 export class FreeItemBehaviour extends ItemBehaviour {
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId>,
+    aabb: Aabb,
+  ): BaseItemState<RoomItemId> & FreeItemState<RoomItemId> {
+    return {
+      ...super.initialState(jsonItem, aabb),
+      ...defaultFreeItemState<RoomItemId>(),
+    };
+  }
+
   override isPushableBy<RoomId extends string, RoomItemId extends string>(
     _item: FreeItem<RoomId, RoomItemId>,
     _pusher: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,

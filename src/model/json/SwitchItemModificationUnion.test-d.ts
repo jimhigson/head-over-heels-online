@@ -49,8 +49,8 @@ test("monsters' states can't schedule their removal", () => {
 test("monsters' states can't make them disappear", () => {
   expectTypeOf<{
     expectType: "dalek";
-    trueState: { disappearing: { on: "touch" } };
-    falseState: { disappearing: null };
+    trueState: { disappearing: true };
+    falseState: { disappearing: false };
   }>().not.toExtend<Modification>();
 });
 
@@ -185,14 +185,14 @@ test("switches, buttons and timers can be disabled", () => {
 test("blocks can be made stable for on, and disappearing for off", () => {
   expectTypeOf<{
     expectType: "block";
-    disappearing: null;
+    disappearing: false;
   }>().toExtend<Modification>();
 });
 
 test("blocks can be made disappearing for on, and stable for off", () => {
   expectTypeOf<{
     expectType: "block";
-    disappearing: { on: "stand" };
+    disappearing: true;
   }>().toExtend<Modification>();
 });
 
@@ -205,27 +205,21 @@ test("blocks are made stable by disappearing, not makesStable", () => {
   expectTypeOf(madeStable).toEqualTypeOf<Modification>();
 });
 
-test("blocks' states can make them stable, or disappear when stood on", () => {
+test("blocks' states can make them disappearing, or stable", () => {
   expectTypeOf<{
     expectType: "block";
-    trueState: { disappearing: { on: "stand" } };
-    falseState: { disappearing: null };
+    trueState: { disappearing: true };
+    falseState: { disappearing: false };
   }>().toExtend<Modification>();
 });
 
-test("blocks' states only make them disappear when stood on", () => {
-  expectTypeOf<{
-    expectType: "block";
-    trueState: { disappearing: { on: "touch" } };
-    falseState: { disappearing: null };
-  }>().not.toExtend<Modification>();
-});
-
-test("blocks' disappearing shorthand only makes them disappear when stood on", () => {
-  expectTypeOf<{
-    expectType: "block";
-    disappearing: { on: "touch" };
-  }>().not.toExtend<Modification>();
+test("switches can't change how blocks and barriers disappear", () => {
+  expectTypeOf<
+    | { expectType: "barrier"; disappearing: { on: "touch" } }
+    | { expectType: "barrier"; trueState: { disappearing: { on: "touch" } } }
+    | { expectType: "block"; disappearing: { on: "stand" } }
+    | { expectType: "block"; trueState: { disappearing: { on: "stand" } } }
+  >().not.toExtend<Modification>();
 });
 
 test("blocks can't be disabled", () => {
@@ -237,26 +231,19 @@ test("blocks can't be disabled", () => {
   expectTypeOf(disabledBlock).toEqualTypeOf<Modification>();
 });
 
-test("barriers can be made solid, or disappear when touched", () => {
+test("barriers' states can make them solid, or disappearing", () => {
   expectTypeOf<{
     expectType: "barrier";
-    trueState: { disappearing: null };
-    falseState: { disappearing: { on: "touch" } };
+    trueState: { disappearing: false };
+    falseState: { disappearing: true };
   }>().toExtend<Modification>();
 });
 
-test("barriers can be made to disappear when touched for on, and solid for off", () => {
+test("barriers can be made disappearing for on, and solid for off", () => {
   expectTypeOf<{
     expectType: "barrier";
-    disappearing: { on: "touch" };
+    disappearing: true;
   }>().toExtend<Modification>();
-});
-
-test("barriers only disappear when touched", () => {
-  expectTypeOf<
-    | { expectType: "barrier"; disappearing: { on: "stand" } }
-    | { expectType: "barrier"; trueState: { disappearing: { on: "stand" } } }
-  >().not.toExtend<Modification>();
 });
 
 test("charles, deadly blocks and lamps can be disabled", () => {
@@ -293,7 +280,7 @@ test("conveyors only run in orthogonal directions", () => {
 test("conveyors can be made stable", () => {
   expectTypeOf<{
     expectType: "conveyor";
-    disappearing: null;
+    disappearing: false;
   }>().toExtend<Modification>();
 });
 

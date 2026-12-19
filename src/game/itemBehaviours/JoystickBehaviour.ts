@@ -1,7 +1,11 @@
 import type { ItemInPlay } from "../../model/itemInPlay/ItemInPlay";
+import type { ItemState } from "../../model/itemInPlay/ItemState";
+import type { JsonItemUnion } from "../../model/json/JsonItem";
 import type { RoomState } from "../../model/RoomState";
 import { epsilon } from "../../utils/epsilon";
+import { omit } from "../../utils/pick";
 import {
+  type Aabb,
   addXy,
   lengthXy,
   scaleXyz,
@@ -118,6 +122,18 @@ export class JoystickBehaviour extends DisabledStateMixin(ItemBehaviour) {
   }
 
   override readonly collisionOrder = collisionOrders.movementControl;
+
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId, "joystick">,
+    aabb: Aabb,
+  ): ItemState<"joystick", RoomId, RoomItemId> {
+    return {
+      ...super.initialState(jsonItem, aabb),
+      // config copied into state, so switches can change it at run-time:
+      ...structuredClone(omit(jsonItem.config, "disabled")),
+      lastPushDirection: undefined,
+    };
+  }
 
   override onTouch<RoomId extends string, RoomItemId extends string>(
     joystickItem: ItemInPlay<"joystick", RoomId, RoomItemId>,

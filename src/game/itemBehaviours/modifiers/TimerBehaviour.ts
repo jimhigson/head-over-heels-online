@@ -1,6 +1,10 @@
 import type { ItemTypeUnion } from "../../../_generated/types/ItemInPlayUnion";
 import type { ItemInPlayType } from "../../../model/itemInPlay/ItemInPlay";
+import type { ItemState } from "../../../model/itemInPlay/ItemState";
+import type { JsonItemUnion } from "../../../model/json/JsonItem";
 import type { RoomState } from "../../../model/RoomState";
+import { omit } from "../../../utils/pick";
+import type { Aabb } from "../../../utils/vectors/vectors";
 import type { GameState } from "../../gameState/GameState";
 import type { MechanicResult } from "../../physics/MechanicResult";
 import { periodicItemShouldAct } from "../../physics/mechanics/periodicItemShouldAct";
@@ -19,6 +23,21 @@ export class TimerBehaviour extends DisabledStateMixin(ItemBehaviour) {
   }
 
   override readonly collisionOrder = collisionOrders.untouchable;
+
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId, "timer">,
+    aabb: Aabb,
+  ): ItemState<"timer", RoomId, RoomItemId> {
+    return {
+      ...super.initialState(jsonItem, aabb),
+      // config copied into state, so switches can change it at run-time:
+      ...structuredClone(omit(jsonItem.config, "disabled")),
+      lastFiredAtRoomTime:
+        (jsonItem.config.delay ?? jsonItem.config.period) -
+        jsonItem.config.period,
+      isOn: jsonItem.config.initiallyOn,
+    };
+  }
 
   /**
    * timers only keep time - they have no place in the room's space

@@ -122,9 +122,14 @@ export const migrateEmitsRenamedFieldsInPlace = (emits: Emits): void => {
 
 /**
  * a controller's `trueState`/`falseState`, which may set a monster's or
- * platform's activation, or what an emitter emits
+ * platform's activation, what an emitter emits, or whether an item
+ * disappears - as how it disappears (or null for not) before that was a
+ * boolean
  */
-type LegacyStatePatch = LegacyActivatedHolder & { emits?: Emits };
+type LegacyStatePatch = LegacyActivatedHolder & {
+  emits?: Emits;
+  disappearing?: { on: string } | boolean | null;
+};
 
 const migrateStatePatchInPlace = (statePatch: LegacyStatePatch): void => {
   // the engine records an item ever being enabled, so states don't set it:
@@ -132,6 +137,10 @@ const migrateStatePatchInPlace = (statePatch: LegacyStatePatch): void => {
   migrateActivatedToDisabledInPlace(statePatch);
   if (statePatch.emits !== undefined) {
     migrateEmitsRenamedFieldsInPlace(statePatch.emits);
+  }
+  // how the item disappears, or null for not:
+  if (typeof statePatch.disappearing === "object") {
+    statePatch.disappearing = statePatch.disappearing !== null;
   }
 };
 
@@ -150,8 +159,8 @@ type LegacyControlsEntry = UnknownRecord & {
 
 const migrateControlsEntryInPlace = (entry: LegacyControlsEntry): void => {
   if (entry.makesStable !== undefined) {
-    // the disappearing state of the on setting:
-    entry.disappearing = entry.makesStable ? null : { on: "stand" };
+    // whether the targets disappear for the on setting:
+    entry.disappearing = !entry.makesStable;
     delete entry.makesStable;
   }
   if (entry.activates !== undefined) {
@@ -280,6 +289,28 @@ const migrateToDoorInPlace = (config: LegacyDoorConfig): void => {
 };
 
 /**
+ * a barrier's, block's or conveyor's config as campaigns and saves wrote it
+ * before `disappearing` was a boolean, when it named how the item disappears
+ */
+type LegacyDisappearingConfig = UnknownRecord & {
+  disappearing?: { on: string } | true;
+};
+
+/**
+ * give an item that disappears `disappearing: true`; how it disappears is given
+ * by its type
+ *
+ * Needed for campaigns and saves from v27 (released August 2026) and earlier.
+ */
+const migrateDisappearingConfigInPlace = (
+  config: LegacyDisappearingConfig,
+): void => {
+  if (typeof config.disappearing === "object") {
+    config.disappearing = true;
+  }
+};
+
+/**
  * a monster's config as campaigns and saves wrote it before each kind of
  * monster was its own type
  */
@@ -339,6 +370,11 @@ export const migrateItemJsonRenamedFieldsInPlace = (
       break;
     case "emitter":
       migrateEmitsRenamedFieldsInPlace((config as { emits: Emits }).emits);
+      break;
+    case "barrier":
+    case "block":
+    case "conveyor":
+      migrateDisappearingConfigInPlace(config as LegacyDisappearingConfig);
       break;
   }
   migrateMonsterTypeInPlace(item);
