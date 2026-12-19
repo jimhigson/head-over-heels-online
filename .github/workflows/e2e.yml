@@ -89,6 +89,8 @@ jobs:
             pattern: "saveCompatLoad savesAndGameOver"
           - suite: gameLifecycle
             pattern: "persistOnReload reincarnationStack gameComplete quitGameFlow offlineCampaignCache"
+          - suite: remoteData
+            pattern: "campaignLoadFailure communityGamesList dbCampaignRestart loadingBorder"
           - suite: menusAndRendering
             pattern: "crownsDialogs upscaleResponds onScreenControls mainMenuClosability gameRendersAfterRendererReset scrollAndKeyRebind playtestNoSave doughnuttedMonsters errorDialogSnapshot"
     name: E2E ${{ matrix.suite }}

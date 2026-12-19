@@ -1,11 +1,6 @@
-import { skipToken } from "@reduxjs/toolkit/query/react";
 import type { Provider } from "@supabase/supabase-js";
 
 import { BlockyMarkdown } from "../../../game/components/BlockyMarkdown";
-import {
-  useGetAuthProvidersQuery,
-  useGetUsernameQuery,
-} from "../../../store/slices/campaigns/editorCampaignsApiSlice";
 import { Button } from "../../../ui/Button";
 import { cn } from "../../../ui/cn";
 import { SpinnerHead } from "../../../ui/Spinner";
@@ -13,18 +8,21 @@ import { useTip } from "../../../ui/tip/useTip";
 import { logInWithProvider } from "../../auth/logInWithProvider";
 import { logOut } from "../../auth/logOut";
 import { ProviderIcon } from "../../auth/ProviderIcon";
+import { useAuthProviders } from "../../auth/useAuthProviders";
 import {
   useIsAuthServerUnreachable,
   useRetryReachingAuthServer,
   useSupabaseUser,
 } from "../useSupabaseUser";
+import { useUsername } from "../useUsername";
 
 export const LoggedInStatus = ({ class: className }: { class?: string }) => {
   const user = useSupabaseUser();
   // the session only carries the email; look up the display name to show instead
-  const { data: username } = useGetUsernameQuery(user ? user.id : skipToken);
-  const { data: authProviders = [], isError: authProvidersFailed } =
-    useGetAuthProvidersQuery();
+  const username = useUsername(user?.id);
+  const { data: authProviders = [], error: authProvidersError } =
+    useAuthProviders();
+  const authProvidersFailed = authProvidersError !== undefined;
   const { interestfor, tip } = useTip(user?.email);
   const isAuthServerUnreachable = useIsAuthServerUnreachable();
   const retryReachingAuthServer = useRetryReachingAuthServer();

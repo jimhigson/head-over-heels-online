@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useRef } from "preact/hooks";
 
 import type { CampaignDirectory } from "../../db/getAllUsersLatestCampaigns";
 import type { CampaignLocator } from "../../model/modelTypes";
-import { useGetAllUsersLatestCampaignsQuery } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { useAllUsersLatestCampaigns } from "../../store/slices/campaigns/useAllUsersLatestCampaigns";
 import { Border } from "../../ui/Border";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
@@ -28,13 +28,7 @@ export const OpenCampaignDialog = ({
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
-  const { data, error, isLoading, refetch } =
-    useGetAllUsersLatestCampaignsQuery({ publishedOnly: false });
-
-  // Force refetch on mount to get latest campaigns
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
+  const { data, error, isLoading } = useAllUsersLatestCampaigns(false);
 
   // Keyboard shortcuts for the dialog
   useKeyboardShortcut(["Escape"], false, onClose, dialogRef.current);

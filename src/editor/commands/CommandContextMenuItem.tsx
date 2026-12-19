@@ -1,6 +1,7 @@
 import { editorStore, useEditorAppSelector } from "../../store/store";
 import { MenuItem } from "../../ui/menuBar/MenuItem";
 import { SwitchN } from "../../ui/Switch";
+import { useIsLoggedIn } from "../toolbar/useSupabaseUser";
 import type { EditorCommand, SettingCommand } from "./EditorCommand";
 import { runCommand } from "./runCommand";
 import { selectCommandIsAvailable } from "./selectCommandIsAvailable";
@@ -61,8 +62,9 @@ type AvailableCommandMenuItemProps = {
 const AvailableCommandMenuItem = ({
   command,
 }: AvailableCommandMenuItemProps) => {
+  const isLoggedIn = useIsLoggedIn();
   const isAvailable = useEditorAppSelector((state) =>
-    selectCommandIsAvailable(command, state),
+    selectCommandIsAvailable(command, state, isLoggedIn),
   );
 
   return isAvailable ?

@@ -1,4 +1,4 @@
-import { useGetUsernameQuery } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { useUsername } from "./useUsername";
 
 export type CampaignOwnerNameProps = {
   /** the campaign owner's user id */
@@ -11,7 +11,7 @@ export type CampaignOwnerNameProps = {
  * campaigns. Shows nothing while loading or if the owner has no profile name.
  */
 export const CampaignOwnerName = ({ userId }: CampaignOwnerNameProps) => {
-  const { data: username } = useGetUsernameQuery(userId);
+  const username = useUsername(userId);
 
   return username ?
       <>
