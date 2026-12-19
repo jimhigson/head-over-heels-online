@@ -3,9 +3,9 @@ import type { Constructor } from "type-fest";
 import type { ExportedSoundId } from "../../_generated/sfxdex/soundIds";
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
 import type { Campaign } from "../../model/modelTypes";
+import type { PlanetsLiberated } from "../../store/slices/gameInPlay/gameInPlaySlice";
 import { store } from "../../store/store";
 import { emptyArray } from "../../utils/empty";
-import { teleporterIsActive } from "../physics/mechanics/teleporterIsActive";
 import { entryTuneSoundsForRoom } from "./entryTuneSoundsForRoom";
 import type { ItemBehaviour } from "./ItemBehaviour";
 
@@ -25,9 +25,21 @@ export const TeleporterMixin = <B extends ItemBehaviourClass>(Base: B) =>
       teleporter: TeleporterItem<RoomId, RoomItemId>,
     ): boolean {
       // can't jump from an active teleporter (jump input teleports)
-      return !teleporterIsActive(
+      return this.isDisabled(
         teleporter,
         store.getState().gameInPlay.gameInPlay.planetsLiberated,
+      );
+    }
+
+    override isDisabled<RoomId extends string, RoomItemId extends string>(
+      {
+        config: { disabledUntilPlanetLiberated },
+      }: TeleporterItem<RoomId, RoomItemId>,
+      planetsLiberated: PlanetsLiberated,
+    ): boolean {
+      return (
+        disabledUntilPlanetLiberated !== undefined &&
+        !planetsLiberated[disabledUntilPlanetLiberated]
       );
     }
 

@@ -1,5 +1,5 @@
-import { teleporterIsActive } from "../../game/physics/mechanics/teleporterIsActive";
 import type { ItemTickContext } from "../../game/render/ItemRenderContexts";
+import { itemBehaviourKey } from "../../model/itemInPlay/ItemInPlay";
 import { isStoodOnByPlayable } from "../../model/stoodOnItemsLookup";
 import { audioCtx } from "../audioCtx";
 import type { ItemSoundRenderContext } from "../ItemSoundRenderContext";
@@ -56,7 +56,7 @@ export class TeleporterSoundRenderer implements ItemSoundRenderer<
     } = this;
 
     this.#sirenBracket.tick(
-      teleporterIsActive(item, planetsLiberated) &&
+      !item[itemBehaviourKey].isDisabled(item, planetsLiberated) &&
         isStoodOnByPlayable(item.state.stoodOnBy, room),
     );
 

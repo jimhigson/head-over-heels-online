@@ -80,3 +80,84 @@ test("a switch saved in play by v27 has the fields in its controls renamed", () 
     controls: [{ expectType: "lamp", itemIds: ["lamp"], disabled: false }],
   });
 });
+
+test.for([
+  {
+    type: "charles",
+    config: { times: { x: 1, y: 1, z: 1 } },
+    state: { box: { x: 0, y: 0, z: 0, xd: 16, yd: 16, zd: 12 } },
+  },
+  {
+    type: "conveyor",
+    config: { direction: "towards", times: { x: 1, y: 1, z: 1 } },
+    state: {
+      box: { x: 0, y: 0, z: 0, xd: 16, yd: 16, zd: 12 },
+      direction: "towards",
+    },
+  },
+  {
+    type: "deadlyBlock",
+    config: { style: "volcano", times: { x: 1, y: 1, z: 1 } },
+    state: { box: { x: 0, y: 0, z: 0, xd: 16, yd: 16, zd: 12 } },
+  },
+  {
+    type: "emitter",
+    config: {
+      emits: { type: "portableBlock", config: { style: "cube" } },
+      period: 500,
+      maximum: null,
+      times: { x: 1, y: 1, z: 1 },
+    },
+    state: {
+      box: { x: 0, y: 0, z: 0, xd: 16, yd: 16, zd: 12 },
+      emits: { type: "portableBlock", config: { style: "cube" } },
+      period: 500,
+      maximum: null,
+      lastEmittedAtRoomTime: 0,
+      quantityEmitted: 0,
+    },
+  },
+  {
+    type: "joystick",
+    config: { times: { x: 1, y: 1, z: 1 } },
+    state: {
+      box: { x: 0, y: 0, z: 0, xd: 16, yd: 16, zd: 12 },
+      lastPushDirection: undefined,
+    },
+  },
+  {
+    type: "lift",
+    config: { bottom: 0, top: 2, direction: "up", times: { x: 1, y: 1, z: 1 } },
+    state: {
+      box: { x: 0, y: 0, z: 0, xd: 16, yd: 16, zd: 12 },
+      bottom: 0,
+      top: 2,
+      direction: "up",
+      vels: { lift: { x: 0, y: 0, z: 0 } },
+    },
+  },
+])("a saved $type with no disabled in its state is enabled", (savedItem) => {
+  const savedCharacterRooms = {
+    head: {
+      roomJson: {
+        id: "room",
+        planet: "egyptus",
+        color: { hue: "cyan", shade: "basic" },
+        items: {},
+      },
+      roomTime: 0,
+      progression: 0,
+      items: { item: { ...savedItem, id: "item" } },
+    },
+  } as unknown as SavedCharacterRooms<string>;
+
+  migrateSavedCharacterRoomsInPlace(savedCharacterRooms);
+
+  expect(
+    (
+      savedCharacterRooms.head!.items["item"] as ItemTypeUnion<
+        "charles" | "conveyor" | "deadlyBlock" | "emitter" | "joystick" | "lift"
+      >
+    ).state.disabled,
+  ).toBe(false);
+});

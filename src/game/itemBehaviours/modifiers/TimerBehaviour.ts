@@ -6,10 +6,11 @@ import type { MechanicResult } from "../../physics/MechanicResult";
 import { periodicItemShouldAct } from "../../physics/mechanics/periodicItemShouldAct";
 import { collisionOrders } from "../../physics/mechanicsConstants";
 import { nonRenderingItemFixedZIndex } from "../../render/sortZ/fixedZIndexes";
+import { DisabledStateMixin } from "../DisabledStateMixin";
 import { ItemBehaviour } from "../ItemBehaviour";
 import { applyControlsList } from "./applyControlsList";
 
-export class TimerBehaviour extends ItemBehaviour {
+export class TimerBehaviour extends DisabledStateMixin(ItemBehaviour) {
   constructor() {
     super({
       fixedZIndex: nonRenderingItemFixedZIndex,

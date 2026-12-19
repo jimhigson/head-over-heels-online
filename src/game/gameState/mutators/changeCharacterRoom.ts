@@ -41,7 +41,7 @@ import {
   xyzEqual,
 } from "../../../utils/vectors/vectors";
 import { findCollisionBoxWithIndex } from "../../collision/aabbCollision";
-import { isTeleporter } from "../../physics/mechanics/teleporterIsActive";
+import { isTeleporter } from "../../physics/mechanics/isTeleporter";
 import { blockSizePx } from "../../physics/mechanicsConstants";
 import { moveItemInSteps } from "../../physics/moveItem/moveItemInSteps";
 import { blockXyzToFineXyz } from "../../render/projections";

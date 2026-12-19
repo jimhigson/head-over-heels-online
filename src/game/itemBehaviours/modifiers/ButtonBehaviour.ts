@@ -10,6 +10,7 @@ import {
   buttonStayPressedAfterReleasePeriod,
   collisionOrders,
 } from "../../physics/mechanicsConstants";
+import { DisabledStateMixin } from "../DisabledStateMixin";
 import { ItemBehaviour } from "../ItemBehaviour";
 import { applyControlsList } from "./applyControlsList";
 
@@ -26,7 +27,7 @@ const releasedMechanicResult: MechanicResult<"button", string, string> = {
   },
 };
 
-export class ButtonBehaviour extends ItemBehaviour {
+export class ButtonBehaviour extends DisabledStateMixin(ItemBehaviour) {
   override readonly collisionOrder = collisionOrders.toggledOnTouch;
 
   /**

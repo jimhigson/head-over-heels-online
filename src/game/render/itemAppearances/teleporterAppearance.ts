@@ -1,3 +1,4 @@
+import { itemBehaviourKey } from "../../../model/itemInPlay/ItemInPlay";
 import { isStoodOnByPlayable } from "../../../model/stoodOnItemsLookup";
 import { variantTextureId } from "../../../sprites/spritesheet/variantTextureId";
 import {
@@ -7,7 +8,6 @@ import {
 import { nearestQuarterAngle } from "../../../utils/vectors/cameraAngleVectors";
 import { spriteFlipXAtAngle } from "../../../utils/vectors/resolveCameraRelativeVector";
 import type { Xy } from "../../../utils/vectors/vectors";
-import { teleporterIsActive } from "../../physics/mechanics/teleporterIsActive";
 import { createSprite } from "../createSprite";
 import { cameraQuarterAngleEqual, type ItemAppearance } from "./ItemAppearance";
 
@@ -46,7 +46,7 @@ export const teleporterAppearance: ItemAppearance<
 
   const currentlyRenderedProps = currentRendering?.renderProps;
 
-  const activated = teleporterIsActive(item, planetsLiberated);
+  const activated = !item[itemBehaviourKey].isDisabled(item, planetsLiberated);
 
   const flashing = activated && isStoodOnByPlayable(stoodOnBy, room);
 
