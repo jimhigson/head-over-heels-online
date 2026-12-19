@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 
 import type { EditorRoomItemId } from "../../editorTypes";
 import type { ItemTool, Tool } from "../interactivity/Tool";
+import { ItemToolHandler } from "../interactivity/toolHandlers/ItemToolHandler";
 import {
   blockPositionBlocks,
   blockRoom,
@@ -37,6 +38,7 @@ test.for(
       scrXy: projectFaceCentre(block, face, cameraAngle),
       room,
       tool: monkeyTool,
+      toolHandler: new ItemToolHandler(),
       gridResolution: 1,
       cameraAngle,
       roomRenderer: { renderBoxes: renderBoxesForRoom(room, cameraAngle) },

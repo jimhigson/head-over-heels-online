@@ -2,7 +2,7 @@ import type { Tagged } from "type-fest";
 
 import { cameraAngleBase } from "../../utils/vectors/cameraAngleVectors";
 import type { Xy } from "../../utils/vectors/vectors";
-import type { EditorRoomId } from "../editorTypes";
+import type { EditorRoomId, EditorRoomItemId } from "../editorTypes";
 import type { EditorRoomView } from "./EditorRoomView";
 import type { HoveredItem } from "./levelEditorSlice";
 import type { DragInProgress } from "./reducers/dragToMoveReducers";
@@ -13,6 +13,21 @@ import type { SelectionEntry } from "./SelectionEntry";
  * tab and in a dialog), each with its own framing and selection
  */
 export type OpenRoomId = Tagged<`openRoom-${string}`, "OpenRoomId">;
+
+/**
+ * an item context menu open in an open room
+ */
+export type OpenRoomContextMenu = {
+  /**
+   * where it is shown (scaled pixels, in the room's projected screen space)
+   */
+  scrXy: Xy;
+  /**
+   * the item menu is for, if not the current selection - if undefined should be
+   * the current selection instead
+   */
+  jsonItemId: EditorRoomItemId | undefined;
+};
 
 /**
  * a room open for viewing (and maybe editing): what is selected and hovered in
@@ -37,10 +52,9 @@ export type OpenRoom = {
    */
   dragInProgress: DragInProgress | undefined;
   /**
-   * when set, the item context menu is shown at this position (scaled pixels,
-   * in the room's projected screen space)
+   * when set, the item context menu is shown
    */
-  contextMenuXy: undefined | Xy;
+  contextMenu: OpenRoomContextMenu | undefined;
   /**
    * the size of the pane drawing it, in css px
    */
@@ -66,7 +80,7 @@ export const openRoomDefaults = {
   hoveredItem: undefined,
   clickableAnnotationHovered: false,
   dragInProgress: undefined,
-  contextMenuXy: undefined,
+  contextMenu: undefined,
   paneSize: { x: 0, y: 0 },
   view: undefined,
   cameraAngle: cameraAngleBase,

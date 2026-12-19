@@ -3,7 +3,6 @@ import { describe, expect, test } from "vitest";
 import type { Xyz } from "../../../utils/vectors/vectors";
 import {
   blockRoom,
-  pointerTool,
   projectFaceCentre,
   visibleSideFaces,
 } from "./__test__/blockRoom";
@@ -19,7 +18,6 @@ describe("at the base camera angle", () => {
       pointerIntersectionFace(
         block,
         projectFaceCentre(block, { x: 0, y: 0, z: 1 }, cameraAngleBase),
-        pointerTool,
         cameraAngleBase,
       ),
     ).toEqual<Xyz>({ x: 0, y: 0, z: 1 });
@@ -30,7 +28,6 @@ describe("at the base camera angle", () => {
       pointerIntersectionFace(
         block,
         projectFaceCentre(block, { x: 0, y: -1, z: 0 }, cameraAngleBase),
-        pointerTool,
         cameraAngleBase,
       ),
     ).toEqual<Xyz>({ x: 0, y: -1, z: 0 });
@@ -41,7 +38,6 @@ describe("at the base camera angle", () => {
       pointerIntersectionFace(
         block,
         projectFaceCentre(block, { x: -1, y: 0, z: 0 }, cameraAngleBase),
-        pointerTool,
         cameraAngleBase,
       ),
     ).toEqual<Xyz>({ x: -1, y: 0, z: 0 });
@@ -57,7 +53,6 @@ describe("at every camera angle, the physical face is returned", () => {
         pointerIntersectionFace(
           block,
           projectFaceCentre(block, { x: 0, y: 0, z: 1 }, cameraAngle),
-          pointerTool,
           cameraAngle,
         ),
       ).toEqual<Xyz>({ x: 0, y: 0, z: 1 });
@@ -72,7 +67,6 @@ describe("at every camera angle, the physical face is returned", () => {
         pointerIntersectionFace(
           block,
           projectFaceCentre(block, apparentRight, cameraAngle),
-          pointerTool,
           cameraAngle,
         ),
       ).toEqual<Xyz>(apparentRight);
@@ -87,7 +81,6 @@ describe("at every camera angle, the physical face is returned", () => {
         pointerIntersectionFace(
           block,
           projectFaceCentre(block, apparentTowards, cameraAngle),
-          pointerTool,
           cameraAngle,
         ),
       ).toEqual<Xyz>(apparentTowards);

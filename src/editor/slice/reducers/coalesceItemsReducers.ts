@@ -9,7 +9,7 @@ import {
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState,
 } from "../levelEditorSelectors";
 import type { LevelEditorState } from "../levelEditorSlice";
-import { clearContextMenuXyInPlace } from "./contextMenuReducers";
+import { clearContextMenuInPlace } from "./contextMenuReducers";
 import type { UndoItemEntry } from "./undoDescription";
 import { pushUndoToCursorRoomInPlace } from "./undoReducers";
 
@@ -67,6 +67,6 @@ export const coalesceItemsReducers = {
         whichEditorGhost: undefined,
       })),
     );
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
   },
 } satisfies SliceCaseReducers<LevelEditorState>;

@@ -11,6 +11,7 @@ import { initialLevelEditorSliceState } from "../initialLevelEditorSliceState";
 import { migrateRoomItems } from "../inPlaceMutators/migrateRoomItems";
 import { migrateRoomNonContiguousRelationships } from "../inPlaceMutators/migrateRoomNonContiguousRelationships";
 import { migrateRoomVerticalLinks } from "../inPlaceMutators/migrateRoomVerticalLinks";
+import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { levelEditorSliceCampaignTransientFields } from "../levelEditorSliceTransientFields";
 import { openOnlyRoomInPlace } from "../PaneLayout";
@@ -55,6 +56,7 @@ export const saveAndLoadReducers = {
       firstSubRoomId(migratedCampaign.rooms[roomId]),
     );
     state.selectedRoomIds = [roomId];
+    updateForInvalidToolSelectionInPlace(state);
   },
 
   setRemoteCampaign(

@@ -1,5 +1,6 @@
 import { produce } from "immer";
 
+import { itemBehaviourKey } from "../../../../model/itemInPlay/ItemInPlay";
 import {
   isXyRectInFootprints,
   roomFootprints,
@@ -11,6 +12,7 @@ import {
   addXyz,
   nonZeroVectorClosestDirectionXy4,
   originXyz,
+  scaleXyz,
   type Xyz,
 } from "../../../../utils/vectors/vectors";
 import type {
@@ -22,6 +24,7 @@ import type {
 import { selectPreviewOnlyJsonItemIds } from "../../../slice/levelEditorSelectors";
 import {
   applyItemTool,
+  type GridResolution,
   resetPreviewedEdits,
   resetTool,
   selectTool,
@@ -275,6 +278,49 @@ export class ItemToolHandler extends ToolHandler {
     return (dispatch) => {
       dispatch(resetPreviewedEdits());
     };
+  }
+
+  override allowsPointingToItemOutsideRendered(
+    item: EditorUnionOfAllItemInPlayTypes,
+  ): boolean {
+    // a wall's physical box reaches up out of the room, so pointing high on it
+    // still lands on the wall:
+    return item.type === "wall";
+  }
+
+  override fixedPointerFace(
+    item: EditorUnionOfAllItemInPlayTypes,
+    tool: Extract<Tool, { type: "item" }>,
+  ): undefined | Xyz {
+    if (isDoorToolItems(tool.items) && item.type === "wall") {
+      // for placing doors on walls, only consider the face of the wall
+      // that is going into the room
+      return scaleXyz(item.config.direction, -1);
+    }
+    return undefined;
+  }
+
+  override isPointableItem(
+    item: EditorUnionOfAllItemInPlayTypes,
+    tool: Extract<Tool, { type: "item" }>,
+    room: EditorRoomState,
+  ): boolean {
+    if (isDoorToolItems(tool.items)) {
+      // when placing a door, we can only place it on (so only point at) walls
+      return !item[itemBehaviourKey].isNonSolid(item) && item.type === "wall";
+    }
+    return super.isPointableItem(item, tool, room);
+  }
+
+  override pointerGridResolution(
+    tool: Extract<Tool, { type: "item" }>,
+    gridResolution: GridResolution,
+  ): GridResolution {
+    // the tool's item may need placing on a coarser grid:
+    return snapGridResolution(
+      gridResolution,
+      tool.items.map((toolItem) => toolItem.type),
+    );
   }
 }
 /**
