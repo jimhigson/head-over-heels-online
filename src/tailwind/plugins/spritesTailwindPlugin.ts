@@ -190,20 +190,23 @@ export const spritesTailwindPlugin = plugin(
         )`,
         backgroundAttachment: "fixed",
       },
-      ".sprite-in-glyph-margin": {
+      // the sprite named by the element's texture class, uncropped, at the top
+      // of the element and centred horizontally in the selection bar's width
+      ".sprite-in-monaco-editor-gutter": {
         "--scale": "1",
-        // monaco sizes glyph-margin icons inline (≈18px square); force the element
-        // to 24px (needs !important to beat monaco's inline width/height) so the
-        // sprite renders at full size. The clip-path then trims any part of the
-        // spritesheet that falls outside the 24px box.
-        width: "24px !important",
-        height: "24px !important",
-        "clip-path": `inset(
-          0
-          clamp(0px, calc(24px - var(--w) * var(--scale) * 1px), calc(24px - var(--w) * var(--scale) * 1px))
-          clamp(0px, calc(24px - var(--h) * var(--scale) * 1px), calc(24px - var(--h) * var(--scale) * 1px))
-          0
-        )`,
+        // above the selection bar, which is a sibling block over the same range
+        zIndex: "1",
+        "&::before": {
+          "--totalScale": "1",
+          content: '""',
+          display: "block",
+          width: `calc(var(--w) * 1px)`,
+          height: `calc(var(--h) * 1px)`,
+          marginLeft: `calc((2 * var(--vscode-editorCodeLens-fontSize) - var(--w) * 1px) / 2)`,
+          imageRendering: "pixelated",
+          transform: "scaleX(var(--flip, 1))",
+          ...spriteStyles("background"),
+        },
       },
 
       "sprites-uppercase": {
