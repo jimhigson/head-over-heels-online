@@ -2,7 +2,7 @@
 -- It inserts a new row at MAX(version)+1 scoped to (created_by, name) and returns the
 -- new version number.
 begin;
-select plan(10);
+select plan(11);
 
 -- Test users. auth.users only needs an id; the repeated letter names the user at a
 -- glance: aaaa… = alice, bbbb… = bob.
@@ -11,6 +11,8 @@ insert into auth.users (id) values
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');  -- bob
 
 -- args are (name, data, created_by, published); the return is the new version number.
+-- a campaign can only be saved as the signed-in user
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}', true);
 -- first save of a (user, name) pair returns version 1
 select is(
   save_campaign_version('Alice rooms', '{"x":1}', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', false),
@@ -47,10 +49,19 @@ select is(
 );
 
 -- the same name for a different user versions independently
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}', true);
 select is(
   save_campaign_version('Alice rooms', '{}', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', false),
   1,
   'the same name under a different user starts at version 1'
+);
+
+-- saving as anyone but the signed-in user is refused
+select throws_ok(
+  $$ select save_campaign_version('Alice rooms', '{}', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', false) $$,
+  '42501',
+  'not_owner: campaigns can only be saved as the signed-in user',
+  'saving as another user is refused'
 );
 
 -- p_created_by defaults to auth.uid(); p_published defaults to false

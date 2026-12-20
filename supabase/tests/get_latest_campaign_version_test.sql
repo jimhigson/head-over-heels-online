@@ -14,11 +14,16 @@ select is(
   'an unsaved campaign returns 0'
 );
 
--- alice saves three versions; bob has a same-named campaign at v1
+-- alice saves three versions; bob has a same-named campaign at v1. Each saves signed
+-- in as themselves
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}', true);
 select save_campaign_version('Alice rooms', '{}', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
 select save_campaign_version('Alice rooms', '{}', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
 select save_campaign_version('Alice rooms', '{}', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}', true);
 select save_campaign_version('Alice rooms', '{}', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
+-- signed out again, for the reads below
+select set_config('request.jwt.claims', '', true);
 
 select is(
   get_latest_campaign_version('Alice rooms', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'),
