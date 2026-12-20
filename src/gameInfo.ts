@@ -1,6 +1,7 @@
-import type {
-  BundledCampaignLocator,
-  DbCampaignLocator,
+import {
+  type BundledCampaignLocator,
+  type DbCampaignLocator,
+  latestCampaignVersion,
 } from "./model/modelTypes";
 
 export const discordInviteUrl = "https://discord.gg/Se5Jznc2jm";
@@ -22,7 +23,6 @@ export const originalCampaignLocator: BundledCampaignLocator = {
   type: "bundled",
   userId: originalUserId,
   campaignName: originalCampaignName,
-  version: -1,
 };
 
 /**
@@ -36,5 +36,5 @@ export const sequelCampaignLocator: DbCampaignLocator = {
   // in the db at the next release version, without breaking compatibility with the current released version. After release,
   // the version number is incremented and will match this value again.
   campaignName: "sequel_28",
-  version: -1,
+  version: latestCampaignVersion,
 };

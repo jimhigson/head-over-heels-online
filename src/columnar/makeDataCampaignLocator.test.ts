@@ -1,6 +1,10 @@
 import { expect, test } from "vitest";
 
-import type { Campaign, CampaignRooms } from "../model/modelTypes";
+import {
+  type Campaign,
+  campaignFormatVersion,
+  type CampaignRooms,
+} from "../model/modelTypes";
 import { decodeCampaignInLocator } from "./decodeCampaignInLocator";
 import { makeDataCampaignLocator } from "./makeDataCampaignLocator";
 
@@ -26,5 +30,5 @@ test("a campaign's rooms are restored from its data locator", async () => {
 
   expect<Campaign<string>>(await decodeCampaignInLocator(locator)).toEqual<
     Campaign<string>
-  >({ rooms, locator });
+  >({ formatVersion: campaignFormatVersion, rooms, locator });
 });

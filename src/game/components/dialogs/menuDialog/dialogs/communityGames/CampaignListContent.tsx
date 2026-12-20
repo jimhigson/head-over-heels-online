@@ -1,7 +1,10 @@
 import { Fragment } from "preact";
 
 import type { CampaignDirectoryDao } from "../../../../../../db/getAllUsersLatestCampaigns";
-import type { CampaignLocator } from "../../../../../../model/modelTypes";
+import {
+  type CampaignLocator,
+  latestCampaignVersion,
+} from "../../../../../../model/modelTypes";
 import { gameStarted } from "../../../../../../store/slices/gameInPlay/gameInPlaySlice";
 import { useDispatchActionCallback } from "../../../../../../store/useDispatchActionCallback";
 import { timeAgo } from "../../../../../../utils/timeAgo";
@@ -29,7 +32,7 @@ const CampaignMenuItem = ({
           type: "db",
           userId,
           campaignName,
-          version: -1,
+          version: latestCampaignVersion,
         } satisfies CampaignLocator,
       })}
       hint={

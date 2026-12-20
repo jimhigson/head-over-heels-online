@@ -10,6 +10,7 @@ import {
   originalCampaignName,
   originalUserId,
 } from "../../gameInfo";
+import { latestCampaignVersion } from "../../model/modelTypes";
 import { releaseDateIso8601 } from "../../originalGame";
 import { Button } from "../../ui/Button";
 import { timeAgo } from "../../utils/timeAgo";
@@ -33,7 +34,7 @@ const CampaignItem = ({
             type: "db",
             userId,
             campaignName: campaignInfoDao.name,
-            version: -1,
+            version: latestCampaignVersion,
           })
         }
       >

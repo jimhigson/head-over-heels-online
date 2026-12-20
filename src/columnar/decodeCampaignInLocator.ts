@@ -8,6 +8,7 @@ import { columnarDecode, type ColumnarEncoded } from "./decoder";
 export const decodeCampaignInLocator = async (
   locator: DataCampaignLocator,
 ): Promise<Campaign<string>> => ({
+  formatVersion: locator.formatVersion,
   rooms: columnarDecode(
     await decompressObject<ColumnarEncoded>(locator.roomsData),
   ),

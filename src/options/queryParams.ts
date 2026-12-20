@@ -10,6 +10,8 @@ type AllowedQueryParams = {
   campaignAuthorUserId: null | string;
   // the type of the campaign's locator:
   campaignType: CampaignLocator["type"] | null;
+  // for the "data" type, the format of the campaign's rooms:
+  formatVersion: `${number}` | null;
   // for the "data" type, the campaign's encoded rooms:
   roomsData: null | string;
   // for sprites page

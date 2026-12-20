@@ -4,7 +4,10 @@ import { Application, TextureStyle, type WebGLRenderer } from "pixi.js";
 import "./gameState/mutators/__e2e_holdCameraAtDegrees";
 // item behaviour cache must be registered before any in-play items are created:
 import "./itemBehaviours/itemBehaviourCache";
-import type { CampaignLocator } from "../model/modelTypes";
+import {
+  campaignFormatVersion,
+  type CampaignLocator,
+} from "../model/modelTypes";
 import { Spritesheets } from "../sprites/spritesheet/Spritesheets";
 import { loadCampaignFromApi } from "../store/slices/campaigns/campaignApiHelpers";
 import { loadFontsUi } from "../store/slices/fonts/fontsApiSlice";
@@ -97,6 +100,12 @@ export const gameMain = async <RoomId extends string>(
     campaignResult,
     `could not load campaign ${JSON.stringify(campaignLocator)}`,
   );
+  // the game never migrates campaigns, so plays only its own format:
+  if (campaign.formatVersion !== campaignFormatVersion) {
+    throw new Error(
+      `campaign ${JSON.stringify(campaignLocator)} is in format ${campaign.formatVersion}, but this game plays only format ${campaignFormatVersion}`,
+    );
+  }
   dataOrThrow(fontResult, "could not load ui font");
   dataOrThrow(soundsResult, "could not load game sounds");
 

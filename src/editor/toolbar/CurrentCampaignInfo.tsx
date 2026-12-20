@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 
+import { latestCampaignVersion } from "../../model/modelTypes";
 import { useAppDispatch } from "../../store/hooks";
 import { useEditorAppSelector } from "../../store/store";
 import { loadCampaignIntoEditor } from "../slice/saveAndLoadCampaignThunks";
@@ -36,7 +37,9 @@ export const CurrentCampaignInfo = () => {
       {locator.type !== "unsaved" ?
         <>
           <span class="text-highlightBeige">{`‘${locator.campaignName}’`}</span>{" "}
-          <span class="text-lightGrey">v{ourVersion}</span>{" "}
+          {locator.type === "db" && (
+            <span class="text-lightGrey">v{ourVersion}</span>
+          )}{" "}
           {isOwnedByCurrentUser ? null : (
             <CampaignOwnerName userId={locator.userId} />
           )}{" "}
@@ -55,7 +58,12 @@ export const CurrentCampaignInfo = () => {
             ours={ourVersion}
             latest={latestVersion}
             onLoadLatest={() =>
-              dispatch(loadCampaignIntoEditor({ ...locator, version: -1 }))
+              dispatch(
+                loadCampaignIntoEditor({
+                  ...locator,
+                  version: latestCampaignVersion,
+                }),
+              )
             }
             onDismiss={() => setDismissedForVersion(latestVersion)}
           />

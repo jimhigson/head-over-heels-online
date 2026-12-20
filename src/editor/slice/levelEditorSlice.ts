@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { ValueOf } from "type-fest";
 
+import type { CampaignToMigrate } from "../../model/migrations/CampaignToMigrate";
 import { clearAllData } from "../../store/slices/clearAllData";
 import type { Xyz } from "../../utils/vectors/vectors";
 import type {
@@ -175,10 +176,23 @@ export const gridResolutions = [1, 0.5, 0.125] as const;
 export type GridResolution = (typeof gridResolutions)[number];
 
 export type LevelEditorState = {
-  /** the campaign the user is currently editing */
+  /**
+   * the campaign the user is currently editing. Always in the current format,
+   * as its type says, with one exception: on loading with an older format persisted
+   * this can be wrong until the user hits the migrate button, and until they do
+   * the whole app is held up
+   */
   campaignInProgress: EditorCampaign;
-  /** the campaign in the db (as far as we know) - can be used to check if we have edits since the last save */
-  remoteCampaign: EditorCampaign | undefined;
+  /**
+   * the campaign in the db, as far as we know: as it was last loaded or saved.
+   * Only for comparing with `campaignInProgress`, to find edits since then.
+   *
+   * This is never migrated, since it represents what is in the db, not what the
+   * user is currently editing. If the current campaign has been migrated, all
+   * rooms that were edited in the migration will be shown as edited in
+   * @see `campaignInProgress` until the next save
+   */
+  remoteCampaign: CampaignToMigrate | undefined;
   selectedRoomIds: EditorRoomId[];
   /**
    * rooms open by themselves, outside the layout's tabs - for picking items in
@@ -302,11 +316,13 @@ export const levelEditorSlice = createSlice({
     selectCursorRoomId: selectCursorRoomIdFromLevelEditorState,
     selectCursorSubRoomId: selectCursorSubRoomIdFromLevelEditorState,
     selectCurrentCampaignInProgress: (state) => state.campaignInProgress,
+    selectCurrentCampaignFormatVersion: (state) =>
+      state.campaignInProgress.formatVersion,
     /**
-     * 0 if the campaign has never been saved
+     * 0 if the campaign isn't in the db, so has no versions
      */
     selectCurrentCampaignVersion: ({ campaignInProgress: { locator } }) =>
-      locator.type === "unsaved" ? 0 : locator.version,
+      locator.type === "db" ? locator.version : 0,
     selectCurrentCommittedRoomJson:
       selectCurrentCommittedRoomJsonFromLevelEditorState,
     selectItem: selectItemInLevelEditorState,
@@ -374,7 +390,8 @@ export const {
   deleteSelected,
   explodeSelectedItems,
   insertRoom,
-  loadCampaign,
+  campaignLoaded,
+  localCampaignMigrated,
   moveItemsToRoom,
   multiplyCurrentToolItem,
   multiplySelectedItems,
@@ -406,7 +423,6 @@ export const {
   setClickableAnnotationHovered,
   cmdKEntryChosen,
   setHoveredItemInRoom,
-  setRemoteCampaign,
   setRoomAboveOrBelow,
   makeHoleInSelectedFloor,
   setSelectedItemsActivation,
@@ -450,6 +466,7 @@ export const {
   selectActiveOpenRoomId,
   selectActiveOpenRoomDragInProgress,
   selectCurrentCampaignInProgress,
+  selectCurrentCampaignFormatVersion,
   selectCurrentCampaignVersion,
   selectCurrentEditingRoomColour,
   selectCurrentCommittedRoomJson,

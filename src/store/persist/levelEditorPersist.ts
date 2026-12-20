@@ -6,7 +6,8 @@ import {
   type LevelEditorState,
 } from "../../editor/slice/levelEditorSlice";
 import { levelEditorSliceCampaignTransientFields } from "../../editor/slice/levelEditorSliceTransientFields";
-import { levelEditorCampaignMigrationTransform } from "./levelEditorCampaignMigrationTransform";
+import { importLevelEditorMigrations } from "../../persistMigrations/levelEditorMigrations.import";
+import { lazyMigrate } from "./lazyMigrate";
 import { levelEditorHistoryTransform } from "./levelEditorHistoryTransform";
 import { persistVersion } from "./persist";
 import storage from "./storage";
@@ -18,10 +19,8 @@ const levelEditorPersistConfig: PersistConfig<LevelEditorState> = {
   version: persistVersion,
   storage,
   blacklist: levelEditorSliceCampaignTransientFields,
-  transforms: [
-    levelEditorHistoryTransform,
-    levelEditorCampaignMigrationTransform,
-  ],
+  transforms: [levelEditorHistoryTransform],
+  migrate: lazyMigrate(importLevelEditorMigrations),
 };
 
 export const levelEditorPersistedReducer = persistReducer(

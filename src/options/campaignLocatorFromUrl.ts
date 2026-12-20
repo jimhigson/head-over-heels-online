@@ -1,10 +1,13 @@
-import type { CampaignLocator } from "../model/modelTypes";
+import {
+  type CampaignLocator,
+  latestCampaignVersion,
+} from "../model/modelTypes";
 import { typedURLSearchParams } from "./queryParams";
 
 /**
  * Build a complete CampaignLocator from URL params, or `undefined` if the URL
- * doesn't name a campaign. URL-named campaigns always resolve to "latest"
- * (`version: -1`) — the URL doesn't carry a version.
+ * doesn't name a campaign. A db campaign's is always for its latest version, as
+ * the URL doesn't carry one.
  */
 export const campaignLocatorFromUrl = (): CampaignLocator | undefined => {
   const params = typedURLSearchParams();
@@ -14,14 +17,17 @@ export const campaignLocatorFromUrl = (): CampaignLocator | undefined => {
   if (type === null || userId === null || campaignName === null) {
     return undefined;
   }
-  return type === "data" ?
-      // if the rooms are missing, the campaign fails to load, like any that can't be decoded:
+  return (
+    type === "data" ?
+      // if the format or rooms are missing, the campaign fails to load, like any that can't be read:
       {
         type,
         userId,
         campaignName,
-        version: -1,
+        formatVersion: Number(params.get("formatVersion")),
         roomsData: params.get("roomsData") ?? "",
       }
-    : { type, userId, campaignName, version: -1 };
+    : type === "bundled" ? { type, userId, campaignName }
+    : { type, userId, campaignName, version: latestCampaignVersion }
+  );
 };

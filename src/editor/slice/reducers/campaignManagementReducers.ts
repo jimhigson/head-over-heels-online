@@ -13,7 +13,7 @@ import { closeRoomsNotInCampaignInPlace } from "../PaneLayout";
 export const campaignManagementReducers = {
   /**
    * apply an auto-fix that rewrites the whole campaign at once (eg from the
-   * verification dialog). Unlike `loadCampaign`, this replaces only the working
+   * verification dialog). Unlike `campaignLoaded`, this replaces only the working
    * copy `campaignInProgress` and leaves `remoteCampaign` (the saved baseline)
    * untouched, so the fix still registers as an unsaved, savable change.
    */

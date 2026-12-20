@@ -44,6 +44,7 @@ export type Database = {
           created_at: string;
           created_by: string;
           data: string;
+          format_version: null | number;
           id: number;
           name: string;
           published: boolean;
@@ -54,6 +55,7 @@ export type Database = {
           created_at?: string;
           created_by?: string;
           data: string;
+          format_version?: null | number;
           id?: number;
           name: string;
           published?: boolean;
@@ -63,6 +65,7 @@ export type Database = {
           created_at?: string;
           created_by?: string;
           data?: string;
+          format_version?: null | number;
           id?: number;
           name?: string;
           published?: boolean;
@@ -105,11 +108,20 @@ export type Database = {
     };
     Functions: {
       get_all_users_latest_campaigns:
-        | { Args: { p_published_only?: boolean }; Returns: Json }
+        | {
+            Args: {
+              p_any_format?: boolean;
+              p_format_version?: number;
+              p_published_only?: boolean;
+            };
+            Returns: Json;
+          }
         | { Args: Record<PropertyKey, never>; Returns: Json };
       get_latest_campaign: {
         Args: {
+          p_any_format?: boolean;
           p_campaign_name: string;
+          p_format_version?: number;
           p_user_id?: string;
           p_version?: number;
         };
@@ -117,6 +129,7 @@ export type Database = {
           created_at: string;
           created_by: string;
           data: string;
+          format_version: null | number;
           id: number;
           name: string;
           published: boolean;
@@ -140,6 +153,7 @@ export type Database = {
           p_created_by?: string;
           p_data: string;
           p_force?: boolean;
+          p_format_version?: number;
           p_name: string;
           p_published?: boolean;
         };

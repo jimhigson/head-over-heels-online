@@ -5,6 +5,7 @@ import { useEffect } from "preact/hooks";
 import { buildInfo } from "../buildInfo";
 import { useGameApiIfProvided } from "../game/components/GameApiContext";
 import type { GameApi } from "../game/GameApi";
+import { campaignFormatVersion } from "../model/modelTypes";
 import { parseMajorVersion } from "../parseMajorVersion";
 import { useAppSelector } from "../store/hooks";
 import { getRecentActions } from "../store/recentActions";
@@ -75,6 +76,7 @@ const describeBuild = (
   return [
     `version: ${version} (major ${majorVersion})${isDevBuild ? ", dev build" : ""}`,
     latestPart,
+    `campaign format: ${campaignFormatVersion}`,
     gitBranch === undefined ? undefined : `git branch: ${gitBranch}`,
     prNumber === undefined ? undefined : `pr: #${prNumber} ${prUrl}`,
     // there is no page when running as a server:
@@ -96,7 +98,7 @@ const writeErrorReport = (
 
   const gameApiPart =
     maybeGameApi ?
-      `Campaign Locator: ${JSON.stringify(maybeGameApi.gameState.campaign.locator)}`
+      `Campaign Locator: ${JSON.stringify(maybeGameApi.gameState.campaign.locator)}\nCampaign Format: ${maybeGameApi.gameState.campaign.formatVersion ?? "from before formats were recorded"}`
     : "No game api loaded";
 
   const errorsPart = errors.toReversed().map((error) => {

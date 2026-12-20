@@ -1,6 +1,7 @@
 import { produce } from "immer";
 
 import { starterRoom } from "../../model/inPlaceMutators/starterRoom";
+import { campaignFormatVersion } from "../../model/modelTypes";
 import type {
   EditorCampaign,
   EditorRoomId,
@@ -31,6 +32,7 @@ const initialRoom = produce(
   },
 );
 const initialCampaign: EditorCampaign = {
+  formatVersion: campaignFormatVersion,
   meta: {
     published: false,
     /**

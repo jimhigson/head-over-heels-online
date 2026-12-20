@@ -3,6 +3,10 @@ import type { ValueOf } from "type-fest";
 
 import type { SaveFailure } from "../../db/campaign";
 import { clearAllData } from "../../store/slices/clearAllData";
+import type {
+  EditorSavedCampaignLocator,
+  OldFormatEditorCampaign,
+} from "../editorTypes";
 
 export const showOkAfterSaveDuration = 2_000;
 
@@ -14,11 +18,32 @@ export type PendingOverwrite = {
   publish: boolean;
 };
 
+export type LoadFailureType = "other" | "tooNew";
+
+/** why the editor could not open a campaign */
+export type LoadFailure = {
+  type: LoadFailureType;
+  campaignLocator: EditorSavedCampaignLocator;
+  message: string;
+};
+
+/** a failed save or load, shown to the user in the same dialog */
+export type IoError =
+  | { failure: LoadFailure; type: "loadFailed" }
+  | { failure: SaveFailure; type: "saveFailed" };
+
 export type EditorSaveDialog =
-  | { failure: SaveFailure; type: "saveFailed" }
+  | {
+      /**
+       * as it was loaded from the db, not yet migrated
+       */
+      campaign: OldFormatEditorCampaign;
+      type: "confirmMigration";
+    }
   | ({ type: "confirmOverwrite" } & PendingOverwrite)
   | { type: "openCampaign" }
-  | { type: "saveAs" };
+  | { type: "saveAs" }
+  | IoError;
 
 export type EditorSaveState = {
   /** the dialog currently shown for the save/open journeys, if any */
@@ -51,6 +76,15 @@ export const editorSaveSlice = createSlice({
     saveFailed(state, { payload: failure }: PayloadAction<SaveFailure>) {
       state.dialog = { type: "saveFailed", failure };
     },
+    migrationConfirmationShown(
+      state,
+      { payload: campaign }: PayloadAction<OldFormatEditorCampaign>,
+    ) {
+      state.dialog = { type: "confirmMigration", campaign };
+    },
+    loadFailed(state, { payload: failure }: PayloadAction<LoadFailure>) {
+      state.dialog = { type: "loadFailed", failure };
+    },
     saveDialogClosed(state) {
       state.dialog = null;
     },
@@ -75,6 +109,8 @@ export type EditorSaveSliceAction = ReturnType<
 >;
 
 export const {
+  loadFailed,
+  migrationConfirmationShown,
   openCampaignDialogShown,
   overwriteConfirmationShown,
   saveAsDialogShown,

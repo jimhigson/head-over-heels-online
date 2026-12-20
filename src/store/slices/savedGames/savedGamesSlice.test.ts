@@ -35,6 +35,7 @@ test("a playtest does not find the save of the campaign it was made from", () =>
     selectSaveForCampaign(state, {
       ...locator,
       type: "data",
+      formatVersion: 2,
       roomsData: "H4sI",
     }),
   ]).toEqual([save, undefined]);

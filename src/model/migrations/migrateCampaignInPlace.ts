@@ -1,0 +1,39 @@
+import type { FixedLengthArray } from "type-fest";
+
+import { campaignFormatVersion } from "../modelTypes";
+import { migrateToFormat1 } from "./1/1";
+import { migrateToFormat2 } from "./2/2";
+import type { CampaignToMigrate } from "./CampaignToMigrate";
+
+/**
+ * the migration to each format from the one before it: the step at index n
+ * migrates to format n + 1
+ */
+const formatSteps = [
+  migrateToFormat1,
+  migrateToFormat2,
+] satisfies FixedLengthArray<
+  (campaign: CampaignToMigrate) => void,
+  typeof campaignFormatVersion
+>;
+
+/**
+ * migrate a campaign, and every room in it, from the format it was saved in to
+ * the current one
+ */
+export const migrateCampaignInPlace = (
+  campaign: CampaignToMigrate,
+  /**
+   * an earlier format to stop at, for a release's campaigns
+   */
+  toFormatVersion: number = campaignFormatVersion,
+): void => {
+  // a campaign saved before formats were recorded takes every step:
+  for (const migrateToNextFormat of formatSteps.slice(
+    campaign.formatVersion ?? 0,
+    toFormatVersion,
+  )) {
+    migrateToNextFormat(campaign);
+  }
+  campaign.formatVersion = toFormatVersion;
+};

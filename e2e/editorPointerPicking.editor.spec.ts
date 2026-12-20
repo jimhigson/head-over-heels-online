@@ -1,5 +1,7 @@
 import { expect } from "@playwright/test";
+import type { PartialDeep } from "type-fest";
 
+import type { PointingAtItem } from "../src/editor/RoomEditingArea/cursor/PointingAt";
 import { blockSizePx } from "../src/game/physics/mechanicsConstants";
 import type { DirectionXy4, Xyz } from "../src/utils/vectors/vectors";
 import {
@@ -100,7 +102,7 @@ test.describe("pointing at the room", () => {
             itemId: block.id,
             onItem: { face },
           },
-        });
+        } satisfies PartialDeep<PointingAtItem>);
       }
     }
   });

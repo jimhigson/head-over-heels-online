@@ -5,38 +5,60 @@ import {
 } from "@reduxjs/toolkit";
 
 import { firstSubRoomId } from "../../../model/firstSubRoomId";
-import type { DbCampaignLocator } from "../../../model/modelTypes";
+import type { CampaignToMigrate } from "../../../model/migrations/CampaignToMigrate";
+import { migrateCampaignInPlace } from "../../../model/migrations/migrateCampaignInPlace";
+import {
+  campaignFormatVersion,
+  type DbCampaignLocator,
+} from "../../../model/modelTypes";
 import { pick } from "../../../utils/pick";
 import type { EditorCampaign } from "../../editorTypes";
 import { initialLevelEditorSliceState } from "../initialLevelEditorSliceState";
-import { migrateRoomItems } from "../inPlaceMutators/migrateRoomItems";
-import { migrateRoomNonContiguousRelationships } from "../inPlaceMutators/migrateRoomNonContiguousRelationships";
-import { migrateRoomVerticalLinks } from "../inPlaceMutators/migrateRoomVerticalLinks";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { levelEditorSliceCampaignTransientFields } from "../levelEditorSliceTransientFields";
 import { openOnlyRoomInPlace } from "../PaneLayout";
 import { startingRoomId } from "../startingRoomId";
 
+export type CampaignLoadedPayload = {
+  /**
+   * the campaign to edit, which has to be in the current format
+   */
+  campaign: EditorCampaign;
+  /**
+   * the campaign as it is in the db. This is usually the same as
+   * @see `campaign`, except if we loaded an old format campaign,
+   * in which case this remains the older version in the db,
+   * and campaign is the migrated version
+   */
+  remoteCampaign: CampaignToMigrate;
+};
+
 export const saveAndLoadReducers = {
-  loadCampaign(
+  /**
+   * opens a campaign for editing
+   */
+  campaignLoaded(
     _state,
-    { payload: { campaign } }: PayloadAction<{ campaign: EditorCampaign }>,
+    {
+      payload: { campaign, remoteCampaign },
+    }: PayloadAction<CampaignLoadedPayload>,
   ) {
     // DO REMOVE CAST - for some reason, a severe typescript performance issue was narrowed
     // down specifically to the WritableDraft<> type here - immer was making ts slow when we assigned to
     // the wrapped type. Since the normal type isn't readonly, this wrapping isn't needed anyway
     const state = _state as LevelEditorState;
 
-    // convert old-format campaigns (top-level roomAbove/roomBelow and
-    // room-level nonContiguousRelationship to the current per-sub-room form,
-    // walls without tiles to carry them, and teleporters' store-path conditions
-    // to the planet they name) in memory only
-    const migratedCampaign = migrateRoomItems(
-      migrateRoomNonContiguousRelationships(migrateRoomVerticalLinks(campaign)),
-    );
+    if (
+      import.meta.env.DEV &&
+      campaign.formatVersion !== campaignFormatVersion
+    ) {
+      throw new Error(
+        `campaign has to be migrated from format ${campaign.formatVersion} to ${campaignFormatVersion} before it is loaded`,
+      );
+    }
 
-    state.remoteCampaign = migratedCampaign;
-    state.campaignInProgress = migratedCampaign;
+    state.remoteCampaign = remoteCampaign;
+    state.campaignInProgress = campaign;
 
     // clear transient editor state - this shouldn't be kept between campaigns:
     Object.assign(
@@ -49,27 +71,23 @@ export const saveAndLoadReducers = {
     );
 
     // start the editor in the campaign's starting room:
-    const roomId = startingRoomId(migratedCampaign);
-    openOnlyRoomInPlace(
-      state,
-      roomId,
-      firstSubRoomId(migratedCampaign.rooms[roomId]),
-    );
+    const roomId = startingRoomId(campaign);
+    openOnlyRoomInPlace(state, roomId, firstSubRoomId(campaign.rooms[roomId]));
     state.selectedRoomIds = [roomId];
   },
 
-  setRemoteCampaign(
-    _state,
-    { payload: { campaign } }: PayloadAction<{ campaign: EditorCampaign }>,
-  ) {
-    // DO REMOVE CAST - for some reason, a severe typescript performance issue was narrowed
-    // down specifically to the WritableDraft<> type here - immer was making ts slow when we assigned to
-    // the wrapped type. Since the normal type isn't readonly, this wrapping isn't needed anyway
+  /**
+   * the user agreed to migrate the campaign the editor kept locally, which is
+   * in an older format. What is in the db isn't migrated until this is saved, so
+   * the remote campaign is left as it is
+   */
+  localCampaignMigrated(_state) {
+    // cast avoids the immer WritableDraft<> ts-perf issue - see campaignLoaded above
     const state = _state as LevelEditorState;
 
-    state.remoteCampaign = migrateRoomItems(
-      migrateRoomNonContiguousRelationships(migrateRoomVerticalLinks(campaign)),
-    );
+    migrateCampaignInPlace(state.campaignInProgress);
+    // undo can't step back across the migration, to the older format:
+    state.history = initialLevelEditorSliceState.history;
   },
 
   /**
@@ -84,7 +102,7 @@ export const saveAndLoadReducers = {
       payload: { campaignLocator },
     }: PayloadAction<{ campaignLocator: DbCampaignLocator }>,
   ) {
-    // cast avoids the immer WritableDraft<> ts-perf issue - see loadCampaign above
+    // cast avoids the immer WritableDraft<> ts-perf issue - see campaignLoaded above
     const state = _state as LevelEditorState;
 
     // the db assigned this version; it is now authoritative for the working copy

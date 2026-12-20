@@ -8,7 +8,10 @@ import type { CampaignVerificationIssue } from "../../model/json/verification/Ca
 import { fixAllVerificationIssues } from "../../model/json/verification/fixAllVerificationIssues";
 import { verificationGraph } from "../../model/json/verification/helpers/verificationGraph";
 import type { VerificationCampaign } from "../../model/json/verification/verificationTypes";
-import type { DbCampaignLocator } from "../../model/modelTypes";
+import {
+  type DbCampaignLocator,
+  latestCampaignVersion,
+} from "../../model/modelTypes";
 import { loadCampaignsDirectory } from "../../store/slices/campaigns/campaignsApiSlice";
 import { type EditorRootState, editorStore } from "../../store/store";
 import { emptyObject } from "../../utils/empty";
@@ -201,7 +204,7 @@ const requestedCampaignLocator = async (
   if (otherUserIds.length > 0) {
     return `several users are named ${username}`;
   }
-  return { type: "db", userId, campaignName, version: -1 };
+  return { type: "db", userId, campaignName, version: latestCampaignVersion };
 };
 
 /**
@@ -402,7 +405,7 @@ const editorWebMcpTools: WebMCP.ModelContextTool[] = [
       }
       const campaignLocator = {
         ...locatorOrProblem,
-        version: typeof version === "number" ? version : -1,
+        version: typeof version === "number" ? version : latestCampaignVersion,
       };
       const campaignBefore = selectCurrentCampaignInProgress(
         editorStore.getState(),

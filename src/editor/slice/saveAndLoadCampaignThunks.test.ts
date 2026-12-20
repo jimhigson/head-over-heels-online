@@ -1,20 +1,42 @@
+import { combineSlices, configureStore } from "@reduxjs/toolkit";
 import { produce } from "immer";
 import { expect, test, vi } from "vitest";
 
 import type { SaveFailure } from "../../db/campaign";
+import {
+  type Campaign,
+  campaignFormatVersion,
+  latestCampaignVersion,
+} from "../../model/modelTypes";
+import { loadCampaignFromApi } from "../../store/slices/campaigns/campaignApiHelpers";
 import type { CampaignInStore } from "../../store/slices/campaigns/CampaignInStore";
 import {
   loadCampaignsLatestVersionNumber,
   postCampaignsByLocator,
 } from "../../store/slices/campaigns/campaignsApiSlice";
-import type { EditorRootState } from "../../store/store";
+import type { EditorAppStore, EditorRootState } from "../../store/store";
 import {
+  editorSaveSlice,
+  migrationConfirmationShown,
+  selectEditorSaveDialog,
+} from "./editorSaveSlice";
+import {
+  changeRoomColour,
   levelEditorSlice,
   type LevelEditorSliceAction,
   type LevelEditorState,
+  selectCampaignHasUnsavedChanges,
 } from "./levelEditorSlice";
-import { editorStateWithOneRoomWithNoItems } from "./reducers/__test__/storeStates";
-import { saveCampaign, saveCampaignAs } from "./saveAndLoadCampaignThunks";
+import {
+  editorStateWithOneRoomWithNoItems,
+  testRoomId,
+} from "./reducers/__test__/storeStates";
+import {
+  campaignMigrationConfirmedThunk,
+  revertPressed,
+  saveCampaign,
+  saveCampaignAs,
+} from "./saveAndLoadCampaignThunks";
 
 vi.mock("../../store/slices/campaigns/campaignApiHelpers", () => ({
   loadCampaignFromApi: vi.fn(),
@@ -89,6 +111,7 @@ test("save-as a never-saved name saves without a lease (the original false-confl
     campaignDbRowDao: {
       created_by: "testUserId",
       data: "compressed",
+      format_version: campaignFormatVersion,
       name: "aFreshName",
       published: false,
       version: 1,
@@ -121,7 +144,7 @@ test("save-as a never-saved name saves without a lease (the original false-confl
       type: "db",
       campaignName: "aFreshName",
       userId: "testUserId",
-      version: -1,
+      version: latestCampaignVersion,
     },
     expect.objectContaining({ baseVersion: null, force: false }),
   );
@@ -155,6 +178,7 @@ test("confirmed save-as onto an existing name leases against the fetched latest"
     campaignDbRowDao: {
       created_by: "testUserId",
       data: "compressed",
+      format_version: campaignFormatVersion,
       name: "existingName",
       published: false,
       version: 19,
@@ -198,6 +222,7 @@ test("save-as with the name unchanged is a plain save keeping the existing lease
     campaignDbRowDao: {
       created_by: "testUserId",
       data: "compressed",
+      format_version: campaignFormatVersion,
       name: "testCampaign",
       published: true,
       version: 8,
@@ -254,4 +279,92 @@ test("a refused save gives the reason, and leaves the version as it was", async 
     { status: "rejected", reason: conflict },
     state0AtVersion7.campaignInProgress.locator,
   ]);
+});
+
+test.for([
+  { name: "saving", thunk: saveCampaign() },
+  {
+    name: "saving as",
+    thunk: saveCampaignAs({ campaignName: "aFreshName", publish: false }),
+  },
+])(
+  "$name a campaign that isn't migrated yet throws, and saves and changes nothing",
+  async ({ thunk }) => {
+    mockPostCampaign.mockClear();
+    const editorStore = configureStore({
+      reducer: combineSlices(levelEditorSlice, editorSaveSlice),
+      preloadedState: {
+        levelEditor: produce(state0AtVersion7, (draft) => {
+          draft.campaignInProgress.formatVersion = 1;
+        }),
+      },
+    }) as unknown as EditorAppStore;
+    const stateBefore = editorStore.getState();
+
+    await expect(
+      editorStore.dispatch(thunk as ReturnType<typeof saveCampaign>),
+    ).rejects.toThrow("can't be saved until it is migrated");
+
+    expect(mockPostCampaign).not.toHaveBeenCalled();
+    expect(editorStore.getState()).toBe(stateBefore);
+  },
+);
+
+test("agreeing to migrate a campaign closes the dialog and opens the campaign, migrated to the current format", () => {
+  const editorStore = configureStore({
+    reducer: combineSlices(levelEditorSlice, editorSaveSlice),
+  }) as unknown as EditorAppStore;
+  const campaignInFormat1 = produce(
+    editorStateWithOneRoomWithNoItems.campaignInProgress,
+    (draftCampaign) => {
+      draftCampaign.formatVersion = 1;
+      // rooms held their own id before format 2:
+      Object.assign(draftCampaign.rooms[testRoomId], { id: testRoomId });
+    },
+  );
+  editorStore.dispatch(migrationConfirmationShown(campaignInFormat1));
+
+  editorStore.dispatch(campaignMigrationConfirmedThunk());
+
+  const state = editorStore.getState();
+  expect(selectEditorSaveDialog(state)).toBeNull();
+  expect(state.levelEditor.campaignInProgress).toEqual(
+    editorStateWithOneRoomWithNoItems.campaignInProgress,
+  );
+  // what is in the db isn't migrated, so there is something to save:
+  expect(state.levelEditor.remoteCampaign).toEqual(campaignInFormat1);
+  expect(selectCampaignHasUnsavedChanges(state)).toBe(true);
+});
+
+test("reverting a campaign that was migrated on opening migrates it again without asking", async () => {
+  const editorStore = configureStore({
+    reducer: combineSlices(levelEditorSlice, editorSaveSlice),
+  }) as unknown as EditorAppStore;
+  const campaignInFormat1 = produce(
+    editorStateWithOneRoomWithNoItems.campaignInProgress,
+    (draftCampaign) => {
+      draftCampaign.formatVersion = 1;
+      // rooms held their own id before format 2:
+      Object.assign(draftCampaign.rooms[testRoomId], { id: testRoomId });
+    },
+  );
+  editorStore.dispatch(migrationConfirmationShown(campaignInFormat1));
+  editorStore.dispatch(campaignMigrationConfirmedThunk());
+  editorStore.dispatch(
+    changeRoomColour({ colour: { shade: "dimmed" }, timestamp: 0 }),
+  );
+  // it hasn't been saved, so is still in the older format in the db:
+  vi.mocked(loadCampaignFromApi).mockResolvedValue({
+    status: "fulfilled",
+    value: campaignInFormat1 as Campaign<string>,
+  });
+
+  await editorStore.dispatch(revertPressed());
+
+  const state = editorStore.getState();
+  expect(selectEditorSaveDialog(state)).toBeNull();
+  expect(state.levelEditor.campaignInProgress).toEqual(
+    editorStateWithOneRoomWithNoItems.campaignInProgress,
+  );
+  expect(state.levelEditor.remoteCampaign).toEqual(campaignInFormat1);
 });

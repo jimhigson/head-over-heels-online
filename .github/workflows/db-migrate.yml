@@ -3,7 +3,8 @@ name: Apply DB migrations
 # Applies supabase/migrations to the hosted database with `supabase db push`, on
 # the SAME trigger as the production deploy (deploy-to-r2.yml): a published
 # release. Schema ships in lockstep with prod. A manual run applies the latest
-# release's migrations, never unreleased ones.
+# release's migrations, never unreleased ones. It then saves every campaign in
+# the release's campaign format (scripts/migrateAllCampaigns.ts).
 #
 # Single shared db: blockstack.dev (from main) uses the same database, so
 # between a change merging to main and the next prod release it runs against the
@@ -22,6 +23,8 @@ on:
 jobs:
   migrate:
     runs-on: ubuntu-24.04-arm
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -46,3 +49,27 @@ jobs:
           github-token: ${{ github.token }}
       - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
       - run: supabase db push
+
+  # every campaign gets a version in the release's format, so the release (which
+  # never migrates campaigns) can play them all
+  migrate-campaigns:
+    needs: migrate
+    runs-on: ubuntu-24.04-arm
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: pkswdnpftrundnewgnya
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.migrate.outputs.tag }}
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".node-version"
+          cache: "pnpm"
+      - uses: supabase/setup-cli@v2
+        with:
+          version: latest
+          github-token: ${{ github.token }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec ./scripts/migrateAllCampaigns.ts
