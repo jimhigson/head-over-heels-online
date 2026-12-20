@@ -2,7 +2,6 @@ import { weakMapMemoize } from "@reduxjs/toolkit";
 
 import { decompressCampaignObject } from "../../../db/compressCampaignObject";
 import { campaignSource } from "../../../model/campaignSource";
-import { migrateCampaignInPlace } from "../../../model/inPlaceMutators/migrateCampaignInPlace";
 import type { Campaign, CampaignLocator } from "../../../model/modelTypes";
 import { campaignOfRow } from "./campaignOfRow";
 import { campaignsApi, type StateWithCampaigns } from "./campaignsApiSlice";
@@ -13,15 +12,10 @@ const { selectApiData } = campaignsApi;
  * the campaign a data url locator carries in its name, decoded once per name
  */
 export const campaignOfDataUrl = weakMapMemoize(
-  async (dataUrlCampaignName: string): Promise<Campaign<string>> => {
-    const campaign = await decompressCampaignObject<Campaign<string>>(
+  (dataUrlCampaignName: string): Promise<Campaign<string>> =>
+    decompressCampaignObject<Campaign<string>>(
       dataUrlCampaignName.substring("data:".length),
-    );
-    // the encoded campaign could have been authored under an older
-    // format (eg walls without tiles):
-    migrateCampaignInPlace(campaign);
-    return campaign;
-  },
+    ),
 );
 
 /**

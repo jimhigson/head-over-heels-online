@@ -1,19 +1,5 @@
 import type { OverrideProperties } from "type-fest";
 
-import {
-  migrateControllerConfigInPlace,
-  migrateControllerStateInPlace,
-  migrateSwitchSettingsInPlace,
-} from "../../../model/inPlaceMutators/migrateSwitchSettingsInPlace";
-import {
-  migrateTeleporterActivationConfigInPlace,
-  migrateTeleporterActivationInPlace,
-} from "../../../model/inPlaceMutators/migrateTeleporterActivationInPlace";
-import {
-  type LegacyWallConfig,
-  migrateWallConfigInPlace,
-  migrateWallTilesInPlace,
-} from "../../../model/inPlaceMutators/migrateWallTilesInPlace";
 import type {
   ItemInPlay,
   ItemInPlayConfig,
@@ -24,6 +10,18 @@ import {
 } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { ItemState } from "../../../model/itemInPlay/ItemState";
 import type { HeelsAbilities } from "../../../model/itemInPlay/ItemStateMap";
+import {
+  type LegacyWallConfig,
+  migrateWallConfigInPlace,
+  migrateWallTilesInPlace,
+} from "../../../model/migrations/1/1";
+import {
+  migrateControllerConfigInPlace,
+  migrateControllerStateInPlace,
+  migrateSwitchSettingsInPlace,
+  migrateTeleporterActivationConfigInPlace,
+  migrateTeleporterActivationInPlace,
+} from "../../../model/migrations/2/2";
 import type { CharacterName } from "../../../model/modelTypes";
 import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
 import type { Progression } from "../../../model/RoomState";

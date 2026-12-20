@@ -98,6 +98,7 @@ export const saveCampaignToLocalSupabaseDb = async <RoomId extends string>(
       name: campaign.locator.campaignName,
       version: campaign.locator.version,
       published: campaign.meta?.published ?? false,
+      format_version: campaign.formatVersion,
       data: await compressCampaignObject(campaignToDbCampaign(campaign)),
       // undefined leaves it to the db, which puts the time now
       created_at: savedAt?.toISOString(),

@@ -1,4 +1,7 @@
-import type { Campaign } from "../../../../model/modelTypes";
+import {
+  type Campaign,
+  campaignFormatVersion,
+} from "../../../../model/modelTypes";
 import { inferRoomJson, type RoomJson } from "../../../../model/RoomJson";
 
 /**
@@ -81,6 +84,7 @@ export const quarterMaskFaultRoom = inferRoomJson({
  * into a playtest-style `data:` campaign URL in the e2e sweep
  */
 export const quarterMaskFaultRoomCampaign: Campaign<"quarterMaskFaultRoom"> = {
+  formatVersion: campaignFormatVersion,
   locator: {
     campaignName: "quarter-mask-fault-room",
     userId: "e2e",

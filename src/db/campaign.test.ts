@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import type { Campaign } from "../model/modelTypes";
+import { type Campaign, campaignFormatVersion } from "../model/modelTypes";
 import {
   campaignToDbCampaign,
   classifySaveError,
@@ -13,6 +13,7 @@ const rooms = {} as Campaign<string>["rooms"];
 
 test("campaignToDbCampaign keeps only the rooms (column-backed fields stripped)", () => {
   const campaign: Campaign<string> = {
+    formatVersion: campaignFormatVersion,
     rooms,
     locator: { userId: "u1", campaignName: "c", version: 5 },
     meta: { published: true },
@@ -20,18 +21,20 @@ test("campaignToDbCampaign keeps only the rooms (column-backed fields stripped)"
   expect(campaignToDbCampaign(campaign)).toEqual({ rooms });
 });
 
-test("dbCampaignToCampaign rebuilds locator and meta from the row's columns", () => {
+test("dbCampaignToCampaign rebuilds locator, meta and format from the row's columns", () => {
   expect<Campaign<string>>(
     dbCampaignToCampaign(
       { rooms },
       {
         created_by: "user-42",
+        format_version: 3,
         name: "my campaign",
         version: 7,
         published: true,
       },
     ),
   ).toEqual<Campaign<string>>({
+    formatVersion: 3,
     rooms,
     locator: { userId: "user-42", campaignName: "my campaign", version: 7 },
     meta: { published: true },
@@ -51,11 +54,13 @@ test("dbCampaignToCampaign drops stale locator/meta/name baked into an old blob"
   expect<Campaign<string>>(
     dbCampaignToCampaign(oldBlob, {
       created_by: "real-user",
+      format_version: null,
       name: "real name",
       version: 9,
       published: true,
     }),
   ).toEqual<Campaign<string>>({
+    formatVersion: null,
     rooms,
     locator: { userId: "real-user", campaignName: "real name", version: 9 },
     meta: { published: true },

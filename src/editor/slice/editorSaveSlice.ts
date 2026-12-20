@@ -2,7 +2,9 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { ValueOf } from "type-fest";
 
 import type { SaveFailure } from "../../db/campaign";
+import type { CampaignLocator } from "../../model/modelTypes";
 import { clearAllData } from "../../store/slices/clearAllData";
+import type { EditorCampaign } from "../editorTypes";
 
 export const showOkAfterSaveDuration = 2_000;
 
@@ -14,11 +16,32 @@ export type PendingOverwrite = {
   publish: boolean;
 };
 
+export type LoadFailureType = "other" | "tooNew";
+
+/** why the editor could not open a campaign */
+export type LoadFailure = {
+  type: LoadFailureType;
+  campaignLocator: CampaignLocator;
+  message: string;
+};
+
+/** a failed save or load, shown to the user in the same dialog */
+export type IoError =
+  | { failure: LoadFailure; type: "loadFailed" }
+  | { failure: SaveFailure; type: "saveFailed" };
+
 export type EditorSaveDialog =
-  | { failure: SaveFailure; type: "saveFailed" }
+  | {
+      /**
+       * loaded from the db in an older format, so not yet migrated
+       */
+      campaign: EditorCampaign;
+      type: "confirmMigration";
+    }
   | ({ type: "confirmOverwrite" } & PendingOverwrite)
   | { type: "openCampaign" }
-  | { type: "saveAs" };
+  | { type: "saveAs" }
+  | IoError;
 
 export type EditorSaveState = {
   /** the dialog currently shown for the save/open journeys, if any */
@@ -51,6 +74,15 @@ export const editorSaveSlice = createSlice({
     saveFailed(state, { payload: failure }: PayloadAction<SaveFailure>) {
       state.dialog = { type: "saveFailed", failure };
     },
+    migrationConfirmationShown(
+      state,
+      { payload: campaign }: PayloadAction<EditorCampaign>,
+    ) {
+      state.dialog = { type: "confirmMigration", campaign };
+    },
+    loadFailed(state, { payload: failure }: PayloadAction<LoadFailure>) {
+      state.dialog = { type: "loadFailed", failure };
+    },
     saveDialogClosed(state) {
       state.dialog = null;
     },
@@ -75,6 +107,8 @@ export type EditorSaveSliceAction = ReturnType<
 >;
 
 export const {
+  loadFailed,
+  migrationConfirmationShown,
   openCampaignDialogShown,
   overwriteConfirmationShown,
   saveAsDialogShown,

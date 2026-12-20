@@ -2,6 +2,7 @@ import { produce } from "immer";
 
 import { rotatingSceneryWallTiles } from "../../../../model/inPlaceMutators/rotatingSceneryWallTiles";
 import { nowhereRoomId } from "../../../../model/json/ItemConfigMap";
+import { campaignFormatVersion } from "../../../../model/modelTypes";
 import type { EditorThunk } from "../../../../store/store";
 import type { EditorRoomId, EditorRoomItemId } from "../../../editorTypes";
 import type { Tool } from "../../../RoomEditingArea/interactivity/Tool";
@@ -73,6 +74,7 @@ export const editorStateWithOneRoomWithNoItems: LevelEditorState = {
   },
   focusedTabGroupId: testTabGroupId,
   campaignInProgress: {
+    formatVersion: campaignFormatVersion,
     locator: {
       campaignName: "testCampaign",
       userId: "testUserId",

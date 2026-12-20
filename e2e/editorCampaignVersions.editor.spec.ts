@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { campaignFormatVersion } from "../src/model/modelTypes";
 import { skiHeadsMeetingRoom } from "./fixtures/skiHeadsMeetingRoom";
 import { answerFromEarlierRoutes } from "./testUtils/holdHttp";
 import {
@@ -21,6 +22,7 @@ test("when the db has a newer version of the campaign being edited, the editor w
   const tester = await createLocalSupabaseDbUser("tester");
   await signInToLocalSupabaseDb(page, tester);
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
     rooms: { skiHeadsMeetingRoom },
   });
@@ -37,6 +39,7 @@ test("when the db has a newer version of the campaign being edited, the editor w
   // saved twice elsewhere, just after this load:
   for (const version of [4, 5]) {
     await saveCampaignToLocalSupabaseDb({
+      formatVersion: campaignFormatVersion,
       locator: { userId: tester.id, campaignName: "my-campaign", version },
       rooms: { skiHeadsMeetingRoom },
     });
@@ -65,6 +68,7 @@ test("loading the latest from the newer-version warning opens that version", asy
   const tester = await createLocalSupabaseDbUser("tester");
   await signInToLocalSupabaseDb(page, tester);
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
     rooms: { skiHeadsMeetingRoom },
   });
@@ -81,6 +85,7 @@ test("loading the latest from the newer-version warning opens that version", asy
   // saved twice elsewhere, just after the first load:
   for (const version of [4, 5]) {
     await saveCampaignToLocalSupabaseDb({
+      formatVersion: campaignFormatVersion,
       locator: { userId: tester.id, campaignName: "my-campaign", version },
       rooms: { skiHeadsMeetingRoom },
     });
@@ -104,6 +109,7 @@ test("a campaign owned by someone else shows its owner's username", async ({
 }) => {
   const alice = await createLocalSupabaseDbUser("alice");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: { userId: alice.id, campaignName: "alices-campaign", version: 2 },
     rooms: { skiHeadsMeetingRoom },
   });

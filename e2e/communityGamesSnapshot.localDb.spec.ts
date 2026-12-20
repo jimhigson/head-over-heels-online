@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { getAllUsersLatestCampaigns } from "../src/db/getAllUsersLatestCampaigns";
+import { campaignFormatVersion } from "../src/model/modelTypes";
 import { skiHeadsMeetingRoom } from "./fixtures/skiHeadsMeetingRoom";
 import type { ScreenshotTestOptions } from "./ScreenshotTestOptions";
 import { answerWithJson } from "./testUtils/holdHttp";
@@ -54,6 +55,7 @@ const listOnlyAliceAndBobsCampaigns = async (page: Page) => {
   ]) {
     await saveCampaignToLocalSupabaseDb(
       {
+        formatVersion: campaignFormatVersion,
         locator: { userId: user.id, campaignName, version: 1 },
         rooms: { skiHeadsMeetingRoom },
         meta: { published: true },

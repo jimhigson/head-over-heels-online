@@ -3,7 +3,11 @@ import { importCampaignDbClient } from "../../../db/campaignDbClient.import";
 import { compressCampaignObject } from "../../../db/compressCampaignObject";
 import type { EditorCampaign } from "../../../editor/editorTypes";
 import { campaignSource } from "../../../model/campaignSource";
-import type { Campaign, CampaignLocator } from "../../../model/modelTypes";
+import {
+  type Campaign,
+  campaignFormatVersion,
+  type CampaignLocator,
+} from "../../../model/modelTypes";
 import { emptyObject } from "../../../utils/empty";
 import type {
   ApiResult,
@@ -152,7 +156,12 @@ export const saveCampaignViaApi = async (
             dataLoaded({
               endpoint: "campaign",
               args: { ...campaignNameLocator, version },
-              data: { ...savedRow, created_by: userId, version },
+              data: {
+                ...savedRow,
+                created_by: userId,
+                format_version: campaignFormatVersion,
+                version,
+              },
             }),
           );
         }

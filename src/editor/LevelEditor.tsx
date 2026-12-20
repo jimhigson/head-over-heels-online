@@ -2,6 +2,7 @@ import { Suspense } from "preact/compat";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 
 import { CssUpscaleVariables } from "../game/components/CssUpscaleVariables";
+import { isOlderCampaignFormat } from "../model/migrations/isOlderCampaignFormat";
 import { usePageAsAnApp } from "../pages/gamePage/usePageAsAnApp";
 import { useAddCssToDomForCurrentSpritesheet } from "../sprites/css/useAddCssToDomForCurrentSpritesheet";
 import { useAppDispatch } from "../store/hooks";
@@ -13,12 +14,17 @@ import { useEditorAppSelector } from "../store/store";
 import { SpinnerHead, SpinnerHeels } from "../ui/Spinner";
 import { useCommandShortcuts } from "./commands/useCommandShortcuts";
 import { EditorNonIdealState } from "./editorDialogs/EditorNonIdealState";
+import { MigrateCampaignDialog } from "./editorDialogs/MigrateCampaignDialog";
 import { SaveAndLoadDialogs } from "./editorDialogs/SaveAndLoadDialogs";
 import { EditorErrorBoundary } from "./EditorErrorBoundary";
 import { EditorMapWithErrorBoundary } from "./EditorMap/EditorMap";
 import { LazyJsonRoomEditor } from "./JsonRoomEditor/JsonRoomEditor.lazy";
 import { EditorMenuBar } from "./menuBar/EditorMenuBar";
 import { LazyPaneLayoutView } from "./RoomEditingArea/PaneLayoutView.lazy";
+import {
+  localCampaignMigrated,
+  selectCurrentCampaignFormatVersion,
+} from "./slice/levelEditorSlice";
 import { LevelEditorToolbar } from "./toolbar/LevelEditorToolbar";
 
 const LevelEditorPanels = () => {
@@ -69,6 +75,9 @@ const LevelEditor = () => {
   usePageAsAnApp();
   useAddCssToDomForCurrentSpritesheet();
   const caughtErrors = useEditorAppSelector(selectCaughtErrors);
+  const localCampaignFormatVersion = useEditorAppSelector(
+    selectCurrentCampaignFormatVersion,
+  );
   const dispatch = useAppDispatch();
 
   return (
@@ -82,6 +91,12 @@ const LevelEditor = () => {
             errors={caughtErrors}
             onDismiss={() => dispatch(errorDismissed())}
             asDialog
+          />
+        : isOlderCampaignFormat(localCampaignFormatVersion) ?
+          // the campaign kept locally can't be edited until it is migrated:
+          <MigrateCampaignDialog
+            formatVersion={localCampaignFormatVersion}
+            onMigrate={() => dispatch(localCampaignMigrated())}
           />
         : <LevelEditorPanels />}
       </CssUpscaleVariables>

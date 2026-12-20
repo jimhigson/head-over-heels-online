@@ -1,14 +1,15 @@
 import type { Except, SetOptional } from "type-fest";
 
 import type { Tables } from "../_generated/db";
-import { migrateCampaignInPlace } from "../model/inPlaceMutators/migrateCampaignInPlace";
-import type {
-  Campaign,
-  CampaignLocator,
-  DbCampaign,
+import {
+  type Campaign,
+  campaignFormatVersion,
+  type CampaignLocator,
+  type DbCampaign,
 } from "../model/modelTypes";
 import type { CampaignDbClient } from "./CampaignDbClient";
 import { decompressCampaignObject } from "./compressCampaignObject";
+import { loadsAnyCampaignFormat } from "./loadsAnyCampaignFormat";
 
 /**
  * a campaign version's db row, less the columns nothing reads
@@ -27,8 +28,12 @@ export const campaignToDbCampaign = <RoomId extends string>(
  */
 export const dbCampaignToCampaign = <RoomId extends string>(
   dbCampaign: DbCampaign<RoomId>,
-  row: Pick<CampaignRow, "created_by" | "name" | "published" | "version">,
+  row: Pick<
+    CampaignRow,
+    "created_by" | "format_version" | "name" | "published" | "version"
+  >,
 ): Campaign<RoomId> => ({
+  formatVersion: row.format_version,
   rooms: dbCampaign.rooms,
   locator: {
     userId: row.created_by,
@@ -122,6 +127,7 @@ export const saveCampaignToDb = async (
       // undefined omits the arg, so the proc uses its NULL default (skip the lease)
       p_base_version: baseVersion ?? undefined,
       p_force: force,
+      p_format_version: campaignFormatVersion,
     });
 
     if (res.error) {
@@ -154,6 +160,8 @@ export const loadCampaignRowFromDb = async (
     p_user_id: options.userId,
     // the db doesn't recognise -1 - needs undefined
     p_version: options.version === -1 ? undefined : options.version,
+    p_format_version: campaignFormatVersion,
+    p_any_format: loadsAnyCampaignFormat,
   });
 
   if (res.error) {
@@ -172,9 +180,6 @@ export const campaignFromRow = async (
   const dbCampaign = await decompressCampaignObject<DbCampaign<string>>(
     row.data,
   );
-
-  // db campaigns can predate format changes (eg walls without tiles):
-  migrateCampaignInPlace(dbCampaign);
 
   // rebuild from the row's columns (the source of truth); stale locator/meta/name
   // baked into old blobs is dropped - only rooms is read from the blob

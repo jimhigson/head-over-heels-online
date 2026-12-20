@@ -26,6 +26,7 @@ import type { ItemInPlay } from "../model/itemInPlay/ItemInPlay";
 import type { PlayableActionState } from "../model/itemInPlay/ItemStateMap";
 import {
   type Campaign,
+  campaignFormatVersion,
   type CharacterName,
   type IndividualCharacterName,
   otherIndividualCharacterName,
@@ -49,6 +50,7 @@ const roomProperties = {
 } as const satisfies Partial<RoomState<"blacktooth", TestCampaignRoomId>>;
 
 const testCampaign = {
+  formatVersion: campaignFormatVersion,
   locator: {
     campaignName: "mutatorsTestHarnessCampaign",
     userId: "mutatorsTestHarnessCampaignAuthor",
