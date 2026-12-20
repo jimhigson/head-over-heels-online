@@ -52,6 +52,7 @@
     "watch:test": "vitest watch",
     "bench": "pnpm vitest bench --reporter=verbose",
     "playwright": "NODE_OPTIONS='--import ./buildTools/registerNodeImportHooks.ts' playwright",
+    "true-site-size": "pnpm dlx github:jimhigson/true-site-size",
     "deploy:r2": "./scripts/deployToR2.ts",
     "deploy:previews:worker": "wrangler deploy --config workers/previews/wrangler.jsonc",
     "delete:previews": "./scripts/deletePreviewsFromR2.ts",
@@ -182,5 +183,5 @@
       "onFail": "download"
     }
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.30.1"
 }
