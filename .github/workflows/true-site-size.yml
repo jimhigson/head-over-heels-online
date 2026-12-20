@@ -80,6 +80,9 @@ jobs:
           compression-level: 11
           ignore-url-patterns: '["supabase\\.co"]'
           ignore-low-priority: "true"
+          # webgl from chrome's software renderer, the runners have no gpu;
+          # renderers can crash in a small /dev/shm
+          chrome-args: '["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"]'
           mark-timeout-ms: "60000"
           # 5h30 - inside the 6h job limit; the backfill stops cleanly before
           # starting a commit that would overrun, and a rerun continues it
@@ -91,6 +94,8 @@ jobs:
     runs-on: ubuntu-latest
     name: size
     env:
+      # the page's console in the run log, to see why a journey misses a mark
+      TRUE_SITE_SIZE_BROWSER_CONSOLE: "1"
       # one journey covers both apps from a single `pnpm build` (game into
       # dist, editor into dist/editor): the game visit, then a startAgain
       # cold-restarts the browser so the editor visit is measured from an
@@ -134,19 +139,18 @@ jobs:
             || command -v chromium-browser >/dev/null 2>&1; then
             echo "Chrome/Chromium already present - nothing to install"
           else
-            echo "No browser on PATH - installing Google Chrome for the size journey"
-            deb="$(mktemp --suffix=.deb)"
-            curl -fsSL -o "$deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-            sudo apt-get update
-            sudo apt-get install -y "$deb"
-            rm -f "$deb"
-            # `act` runs steps as root, and Chrome refuses to run as root with
+            echo "No browser on PATH - installing Chromium for the size journey"
+            # playwright's chromium, since it is built for arm64 as well as amd64:
+            playwrightVersion="$(jq -r '.devDependencies["@playwright/test"]' package.json)"
+            pnpm dlx "playwright@${playwrightVersion}" install --with-deps chromium
+            chromium="$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"
+            # `act` runs steps as root, and Chromium refuses to run as root with
             # its sandbox enabled ("Running as root without --no-sandbox is not
             # supported"). Point CHROME_PATH at a wrapper that adds --no-sandbox
             # so the journey can launch. This is only set in this act-only
             # branch, so CI keeps using sandboxed Chrome as the non-root runner.
             wrapper=/usr/local/bin/chrome-no-sandbox
-            printf '#!/usr/bin/env bash\nexec /usr/bin/google-chrome-stable --no-sandbox "$@"\n' | sudo tee "$wrapper" >/dev/null
+            printf '#!/usr/bin/env bash\nexec %s --no-sandbox "$@"\n' "$chromium" | sudo tee "$wrapper" >/dev/null
             sudo chmod +x "$wrapper"
             echo "CHROME_PATH=$wrapper" >> "$GITHUB_ENV"
           fi
@@ -230,6 +234,9 @@ jobs:
           ignore-url-patterns: '["supabase\\.co"]'
           # speculative preloads (fetched with priority "low") aren't needed to get ready
           ignore-low-priority: "true"
+          # webgl from chrome's software renderer, the runners have no gpu;
+          # renderers can crash in a small /dev/shm
+          chrome-args: '["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"]'
           minimum-change-threshold: 50
           mark-timeout-ms: "60000"
           # each ref now builds both apps in one go, so allow longer than the
@@ -242,6 +249,8 @@ jobs:
           # meaningless noise - it omits main and compares vs the two releases
           # alone.
           base-refs: ${{ steps.base-refs.outputs.json }}
+          # a row this PR can't measure fails the required check
+          fail-on-unmeasured: "true"
           journey: ${{ env.journey }}
       # every push to main runs, recording main's sizes into the history; it
       # comments only when there's an open release PR to refresh
@@ -259,6 +268,9 @@ jobs:
           ignore-url-patterns: '["supabase\\.co"]'
           # speculative preloads (fetched with priority "low") aren't needed to get ready
           ignore-low-priority: "true"
+          # webgl from chrome's software renderer, the runners have no gpu;
+          # renderers can crash in a small /dev/shm
+          chrome-args: '["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"]'
           minimum-change-threshold: 50
           mark-timeout-ms: "60000"
           # each ref now builds both apps in one go, so allow longer than the
@@ -271,4 +283,5 @@ jobs:
           # on push, comment on the open release PR so its report reflects the
           # merged code
           pr-number: ${{ steps.release-pr.outputs.number }}
+          fail-on-unmeasured: "true"
           journey: ${{ env.journey }}
