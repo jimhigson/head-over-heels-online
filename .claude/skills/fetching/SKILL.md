@@ -22,10 +22,9 @@ map from `RequestKey` to `RequestStatus` (`pending` / `fulfilled` /
   copy as the offline fallback (`fetchedOrStored`)
 * **persisted**: only `campaignRows` and `campaignDirectories` (the whitelist in
   `src/store/persist/persist.ts`, key `hohol/api`). Campaign rows are kept
-  exactly as the db gives them - the columnar-encoded blob - and decoded (and
-  migrated) on every load by `campaignFromRow`, so a row kept by an older
-  release still loads. The original campaign and `data:` playtest campaigns
-  never come from the db, so are never persisted
+  exactly as the db gives them - the columnar-encoded blob - and decoded on
+  every load by `campaignFromRow`. The original campaign and `data:` playtest
+  campaigns never come from the db, so are never persisted
 * `clearAllData` resets the whole slice
 
 ## In components: `useFetched`

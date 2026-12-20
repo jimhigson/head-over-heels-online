@@ -1,6 +1,10 @@
 import type { SaveResult } from "../../db/campaign";
 import { importSupabaseDb } from "../../db/supabaseDb.import";
-import type { CampaignLocator } from "../../model/modelTypes";
+import { isOlderCampaignFormat } from "../../model/migrations/isOlderCampaignFormat";
+import {
+  campaignFormatVersion,
+  type CampaignLocator,
+} from "../../model/modelTypes";
 import {
   getLatestCampaignVersionViaApi,
   loadCampaignFromApi,
@@ -9,6 +13,8 @@ import {
 import type { EditorThunk } from "../../store/store";
 import { campaignIsNamed, type EditorCampaign } from "../editorTypes";
 import {
+  loadFailed,
+  migrationConfirmationShown,
   overwriteConfirmationShown,
   saveAsDialogShown,
   saveDialogClosed,
@@ -174,7 +180,7 @@ export const saveCampaignAs =
 /**
  * surface a save's outcome in the editorSave slice: a passing save closes any
  * open dialog and shows the "vN" flash on the save button; a failing one shows
- * the SaveFailedDialog
+ * the IoErrorDialog
  */
 export const saveOutcomeShown =
   (saveResult: SaveResult): EditorThunk =>
@@ -191,7 +197,7 @@ export const saveOutcomeShown =
 /**
  * the toolbar save button: an unnamed campaign starts the save-as journey;
  * otherwise saves, showing the outcome. `force` overrides a stale-version
- * conflict (from the SaveFailedDialog's force-save/retry buttons)
+ * conflict (from the IoErrorDialog's force-save/retry buttons)
  */
 export const savePressed =
   ({ force = false }: { force?: boolean } = {}): EditorThunk<Promise<void>> =>
@@ -251,7 +257,7 @@ export const confirmOverwritePressed =
   };
 
 /**
- * the SaveFailedDialog's "load latest" button: discard local changes and load
+ * the IoErrorDialog's "load latest" button: discard local changes and load
  * the newest version from the db
  */
 export const latestVersionLoadedInsteadOfSaving =
@@ -283,6 +289,17 @@ export const openCampaignSubmitted =
     await dispatch(loadCampaignIntoEditor(campaignLocator));
   };
 
+/**
+ * the MigrateCampaignDialog's agreement: load the older-format campaign it
+ * asked about, migrating it to the current format
+ */
+export const campaignMigrationConfirmedThunk =
+  (campaign: EditorCampaign): EditorThunk =>
+  (dispatch) => {
+    dispatch(saveDialogClosed());
+    dispatch(loadCampaign({ campaign }));
+  };
+
 /** fetch a campaign fresh from the api and load it into the editor */
 export const loadCampaignIntoEditor =
   (campaignLocator: CampaignLocator): EditorThunk<Promise<void>> =>
@@ -294,8 +311,34 @@ export const loadCampaignIntoEditor =
     if (result.type === "fulfilled") {
       const campaign = result.data as EditorCampaign;
       console.info("loaded", campaign);
+      // newer formats can't be migrated:
+      if (
+        campaign.formatVersion !== null &&
+        campaign.formatVersion > campaignFormatVersion
+      ) {
+        dispatch(
+          loadFailed({
+            type: "tooNew",
+            campaignLocator,
+            message: `campaign is in format ${campaign.formatVersion}, but this editor reads up to format ${campaignFormatVersion}`,
+          }),
+        );
+        return;
+      }
+      // older ones are only migrated once the user agrees:
+      if (isOlderCampaignFormat(campaign.formatVersion)) {
+        dispatch(migrationConfirmationShown(campaign));
+        return;
+      }
       dispatch(loadCampaign({ campaign }));
     } else {
       console.error("Failed to load:", result.errors);
+      dispatch(
+        loadFailed({
+          type: "other",
+          campaignLocator,
+          message: result.errors.map(({ message }) => message).join("\n"),
+        }),
+      );
     }
   };

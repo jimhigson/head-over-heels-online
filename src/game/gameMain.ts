@@ -4,7 +4,10 @@ import { Application, TextureStyle, type WebGLRenderer } from "pixi.js";
 import "./gameState/mutators/__e2e_holdCameraAtDegrees";
 // item behaviour cache must be registered before any in-play items are created:
 import "./itemBehaviours/itemBehaviourCache";
-import type { CampaignLocator } from "../model/modelTypes";
+import {
+  campaignFormatVersion,
+  type CampaignLocator,
+} from "../model/modelTypes";
 import { loadSoundCategory } from "../sound/soundsLoader";
 import { Spritesheets } from "../sprites/spritesheet/Spritesheets";
 import { loadCampaignFromApi } from "../store/slices/api/campaignApiHelpers";
@@ -108,6 +111,12 @@ export const gameMain = async <RoomId extends string>(
     );
   }
   const campaign = campaignResult.data;
+  // the game never migrates campaigns, so plays only its own format:
+  if (campaign.formatVersion !== campaignFormatVersion) {
+    throw new Error(
+      `campaign ${JSON.stringify(campaignLocator)} is in format ${campaign.formatVersion}, but this game plays only format ${campaignFormatVersion}`,
+    );
+  }
 
   if (import.meta.env.DEV) {
     trackTextures(app);

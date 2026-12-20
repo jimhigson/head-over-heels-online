@@ -7,7 +7,6 @@ import type { CampaignDbClient } from "../../../db/CampaignDbClient";
 import { importCampaignDbClient } from "../../../db/campaignDbClient.import";
 import { decompressCampaignObject } from "../../../db/compressCampaignObject";
 import { withLoggingOfTiming } from "../../../db/withLoggingOfTiming";
-import { migrateCampaignInPlace } from "../../../model/inPlaceMutators/migrateCampaignInPlace";
 import type { Campaign } from "../../../model/modelTypes";
 import { loadOriginalCampaign } from "../../../originalCampaign/loadOriginalCampaign";
 import type { AppThunk } from "../../store";
@@ -46,9 +45,6 @@ export const loadCampaignThunk =
       const campaign = await decompressCampaignObject<Campaign<string>>(
         campaignLocator.campaignName.substring("data:".length),
       );
-      // the encoded campaign could have been authored under an older
-      // format (eg walls without tiles):
-      migrateCampaignInPlace(campaign);
       dispatch(campaignLoaded({ campaignLocator, campaign }));
       return campaign;
     }
@@ -59,7 +55,6 @@ export const loadCampaignThunk =
         loadCampaignRow(await importCampaignDbClient(), campaignLocator),
       getState().api.campaignRows[campaignKey(campaignLocator)],
     );
-    // decoded each time, so a row kept by an older version is migrated:
     const campaign = await campaignFromRow(campaignRow);
     dispatch(campaignRowLoaded({ campaignLocator, campaignRow, campaign }));
     return campaign;

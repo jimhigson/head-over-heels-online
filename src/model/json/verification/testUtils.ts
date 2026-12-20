@@ -2,7 +2,10 @@ import type { PlanetName } from "../../../sprites/planets";
 import type { DirectionXy4, Xy, Xyz } from "../../../utils/vectors/vectors";
 import { addDoorToRoom } from "../../inPlaceMutators/addDoorToRoom";
 import { createNewRoom } from "../../inPlaceMutators/createNewRoom";
-import type { IndividualCharacterName } from "../../modelTypes";
+import {
+  campaignFormatVersion,
+  type IndividualCharacterName,
+} from "../../modelTypes";
 import {
   type AllRoomSubRoom,
   isWholeRoomSubRooms,
@@ -127,6 +130,7 @@ export const setSubRoomCell = (
 export const campaignOf = (
   rooms: Record<string, VerificationRoomJson>,
 ): VerificationCampaign => ({
+  formatVersion: campaignFormatVersion,
   locator: { campaignName: "test", userId: "test", version: 0 },
   rooms: rooms as VerificationCampaign["rooms"],
 });

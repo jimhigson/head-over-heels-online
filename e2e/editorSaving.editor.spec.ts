@@ -4,6 +4,7 @@ import {
   getLatestCampaignVersion,
   loadCampaignFromDb,
 } from "../src/db/campaign";
+import { campaignFormatVersion } from "../src/model/modelTypes";
 import { keys } from "../src/utils/entries";
 import { skiHeadsMeetingRoom } from "./fixtures/skiHeadsMeetingRoom";
 import {
@@ -32,6 +33,7 @@ test("saving an edited campaign saves it as the next version, flashing that vers
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
     rooms: { skiHeadsMeetingRoom },
   });
@@ -52,6 +54,7 @@ test("saving an edited campaign saves it as the next version, flashing that vers
   const {
     locator: { version },
     meta,
+    formatVersion,
     rooms,
   } = await loadCampaignFromDb(localSupabaseDbClient(), {
     userId: tester.id,
@@ -60,10 +63,12 @@ test("saving an edited campaign saves it as the next version, flashing that vers
   expect({
     version,
     published: meta?.published,
+    formatVersion,
     savedRoomCount: keys(rooms).length,
   }).toEqual({
     version: 4,
     published: false,
+    formatVersion: campaignFormatVersion,
     // the starting room, and the one added:
     savedRoomCount: 2,
   });
@@ -128,6 +133,7 @@ test("saving as a name already saved asks first, then stacks a new version on it
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: { userId: tester.id, campaignName: "existing", version: 6 },
     rooms: { skiHeadsMeetingRoom },
   });
@@ -170,6 +176,7 @@ test("after saving over a name already saved, the just-saved campaign is not fla
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: { userId: tester.id, campaignName: "existing", version: 6 },
     rooms: { skiHeadsMeetingRoom },
   });
@@ -204,6 +211,7 @@ test("a save conflicting with a newer version in the db can be forced, after con
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
     rooms: { skiHeadsMeetingRoom },
   });
@@ -222,6 +230,7 @@ test("a save conflicting with a newer version in the db can be forced, after con
   // saved elsewhere since this was loaded:
   for (const version of [4, 5]) {
     await saveCampaignToLocalSupabaseDb({
+      formatVersion: campaignFormatVersion,
       locator: { userId: tester.id, campaignName: "my-campaign", version },
       rooms: { skiHeadsMeetingRoom },
     });
@@ -255,6 +264,7 @@ test("a save conflicting with a newer version in the db can load that version in
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
     rooms: { skiHeadsMeetingRoom },
   });
@@ -273,6 +283,7 @@ test("a save conflicting with a newer version in the db can load that version in
   // saved elsewhere since this was loaded:
   for (const version of [4, 5]) {
     await saveCampaignToLocalSupabaseDb({
+      formatVersion: campaignFormatVersion,
       locator: { userId: tester.id, campaignName: "my-campaign", version },
       rooms: { skiHeadsMeetingRoom },
     });
@@ -298,6 +309,7 @@ test("a save that can't reach the server fails, and can be retried", async ({
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
     rooms: { skiHeadsMeetingRoom },
   });
@@ -331,6 +343,7 @@ test("a save whose session the auth server no longer accepts says to log in, and
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
     rooms: { skiHeadsMeetingRoom },
   });
@@ -362,6 +375,7 @@ test("saving someone else's campaign saves a copy of the same name under your ow
   const tester = await createLocalSupabaseDbUser("tester");
   const alice = await createLocalSupabaseDbUser("alice");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: { userId: alice.id, campaignName: "alices-campaign", version: 2 },
     rooms: { skiHeadsMeetingRoom },
   });

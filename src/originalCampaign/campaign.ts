@@ -1,5 +1,5 @@
 /* eslint-disable */
-import type { Campaign } from "../model/modelTypes.ts";
+import { type Campaign, campaignFormatVersion } from "../model/modelTypes.ts";
 
 import { type OriginalCampaignRoomId } from "./OriginalCampaignRoomId.ts";
 
@@ -281,6 +281,7 @@ import { room as safari36 } from "./rooms/safari36.ts";
 import { room as safari37crown } from "./rooms/safari37crown.ts";
 
 export const campaign = {
+  formatVersion: campaignFormatVersion,
   locator: { campaignName: "original", userId: "@@original", version: -1 },
   rooms: {
     blacktooth0switches,

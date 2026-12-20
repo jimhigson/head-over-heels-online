@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
+import { campaignFormatVersion } from "../src/model/modelTypes";
 import { skiHeadsMeetingRoom } from "./fixtures/skiHeadsMeetingRoom";
 import { whilePainting } from "./testUtils/advanceGameTime";
 import {
@@ -85,6 +86,7 @@ const publishCommunityCampaigns = async () => {
     [alice, castle],
   ] as const) {
     await saveCampaignToLocalSupabaseDb({
+      formatVersion: campaignFormatVersion,
       locator: { userId: user.id, campaignName, version: 1 },
       rooms: { skiHeadsMeetingRoom },
       meta: { published: true },
@@ -198,6 +200,7 @@ test("the community dialog shows the list the main menu is fetching, and reopeni
 
   await test.step("carol saves a campaign; back out, and open again", async () => {
     await saveCampaignToLocalSupabaseDb({
+      formatVersion: campaignFormatVersion,
       locator: { userId: carol.id, campaignName: "tower", version: 1 },
       rooms: { skiHeadsMeetingRoom },
       meta: { published: true },
