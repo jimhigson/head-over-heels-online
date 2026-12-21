@@ -3,6 +3,8 @@ name: Visual Regression
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [e2e-release-v27]
 
 jobs:
   # since github has no way to require that all workflows that run must be successful other than marking them as required,

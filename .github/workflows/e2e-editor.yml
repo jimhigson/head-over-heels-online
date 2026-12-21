@@ -3,6 +3,8 @@ name: Editor E2E
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [e2e-release-v27]
 
 jobs:
   # mirror the e2e workflow's pattern: always run, but exit quickly when the
