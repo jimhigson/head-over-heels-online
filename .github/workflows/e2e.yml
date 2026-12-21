@@ -89,6 +89,11 @@ jobs:
             pattern: "saveCompatLoad savesAndGameOver"
           - suite: gameLifecycle
             pattern: "persistOnReload reincarnationStack gameComplete quitGameFlow offlineCampaignCache"
+          - suite: remoteData
+            pattern: "campaignLoadFailure communityGamesList dbCampaignRestart loadingBorder"
+            # desktop chrome and mobile safari; webkit needs its system libraries
+            browsers: "--with-deps chromium webkit"
+            projects: "--project chromium-desktop --project mobile-safari"
           - suite: menusAndRendering
             pattern: "crownsDialogs upscaleResponds onScreenControls mainMenuClosability gameRendersAfterRendererReset scrollAndKeyRebind playtestNoSave doughnuttedMonsters errorDialogSnapshot"
     name: E2E ${{ matrix.suite }}
@@ -124,10 +129,10 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('**/pnpm-lock.yaml') }}
 
       - name: Install Playwright browsers
-        run: pnpm playwright install chromium
+        run: pnpm playwright install ${{ matrix.browsers || 'chromium' }}
 
       - name: Run Playwright tests
-        run: pnpm playwright test ${{ matrix.pattern }} --project chromium-desktop --project mobile-chrome
+        run: pnpm playwright test ${{ matrix.pattern }} ${{ matrix.projects || '--project chromium-desktop --project mobile-chrome' }}
 
       - name: Upload test results
         uses: actions/upload-artifact@v7

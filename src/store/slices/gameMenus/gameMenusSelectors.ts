@@ -1,6 +1,7 @@
 import { createSelector } from "@reduxjs/toolkit";
 import type { WritableDraft } from "immer";
 import nanoEqual from "nano-equal";
+import useSWRImmutable from "swr/immutable";
 import type { Get, Paths } from "type-fest";
 
 import {
@@ -23,7 +24,10 @@ import { size } from "../../../utils/iterators/size";
 import { selectorHook } from "../../../utils/preact/selectorHook";
 import { useAppSelector } from "../../hooks";
 import type { GameRootState } from "../../store";
-import { selectMaybeLoadedCampaignData } from "../campaigns/gameCampaignsApiSlice";
+import {
+  campaignSwrKey,
+  fetchCampaignForSwr,
+} from "../campaigns/campaignSwrKey";
 import type {
   PickupsCollected,
   RoomPickupsCollected,
@@ -334,29 +338,28 @@ export const useRoomsExplored = <RoomId extends string>() => {
   );
 };
 
-export const selectCurrentCampaign = <RoomId extends string = string>(
-  state: GameRootState,
-): Campaign<RoomId> => {
-  const maybeCampaign = selectMaybeCurrentCampaign<RoomId>(state);
-  if (!maybeCampaign) {
+/**
+ * the campaign being played, from the swr cache it is loaded into before the
+ * game starts
+ */
+export const useCurrentCampaign = <
+  RoomId extends string = string,
+>(): Campaign<RoomId> => {
+  const campaignLocator = useAppSelector(
+    (state) => state.gameInPlay.gameInPlay.campaignLocator,
+  );
+  // a campaign at a locator never changes while it is played:
+  const { data: maybeCampaign } = useSWRImmutable(
+    campaignLocator === undefined ? null : campaignSwrKey(campaignLocator),
+    fetchCampaignForSwr,
+  );
+  if (maybeCampaign === undefined) {
     throw new Error(
-      `No current campaign. Campaign locator is:\n${JSON.stringify(state.gameInPlay.gameInPlay.campaignLocator, null, 2)}`,
+      `No current campaign. Campaign locator is:\n${JSON.stringify(campaignLocator, null, 2)}`,
     );
   }
-  return maybeCampaign;
-};
-
-export const useCurrentCampaign = selectorHook(selectCurrentCampaign) as <
-  T extends string,
->() => Campaign<T>;
-
-export const selectMaybeCurrentCampaign = <RoomId extends string = string>(
-  state: GameRootState,
-): Campaign<RoomId> | undefined => {
-  const currentCampaignLocator = state.gameInPlay.gameInPlay.campaignLocator;
-  return currentCampaignLocator === undefined ? undefined : (
-      selectMaybeLoadedCampaignData<RoomId>(state, currentCampaignLocator)
-    );
+  // loaded for the room ids the caller knows it has:
+  return maybeCampaign as Campaign<RoomId>;
 };
 
 /**

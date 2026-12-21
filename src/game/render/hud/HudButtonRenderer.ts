@@ -72,7 +72,8 @@ export class HudButtonRenderer<
 
   constructor(
     renderContext: ButtonRenderContext<BT, RoomId>,
-    appearance: ButtonAppearance<BT, RoomId, RP, TContainer>,
+    // the room id type comes from the render context, not the appearance:
+    appearance: ButtonAppearance<BT, NoInfer<RoomId>, RP, TContainer>,
     listenForHover = false,
   ) {
     super(renderContext, appearance);

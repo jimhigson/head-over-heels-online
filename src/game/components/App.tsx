@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "preact/compat";
 import { useEffect } from "preact/hooks";
 import { Provider } from "react-redux";
+import { SWRConfig } from "swr";
 
 import { GamePage } from "../../pages/gamePage/GamePage.tsx";
 import { importLutPage } from "../../pages/LutPage.import.ts";
@@ -9,6 +10,7 @@ import { importSpritesPage } from "../../pages/spritesPage/SpritesPage.import.ts
 import { useAddCssToDomForCurrentSpritesheet } from "../../sprites/css/useAddCssToDomForCurrentSpritesheet";
 import { useIsUncolourised } from "../../store/slices/gameMenus/gameMenusSelectors.ts";
 import { store } from "../../store/store.ts";
+import { swrConfig } from "../../swrConfig.ts";
 import { SpinnerHead } from "../../ui/Spinner.tsx";
 import { handleGameBoot } from "../handleGameBoot.ts";
 import { InputStateProvider } from "../input/InputStateProvider.tsx";
@@ -88,7 +90,9 @@ const AppInner = () => {
 export const App = () => {
   return (
     <Provider store={store}>
-      <AppInner />
+      <SWRConfig value={swrConfig}>
+        <AppInner />
+      </SWRConfig>
     </Provider>
   );
 };

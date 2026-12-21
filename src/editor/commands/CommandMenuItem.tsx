@@ -1,5 +1,6 @@
 import { useEditorAppSelector } from "../../store/store";
 import { MenuItem } from "../../ui/menuBar/MenuItem";
+import { useIsLoggedIn } from "../toolbar/useSupabaseUser";
 import type { EditorCommand } from "./EditorCommand";
 import { runCommand } from "./runCommand";
 import { selectCommandIsActive } from "./selectCommandIsActive";
@@ -14,8 +15,9 @@ export const CommandMenuItem = ({ command }: CommandMenuItemProps) => {
   const isActive = useEditorAppSelector((state) =>
     selectCommandIsActive(command, state),
   );
+  const isLoggedIn = useIsLoggedIn();
   const isAvailable = useEditorAppSelector((state) =>
-    selectCommandIsAvailable(command, state),
+    selectCommandIsAvailable(command, state, isLoggedIn),
   );
 
   return (

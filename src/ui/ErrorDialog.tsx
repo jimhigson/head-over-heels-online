@@ -6,9 +6,8 @@ import { buildInfo } from "../buildInfo";
 import { useGameApiIfProvided } from "../game/components/GameApiContext";
 import type { GameApi } from "../game/GameApi";
 import { parseMajorVersion } from "../parseMajorVersion";
-import { useAppSelector } from "../store/hooks";
 import { getRecentActions } from "../store/recentActions";
-import { githubApiSlice } from "../store/slices/githubApiSlice";
+import { useLatestReleaseIfFetched } from "../useLatestRelease";
 import { describeRuntimeEnvironment } from "../utils/detectEnv/describeRuntimeEnvironment";
 import type { SerialisableError } from "../utils/redux/createSerialisableErrors";
 import { Border } from "./Border";
@@ -55,8 +54,6 @@ const parseErrorForDisplay = (
 
   return { message, sanitizedStack };
 };
-
-const selectLatestRelease = githubApiSlice.endpoints.getLatestRelease.select();
 
 const describeBuild = (
   /** the latest release's tag, if it has been fetched */
@@ -153,7 +150,7 @@ export const ErrorDialogReport = ({
     errors,
     useGameApiIfProvided(),
     // whatever has already been fetched - an error report never fetches:
-    useAppSelector(selectLatestRelease).data?.tag_name,
+    useLatestReleaseIfFetched()?.tag_name,
   );
 
   useEffect(() => {

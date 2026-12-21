@@ -8,10 +8,12 @@ import "../game/itemBehaviours/itemBehaviourCache";
 
 import { render } from "preact";
 import { Provider } from "react-redux";
+import { SWRConfig } from "swr";
 
 import { installAppTickerAsPixiShared } from "../game/mainLoop/installAppTickerAsPixiShared";
 import { installE2eAdvanceTimeHandle } from "../game/mainLoop/installE2eAdvanceTimeHandle";
 import { store } from "../store/store";
+import { swrConfig } from "../swrConfig";
 import { LevelEditorLoader } from "./LevelEditorLoader";
 import { registerLoadedRoomCachesListener } from "./loadedRoomCache/loadedRoomCaches";
 import { registerRoomPreviewSnapshotListeners } from "./roomPreview/roomPreviewListeners";
@@ -20,6 +22,7 @@ import { registerOpenRoomFromUrlListener } from "./slice/registerOpenRoomFromUrl
 import { registerOpenRoomsRestoredListener } from "./slice/registerOpenRoomsRestoredListener";
 import { registerPinEditedRoomsTabsListener } from "./slice/registerPinEditedRoomsTabsListener";
 import { registerRoomHistoryListener } from "./slice/registerRoomHistoryListener";
+import { keepSupabaseUserUpToDate } from "./toolbar/useSupabaseUser";
 import { registerEditorWebMcpTools } from "./webMcp/registerEditorWebMcpTools";
 
 if (import.meta.env.MODE === "visual-regression") {
@@ -43,10 +46,13 @@ registerLoadedRoomCachesListener();
 // changes:
 registerOpenRoomFromUrlListener();
 registerEditorWebMcpTools();
+keepSupabaseUserUpToDate();
 
 render(
   <Provider store={store}>
-    <LevelEditorLoader />
+    <SWRConfig value={swrConfig}>
+      <LevelEditorLoader />
+    </SWRConfig>
   </Provider>,
   document.getElementById("root")!,
 );

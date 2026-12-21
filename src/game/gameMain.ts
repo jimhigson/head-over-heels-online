@@ -7,7 +7,8 @@ import "./itemBehaviours/itemBehaviourCache";
 import type { CampaignLocator } from "../model/modelTypes";
 import { loadSoundCategory } from "../sound/soundsLoader";
 import { Spritesheets } from "../sprites/spritesheet/Spritesheets";
-import { loadCampaignFromApi } from "../store/slices/campaigns/campaignApiHelpers";
+import { withFetchCountedThunk } from "../store/slices/assetsLoading/withFetchCountedThunk";
+import { loadCampaignIntoSwrCache } from "../store/slices/campaigns/loadCampaignIntoSwrCache";
 import {
   gameRestoreFromSave,
   roomExplored,
@@ -54,8 +55,19 @@ export const gameMain = async <RoomId extends string>(
   // be reused and cause missing textures in-game
   const spritesheets = new Spritesheets();
 
-  const [campaignResult] = await Promise.all([
-    loadCampaignFromApi<RoomId>(campaignLocator),
+  const [campaign] = await Promise.all([
+    store
+      .dispatch(
+        withFetchCountedThunk(() =>
+          loadCampaignIntoSwrCache<RoomId>(campaignLocator),
+        ),
+      )
+      .catch((e: unknown) => {
+        throw new Error(
+          `could not load campaign ${JSON.stringify(campaignLocator)}`,
+          { cause: e },
+        );
+      }),
     loadSoundCategory("requiredForGameplay"),
     // make sure the game waits on the fonts being loaded so it doesn't fall back
     // to a default browser font
@@ -90,24 +102,6 @@ export const gameMain = async <RoomId extends string>(
    * very dramatic, and the increased vibrancy looks nice for a retro game
    */
   app.renderer.gl.drawingBufferColorSpace = "display-p3";
-
-  if (campaignResult.error) {
-    // rebuild the error array (flattened to be serialisable for the redux store)
-    // back into a linked cause chain of Errors:
-    const cause = campaignResult.error.reduceRight<Error | undefined>(
-      (innerCause, { message, stack }) => {
-        const error = new Error(message, { cause: innerCause });
-        error.stack = stack;
-        return error;
-      },
-      undefined,
-    );
-    throw new Error(
-      `could not load campaign ${JSON.stringify(campaignLocator)}`,
-      { cause },
-    );
-  }
-  const campaign = campaignResult.data;
 
   if (import.meta.env.DEV) {
     trackTextures(app);

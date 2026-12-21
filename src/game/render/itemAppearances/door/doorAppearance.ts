@@ -5,7 +5,6 @@ import type { Campaign } from "../../../../model/modelTypes";
 import type { SceneryName } from "../../../../sprites/planets";
 import { planetSpecificIfExists } from "../../../../sprites/planetSpecificIfExists";
 import type { AppSpritesheetWithVariants } from "../../../../sprites/spritesheet/AppSpritesheet";
-import { selectMaybeCurrentCampaign } from "../../../../store/slices/gameMenus/gameMenusSelectors";
 import { store } from "../../../../store/store";
 import { renderContainerToSprite } from "../../../../utils/pixi/bakeContainerToSprite";
 import { iterateToContainer } from "../../../../utils/pixi/iterateToContainer";
@@ -241,7 +240,7 @@ export const doorFrameAppearance: ItemAppearance<"doorFrame", RenderOnceProps> =
           config: { direction, part, toRoom },
         },
         room,
-        general: { spritesheets, cameraAngle },
+        general: { spritesheets, cameraAngle, gameState },
         renderBoxes,
       },
     }) => {
@@ -250,7 +249,7 @@ export const doorFrameAppearance: ItemAppearance<"doorFrame", RenderOnceProps> =
         import.meta.env.VITE_APP === "editor" ?
           (store.getState().levelEditor?.campaignInProgress as
             Campaign<string> | undefined)
-        : selectMaybeCurrentCampaign(store.getState());
+        : gameState?.campaign;
       const axis = alongAxisOfDirectionXy(direction);
       const renderedAxis = rotateAxisXyByCameraAngle(axis, cameraQuarterAngle);
       // the art is keyed by the WORLD axis and flipped on odd quarter turns,

@@ -91,18 +91,11 @@ const describeBootProgress = (page: Page): Promise<string> =>
       return `no store on the page (document.readyState=${document.readyState}, url=${location.href})`;
     }
 
-    const campaignQueries = Object.values(state.campaignsApi.queries)
-      .map(
-        (query) =>
-          `${query?.endpointName}(${JSON.stringify(query?.originalArgs)})=${query?.status}`,
-      )
-      .join(", ");
-
     return [
       `gameApi=${window._e2e_gamePageGameAi === undefined ? "absent" : "present"}`,
       `pixiApplication=${window._e2e_pixiApplication === undefined ? "absent" : "present"}`,
       `assetsLoading=${state.assetsLoading.count}`,
-      `campaignQueries=[${campaignQueries}]`,
+      `fetchesInFlight=${state.assetsLoading.fetchCount}`,
       `openMenus=[${state.gameMenus.openMenus.map((openMenu) => openMenu.menuId).join(", ")}]`,
       `url=${location.href}`,
     ].join(" ");

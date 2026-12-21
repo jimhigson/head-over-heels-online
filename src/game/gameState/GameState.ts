@@ -1,4 +1,5 @@
 import type {
+  Campaign,
   CharacterName,
   IndividualCharacterName,
 } from "../../model/modelTypes";
@@ -20,6 +21,10 @@ export type CharacterRooms<RoomId extends string> =
   }>;
 
 export type GameState<RoomId extends string = string> = {
+  /**
+   * the campaign being played
+   */
+  campaign: Campaign<RoomId>;
   currentCharacterName: CharacterName;
   /** 
     if playing combined, which character was paid immediately before combining?

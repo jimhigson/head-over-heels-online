@@ -43,14 +43,20 @@ export const getSupabaseUser = async (): Promise<null | User> => {
   return user;
 };
 
-/** calls back with the user whenever logging in or out changes it */
-export const subscribeToSupabaseUser = (
-  onUser: (user: null | User) => void,
+/**
+ * calls back whenever the user is signed out: logging out, in this tab or
+ * another, or the auth server ending their session
+ */
+export const subscribeToSigningOut = (
+  onSignedOut: () => void,
 ): (() => void) => {
   const {
     data: { subscription },
-  } = supabaseDb.auth.onAuthStateChange((_event, session) => {
-    onUser(session?.user ?? null);
+  } = supabaseDb.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") {
+      // not returned: the auth client awaits it, and auth calls made from it would wait on that
+      onSignedOut();
+    }
   });
   return () => subscription.unsubscribe();
 };
