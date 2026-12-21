@@ -38,7 +38,7 @@ the fixture in `e2e/testUtils/test.ts` (specs must import `test` from there).
 | `[text-layout]` | once per page | font/glyph metrics from the rasteriser, `--scale`, viewport, plus runner fingerprint: cores, browser build, GPU (read from the game's own GL context - never create a probe context, webkit rations them and pixi's init dies) |
 | `[capture-geometry]` | every dialog screenshot | dialog box, flex children boxes, `fonts.status`, first line-box tops, any line off the pixel grid - answers "was the text where the baseline expects, at the moment of capture" |
 | `[text-layout-detail]` | after a failed test | per-line positions (usually too late - the spec has moved on; prefer capture-geometry) |
-| `[db]` | every db load, started and settled | a `started` with no `loaded in` is a request that never came back - the campaign it names is what the boot was waiting on |
+| `[api]` | every api slice request (campaigns, sounds, fonts...), started and settled | a `started` with no `finished in` or `failed after` is a request that never came back - what it names is what the boot was waiting on |
 | `[request failed]` / `[http 4xx]` | as they happen | a request the browser gave up on, or a response that errored (a 4xx is not a failure to the browser, so nothing else reports it) |
 | `N request(s) still in flight` | after a failed test | what was outstanding at the moment of failure, oldest first - names a stall, which leaves no other trace |
 | `the game never became ready to drive - …` | `waitForGameReady` timing out | boot state: both e2e hooks, assets loading count, every campaign query's status, open menus, url |

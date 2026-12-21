@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { loadCampaignFromDb } from "../../../db/campaign";
+import { loadCampaignFixtureFromDb } from "../../../_testUtils/loadCampaignFixtureFromDb";
 import { postgrestDbClient } from "../../../db/postgrestDbClient";
 import { sequelCampaignLocator } from "../../../gameInfo";
 import { campaign as originalCampaign } from "../../../originalCampaign/campaign";
@@ -10,7 +10,7 @@ import type { VerificationCampaign } from "./verificationTypes";
 
 // the latest version in the db, so the sequel is checked as it is now - a pass
 // only holds for the version there when this ran:
-const sequelCampaign = await loadCampaignFromDb(
+const sequelCampaign = await loadCampaignFixtureFromDb(
   postgrestDbClient,
   sequelCampaignLocator,
 );

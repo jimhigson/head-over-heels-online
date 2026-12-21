@@ -1,4 +1,5 @@
 import type { ItemTickContext } from "../../game/render/ItemRenderContexts";
+import { store } from "../../store/store";
 import { epsilon } from "../../utils/epsilon";
 import { audioCtx } from "../audioCtx";
 import type { ItemSoundRenderContext } from "../ItemSoundRenderContext";
@@ -14,7 +15,7 @@ const maxLiftAcceleration = 0.000_026;
 export class LiftSoundRenderer implements ItemSoundRenderer<"lift"> {
   public readonly output: GainNode = audioCtx.createGain();
 
-  #channelSource = createAudioNode({
+  #channelSource = createAudioNode(store.getState(), {
     soundId: "helicopter",
     loop: true,
     connectTo: this.output,

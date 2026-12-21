@@ -29,6 +29,19 @@ export type RpcError = {
 export type RpcResponse<Returns> =
   { data: null; error: RpcError } | { data: Returns; error: null };
 
+export type RpcOptions = {
+  /**
+   * nobody is waiting for the result, so the browser can send more urgent
+   * requests first. Only the game's client does this
+   */
+  background?: boolean;
+  /**
+   * one of the full supabase client's own options, which we don't use. That
+   * client only satisfies `CampaignDbClient` if they have an option in common
+   */
+  head?: undefined;
+};
+
 /**
  * the subset of client the campaign db functions need: calling database
  * functions. Satisfied structurally both by the full supabase client (authed -
@@ -38,5 +51,6 @@ export type CampaignDbClient = {
   rpc: <FunctionName extends DbFunctionName>(
     functionName: FunctionName,
     args: DbFunctionArgs<FunctionName>,
+    options?: RpcOptions,
   ) => PromiseLike<RpcResponse<DbFunctionReturns<FunctionName>>>;
 };

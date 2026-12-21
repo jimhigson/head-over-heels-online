@@ -399,7 +399,7 @@ export const changeToAnotherRoom = async (page: Page): Promise<string> =>
       throw new Error("no game api - the game has not finished loading");
     }
     const currentRoomId = gameApi.currentRoom?.id;
-    const otherRoomId = Object.keys(gameApi.campaign.rooms).find(
+    const otherRoomId = Object.keys(gameApi.gameState.campaign.rooms).find(
       (roomId) => roomId !== currentRoomId,
     );
     if (otherRoomId === undefined) {

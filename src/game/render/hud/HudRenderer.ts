@@ -1,4 +1,5 @@
 import { type Color, Container, Sprite, type Texture } from "pixi.js";
+import type { EmptyObject } from "type-fest";
 
 import { blockSizePx } from "../../../model/blockSizePx";
 import type { ItemInPlayType } from "../../../model/itemInPlay/ItemInPlay";
@@ -306,7 +307,12 @@ export class HudRenderer<
 
     const { inputStateTracker } = general.gameState;
 
-    this.#menuButton = new HudButtonRenderer(
+    this.#menuButton = new HudButtonRenderer<
+      "menu",
+      RoomId,
+      EmptyObject,
+      TextContainer
+    >(
       {
         button: { which: "menu", actions: ["menu_openOrExit"], id: "menu" },
         general,
@@ -316,7 +322,12 @@ export class HudRenderer<
       menuButtonAppearance,
       true,
     );
-    this.#mapButton = new HudButtonRenderer(
+    this.#mapButton = new HudButtonRenderer<
+      "map",
+      RoomId,
+      EmptyObject,
+      TextContainer
+    >(
       {
         button: { which: "map", actions: ["map"], id: "map" },
         general,
@@ -326,7 +337,12 @@ export class HudRenderer<
       mapButtonAppearance,
       true,
     );
-    this.#rotateAnticlockwiseButton = new HudButtonRenderer(
+    this.#rotateAnticlockwiseButton = new HudButtonRenderer<
+      "rotateAnticlockwise",
+      RoomId,
+      EmptyObject,
+      TextContainer
+    >(
       {
         button: {
           which: "rotateAnticlockwise",
@@ -340,7 +356,12 @@ export class HudRenderer<
       rotateButtonAppearance("↺"),
       true,
     );
-    this.#rotateClockwiseButton = new HudButtonRenderer(
+    this.#rotateClockwiseButton = new HudButtonRenderer<
+      "rotateClockwise",
+      RoomId,
+      EmptyObject,
+      TextContainer
+    >(
       {
         button: {
           which: "rotateClockwise",

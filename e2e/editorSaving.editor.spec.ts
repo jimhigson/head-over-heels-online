@@ -1,9 +1,7 @@
 import { expect } from "@playwright/test";
 
-import {
-  getLatestCampaignVersion,
-  loadCampaignFromDb,
-} from "../src/db/campaign";
+import { loadCampaignFixtureFromDb } from "../src/_testUtils/loadCampaignFixtureFromDb";
+import { getLatestCampaignVersionNumber } from "../src/db/campaign";
 import { keys } from "../src/utils/entries";
 import { skiHeadsMeetingRoom } from "./fixtures/skiHeadsMeetingRoom";
 import {
@@ -53,7 +51,7 @@ test("saving an edited campaign saves it as the next version, flashing that vers
     locator: { version },
     meta,
     rooms,
-  } = await loadCampaignFromDb(localSupabaseDbClient(), {
+  } = await loadCampaignFixtureFromDb(localSupabaseDbClient(), {
     userId: tester.id,
     campaignName: "my-campaign",
   });
@@ -90,7 +88,7 @@ test("saving a campaign never saved asks for a name, then saves it as version 1 
   ).toBeVisible();
   await expect(toolbar).toContainText("Your campaign: ‘brand-new’ v1");
   expect(
-    await getLatestCampaignVersion(localSupabaseDbClient(), {
+    await getLatestCampaignVersionNumber(localSupabaseDbClient(), {
       userId: tester.id,
       campaignName: "brand-new",
     }),
@@ -158,7 +156,7 @@ test("saving as a name already saved asks first, then stacks a new version on it
     toolbar.getByRole("button", { name: "Saved as version 7" }),
   ).toBeVisible();
   expect(
-    await getLatestCampaignVersion(localSupabaseDbClient(), {
+    await getLatestCampaignVersionNumber(localSupabaseDbClient(), {
       userId: tester.id,
       campaignName: "existing",
     }),
@@ -243,7 +241,7 @@ test("a save conflicting with a newer version in the db can be forced, after con
     toolbar.getByRole("button", { name: "Saved as version 6" }),
   ).toBeVisible();
   expect(
-    await getLatestCampaignVersion(localSupabaseDbClient(), {
+    await getLatestCampaignVersionNumber(localSupabaseDbClient(), {
       userId: tester.id,
       campaignName: "my-campaign",
     }),
@@ -349,7 +347,7 @@ test("a save whose session the auth server no longer accepts says to log in, and
     "You are not signed in - log in and try again.",
   );
   expect(
-    await getLatestCampaignVersion(localSupabaseDbClient(), {
+    await getLatestCampaignVersionNumber(localSupabaseDbClient(), {
       userId: tester.id,
       campaignName: "my-campaign",
     }),
@@ -379,11 +377,11 @@ test("saving someone else's campaign saves a copy of the same name under your ow
 
   await expect(toolbar).toContainText("Your campaign: ‘alices-campaign’ v1");
   expect({
-    mine: await getLatestCampaignVersion(localSupabaseDbClient(), {
+    mine: await getLatestCampaignVersionNumber(localSupabaseDbClient(), {
       userId: tester.id,
       campaignName: "alices-campaign",
     }),
-    alices: await getLatestCampaignVersion(localSupabaseDbClient(), {
+    alices: await getLatestCampaignVersionNumber(localSupabaseDbClient(), {
       userId: alice.id,
       campaignName: "alices-campaign",
     }),

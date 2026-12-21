@@ -1,16 +1,20 @@
-import { useEffect, useReducer, useState } from "preact/hooks";
+import { useEffect, useReducer } from "preact/hooks";
 import type { EmptyObject } from "type-fest";
 
 import type { MarkdownPageName } from "../../../../manual/pages";
-import { loadSoundCategory } from "../../../../sound/soundsLoader";
-import { useAppSelector } from "../../../../store/hooks";
-import { AssetLoading } from "../../../../store/slices/assetsLoading/AssetLoading";
+import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
 import type { OpenMenu } from "../../../../store/slices/gameMenus/gameMenusSlice";
 import {
   msUntilDrawnMenuChanges,
   selectMenuToDraw,
 } from "../../../../store/slices/gameMenus/selectDrawnMenu";
+import {
+  loadSoundCategory,
+  selectIsSoundCategoryLoaded,
+} from "../../../../store/slices/sounds/soundsApiSlice";
+import type { AppDispatch } from "../../../../store/store";
 import { Dialog } from "../../../../ui/Dialog";
+import { dataOrThrow } from "../../../../utils/redux/api/dataOrThrow";
 import { appTicker } from "../../../../utils/ticker/appTickerInstance";
 import type { DialogId } from "./DialogId";
 import { LazyAboutDialog } from "./dialogs/about/AboutDialog.lazy";
@@ -69,19 +73,25 @@ const useDrawnMenu = (): OpenMenu | undefined => {
   return drawnMenu;
 };
 
+const menuSoundsCategory = "loadForMenus";
+
+const loadMenuSounds = async (dispatch: AppDispatch) => {
+  dataOrThrow(
+    await loadSoundCategory({ dispatch }, menuSoundsCategory),
+    "could not load the menus' sounds",
+  );
+};
+
 export const Dialogs = (_emptyProps: EmptyObject) => {
   const topOpenMenu = useDrawnMenu();
-  const [areSoundsLoaded, setAreSoundsLoaded] = useState<boolean>(false);
+  const dispatch = useAppDispatch();
+  const areSoundsLoaded = useAppSelector((state) =>
+    selectIsSoundCategoryLoaded(state, menuSoundsCategory),
+  );
 
   useEffect(() => {
-    const maybePromise = loadSoundCategory("loadForMenus");
-
-    if (maybePromise === undefined) {
-      setAreSoundsLoaded(true);
-    } else {
-      maybePromise.then(() => setAreSoundsLoaded(true));
-    }
-  }, []);
+    loadMenuSounds(dispatch);
+  }, [dispatch]);
 
   if (topOpenMenu === undefined) {
     // no dialog to load
@@ -95,7 +105,7 @@ export const Dialogs = (_emptyProps: EmptyObject) => {
   ) {
     // is a dialog to show but we are still loading the sounds so wait until
     // they are ready
-    return <AssetLoading />;
+    return null;
   }
 
   if (isMarkdownPage(topOpenMenu.menuId)) {

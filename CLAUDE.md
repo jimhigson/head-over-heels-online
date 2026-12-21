@@ -137,9 +137,10 @@ Similarly, when iterating over `RoomJsonItems` (editor/JSON room items), use the
 
 Prefer `roomJsonItemsIterable` when you only need items without ids. Use `iterateRoomJsonItemsWithIds` when you need the id or want built-in type filtering.
 
-### Avoiding allocation in per-tick and per-frame code
-Physics runs every sub-tick (up to ~110 times a second) and rendering every frame, so allocating there means GC pauses. In that code:
-* loop with plain `for` or `for...in` - not generators (incl. `valuesIter`/`keysIter`/`roomItemsIterable`), iterator helpers (`.map`, `.filter`, `.some`, `.reduce`...) or spreads. The iterator advice elsewhere in this file is for code off these paths
+### Avoiding allocation in per-tick and per-frame code, and in selectors
+Physics runs every sub-tick (up to ~110 times a second) and rendering every frame, so allocating there means GC pauses. Selectors are held to the same rules, as every one in use runs again on every change to the store. In all of this code, **and in every function it calls**:
+* loop with plain `for` or `for...in` - **never** generators (incl. `valuesIter`/`keysIter`/`roomItemsIterable`), iterator helpers or array methods taking a callback (`.map`, `.filter`, `.some`, `.every`, `.reduce`...) or spreads, however small the collection. The iterator advice elsewhere in this file is only for code off these paths
+* before calling a shared helper from this code, check that it follows these rules too
 * iterate room items with `forEachRoomItem` or `for...in` over `room.items`; iterate `stoodOnBy` with `for...in`, looking each up with `stoodOnByItem`
 * collect into reused arrays (module-level, or one per renderer) emptied with `length = 0`, not a new array per call. Spatial index queries that append (`appendCollisionsBoxWithIndex`, `appendApproximateCollisionsTowardsWithIndex`) fill these without allocating
 * write vectors into reused buffers (the `*InPlace`/`*WriteInto` vector utils), and never keep a reference to a buffer across a call that may reuse it
@@ -195,8 +196,25 @@ and we trust that to pre-load in the service worker for us, so the actual game e
  * use double-quotes for js strings unless templates or strings containing double quotes
  * use arrow functions when defining new functions, other than where this isn't possible, for example when making generators
  * the exception is functions on object literals: use method shorthand (`{ rpc(a) {…} }`), not an arrow property (`{ rpc: (a) => {…} }`)
+ * where an awaited value is only used once, to get at something on it, await it in brackets rather than naming it first:
+ ```ts
+ // good
+ return (await importGetSupabaseUser()).getSupabaseUser();
+ // bad
+ const { getSupabaseUser } = await importGetSupabaseUser();
+ return getSupabaseUser();
+ ```
  * do not write IIFEs (immediately-invoked function expressions) to scope-gate a computation. Prefer extracting a named helper function (usually at module scope) that you call conditionally — this avoids both the IIFE ceremony and the need for a `let`, keeping the call site a single `const`. Use `if` + `let` only when extraction is impractical.
  * do not write `void` before a fire-and-forget promise (eg `void someAsyncFn()` or `void import(...)`). Just call it — `someAsyncFn();`. The `void` operator adds noise without value; a bare call reads the same and is the house style (see `import("./registerAppSW")` in `src/main.tsx`).
+ * do not `await` a promise when the function can return it instead: drop the `async` and give the promise itself, even if callers ignore what it resolves to. The exception is where the `await` is needed, eg inside a `try` so that its `catch` or `finally` applies:
+ ```ts
+ // bad
+ const loadAll = async (urls: string[]): Promise<void> => {
+   await Promise.all(urls.map(load));
+ };
+ // good
+ const loadAll = (urls: string[]) => Promise.all(urls.map(load));
+ ```
  * work is not complete until `pnpm check` passes. Make this pass before calling work done.
  *	Written in TypeScript using modern features (destructuring, `for...of`, not `.forEach()` etc.).
  * when extracting values from arrays, use multiple levels of destructuring if possible. Eg:
@@ -243,7 +261,7 @@ and we trust that to pre-load in the service worker for us, so the actual game e
 * don't document other module's internals in comments. ALL COMMENTS should ONLY
 reflect the module they are documenting. Interactions with other modules should be restricted to ONLY the use of their PUBLIC API. Doing otherwise makes for comments that are out-of-place and get stale once other modules are refactored.
 
-* outside per-tick and per-frame game code (see *Avoiding allocation in per-tick and per-frame code*), use iterator helper methods, and don't turn iterators into arrays using `[...iter]` unless really necessary; for example, use the helper methods to call `.map` or `.filter` directly on the iter. Only write to an array if we need to pass to an api that requires one, or we need to refer to the collection more than once. In this case, use `.toArray()` to convert it.
+* outside per-tick and per-frame code and selectors (see *Avoiding allocation in per-tick and per-frame code, and in selectors*), use iterator helper methods, and don't turn iterators into arrays using `[...iter]` unless really necessary; for example, use the helper methods to call `.map` or `.filter` directly on the iter. Only write to an array if we need to pass to an api that requires one, or we need to refer to the collection more than once. In this case, use `.toArray()` to convert it.
 
 * when working with object entries or keys, use the custom `entries()` and `keys()` functions from `src/utils/entries` instead of `Object.entries()` or `Object.keys()`. These preserve type information, avoiding the need for type casts:
  ```ts
@@ -263,7 +281,7 @@ reflect the module they are documenting. Interactions with other modules should 
  // Bad - returns string[]
  const validKeys = Object.keys(myRecord); // need to cast to MyKeyType[]
  ```
- Similarly, prefer `valuesIter()` over `Object.values()` — it returns an iterator that short-circuits with `.find()` or `.some()` without allocating an intermediate array.
+ Similarly, other than in per-tick and per-frame code and selectors, prefer `valuesIter()` over `Object.values()` — it returns an iterator that short-circuits with `.find()` or `.some()` without allocating an intermediate array.
 
 * this is a project based in the uk. Use British English only, even if variables are named differently to library functions
 with names in US English.
@@ -594,7 +612,7 @@ No not use `npx`, use `pnpm`. Do not call `pnpm vitest` directly, call `pnpm che
 * when fixing bugs, ALWAYS offer to reproduce in-game first, either in tests or by driving the browser, THEN fix it. If validated by tests, validate right away, if that is not possible OFFER to validate in a real browser
 * the bounding-box (and pointer-debug) item-renderer decorators are only registered while the **Cheats panel is mounted** (`useRegisterDecorateItemRenderers` lives inside the `Cheats` component, rendered when `debug.cheatsOn` is true, ie via `?cheats=1`). Setting `showBoundingBoxTypes` alone does nothing if the panel never mounted. `LazyCheats` mounts async, and the decorator only wraps item renderers created *after* it registers - so wait for the panel to mount, then dispatch, then allow time for items to be (re)created (light-beam renderers recast frequently, so they pick up the decorator on their own).
 * prefer the `hohjs-browser-mcp` skill for browser automation patterns and known MCP quirks.
-* **the crowns dialog** (`dialogId="crowns"`, `CrownsDialog.tsx`) opens WHENEVER a new game is started - including when you boot straight into a room via a `campaignName`/`#roomId` URL. It overlays the game (which is already running underneath). To dismiss it you need only **click it once, after it has finished loading**: it renders a `LOADING` banner while `useIsGameLoading()` is true and only becomes clickable (its `onClick` closes it) once loading is done. So: wait for the crowns dialog to stop loading, then click it (its `aria-label` describes it and says clicking dismisses it) - do NOT reach for `gameMenus/closeAllMenus` or other workarounds. The e2e helper `exitCrownsDialog` already encapsulates this wait-then-click.
+* **the crowns dialog** (`dialogId="crowns"`, `CrownsDialog.tsx`) opens WHENEVER a new game is started - including when you boot straight into a room via a `campaignName`/`#roomId` URL. It overlays the game (which is already running underneath). To dismiss it you need only **click it once, after it has finished loading**: it renders a `LOADING` banner until there is a game api and any smoothing has finished, and only becomes clickable (its `onClick` closes it) once loading is done. So: wait for the crowns dialog to stop loading, then click it (its `aria-label` describes it and says clicking dismisses it) - do NOT reach for `gameMenus/closeAllMenus` or other workarounds. The e2e helper `exitCrownsDialog` already encapsulates this wait-then-click.
 
 ## Visual Regression Testing
 

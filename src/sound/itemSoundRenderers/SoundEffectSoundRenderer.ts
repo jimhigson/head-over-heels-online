@@ -1,10 +1,11 @@
 import type { ItemTickContext } from "../../game/render/ItemRenderContexts";
+import { store } from "../../store/store";
 import { audioCtx } from "../audioCtx";
 import type { ItemSoundRenderContext } from "../ItemSoundRenderContext";
 import type { ItemSoundRenderer } from "../ItemSoundRenderer";
-import { loadSound } from "../soundsLoader";
 import { connectWithGain } from "../soundUtils/connectWithGain";
 import { createAudioNode } from "../soundUtils/createAudioNode";
+import { soundAsap } from "../soundUtils/soundAsap";
 import { stopWithFade } from "../soundUtils/stopWithFade";
 
 /** plays the sound given by the item's config.soundId */
@@ -34,7 +35,7 @@ export class SoundEffectSoundRenderer implements ItemSoundRenderer<"soundEffect"
         // createAudioNode starts the sound unconnected; connectWithGain then
         // inserts the gain node that applies the item's per-sound gain and the
         // randomiseStartPoint fade-in (avoiding a click), connecting to output
-        this.#source = createAudioNode(soundOptions);
+        this.#source = createAudioNode(store.getState(), soundOptions);
         connectWithGain(this.#source, soundOptions, this.output);
         this.#source.onended = () => {
           this.#source?.disconnect();
@@ -43,13 +44,7 @@ export class SoundEffectSoundRenderer implements ItemSoundRenderer<"soundEffect"
         state.played = true;
       };
 
-      const loading = loadSound(soundOptions.soundId);
-      if (loading === undefined) {
-        // already loaded - play synchronously
-        play();
-      } else {
-        loading.then(play);
-      }
+      soundAsap(soundOptions.soundId, play);
     }
   }
 

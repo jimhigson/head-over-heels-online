@@ -102,6 +102,39 @@ test("logging out leaves the toolbar offering to log in", async ({ page }) => {
   await expect(toolbar.getByText("Not logged in")).toBeVisible();
 });
 
+test("if logging in, and log out out before the auth server has returned who is logged in, the ui goes back to offering to log in", async ({
+  page,
+}) => {
+  await signInToLocalSupabaseDb(
+    page,
+    await createLocalSupabaseDbUser("tester"),
+  );
+  const { promise: logOutClickedPromise, resolve: logoutCLickedResolve } =
+    Promise.withResolvers<void>();
+  await page.route(/\/auth\/v1\/user$/, async (route) => {
+    // after logout is clicked...
+    await logOutClickedPromise;
+    // ...let user data request continue to the server
+    await route.fallback();
+  });
+  await page.goto("./");
+  const toolbar = page.getByRole("group", { name: "toolbar" });
+
+  // the stored session is enough for the toolbar to show the user:
+  await toolbar.getByRole("button", { name: "Log out" }).click();
+  logoutCLickedResolve();
+
+  // wait for auth client to return the (ignored) user request:
+  await page.waitForFunction(() =>
+    Object.values(
+      window._e2e_store?.getState().auth.requests.currentUser ?? {},
+    ).some((requestStatuses) => requestStatuses?.get?.type === "fulfilled"),
+  );
+
+  // even though user data came back, because we logged out, it isn't used
+  await expect(toolbar.getByText("Not logged in")).toBeVisible();
+});
+
 test("a stored session the auth server has ended shows as logged out", async ({
   page,
 }) => {

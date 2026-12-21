@@ -39,7 +39,7 @@ export class SwitchSoundRenderer implements ItemSoundRenderer<"switch"> {
       : stateIsOn;
 
     if (this.#currentIsOn !== undefined && this.#currentIsOn !== isOn) {
-      createAudioNode({
+      createAudioNode(store.getState(), {
         soundId: "switchClick",
         playbackRate: isOn ? 1.05 : 0.95,
         connectTo: this.#channelNode,

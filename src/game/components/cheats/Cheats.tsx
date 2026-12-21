@@ -222,7 +222,7 @@ export const GoToRoomButton = <RoomId extends string>({
   roomId,
   children,
 }: PropsWithChildren<GoToRoomButtonProps<RoomId>>) => {
-  if (gameApi.campaign.rooms[roomId] === undefined) {
+  if (gameApi.gameState.campaign.rooms[roomId] === undefined) {
     return null;
   }
 

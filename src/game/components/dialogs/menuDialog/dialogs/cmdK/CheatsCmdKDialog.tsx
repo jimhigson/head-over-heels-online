@@ -56,7 +56,7 @@ export const CheatsCmdKDialog = <RoomId extends string>() => {
   const commandDefinitions = useMemo(
     () => ({
       ...itemToolCommandDefinitions,
-      ...goToRoomCommandDefinitions(keys(gameApi.campaign.rooms)),
+      ...goToRoomCommandDefinitions(keys(gameApi.gameState.campaign.rooms)),
       ...(canOpenInEditor() && openInEditorCommandDefinitions),
     }),
     [gameApi],

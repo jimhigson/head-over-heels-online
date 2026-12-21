@@ -2,11 +2,11 @@ import { useState } from "preact/hooks";
 
 import { useAppDispatch } from "../../store/hooks";
 import { useEditorAppSelector } from "../../store/store";
-import { loadCampaignIntoEditor } from "../slice/saveAndLoadThunks";
+import { loadCampaignIntoEditor } from "../slice/saveAndLoadCampaignThunks";
 import { CampaignOwnerName } from "./CampaignOwnerName";
 import { StaleVersionDialog } from "./saving/StaleVersionDialog";
 import { useCampaignIsStale } from "./saving/useCampaignIsStale";
-import { useSupabaseUser } from "./useSupabaseUser";
+import { useLoggedInUser } from "./useLoggedInUser";
 
 export const CurrentCampaignInfo = () => {
   const { campaignName, userId: ownerUserId } = useEditorAppSelector(
@@ -20,7 +20,7 @@ export const CurrentCampaignInfo = () => {
 
   // is the loaded campaign owned by the logged-in user? the username for *other*
   // owners is fetched lazily, only in that branch, by CampaignOwnerName
-  const currentUser = useSupabaseUser();
+  const currentUser = useLoggedInUser();
   const isOwnedByCurrentUser = currentUser?.id === ownerUserId;
 
   const dispatch = useAppDispatch();

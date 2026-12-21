@@ -15,7 +15,6 @@ import {
   usePointerTracker,
 } from "../../game/input/InputStateProvider.tsx";
 import { useAppSelector } from "../../store/hooks.ts";
-import { withLoadingCapturedThunk } from "../../store/slices/assetsLoading/withLoadingCapturedThunk.ts";
 import { errorCaught } from "../../store/slices/errors/errorsSlice.ts";
 import {
   useCheatsOn,
@@ -59,8 +58,7 @@ const useCreateGameApi = (): GameApi<string> | undefined => {
 
   useEffect(() => {
     if (!isGameRunning) {
-      // no game running - the side effect removes the gameapi
-      setGameApi(undefined);
+      // no game running - the last game's cleanup has removed the gameApi
       if (import.meta.env.MODE === "visual-regression") {
         window._e2e_gamePageGameAi = undefined;
       }
@@ -79,14 +77,11 @@ const useCreateGameApi = (): GameApi<string> | undefined => {
           );
         }
 
-        // withLoadingCapturedThunk shows the loading indicator for the whole load
-        // (game code + campaign + sounds + pixi) and re-throws into the catch
-        // below on failure
-        thisEffectGameApi = await store.dispatch(
-          withLoadingCapturedThunk(async () => {
-            const gameMain = (await importGameMainOnce()).default;
-            return gameMain(currentCampaignLocator, inputState, pointerTracker);
-          }),
+        const { gameMain } = await importGameMainOnce();
+        thisEffectGameApi = await gameMain(
+          currentCampaignLocator,
+          inputState,
+          pointerTracker,
         );
 
         if (thisEffectCancelled) {
@@ -120,6 +115,8 @@ const useCreateGameApi = (): GameApi<string> | undefined => {
     return () => {
       thisEffectGameApi?.stop();
       thisEffectCancelled = true;
+      // a stopped game isn't given to components while the next one loads:
+      setGameApi(undefined);
     };
   }, [isGameRunning, inputState, pointerTracker, currentCampaignLocator]);
 

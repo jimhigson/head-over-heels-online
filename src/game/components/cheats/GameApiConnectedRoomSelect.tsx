@@ -8,7 +8,7 @@ import { useCurrentlyViewedRoom } from "./useCurrentlyViewedRoom";
 export const GameApiConnectedRoomSelect = <RoomId extends string>() => {
   const gameApi = useGameApi<RoomId>();
   const viewingRoomId = useCurrentlyViewedRoom<RoomId>();
-  const { campaign } = gameApi;
+  const { campaign } = gameApi.gameState;
   const campaignRoomHues = useMemo(() => roomHues(campaign.rooms), [campaign]);
 
   return (

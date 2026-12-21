@@ -1,4 +1,3 @@
-import { loadCampaignFromDb } from "../db/campaign";
 import { postgrestDbClient } from "../db/postgrestDbClient";
 import { loadRoom } from "../game/gameState/loadRoom/loadRoom";
 import {
@@ -11,6 +10,7 @@ import { roomItemsIterable } from "../model/roomItemsInPlayIterators";
 import type { RoomJson } from "../model/RoomJson";
 import type { RoomState } from "../model/RoomState";
 import { noPlanetsLiberated } from "../store/slices/gameInPlay/gameInPlaySlice";
+import { loadCampaignFixtureFromDb } from "./loadCampaignFixtureFromDb";
 
 /**
  * the "laboratory" campaign's room for benchmarking beam casting: a tall lamp
@@ -27,10 +27,13 @@ export type BeamScenarioRoomJson = RoomJson<string, string>;
  */
 export const loadBeamScenarioRoomJson =
   async (): Promise<BeamScenarioRoomJson> => {
-    const laboratoryCampaign = await loadCampaignFromDb(postgrestDbClient, {
-      userId: jimAtBlockstackingUserId,
-      campaignName: "laboratory",
-    });
+    const laboratoryCampaign = await loadCampaignFixtureFromDb(
+      postgrestDbClient,
+      {
+        userId: jimAtBlockstackingUserId,
+        campaignName: "laboratory",
+      },
+    );
     const maybeRoomJson = laboratoryCampaign.rooms[beamScenarioRoomId];
     if (maybeRoomJson === undefined) {
       throw new Error(

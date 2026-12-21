@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 
 import { useAppSelector } from "../../store/hooks";
 import { useSpritesheetArtName } from "../../store/slices/gameMenus/gameMenusSelectors";
-import { selectIsSpritesheetOverridden } from "../../store/slices/spritesheetOverrideSlice";
+import { selectIsSpritesheetOverridden } from "../../store/slices/spritesheetOverride/spritesheetOverrideSlice";
 import { spritesheetArtUrlFromCssVar } from "./spritesheetArtUrlFromCssVar";
 
 export const SpritesheetArtUrlDisplay = () => {

@@ -1,59 +1,47 @@
-import type { QueryReturnValue } from "@reduxjs/toolkit/query";
-
-import type { CampaignGetLocator } from "../../../db/campaign";
-import type { EditorCampaign } from "../../../editor/editorTypes";
 import type { Campaign, CampaignLocator } from "../../../model/modelTypes";
 import { emptyObject } from "../../../utils/empty";
-import type { SerialisableError } from "../../../utils/redux/createSerialisableErrors";
-import { editorStore, store } from "../../store";
-import { campaignsApiSlice } from "./campaignsApiSlice";
-import { editorCampaignsApiSlice } from "./editorCampaignsApiSlice";
+import type {
+  ApiResult,
+  RequestOptions,
+} from "../../../utils/redux/api/createRequestThunks";
+import { createSerialisableErrors } from "../../../utils/redux/createSerialisableErrors";
+import { store } from "../../store";
+import { loadCampaignsByLocator } from "./campaignsApiSlice";
+import { selectMaybeCampaignPromise } from "./selectMaybeCampaignPromise";
 
 /**
- * a simple loader function using the RTKQuery api slice,
- * and dispatching to the store
+ * helper to load the campaign from the api slice,
+ * select it from the store once it is loaded, then
+ * run the async decompress on it
  */
 export const loadCampaignFromApi = async <RoomId extends string>(
-  campaignLocator: CampaignGetLocator,
-  { forceRefetch }: { forceRefetch?: boolean } = emptyObject,
-) => {
-  const result = await store.dispatch(
-    campaignsApiSlice.endpoints.getCampaign.initiate(campaignLocator, {
-      forceRefetch,
-    }),
+  campaignLocator: CampaignLocator,
+  requestOptions: RequestOptions = emptyObject,
+): Promise<ApiResult<Campaign<RoomId>>> => {
+  const requestResult = await loadCampaignsByLocator(
+    store,
+    campaignLocator,
+    requestOptions,
   );
+  if (requestResult.status === "rejected") {
+    return requestResult;
+  }
 
-  return result as QueryReturnValue<Campaign<RoomId>, SerialisableError[]>;
-};
-
-/**
- * fresh (uncached) lookup of the latest version the db holds for a
- * (user, campaign) - 0 if it has never been saved
- */
-export const getLatestCampaignVersionViaApi = async (
-  locator: Pick<CampaignLocator, "campaignName" | "userId">,
-) =>
-  editorStore.dispatch(
-    editorCampaignsApiSlice.endpoints.getLatestCampaignVersion.initiate(
-      locator,
-      { forceRefetch: true },
-    ),
+  const maybeDecodeCampaignPromise = selectMaybeCampaignPromise<RoomId>(
+    store.getState(),
+    campaignLocator,
   );
-
-/**
- * Save a campaign using the RTKQuery api slice mutation
- */
-export const saveCampaignViaApi = async (
-  campaign: EditorCampaign,
-  { baseVersion, force }: { baseVersion: null | number; force: boolean },
-) => {
-  const result = await editorStore.dispatch(
-    editorCampaignsApiSlice.endpoints.saveCampaign.initiate({
-      campaign,
-      baseVersion,
-      force,
-    }),
-  );
-
-  return result;
+  if (import.meta.env.DEV && maybeDecodeCampaignPromise === undefined) {
+    throw new Error("campaign was loaded but is not in the store");
+  }
+  try {
+    return { status: "fulfilled", value: await maybeDecodeCampaignPromise! };
+  } catch (e) {
+    return {
+      status: "rejected",
+      reason: createSerialisableErrors(
+        new Error("could not decode the campaign", { cause: e }),
+      ),
+    };
+  }
 };

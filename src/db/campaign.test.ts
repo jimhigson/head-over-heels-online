@@ -1,66 +1,12 @@
 import { expect, test } from "vitest";
 
-import type { Campaign } from "../model/modelTypes";
 import {
-  campaignToDbCampaign,
   classifySaveError,
-  dbCampaignToCampaign,
+  saveCampaignToDb,
   type SaveFailure,
+  saveFailureFromThrown,
 } from "./campaign";
-
-// the converters never inspect room contents, so an empty rooms record is enough
-const rooms = {} as Campaign<string>["rooms"];
-
-test("campaignToDbCampaign keeps only the rooms (column-backed fields stripped)", () => {
-  const campaign: Campaign<string> = {
-    rooms,
-    locator: { userId: "u1", campaignName: "c", version: 5 },
-    meta: { published: true },
-  };
-  expect(campaignToDbCampaign(campaign)).toEqual({ rooms });
-});
-
-test("dbCampaignToCampaign rebuilds locator and meta from the row's columns", () => {
-  expect<Campaign<string>>(
-    dbCampaignToCampaign(
-      { rooms },
-      {
-        created_by: "user-42",
-        name: "my campaign",
-        version: 7,
-        published: true,
-      },
-    ),
-  ).toEqual<Campaign<string>>({
-    rooms,
-    locator: { userId: "user-42", campaignName: "my campaign", version: 7 },
-    meta: { published: true },
-  });
-});
-
-test("dbCampaignToCampaign drops stale locator/meta/name baked into an old blob", () => {
-  // an old full-campaign blob, decompressed and read as a DbCampaign
-  const oldBlob = {
-    rooms,
-    locator: { userId: "STALE", campaignName: "STALE", version: 1 },
-    meta: { published: false },
-    name: "stale-top-level-name",
-  } as unknown as Parameters<typeof dbCampaignToCampaign>[0];
-
-  // toEqual is exact, so this also asserts no stale `name`/fields leak through
-  expect<Campaign<string>>(
-    dbCampaignToCampaign(oldBlob, {
-      created_by: "real-user",
-      name: "real name",
-      version: 9,
-      published: true,
-    }),
-  ).toEqual<Campaign<string>>({
-    rooms,
-    locator: { userId: "real-user", campaignName: "real name", version: 9 },
-    meta: { published: true },
-  });
-});
+import type { CampaignDbClient } from "./CampaignDbClient";
 
 test("classifySaveError maps a stale-base-version rejection to a conflict with the latest version", () => {
   expect<SaveFailure>(
@@ -97,4 +43,36 @@ test("classifySaveError falls back to other for an unrecognised code", () => {
   expect(classifySaveError({ code: "42P01", message: "boom" }).type).toBe(
     "other",
   );
+});
+
+test("a save the db refuses throws, and the reason can be read from what was thrown", async () => {
+  const refusingDb: CampaignDbClient = {
+    rpc: async () => ({
+      data: null,
+      error: {
+        code: "P0001",
+        message: "stale_base_version: expected latest 6, found 7",
+        details: null,
+        hint: null,
+      },
+    }),
+  };
+
+  const thrown = await saveCampaignToDb(
+    refusingDb,
+    { name: "name", data: "compressed", published: false },
+    { baseVersion: 6 },
+  ).catch((e: unknown) => e);
+
+  expect(saveFailureFromThrown(thrown)).toEqual<SaveFailure>({
+    type: "conflict",
+    latest: 7,
+    message: "stale_base_version: expected latest 6, found 7",
+  });
+});
+
+test("a save that never reached the db failed because of the network", () => {
+  expect(
+    saveFailureFromThrown(new TypeError("Failed to fetch")),
+  ).toEqual<SaveFailure>({ type: "network", message: "Failed to fetch" });
 });

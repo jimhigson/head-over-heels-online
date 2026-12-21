@@ -1,12 +1,12 @@
 import type { CampaignDbClient } from "./CampaignDbClient";
 
-export type CampaignInfoInDirectory = {
+export type CampaignInfoInDirectoryDao = {
   name: string;
   version: number;
   created_at: string;
 };
 
-export type CampaignDirectory = {
+export type CampaignDirectoryDao = {
   [userId: string]: {
     user: {
       id: string;
@@ -14,7 +14,7 @@ export type CampaignDirectory = {
       isCurrentUser: boolean;
     };
     campaigns: {
-      [campaignName: string]: CampaignInfoInDirectory;
+      [campaignName: string]: CampaignInfoInDirectoryDao;
     };
   };
 };
@@ -24,17 +24,21 @@ export const getAllUsersLatestCampaigns = async (
   db: CampaignDbClient,
   {
     publishedOnly,
+    background = false,
   }: {
     publishedOnly: boolean;
+    background?: boolean;
   },
-): Promise<CampaignDirectory> => {
-  const res = await db.rpc("get_all_users_latest_campaigns", {
-    p_published_only: publishedOnly,
-  });
+): Promise<CampaignDirectoryDao> => {
+  const res = await db.rpc(
+    "get_all_users_latest_campaigns",
+    { p_published_only: publishedOnly },
+    { background },
+  );
 
   if (res.error) {
     throw new Error("could not get user campaigns", { cause: res.error });
   }
 
-  return res.data as CampaignDirectory;
+  return res.data as CampaignDirectoryDao;
 };

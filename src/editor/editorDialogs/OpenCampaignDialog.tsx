@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "preact/hooks";
 
-import type { CampaignDirectory } from "../../db/getAllUsersLatestCampaigns";
+import type { CampaignDirectoryDao } from "../../db/getAllUsersLatestCampaigns";
 import type { CampaignLocator } from "../../model/modelTypes";
-import { useGetAllUsersLatestCampaignsQuery } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { useCampaignsDirectoryRequest } from "../../store/slices/campaigns/campaignsApiSlice";
 import { Border } from "../../ui/Border";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
@@ -28,13 +28,16 @@ export const OpenCampaignDialog = ({
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
-  const { data, error, isLoading, refetch } =
-    useGetAllUsersLatestCampaignsQuery({ publishedOnly: false });
+  const { data, error, isLoading, requestAgain } = useCampaignsDirectoryRequest(
+    {
+      publishedOnly: false,
+    },
+  );
 
-  // Force refetch on mount to get latest campaigns
+  // Force a new request on mount to get latest campaigns
   useEffect(() => {
-    refetch();
-  }, [refetch]);
+    requestAgain();
+  }, [requestAgain]);
 
   // Keyboard shortcuts for the dialog
   useKeyboardShortcut(["Escape"], false, onClose, dialogRef.current);
@@ -74,7 +77,9 @@ export const OpenCampaignDialog = ({
               directory can't be reached, in which case only the original is
               offered */}
               <CampaignListForEditor
-                campaigns={data ?? (emptyObject as CampaignDirectory)}
+                campaignDirectoryDao={
+                  data ?? (emptyObject as CampaignDirectoryDao)
+                }
                 onSelect={handleSelect}
               />
             </>

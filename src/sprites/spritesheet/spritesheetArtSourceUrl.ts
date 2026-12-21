@@ -1,4 +1,4 @@
-import { selectSpritesheetOverrideBlobUrl } from "../../store/slices/spritesheetOverrideSlice";
+import { selectSpritesheetOverrideBlobUrl } from "../../store/slices/spritesheetOverride/spritesheetOverrideSlice";
 import type { GameRootState } from "../../store/store";
 import {
   spritesheetMetas,

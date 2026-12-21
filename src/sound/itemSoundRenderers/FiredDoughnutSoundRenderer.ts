@@ -1,3 +1,4 @@
+import { store } from "../../store/store";
 import { audioCtx } from "../audioCtx";
 import type { ItemSoundRenderContext } from "../ItemSoundRenderContext";
 import type { ItemSoundRenderer } from "../ItemSoundRenderer";
@@ -10,7 +11,7 @@ export class FiredDoughnutSoundRenderer implements ItemSoundRenderer<"firedDough
 
   constructor(renderContext: ItemSoundRenderContext<"firedDoughnut">) {
     this.renderContext = renderContext;
-    createAudioNode({
+    createAudioNode(store.getState(), {
       soundId: "hooter",
       connectTo: this.output,
     });

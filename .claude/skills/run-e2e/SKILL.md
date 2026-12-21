@@ -129,8 +129,8 @@ enough for launch (`playwright install-deps` also wants ~150 gstreamer
 codec packages which are NOT needed; see below).
 
 **Symptom of missing audio codecs**: the app loads (store present, no JS
-errors) but no dialog ever mounts — `assetsLoading.count` stays at 1
-because webkit's `decodeAudioData` never settles without gstreamer codecs,
+errors) but no dialog ever mounts — the menu sounds' requests (`sounds.requests` in
+the store) stay pending because webkit's `decodeAudioData` never settles without gstreamer codecs,
 and the menu dialogs gate on menu sounds (`Dialogs.tsx`). Visual-regression
 builds stub out audio decoding entirely (`loadAndDecode.ts`), so a current
 build is immune; if hitting this on an older build, either rebuild or

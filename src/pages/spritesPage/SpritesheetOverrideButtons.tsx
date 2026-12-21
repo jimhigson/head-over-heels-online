@@ -7,7 +7,7 @@ import {
   clearSpritesheetOverride,
   selectIsSpritesheetOverridden,
   setSpritesheetOverride,
-} from "../../store/slices/spritesheetOverrideSlice";
+} from "../../store/slices/spritesheetOverride/spritesheetOverrideSlice";
 import { Button } from "../../ui/Button";
 
 export const SpritesheetOverrideButtons = () => {

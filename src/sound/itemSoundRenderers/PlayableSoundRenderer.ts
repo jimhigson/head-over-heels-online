@@ -3,6 +3,7 @@ import { isHighlightedPlayableItem } from "../../game/render/itemAppearances/pla
 import type { ItemTickContext } from "../../game/render/ItemRenderContexts";
 import type { CharacterName } from "../../model/modelTypes";
 import { defaultUserSettings } from "../../store/slices/userSettings/defaultUserSettings";
+import { store } from "../../store/store";
 import { epsilon } from "../../utils/epsilon";
 import { lengthXy } from "../../utils/vectors/vectors";
 import { audioCtx } from "../audioCtx";
@@ -209,12 +210,12 @@ export class PlayableSoundRenderer implements ItemSoundRenderer<CharacterName> {
       teleportingPhase !== this.#currentTeleportingPhase
     ) {
       if (teleportingPhase === "in") {
-        createAudioNode({
+        createAudioNode(store.getState(), {
           soundId: "teleportIn",
           connectTo: this.output,
         });
       } else {
-        createAudioNode({
+        createAudioNode(store.getState(), {
           soundId: "teleportOut",
           connectTo: this.output,
         });

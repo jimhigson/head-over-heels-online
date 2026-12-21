@@ -14,7 +14,7 @@ import {
   selectCampaignHasUnsavedChanges,
   selectCurrentCampaignInProgress,
 } from "./levelEditorSlice";
-import { loadCampaignIntoEditor } from "./saveAndLoadThunks";
+import { loadCampaignIntoEditor } from "./saveAndLoadCampaignThunks";
 
 /**
  * whether opening another campaign would lose work

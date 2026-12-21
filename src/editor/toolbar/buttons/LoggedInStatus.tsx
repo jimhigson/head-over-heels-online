@@ -1,11 +1,8 @@
-import { skipToken } from "@reduxjs/toolkit/query/react";
 import type { Provider } from "@supabase/supabase-js";
 
 import { BlockyMarkdown } from "../../../game/components/BlockyMarkdown";
-import {
-  useGetAuthProvidersQuery,
-  useGetUsernameQuery,
-} from "../../../store/slices/campaigns/editorCampaignsApiSlice";
+import { useAuthProvidersRequest } from "../../../store/slices/auth/authApiSlice";
+import { useCampaignsUsernameRequest } from "../../../store/slices/campaigns/campaignsApiSlice";
 import { Button } from "../../../ui/Button";
 import { cn } from "../../../ui/cn";
 import { SpinnerHead } from "../../../ui/Spinner";
@@ -15,21 +12,31 @@ import { logOut } from "../../auth/logOut";
 import { ProviderIcon } from "../../auth/ProviderIcon";
 import {
   useIsAuthServerUnreachable,
+  useIsLoggingIn,
+  useLoggedInUser,
   useRetryReachingAuthServer,
-  useSupabaseUser,
-} from "../useSupabaseUser";
+} from "../useLoggedInUser";
 
 export const LoggedInStatus = ({ class: className }: { class?: string }) => {
-  const user = useSupabaseUser();
+  const user = useLoggedInUser();
   // the session only carries the email; look up the display name to show instead
-  const { data: username } = useGetUsernameQuery(user ? user.id : skipToken);
-  const { data: authProviders = [], isError: authProvidersFailed } =
-    useGetAuthProvidersQuery();
+  const { data: username } = useCampaignsUsernameRequest(
+    user && { userId: user.id },
+    {
+      skip: user === undefined,
+    },
+  );
+  const { data: authProviders = [], error: authProvidersError } =
+    useAuthProvidersRequest();
   const { interestfor, tip } = useTip(user?.email);
   const isAuthServerUnreachable = useIsAuthServerUnreachable();
+  const isLoggingIn = useIsLoggingIn();
   const retryReachingAuthServer = useRetryReachingAuthServer();
 
-  if (isAuthServerUnreachable || (user === null && authProvidersFailed)) {
+  if (
+    isAuthServerUnreachable ||
+    (user === undefined && !isLoggingIn && authProvidersError !== undefined)
+  ) {
     return (
       <div class={cn("px-1 pb-1 bg-midRed select-text", className)}>
         <BlockyMarkdown class="text-highlightBeige [&_h2]:text-white">{`## Can’t log in
@@ -48,7 +55,7 @@ You can’t save now. Sorry about that.`}</BlockyMarkdown>
     );
   }
 
-  if (user === undefined) {
+  if (isLoggingIn) {
     // no data yet - don't know if logged in. Render a space-holder to stop the
     // ui jumping around as much:
     return (
@@ -63,7 +70,7 @@ You can’t save now. Sorry about that.`}</BlockyMarkdown>
 
   return (
     <div class={cn(className)}>
-      {user !== null ?
+      {user !== undefined ?
         <div class="bg-moss overflow-hidden text-center">
           <button
             type="button"

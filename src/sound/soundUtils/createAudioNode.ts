@@ -1,6 +1,9 @@
 import type { ExportedSoundId } from "../../_generated/sfxdex/soundIds";
+import {
+  selectLoadedSound,
+  type StateWithSounds,
+} from "../../store/slices/sounds/soundsApiSlice";
 import { audioCtx } from "../audioCtx";
-import { loadedSound } from "../soundsLoader";
 
 /**
  * when looping, the lead-in and lead-out at each end of the buffer that is
@@ -24,6 +27,7 @@ export type CreateAudioNodeOptions =
   CreateAudioNodeOptionsObject | ExportedSoundId;
 
 export const createAudioNode = (
+  state: StateWithSounds,
   param: CreateAudioNodeOptions,
 ): AudioBufferSourceNode => {
   const resolvedParam: CreateAudioNodeOptionsObject =
@@ -41,7 +45,7 @@ export const createAudioNode = (
 
   const node = audioCtx.createBufferSource();
 
-  const buffer = loadedSound(soundId);
+  const buffer = selectLoadedSound(state, soundId);
 
   node.buffer = buffer;
 

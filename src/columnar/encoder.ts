@@ -120,7 +120,7 @@ export const referencedItemIds = (
 
 /**
  * Transpose a campaign's `rooms` into columns. Works on anything with a `rooms`
- * map (`Campaign`, `OptionallyNamedCampaign`, `DbCampaign`, …); the rest of the
+ * map (`Campaign`, `OptionallyNamedCampaign`, …); the rest of the
  * object (`locator`, `meta`, …) is passed through untouched. The result
  * round-trips to an identical object via `columnarDecode`.
  */

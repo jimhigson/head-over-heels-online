@@ -1,7 +1,5 @@
-import { skipToken } from "@reduxjs/toolkit/query/react";
-
 import { originalUserId } from "../../../gameInfo";
-import { useGetLatestCampaignVersionQuery } from "../../../store/slices/campaigns/editorCampaignsApiSlice";
+import { useCampaignsLatestVersionNumberRequest } from "../../../store/slices/campaigns/campaignsApiSlice";
 import { useEditorAppSelector } from "../../../store/store";
 import { selectCurrentCampaignVersion } from "../../slice/levelEditorSlice";
 
@@ -27,17 +25,14 @@ export const useCampaignIsStale = (): CampaignStaleness => {
     (state) => state.levelEditor.campaignInProgress.locator,
   );
 
-  const queryArg =
-    (
-      campaignName !== undefined &&
-      userId !== originalUserId &&
-      !campaignName.startsWith("data:")
-    ) ?
-      { userId, campaignName }
-    : skipToken;
-
-  // currentData, not data: data keeps the previous campaign's result after switching
-  const { currentData: latest } = useGetLatestCampaignVersionQuery(queryArg);
+  const canBeInDb =
+    campaignName !== undefined &&
+    userId !== originalUserId &&
+    !campaignName.startsWith("data:");
+  const { data: latest } = useCampaignsLatestVersionNumberRequest(
+    canBeInDb ? { userId, campaignName } : undefined,
+    { skip: !canBeInDb },
+  );
 
   return {
     isStale: latest !== undefined && latest > currentCampaignVersion,

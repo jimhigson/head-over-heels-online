@@ -2,12 +2,11 @@ import type { ComponentChildren } from "preact";
 import { type FC, Suspense } from "preact/compat";
 
 import type { DialogId } from "../game/components/dialogs/menuDialog/DialogId";
-import { AssetLoading } from "../store/slices/assetsLoading/AssetLoading";
 import { closeMenuThunk } from "../store/slices/gameMenus/closeMenuThunk";
 import { useDispatchActionCallback } from "../store/useDispatchActionCallback";
-import { Border } from "./Border";
 import { Dialog } from "./Dialog";
 import { DialogPortal } from "./DialogPortal";
+import { LoadingBorder } from "./LoadingBorder";
 import { SpinnerHead } from "./Spinner";
 
 export type LazyDialogProps = {
@@ -28,8 +27,9 @@ const LazyDialog = ({
   <Suspense
     fallback={
       <DialogPortal>
-        <AssetLoading />
-        <Border onClick={useDispatchActionCallback(closeMenuThunk, dialogId)} />
+        <LoadingBorder
+          onClick={useDispatchActionCallback(closeMenuThunk, dialogId)}
+        />
         <Dialog class={`items-center justify-center ${className}`}>
           <SpinnerHead />
         </Dialog>

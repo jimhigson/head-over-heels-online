@@ -1,3 +1,4 @@
+import { store } from "../../store/store";
 import { connectWithGain } from "./connectWithGain";
 import {
   createAudioNode,
@@ -73,7 +74,10 @@ export class BracketedSound<Value = boolean> {
   }
 
   #playLoop(loop: BracketedSegmentOptions) {
-    this.#currentSound = createAudioNode({ ...loop, loop: true });
+    this.#currentSound = createAudioNode(store.getState(), {
+      ...loop,
+      loop: true,
+    });
     this.#currentGain = connectWithGain(
       this.#currentSound,
       loop,
@@ -92,7 +96,7 @@ export class BracketedSound<Value = boolean> {
       stopWithFade(this.#currentSound, this.#currentGain);
     }
 
-    this.#currentSound = createAudioNode({ ...start });
+    this.#currentSound = createAudioNode(store.getState(), { ...start });
     this.#currentGain = connectWithGain(
       this.#currentSound,
       start,
@@ -149,7 +153,9 @@ export class BracketedSound<Value = boolean> {
         // stopping - we let the start sound play out if it is still playing
         this.#stopLoop();
         if (this.#stop !== undefined) {
-          this.#currentSound = createAudioNode({ ...this.#stop });
+          this.#currentSound = createAudioNode(store.getState(), {
+            ...this.#stop,
+          });
           this.#currentGain = connectWithGain(
             this.#currentSound,
             this.#stop,
@@ -160,7 +166,9 @@ export class BracketedSound<Value = boolean> {
     } else if (this.#currentValue !== value && this.#change !== undefined) {
       // a change of the value - this can potentially play at the same
       // time as the loop, without stopping the loop
-      const changeSound = createAudioNode({ ...this.#change });
+      const changeSound = createAudioNode(store.getState(), {
+        ...this.#change,
+      });
       const changeGain = connectWithGain(
         changeSound,
         this.#change,

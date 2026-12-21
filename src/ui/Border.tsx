@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsLoading } from "../store/hooks/loadingHooks";
+import { useIsAnyApiRequestInProgress } from "../utils/redux/api/useIsAnyApiRequestInProgress";
 import { LoadingBorder } from "./LoadingBorder";
 
 export type BorderProps = {
@@ -24,7 +24,7 @@ export const Border = ({
   scrim = false,
   onClick,
 }: BorderProps) => {
-  const isLoading = useIsLoading();
+  const isLoading = useIsAnyApiRequestInProgress({ ignoreBackground: true });
 
   if (isLoading) {
     return <LoadingBorder />;

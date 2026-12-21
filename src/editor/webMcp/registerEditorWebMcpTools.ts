@@ -1,7 +1,7 @@
 import nanoEqual from "nano-equal";
 import type { UnknownRecord } from "type-fest";
 
-import type { SaveResult } from "../../db/campaign";
+import type { CampaignDirectoryDao } from "../../db/getAllUsersLatestCampaigns";
 import { sequelCampaignLocator } from "../../gameInfo";
 import { allVerifiers } from "../../model/json/verification/allVerifiers";
 import type { CampaignVerificationIssue } from "../../model/json/verification/CampaignVerification";
@@ -9,8 +9,9 @@ import { fixAllVerificationIssues } from "../../model/json/verification/fixAllVe
 import { verificationGraph } from "../../model/json/verification/helpers/verificationGraph";
 import type { VerificationCampaign } from "../../model/json/verification/verificationTypes";
 import type { CampaignLocator } from "../../model/modelTypes";
-import { editorCampaignsApiSlice } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { loadCampaignsDirectory } from "../../store/slices/campaigns/campaignsApiSlice";
 import { type EditorRootState, editorStore } from "../../store/store";
+import { emptyObject } from "../../utils/empty";
 import { objectEntriesIter, valuesIter } from "../../utils/entries";
 import { queryJsonPattern } from "../../utils/jsonPattern/queryJsonPattern";
 import { setJsonPattern } from "../../utils/jsonPattern/setJsonPattern";
@@ -64,7 +65,8 @@ import {
   saveCampaign,
   saveCampaignAs,
   saveOutcomeShown,
-} from "../slice/saveAndLoadThunks";
+  type SaveResult,
+} from "../slice/saveAndLoadCampaignThunks";
 import { validateRoomJson } from "../validateRoomJson";
 import { selectVerification } from "../verify/useVerifyCampaign";
 
@@ -119,11 +121,11 @@ const verificationIssueAsJson = ({
 });
 
 const saveResultAsJson = (saveResult: SaveResult) =>
-  saveResult.ok ?
+  saveResult.status === "fulfilled" ?
     jsonResult({
       saved: selectCurrentCampaignInProgress(editorStore.getState()).locator,
     })
-  : jsonResult({ saveFailed: saveResult.failure });
+  : jsonResult({ saveFailed: saveResult.reason });
 
 const playtestInputSchema = {
   type: "object",
@@ -163,13 +165,16 @@ const playtestUrlForInput = async ({
  * lists; users without a username all show as `anon`
  */
 const userIdsForUsername = async (username: string): Promise<string[]> => {
-  const { data: campaignDirectory = {} } = await editorStore.dispatch(
-    editorCampaignsApiSlice.endpoints.getAllUsersLatestCampaigns.initiate(
-      { publishedOnly: false },
-      { forceRefetch: true },
-    ),
+  const campaignDirectoryResult = await loadCampaignsDirectory(
+    editorStore,
+    { publishedOnly: false },
+    { forceNewRequest: true },
   );
-  return valuesIter(campaignDirectory)
+  const campaignDirectoryDao: CampaignDirectoryDao =
+    campaignDirectoryResult.status === "fulfilled" ?
+      campaignDirectoryResult.value
+    : emptyObject;
+  return valuesIter(campaignDirectoryDao)
     .filter(({ user }) => user.username === username)
     .map(({ user }) => user.id)
     .toArray();

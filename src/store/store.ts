@@ -41,6 +41,7 @@ import { listenerMiddleware } from "./listenerMiddleware";
 import { levelEditorPersistedReducer } from "./persist/levelEditorPersist";
 import { migrateLegacySavedGames } from "./persist/migrateLegacySavedGames";
 import {
+  campaignsApiPersistedReducer,
   savedGamesPersistedReducer,
   smoothingPersistedReducer,
   spritesheetOverridePersistedReducer,
@@ -48,22 +49,23 @@ import {
 } from "./persist/persist";
 import { recentActionsMiddleware } from "./recentActions";
 import { reportUncaughtErrorsToStore } from "./reportUncaughtErrorsToStore";
-import { assetsLoadingSlice } from "./slices/assetsLoading/assetsLoadingSlice";
-import { editorCampaignsApiSlice } from "./slices/campaigns/editorCampaignsApiSlice";
-import { gameCampaignsApiSlice } from "./slices/campaigns/gameCampaignsApiSlice";
+import { authApi, type StateWithAuth } from "./slices/auth/authApiSlice";
+import { campaignsApi } from "./slices/campaigns/campaignsApiSlice";
 import { debugSlice } from "./slices/debug/debugSlice";
 import { errorsSlice } from "./slices/errors/errorsSlice";
+import { fontsApi } from "./slices/fonts/fontsApiSlice";
+import { registerFontsListeners } from "./slices/fonts/fontsListeners";
 import { gameInPlaySlice } from "./slices/gameInPlay/gameInPlaySlice";
 import { registerGameMenusListeners } from "./slices/gameMenus/gameMenusListeners";
 import { gameMenusSlice } from "./slices/gameMenus/gameMenusSlice";
 import { playMenuSoundsOnStoreChanges } from "./slices/gameMenus/playMenuSoundsOnStoreChanges";
 import { gamepadsSlice } from "./slices/gamepads/gamepadsSlice";
-import { githubApiSlice } from "./slices/githubApiSlice";
-import { registerRtkQueryClearAllDataListeners } from "./slices/registerRtkQueryClearAllDataListeners";
+import { githubApi } from "./slices/github/githubApiSlice";
 import { registerSavedGamesListeners } from "./slices/savedGames/savedGamesListeners";
 import { savedGamesSlice } from "./slices/savedGames/savedGamesSlice";
 import { smoothingSlice } from "./slices/smoothing/smoothingSlice";
-import { spritesheetOverrideSlice } from "./slices/spritesheetOverrideSlice";
+import { soundsApi } from "./slices/sounds/soundsApiSlice";
+import { spritesheetOverrideSlice } from "./slices/spritesheetOverride/spritesheetOverrideSlice";
 import { upscaleSlice } from "./slices/upscale/upscaleSlice";
 import { userSettingsSlice } from "./slices/userSettings/userSettingsSlice";
 
@@ -76,28 +78,32 @@ const appReducer = combineSlices({
 
   [upscaleSlice.reducerPath]: upscaleSlice.reducer,
 
-  [assetsLoadingSlice.reducerPath]: assetsLoadingSlice.reducer,
+  [soundsApi.slice.reducerPath]: soundsApi.slice.reducer,
+
+  [fontsApi.slice.reducerPath]: fontsApi.slice.reducer,
 
   [errorsSlice.reducerPath]: errorsSlice.reducer,
+
+  [campaignsApi.slice.reducerPath]: campaignsApiPersistedReducer,
+
+  [githubApi.slice.reducerPath]: githubApi.slice.reducer,
 
   ...(import.meta.env.VITE_APP === "editor" ?
     {
       // editor-specific, not loaded into the game:
       levelEditor: levelEditorPersistedReducer,
+      [authApi.slice.reducerPath]: authApi.slice.reducer,
       [editorSaveSlice.reducerPath]: editorSaveSlice.reducer,
       [editorRoomPreviewSlice.reducerPath]: editorRoomPreviewSlice.reducer,
-      [editorCampaignsApiSlice.reducerPath]: editorCampaignsApiSlice.reducer,
     }
   : {
       // game-specific, not loaded into the editors:
-      [githubApiSlice.reducerPath]: githubApiSlice.reducer,
       [spritesheetOverrideSlice.reducerPath]:
         spritesheetOverridePersistedReducer,
       [gameInPlaySlice.reducerPath]: gameInPlaySlice.reducer,
       [savedGamesSlice.reducerPath]: savedGamesPersistedReducer,
       [gameMenusSlice.reducerPath]: gameMenusSlice.reducer,
       [smoothingSlice.reducerPath]: smoothingPersistedReducer,
-      [gameCampaignsApiSlice.reducerPath]: gameCampaignsApiSlice.reducer,
       [debugSlice.reducerPath]: debugSlice.reducer,
       [gamepadsSlice.reducerPath]: gamepadsSlice.reducer,
     }),
@@ -124,12 +130,6 @@ export const store = configureStore({
       },
     })
       .prepend(listenerMiddleware.middleware)
-      .concat(
-        import.meta.env.VITE_APP === "editor" ?
-          editorCampaignsApiSlice.middleware
-        : gameCampaignsApiSlice.middleware,
-      )
-      .concat(githubApiSlice.middleware)
       .concat(import.meta.env.DEV ? [recentActionsMiddleware] : []),
 });
 
@@ -140,12 +140,12 @@ if (
   window._e2e_store = store;
 }
 
+registerFontsListeners();
 if (import.meta.env.VITE_APP !== "editor") {
   playMenuSoundsOnStoreChanges();
   registerSavedGamesListeners();
   registerGameMenusListeners();
 }
-registerRtkQueryClearAllDataListeners();
 if (typeof window !== "undefined") {
   reportUncaughtErrorsToStore(store);
 }
@@ -157,11 +157,12 @@ export type AppStore = typeof store;
 /** game (not editor) state */
 export type GameRootState = Omit<
   ReturnType<typeof store.getState>,
-  "_persist" | "editorRoomPreview" | "editorSave" | "levelEditor"
+  "_persist" | "auth" | "editorRoomPreview" | "editorSave" | "levelEditor"
 >;
 
 /** editor state */
 export type EditorRootState = GameRootState & {
+  auth: StateWithAuth["auth"];
   levelEditor: LevelEditorState;
   editorRoomPreview: RoomPreviewSliceState;
   editorSave: EditorSaveState;

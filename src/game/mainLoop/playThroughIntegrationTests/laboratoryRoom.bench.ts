@@ -8,8 +8,8 @@ import { test } from "vitest";
 
 import { setupGameForCampaign } from "../../../_testUtils/basicRoom";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
+import { loadCampaignFixtureFromDb } from "../../../_testUtils/loadCampaignFixtureFromDb";
 import type { GameStateWithMockInput } from "../../../_testUtils/MockInputStateTracker";
-import { loadCampaignFromDb } from "../../../db/campaign";
 import { postgrestDbClient } from "../../../db/postgrestDbClient";
 import { jimAtBlockstackingUserId } from "../../../gameInfo";
 import { spritesheetMetas } from "../../../sprites/spritesheet/spritesheetData/spritesheetMetaData";
@@ -184,7 +184,7 @@ rendered up to pixi:
 const fps = 120;
 const simulatedSeconds = 60;
 
-const laboratoryCampaign = await loadCampaignFromDb(postgrestDbClient, {
+const laboratoryCampaign = await loadCampaignFixtureFromDb(postgrestDbClient, {
   userId: jimAtBlockstackingUserId,
   campaignName: "laboratory",
 });

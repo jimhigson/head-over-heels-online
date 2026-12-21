@@ -5,18 +5,20 @@ import "./gameState/mutators/__e2e_holdCameraAtDegrees";
 // item behaviour cache must be registered before any in-play items are created:
 import "./itemBehaviours/itemBehaviourCache";
 import type { CampaignLocator } from "../model/modelTypes";
-import { loadSoundCategory } from "../sound/soundsLoader";
 import { Spritesheets } from "../sprites/spritesheet/Spritesheets";
 import { loadCampaignFromApi } from "../store/slices/campaigns/campaignApiHelpers";
+import { loadFontsUi } from "../store/slices/fonts/fontsApiSlice";
 import {
   gameRestoreFromSave,
   roomExplored,
 } from "../store/slices/gameInPlay/gameInPlaySlice";
 import { selectSaveForCampaign } from "../store/slices/savedGames/savedGamesSlice";
 import { selectSpritesheetSmoothUpscale } from "../store/slices/smoothing/selectSpritesheetSmoothUpscale";
+import { loadSoundCategory } from "../store/slices/sounds/soundsApiSlice";
 import { store } from "../store/store";
 import { trackTextures } from "../textureInspector/trackTextures";
 import { stopAppAutoRendering } from "../utils/pixi/stopAppAutoRendering";
+import { dataOrThrow } from "../utils/redux/api/dataOrThrow";
 import type { Xy } from "../utils/vectors/vectors";
 import type { GameApi } from "./GameApi";
 import { selectCurrentRoomState } from "./gameState/gameStateSelectors/selectCurrentRoomState";
@@ -31,7 +33,7 @@ import { installAppTickerAsPixiShared } from "./mainLoop/installAppTickerAsPixiS
 import { installE2eCurrentPlayableHandle } from "./mainLoop/installE2eCurrentPlayableHandle";
 import { installE2eSwopCharacterHandle } from "./mainLoop/installE2eSwopCharacterHandle";
 import { MainLoop } from "./mainLoop/MainLoop";
-import { loadHudFont, uiFontVariantAtResolution } from "./render/text/uiFont";
+import { uiFontVariantAtResolution } from "./render/text/uiFont";
 
 TextureStyle.defaultOptions.scaleMode = "nearest";
 
@@ -54,16 +56,16 @@ export const gameMain = async <RoomId extends string>(
   // be reused and cause missing textures in-game
   const spritesheets = new Spritesheets();
 
-  const [campaignResult] = await Promise.all([
+  const [campaignResult, fontResult, soundsResult] = await Promise.all([
     loadCampaignFromApi<RoomId>(campaignLocator),
-    loadSoundCategory("requiredForGameplay"),
     // make sure the game waits on the fonts being loaded so it doesn't fall back
     // to a default browser font
-    loadHudFont(
-      uiFontVariantAtResolution(
+    loadFontsUi(store, {
+      variant: uiFontVariantAtResolution(
         selectSpritesheetSmoothUpscale(store.getState()),
       ),
-    ),
+    }),
+    loadSoundCategory(store, "requiredForGameplay"),
     app.init({
       background: "#000000",
       // run on the shared ticker to keep in sync with the input state tracker
@@ -91,23 +93,12 @@ export const gameMain = async <RoomId extends string>(
    */
   app.renderer.gl.drawingBufferColorSpace = "display-p3";
 
-  if (campaignResult.error) {
-    // rebuild the error array (flattened to be serialisable for the redux store)
-    // back into a linked cause chain of Errors:
-    const cause = campaignResult.error.reduceRight<Error | undefined>(
-      (innerCause, { message, stack }) => {
-        const error = new Error(message, { cause: innerCause });
-        error.stack = stack;
-        return error;
-      },
-      undefined,
-    );
-    throw new Error(
-      `could not load campaign ${JSON.stringify(campaignLocator)}`,
-      { cause },
-    );
-  }
-  const campaign = campaignResult.data;
+  const campaign = dataOrThrow(
+    campaignResult,
+    `could not load campaign ${JSON.stringify(campaignLocator)}`,
+  );
+  dataOrThrow(fontResult, "could not load ui font");
+  dataOrThrow(soundsResult, "could not load game sounds");
 
   if (import.meta.env.DEV) {
     trackTextures(app);
@@ -165,7 +156,6 @@ export const gameMain = async <RoomId extends string>(
   ).start();
 
   return {
-    campaign,
     renderIn(containerElement) {
       containerElement.appendChild(app.canvas);
     },
@@ -231,5 +221,3 @@ export const gameMain = async <RoomId extends string>(
     },
   };
 };
-
-export default gameMain;

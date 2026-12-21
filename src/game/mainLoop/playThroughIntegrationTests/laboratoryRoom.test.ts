@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 
 import { setupGameForCampaign } from "../../../_testUtils/basicRoom";
+import { loadCampaignFixtureFromDb } from "../../../_testUtils/loadCampaignFixtureFromDb";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
-import { loadCampaignFromDb } from "../../../db/campaign";
 import { postgrestDbClient } from "../../../db/postgrestDbClient";
 import { jimAtBlockstackingUserId } from "../../../gameInfo";
 import { itemBehaviourKey } from "../../../model/itemInPlay/ItemInPlay";
@@ -35,7 +35,7 @@ const sanitiseItem = <RoomId extends string, RoomItemId extends string>(
 });
 
 // the latest version, so the test follows the room as it is edited:
-const laboratoryCampaign = await loadCampaignFromDb(postgrestDbClient, {
+const laboratoryCampaign = await loadCampaignFixtureFromDb(postgrestDbClient, {
   userId: jimAtBlockstackingUserId,
   campaignName: "laboratory",
 });

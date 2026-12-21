@@ -12,11 +12,11 @@ import {
 import { MenuButton } from "../buttons/MenuButton";
 import { MenuButtonMenu } from "../buttons/MenuButtonMenu";
 import { ToolbarButton } from "../buttons/ToolbarButton";
-import { useSupabaseUser } from "../useSupabaseUser";
+import { useLoggedInUser } from "../useLoggedInUser";
 import { useCampaignHasUnsavedChanges } from "./useCampaignHasUnsavedChanges";
 
 export const SaveAndLoadButtons = () => {
-  const user = useSupabaseUser();
+  const user = useLoggedInUser();
   const campaignHasUnsavedChanges = useCampaignHasUnsavedChanges();
   const justSaved = useEditorAppSelector(selectJustSaved);
   const haveNamedCampaign: boolean = useEditorAppSelector((state) =>

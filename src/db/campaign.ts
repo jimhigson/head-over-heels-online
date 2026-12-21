@@ -1,44 +1,14 @@
 import type { SetOptional } from "type-fest";
 
 import type { Tables } from "../_generated/db";
-import type { EditorCampaign } from "../editor/editorTypes";
-import { migrateCampaignInPlace } from "../model/inPlaceMutators/migrateCampaignInPlace";
-import type {
-  Campaign,
-  CampaignLocator,
-  DbCampaign,
-} from "../model/modelTypes";
-import type { CampaignDbClient } from "./CampaignDbClient";
-import {
-  compressCampaignObject,
-  decompressCampaignObject,
-} from "./compressCampaignObject";
-
-/** strip the column-backed fields, leaving only what belongs in the db blob */
-export const campaignToDbCampaign = <RoomId extends string>(
-  campaign: Pick<Campaign<RoomId>, "rooms">,
-): DbCampaign<RoomId> => ({ rooms: campaign.rooms });
+import type { CampaignLocator } from "../model/modelTypes";
+import { emptyObject } from "../utils/empty";
+import type { CampaignDbClient, RpcError } from "./CampaignDbClient";
 
 /**
- * Rebuild a full Campaign from the db blob plus the row's columns (the source of
- * truth for everything except the rooms). Any stale locator/meta/name baked into
- * old blobs is dropped here - only `rooms` is read from the blob.
+ * a campaign as the db keeps it, with its rooms compressed in `data`
  */
-export const dbCampaignToCampaign = <RoomId extends string>(
-  dbCampaign: DbCampaign<RoomId>,
-  row: Pick<
-    Tables<"campaigns">,
-    "created_by" | "name" | "published" | "version"
-  >,
-): Campaign<RoomId> => ({
-  rooms: dbCampaign.rooms,
-  locator: {
-    userId: row.created_by,
-    campaignName: row.name,
-    version: row.version,
-  },
-  meta: { published: row.published },
-});
+export type CampaignDbRowDao = Omit<Tables<"campaigns">, "created_at" | "id">;
 
 export type CampaignGetLocator = SetOptional<
   CampaignLocator,
@@ -60,9 +30,6 @@ export type SaveFailure = {
   latest?: number;
   message: string;
 };
-
-export type SaveResult =
-  { failure: SaveFailure; ok: false } | { ok: true; version: number };
 
 /** map a db / transport error from a save into a category the editor can act on */
 export const classifySaveError = (error: {
@@ -96,58 +63,69 @@ export const classifySaveError = (error: {
   return { type: "other", message };
 };
 
+/**
+ * saves a new version of a campaign, and gives the version number the db gave
+ * it. Throws if it can't be saved, or the db refuses it
+ */
 export const saveCampaignToDb = async (
   /**
    * client for the rpc call - saving requires a logged-in user, so this
    * should be the authed (editor) client
    */
   db: CampaignDbClient,
-  campaign: EditorCampaign,
+  /**
+   * the new version's row, less what the db decides: its owner and version
+   */
+  {
+    name,
+    data,
+    published,
+  }: Pick<CampaignDbRowDao, "data" | "name" | "published">,
   {
     baseVersion,
     force = false,
   }: {
-    /** the version we believe is latest (force-with-lease); null skips the check */
+    /** the version we believe is latest (like git force-with-lease); null skips the check */
     baseVersion: null | number;
     /** save regardless of the lease, overwriting any newer work */
     force?: boolean;
   },
-): Promise<SaveResult> => {
-  if (campaign.locator.campaignName === undefined) {
-    throw new Error("can not save a campaign without a name");
-  }
+): Promise<number> => {
+  const res = await db.rpc("save_campaign_version", {
+    p_name: name,
+    p_data: data,
+    p_published: published,
+    // undefined omits the arg, so the proc uses its NULL default (skip the lease)
+    p_base_version: baseVersion ?? undefined,
+    p_force: force,
+  });
 
-  try {
-    const res = await db.rpc("save_campaign_version", {
-      p_name: campaign.locator.campaignName,
-      p_data: await compressCampaignObject(campaignToDbCampaign(campaign)),
-      p_published: campaign.meta?.published ?? false,
-      // undefined omits the arg, so the proc uses its NULL default (skip the lease)
-      p_base_version: baseVersion ?? undefined,
-      p_force: force,
-    });
-
-    if (res.error) {
-      return { ok: false, failure: classifySaveError(res.error) };
-    }
-    return { ok: true, version: res.data };
-  } catch (e) {
-    // threw before a db response came back - treat as a transport failure
-    return {
-      ok: false,
-      failure: {
-        type: "network",
-        message: e instanceof Error ? e.message : "could not reach the server",
-      },
-    };
+  if (res.error) {
+    throw new Error("could not save campaign", { cause: res.error });
   }
+  return res.data;
 };
 
+/**
+ * why a save failed, from what `saveCampaignToDb` threw
+ */
+export const saveFailureFromThrown = (thrown: unknown): SaveFailure =>
+  classifySaveError(
+    thrown instanceof Error ?
+      // the cause is the db's own error, if it was reached:
+      ((thrown.cause as RpcError | undefined) ?? thrown)
+    : emptyObject,
+  );
+
+/**
+ * the campaign's row as the db gives it, with the campaign still encoded in
+ * its blob
+ */
 export const loadCampaignFromDb = async (
   /** client for the rpc call */
   db: CampaignDbClient,
   options: CampaignGetLocator,
-): Promise<Campaign<string>> => {
+): Promise<CampaignDbRowDao> => {
   const res = await db.rpc("get_latest_campaign", {
     p_campaign_name: options.campaignName,
     p_user_id: options.userId,
@@ -159,16 +137,7 @@ export const loadCampaignFromDb = async (
     throw new Error("could not get campaign", { cause: res.error });
   }
 
-  const dbCampaign = await decompressCampaignObject<DbCampaign<string>>(
-    res.data.data,
-  );
-
-  // db campaigns can predate format changes (eg walls without tiles):
-  migrateCampaignInPlace(dbCampaign);
-
-  // rebuild from the row's columns (the source of truth); stale locator/meta/name
-  // baked into old blobs is dropped - only rooms is read from the blob
-  return dbCampaignToCampaign(dbCampaign, res.data);
+  return res.data;
 };
 
 /**
@@ -177,7 +146,7 @@ export const loadCampaignFromDb = async (
  * moved ahead of a loaded campaign. Deliberately NOT localStorage-cached: a stale
  * offline fallback would defeat the staleness check.
  */
-export const getLatestCampaignVersion = async (
+export const getLatestCampaignVersionNumber = async (
   /** client for the rpc call */
   db: CampaignDbClient,
   locator: Pick<CampaignLocator, "campaignName" | "userId">,
