@@ -23,6 +23,8 @@ jobs:
               - 'e2e/**'
               - 'playwright.editor.config.ts'
               - 'vite.editor.config.ts'
+              # the e2e db runs the project's migrations
+              - 'supabase/migrations/**'
               - 'pnpm-lock.yaml'
               - '.github/workflows/e2e-editor.yml'
 
@@ -54,6 +56,11 @@ jobs:
 
       - name: Install Playwright browsers
         run: pnpm playwright install chromium
+
+      # the editor specs own their db data, in a local supabase in docker
+      # running the project's migrations
+      - name: Start the e2e db
+        run: pnpm e2e:db
 
       # the editor's playwright config builds the editor (in visual-regression
       # mode, which is what exposes the store and the editor's e2e api) and
