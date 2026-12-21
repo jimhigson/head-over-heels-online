@@ -26,6 +26,12 @@ import {
 import { setSpritesheet } from "./testUtils/setSpritesheet";
 import { test } from "./testUtils/test";
 
+/**
+ * the community games list is the db's, so its dialog is captured where the
+ * test owns the db data: `communityGamesSnapshot.localDb.spec.ts`
+ */
+const submenuItemIdNotVisited = "community";
+
 const traverseMenuDepthFirst = async (
   page: Page,
   visited: VisitedDialogs,
@@ -67,7 +73,9 @@ const traverseMenuDepthFirst = async (
   );
 
   // Get all submenu items
-  const submenuItemIds = await getSubmenuItems(page);
+  const submenuItemIds = (await getSubmenuItems(page)).filter(
+    (itemId) => itemId !== submenuItemIdNotVisited,
+  );
 
   console.log(
     `${logHeader} ${elapsed()}: ${indent}Found ${submenuItemIds.length} submenu items: [${submenuItemIds.join(", ")}]`,

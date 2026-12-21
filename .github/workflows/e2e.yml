@@ -21,6 +21,10 @@ jobs:
             e2e-trigger-files:
               - 'src/**'
               - 'e2e/**'
+              - 'playwright.config.ts'
+              - 'package.json'
+              # the e2e db runs the project's migrations
+              - 'supabase/migrations/**'
               - 'pnpm-lock.yaml'
               - '.github/workflows/e2e.yml'
 
@@ -79,8 +83,7 @@ jobs:
       matrix:
         include:
           # every spec not in the visual-regression matrix appears in exactly
-          # one group here (saveCompatCapture excepted - a fixture-capture tool,
-          # not a test), so nothing can silently drift with no CI running it.
+          # one group here - pnpm check:e2eGroups fails if a spec is in neither.
           # Grouped by domain, balanced by measured runtime; lifeAndDeath is a
           # group alone because it is the slowest single file
           - suite: lives
@@ -89,8 +92,14 @@ jobs:
             pattern: "saveCompatLoad savesAndGameOver"
           - suite: gameLifecycle
             pattern: "persistOnReload reincarnationStack gameComplete quitGameFlow offlineCampaignCache"
+          - suite: remoteData
+            pattern: "campaignLoadFailure dbCampaignRestart loadingBorder"
+          # specs that own their db data, in the e2e db (*.localDb.spec.ts)
+          - suite: localDb
+            pattern: "communityGamesList"
+            localSupabaseDb: true
           - suite: menusAndRendering
-            pattern: "crownsDialogs upscaleResponds onScreenControls mainMenuClosability gameRendersAfterRendererReset scrollAndKeyRebind playtestNoSave doughnuttedMonsters errorDialogSnapshot"
+            pattern: "crownsDialogs upscaleResponds onScreenControls mainMenuClosability gameRendersAfterRendererReset scrollAndKeyRebind playtestNoSave doughnuttedMonsters errorDialogSnapshot cheatsCmdKSummon"
     name: E2E ${{ matrix.suite }}
     steps:
       - uses: actions/checkout@v6
@@ -123,11 +132,18 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('**/pnpm-lock.yaml') }}
 
+      # webkit needs its system libraries
       - name: Install Playwright browsers
-        run: pnpm playwright install chromium
+        run: pnpm playwright install --with-deps chromium webkit
 
+      # a local supabase in docker, running the project's migrations
+      - name: Start the e2e db
+        if: matrix.localSupabaseDb
+        run: pnpm e2e:db
+
+      # one engine each: chromium on desktop, webkit on mobile
       - name: Run Playwright tests
-        run: pnpm playwright test ${{ matrix.pattern }} --project chromium-desktop --project mobile-chrome
+        run: pnpm playwright test ${{ matrix.pattern }} --project chromium-desktop --project mobile-safari
 
       - name: Upload test results
         uses: actions/upload-artifact@v7
@@ -146,7 +162,10 @@ jobs:
     if: always()
     steps:
       - run: |
-          if [[ "${{ needs.check-changes.outputs.should-run }}" != "true" ]]; then
+          if [[ "${{ needs.check-changes.result }}" != "success" ]]; then
+            echo "Could not check if this needs to run"
+            exit 1
+          elif [[ "${{ needs.check-changes.outputs.should-run }}" != "true" ]]; then
             echo "E2E skipped - not required"
             exit 0
           elif [[ "${{ needs.e2e-tests.result }}" == "success" ]]; then

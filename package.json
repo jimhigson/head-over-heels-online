@@ -64,6 +64,7 @@
     "font:editor": "vite --config scripts/font/editor/vite.config.ts",
     "iff2png": "./scripts/iff2png.sh",
     "watch:iff2png": "pnpm run iff2png && chokidar gfx/spritesBlockstack.iff -c \"pnpm run iff2png\"",
+    "check:e2eGroups": "./scripts/checkE2eGroups.ts",
     "check:circDep": "dpdm -T --no-tree --exit-code circular:1 --exclude \"node_modules\" src/main.tsx",
     "circDep:tree": "dpdm -T --exclude \"node_modules\" src/main.tsx",
     "gen:types": "./scripts/itemTypesFromTs.ts src/model/itemInPlay/ItemInPlay.ts ItemInPlayType | sh scripts/oxlintFixStdin.sh src/_generated/types/ItemInPlayUnion.ts | prettier --parser typescript > src/_generated/types/ItemInPlayUnion.ts",
@@ -76,6 +77,7 @@
     "dumpDb:data": "pg_dump-17 -h aws-0-eu-west-2.pooler.supabase.com -p 6543 -d postgres -U postgres.pkswdnpftrundnewgnya --data-only --schema=public --no-owner --no-privileges > db/data.sql",
     "gen:seed": "./scripts/fakeDb/genSeed.ts",
     "test:db": "supabase test db",
+    "e2e:db": "supabase start --workdir e2e/localSupabase",
     "prepare": "husky"
   },
   "dependencies": {

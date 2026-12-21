@@ -1,0 +1,74 @@
+# The e2e tests' own local supabase: a project apart from the dev one
+# (supabase/config.toml), on its own ports, so tests never write to dev data.
+# Its migrations are the project's own, linked in. Start it with
+# `pnpm e2e:db`.
+project_id = "hohjs-e2e"
+
+[api]
+enabled = true
+port = 55321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 55322
+shadow_port = 55320
+major_version = 17
+
+[db.pooler]
+enabled = false
+port = 55329
+
+[db.seed]
+# each test makes the data it needs
+enabled = false
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+port = 55323
+
+[local_smtp]
+enabled = false
+port = 55324
+
+[storage]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+jwt_expiry = 3600
+enable_signup = true
+minimum_password_length = 6
+
+[auth.rate_limit]
+# tests running in parallel each sign their own users in
+sign_in_sign_ups = 10000
+token_refresh = 10000
+token_verifications = 10000
+
+[auth.email]
+enabled = true
+enable_confirmations = false
+
+# offered, as on the hosted db, so the editor lists them; never completed
+[auth.external.github]
+enabled = true
+client_id = "e2e"
+secret = "e2e"
+
+[auth.external.google]
+enabled = true
+client_id = "e2e"
+secret = "e2e"
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+port = 55327
