@@ -143,11 +143,15 @@ export const saveCampaignToDb = async (
   }
 };
 
-export const loadCampaignFromDb = async (
+/**
+ * the campaign's row as the db gives it, with the campaign still encoded in
+ * its blob
+ */
+export const loadCampaignRowFromDb = async (
   /** client for the rpc call */
   db: CampaignDbClient,
   options: CampaignGetLocator,
-): Promise<Campaign<string>> => {
+): Promise<Tables<"campaigns">> => {
   const res = await db.rpc("get_latest_campaign", {
     p_campaign_name: options.campaignName,
     p_user_id: options.userId,
@@ -159,8 +163,17 @@ export const loadCampaignFromDb = async (
     throw new Error("could not get campaign", { cause: res.error });
   }
 
+  return res.data;
+};
+
+/**
+ * decode a campaign from its db row
+ */
+export const campaignFromRow = async (
+  row: Tables<"campaigns">,
+): Promise<Campaign<string>> => {
   const dbCampaign = await decompressCampaignObject<DbCampaign<string>>(
-    res.data.data,
+    row.data,
   );
 
   // db campaigns can predate format changes (eg walls without tiles):
@@ -168,8 +181,15 @@ export const loadCampaignFromDb = async (
 
   // rebuild from the row's columns (the source of truth); stale locator/meta/name
   // baked into old blobs is dropped - only rooms is read from the blob
-  return dbCampaignToCampaign(dbCampaign, res.data);
+  return dbCampaignToCampaign(dbCampaign, row);
 };
+
+export const loadCampaignFromDb = async (
+  /** client for the rpc call */
+  db: CampaignDbClient,
+  options: CampaignGetLocator,
+): Promise<Campaign<string>> =>
+  campaignFromRow(await loadCampaignRowFromDb(db, options));
 
 /**
  * The latest version number the db holds for a (user, campaign), or 0 if it has

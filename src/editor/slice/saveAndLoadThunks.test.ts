@@ -1,11 +1,10 @@
 import { produce } from "immer";
-import type { AsyncReturnType } from "type-fest";
 import { expect, test, vi } from "vitest";
 
 import {
   getLatestCampaignVersionViaApi,
   saveCampaignViaApi,
-} from "../../store/slices/campaigns/campaignApiHelpers";
+} from "../../store/slices/api/campaignApiHelpers";
 import type { EditorRootState } from "../../store/store";
 import {
   levelEditorSlice,
@@ -15,7 +14,7 @@ import {
 import { editorStateWithOneRoomWithNoItems } from "./reducers/__test__/storeStates";
 import { saveCampaignAs } from "./saveAndLoadThunks";
 
-vi.mock("../../store/slices/campaigns/campaignApiHelpers", () => ({
+vi.mock("../../store/slices/api/campaignApiHelpers", () => ({
   getLatestCampaignVersionViaApi: vi.fn(),
   saveCampaignViaApi: vi.fn(),
   loadCampaignFromApi: vi.fn(),
@@ -70,12 +69,11 @@ const state0AtVersion7 = produce(editorStateWithOneRoomWithNoItems, (draft) => {
 });
 
 test("save-as a never-saved name saves without a lease (the original false-conflict bug)", async () => {
-  mockGetLatestVersion.mockResolvedValue({ data: 0 } as AsyncReturnType<
-    typeof getLatestCampaignVersionViaApi
-  >);
+  mockGetLatestVersion.mockResolvedValue({ type: "fulfilled", data: 0 });
   mockSave.mockResolvedValue({
+    type: "fulfilled",
     data: { ok: true, version: 1 },
-  } as AsyncReturnType<typeof saveCampaignViaApi>);
+  });
 
   const { result } = await runThunk(state0AtVersion7, (dispatch, getState) =>
     saveCampaignAs({ campaignName: "aFreshName", publish: false })(
@@ -101,9 +99,7 @@ test("save-as a never-saved name saves without a lease (the original false-confl
 });
 
 test("save-as onto an existing name asks for confirmation without mutating state", async () => {
-  mockGetLatestVersion.mockResolvedValue({ data: 18 } as AsyncReturnType<
-    typeof getLatestCampaignVersionViaApi
-  >);
+  mockGetLatestVersion.mockResolvedValue({ type: "fulfilled", data: 18 });
   mockSave.mockClear();
 
   const { result, dispatched } = await runThunk(
@@ -122,12 +118,11 @@ test("save-as onto an existing name asks for confirmation without mutating state
 });
 
 test("confirmed save-as onto an existing name leases against the fetched latest", async () => {
-  mockGetLatestVersion.mockResolvedValue({ data: 18 } as AsyncReturnType<
-    typeof getLatestCampaignVersionViaApi
-  >);
+  mockGetLatestVersion.mockResolvedValue({ type: "fulfilled", data: 18 });
   mockSave.mockResolvedValue({
+    type: "fulfilled",
     data: { ok: true, version: 19 },
-  } as AsyncReturnType<typeof saveCampaignViaApi>);
+  });
 
   const { result } = await runThunk(state0AtVersion7, (dispatch, getState) =>
     saveCampaignAs({
@@ -154,8 +149,9 @@ test("confirmed save-as onto an existing name leases against the fetched latest"
 test("save-as with the name unchanged is a plain save keeping the existing lease", async () => {
   mockGetLatestVersion.mockClear();
   mockSave.mockResolvedValue({
+    type: "fulfilled",
     data: { ok: true, version: 8 },
-  } as AsyncReturnType<typeof saveCampaignViaApi>);
+  });
 
   const { result } = await runThunk(state0AtVersion7, (dispatch, getState) =>
     saveCampaignAs({ campaignName: "testCampaign", publish: true })(

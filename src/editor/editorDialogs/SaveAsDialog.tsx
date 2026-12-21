@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 
 import { BlockyMarkdown } from "../../game/components/BlockyMarkdown";
 import type { TextureTailwindClass } from "../../sprites/spritesheet/spritesheetData/TextureTailwindClass";
-import { useGetAllUsersLatestCampaignsQuery } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { campaignDirectoryFetchable } from "../../store/slices/api/campaignDirectoryFetchable";
+import { useFetched } from "../../store/slices/api/useFetched";
 import { editorStore, useEditorAppSelector } from "../../store/store";
 import { Border } from "../../ui/Border";
 import { Button } from "../../ui/Button";
@@ -20,8 +21,10 @@ import { useSupabaseUser } from "../toolbar/useSupabaseUser";
  * empty while loading or if they have none
  */
 const useOwnCampaignNames = (): Array<string> => {
-  const { data: campaignDirectory, refetch } =
-    useGetAllUsersLatestCampaignsQuery({ publishedOnly: false });
+  const { data: campaignDirectory, refetch } = useFetched(
+    campaignDirectoryFetchable,
+    "all",
+  );
 
   // force refetch on mount so a just-saved campaign is listed
   useEffect(() => {

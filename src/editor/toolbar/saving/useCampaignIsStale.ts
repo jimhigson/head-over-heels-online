@@ -1,7 +1,8 @@
-import { skipToken } from "@reduxjs/toolkit/query/react";
+import { useMemo } from "preact/hooks";
 
 import { originalUserId } from "../../../gameInfo";
-import { useGetLatestCampaignVersionQuery } from "../../../store/slices/campaigns/editorCampaignsApiSlice";
+import { latestCampaignVersionFetchable } from "../../../store/slices/api/latestCampaignVersionFetchable";
+import { skipFetch, useFetched } from "../../../store/slices/api/useFetched";
 import { useEditorAppSelector } from "../../../store/store";
 import { selectCurrentCampaignVersion } from "../../slice/levelEditorSlice";
 
@@ -27,17 +28,20 @@ export const useCampaignIsStale = (): CampaignStaleness => {
     (state) => state.levelEditor.campaignInProgress.locator,
   );
 
-  const queryArg =
-    (
-      campaignName !== undefined &&
-      userId !== originalUserId &&
-      !campaignName.startsWith("data:")
-    ) ?
-      { userId, campaignName }
-    : skipToken;
+  // memoised so the fetch is asked for only when the campaign changes:
+  const fetchArg = useMemo(
+    () =>
+      (
+        campaignName !== undefined &&
+        userId !== originalUserId &&
+        !campaignName.startsWith("data:")
+      ) ?
+        { userId, campaignName }
+      : skipFetch,
+    [userId, campaignName],
+  );
 
-  // currentData, not data: data keeps the previous campaign's result after switching
-  const { currentData: latest } = useGetLatestCampaignVersionQuery(queryArg);
+  const { data: latest } = useFetched(latestCampaignVersionFetchable, fetchArg);
 
   return {
     isStale: latest !== undefined && latest > currentCampaignVersion,

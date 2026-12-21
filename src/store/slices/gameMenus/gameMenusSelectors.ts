@@ -23,7 +23,7 @@ import { size } from "../../../utils/iterators/size";
 import { selectorHook } from "../../../utils/preact/selectorHook";
 import { useAppSelector } from "../../hooks";
 import type { GameRootState } from "../../store";
-import { selectMaybeLoadedCampaignData } from "../campaigns/gameCampaignsApiSlice";
+import { selectMaybeLoadedCampaign } from "../api/apiSlice";
 import type {
   PickupsCollected,
   RoomPickupsCollected,
@@ -355,7 +355,7 @@ export const selectMaybeCurrentCampaign = <RoomId extends string = string>(
 ): Campaign<RoomId> | undefined => {
   const currentCampaignLocator = state.gameInPlay.gameInPlay.campaignLocator;
   return currentCampaignLocator === undefined ? undefined : (
-      selectMaybeLoadedCampaignData<RoomId>(state, currentCampaignLocator)
+      selectMaybeLoadedCampaign<RoomId>(state, currentCampaignLocator)
     );
 };
 

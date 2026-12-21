@@ -14,7 +14,7 @@ The store is split into focused slices, each owning one concern. Wired up in
 - `gameInPlay` — live in-game state: current campaign locator, characters' rooms-explored, scrolls-read, freeCharacters, reincarnationPoint, gameRunning, cheatsOn. Not persisted directly — survives reload only via the snapshot saved into `savedGames`.
 - `gameMenus` — open menu stack, focussed item, key-assignment-in-progress.
 - `upscale` — derived from displaySettings; recomputed on emulated-resolution and display changes via listeners.
-- `campaignsApi` / `githubApi` — RTK Query slices for fetching campaigns/db data and GitHub data.
+- `api` — everything loaded from or saved to the db, auth server and GitHub, with each request's status. Fetched through `useFetched` / `fetchThunk` (one fetch per session, shared by every caller). Campaign rows and directories **persisted**, for playing offline.
 - `gameAssetsLoading` — tracks loading progress for assets.
 
 Slices are deliberately small, single-purpose, and each owns its own

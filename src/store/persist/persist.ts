@@ -3,6 +3,7 @@ import type { PersistConfig } from "redux-persist/es/types";
 
 import { importSavedGamesMigrations } from "../../persistMigrations/savedGamesMigrations.import";
 import { importUserSettingsMigrations } from "../../persistMigrations/userSettingsMigrations.import";
+import { apiSlice, type ApiState } from "../slices/api/apiSlice";
 import {
   savedGamesPersistKey,
   savedGamesSlice,
@@ -82,4 +83,16 @@ const smoothingPersistConfig: PersistConfig<SmoothingState> = {
 export const smoothingPersistedReducer = persistReducer(
   smoothingPersistConfig,
   smoothingSlice.reducer,
+);
+
+const apiPersistConfig: PersistConfig<ApiState> = {
+  key: "hohol/api",
+  version: persistVersion,
+  storage,
+  // kept to play offline; requests are redone once per session
+  whitelist: ["campaignRows", "campaignDirectories"],
+};
+export const apiPersistedReducer = persistReducer(
+  apiPersistConfig,
+  apiSlice.reducer,
 );

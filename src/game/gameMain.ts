@@ -7,7 +7,7 @@ import "./itemBehaviours/itemBehaviourCache";
 import type { CampaignLocator } from "../model/modelTypes";
 import { loadSoundCategory } from "../sound/soundsLoader";
 import { Spritesheets } from "../sprites/spritesheet/Spritesheets";
-import { loadCampaignFromApi } from "../store/slices/campaigns/campaignApiHelpers";
+import { loadCampaignFromApi } from "../store/slices/api/campaignApiHelpers";
 import {
   gameRestoreFromSave,
   roomExplored,
@@ -91,10 +91,10 @@ export const gameMain = async <RoomId extends string>(
    */
   app.renderer.gl.drawingBufferColorSpace = "display-p3";
 
-  if (campaignResult.error) {
+  if (campaignResult.type === "rejected") {
     // rebuild the error array (flattened to be serialisable for the redux store)
     // back into a linked cause chain of Errors:
-    const cause = campaignResult.error.reduceRight<Error | undefined>(
+    const cause = campaignResult.errors.reduceRight<Error | undefined>(
       (innerCause, { message, stack }) => {
         const error = new Error(message, { cause: innerCause });
         error.stack = stack;

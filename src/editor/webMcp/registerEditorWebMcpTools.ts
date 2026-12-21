@@ -2,6 +2,7 @@ import nanoEqual from "nano-equal";
 import type { UnknownRecord } from "type-fest";
 
 import type { SaveResult } from "../../db/campaign";
+import type { CampaignDirectory } from "../../db/getAllUsersLatestCampaigns";
 import { sequelCampaignLocator } from "../../gameInfo";
 import { allVerifiers } from "../../model/json/verification/allVerifiers";
 import type { CampaignVerificationIssue } from "../../model/json/verification/CampaignVerification";
@@ -9,8 +10,10 @@ import { fixAllVerificationIssues } from "../../model/json/verification/fixAllVe
 import { verificationGraph } from "../../model/json/verification/helpers/verificationGraph";
 import type { VerificationCampaign } from "../../model/json/verification/verificationTypes";
 import type { CampaignLocator } from "../../model/modelTypes";
-import { editorCampaignsApiSlice } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { campaignDirectoryFetchable } from "../../store/slices/api/campaignDirectoryFetchable";
+import { fetchThunk } from "../../store/slices/api/fetchThunk";
 import { type EditorRootState, editorStore } from "../../store/store";
+import { emptyObject } from "../../utils/empty";
 import { objectEntriesIter, valuesIter } from "../../utils/entries";
 import { queryJsonPattern } from "../../utils/jsonPattern/queryJsonPattern";
 import { setJsonPattern } from "../../utils/jsonPattern/setJsonPattern";
@@ -163,12 +166,13 @@ const playtestUrlForInput = async ({
  * lists; users without a username all show as `anon`
  */
 const userIdsForUsername = async (username: string): Promise<string[]> => {
-  const { data: campaignDirectory = {} } = await editorStore.dispatch(
-    editorCampaignsApiSlice.endpoints.getAllUsersLatestCampaigns.initiate(
-      { publishedOnly: false },
-      { forceRefetch: true },
-    ),
+  const campaignDirectoryResult = await editorStore.dispatch(
+    fetchThunk(campaignDirectoryFetchable, "all", { forceRefetch: true }),
   );
+  const campaignDirectory: CampaignDirectory =
+    campaignDirectoryResult.type === "fulfilled" ?
+      campaignDirectoryResult.data
+    : emptyObject;
   return valuesIter(campaignDirectory)
     .filter(({ user }) => user.username === username)
     .map(({ user }) => user.id)

@@ -11,6 +11,7 @@ import { Provider } from "react-redux";
 
 import { installAppTickerAsPixiShared } from "../game/mainLoop/installAppTickerAsPixiShared";
 import { installE2eAdvanceTimeHandle } from "../game/mainLoop/installE2eAdvanceTimeHandle";
+import { registerSupabaseUserSubscriptionListener } from "../store/slices/api/registerSupabaseUserSubscriptionListener";
 import { store } from "../store/store";
 import { LevelEditorLoader } from "./LevelEditorLoader";
 import { registerLoadedRoomCachesListener } from "./loadedRoomCache/loadedRoomCaches";
@@ -39,6 +40,7 @@ registerOpenRoomsRestoredListener();
 registerPinEditedRoomsTabsListener();
 registerRoomHistoryListener();
 registerLoadedRoomCachesListener();
+registerSupabaseUserSubscriptionListener();
 // after the others, so it changes an editor that is restored and following
 // changes:
 registerOpenRoomFromUrlListener();

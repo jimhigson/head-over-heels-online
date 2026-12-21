@@ -1,4 +1,5 @@
-import { useGetAuthProvidersQuery } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { authProvidersFetchable } from "../../store/slices/api/authProvidersFetchable";
+import { useFetched } from "../../store/slices/api/useFetched";
 import { MenuItem } from "../../ui/menuBar/MenuItem";
 import { MenuText } from "../../ui/menuBar/MenuText";
 import { logInWithProvider } from "../auth/logInWithProvider";
@@ -12,8 +13,10 @@ import {
 /** the profile menu: logging in or out */
 export const ProfileMenuItems = () => {
   const user = useSupabaseUser();
-  const { data: authProviders = [], isError: authProvidersFailed } =
-    useGetAuthProvidersQuery();
+  const { data: authProviders = [], isError: authProvidersFailed } = useFetched(
+    authProvidersFetchable,
+    undefined,
+  );
   const isAuthServerUnreachable = useIsAuthServerUnreachable();
   const retryReachingAuthServer = useRetryReachingAuthServer();
 

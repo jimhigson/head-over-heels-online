@@ -2,7 +2,8 @@ import { useEffect, useRef } from "preact/hooks";
 
 import type { CampaignDirectory } from "../../db/getAllUsersLatestCampaigns";
 import type { CampaignLocator } from "../../model/modelTypes";
-import { useGetAllUsersLatestCampaignsQuery } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { campaignDirectoryFetchable } from "../../store/slices/api/campaignDirectoryFetchable";
+import { useFetched } from "../../store/slices/api/useFetched";
 import { Border } from "../../ui/Border";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
@@ -28,8 +29,10 @@ export const OpenCampaignDialog = ({
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
-  const { data, error, isLoading, refetch } =
-    useGetAllUsersLatestCampaignsQuery({ publishedOnly: false });
+  const { data, isError, isLoading, refetch } = useFetched(
+    campaignDirectoryFetchable,
+    "all",
+  );
 
   // Force refetch on mount to get latest campaigns
   useEffect(() => {
@@ -63,7 +66,7 @@ export const OpenCampaignDialog = ({
             // while loading, only the spinner shows - no clickable options yet
             <SpinnerHead loadingBorder />
           : <>
-              {error !== undefined ?
+              {isError ?
                 <NonIdealState
                   text="Could not reach the database"
                   class="h-6 mt-1"

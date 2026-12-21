@@ -1,11 +1,9 @@
-import { skipToken } from "@reduxjs/toolkit/query/react";
 import type { Provider } from "@supabase/supabase-js";
 
 import { BlockyMarkdown } from "../../../game/components/BlockyMarkdown";
-import {
-  useGetAuthProvidersQuery,
-  useGetUsernameQuery,
-} from "../../../store/slices/campaigns/editorCampaignsApiSlice";
+import { authProvidersFetchable } from "../../../store/slices/api/authProvidersFetchable";
+import { skipFetch, useFetched } from "../../../store/slices/api/useFetched";
+import { usernameFetchable } from "../../../store/slices/api/usernameFetchable";
 import { Button } from "../../../ui/Button";
 import { cn } from "../../../ui/cn";
 import { SpinnerHead } from "../../../ui/Spinner";
@@ -22,9 +20,14 @@ import {
 export const LoggedInStatus = ({ class: className }: { class?: string }) => {
   const user = useSupabaseUser();
   // the session only carries the email; look up the display name to show instead
-  const { data: username } = useGetUsernameQuery(user ? user.id : skipToken);
-  const { data: authProviders = [], isError: authProvidersFailed } =
-    useGetAuthProvidersQuery();
+  const { data: username } = useFetched(
+    usernameFetchable,
+    user ? user.id : skipFetch,
+  );
+  const { data: authProviders = [], isError: authProvidersFailed } = useFetched(
+    authProvidersFetchable,
+    undefined,
+  );
   const { interestfor, tip } = useTip(user?.email);
   const isAuthServerUnreachable = useIsAuthServerUnreachable();
   const retryReachingAuthServer = useRetryReachingAuthServer();
