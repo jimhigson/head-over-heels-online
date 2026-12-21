@@ -1,17 +1,18 @@
 {
-  "version": 1,
   "skills": {
     "gh-stack": {
-      "source": "github/gh-stack",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/gh-stack/SKILL.md",
-      "computedHash": "6a5289601eedbeedc2d79c2d8627277afb9b9a3fbd78b4da3399a46dd788ae0a"
+      "source": "github/gh-stack",
+      "sourceType": "github"
     },
     "guided-review": {
-      "source": "jimhigson/guided-review",
-      "sourceType": "github",
+      "commit": "1d752b0e97e0f0b7d159245c0d0c4d4b18748b1a",
+      "computedHash": "aeb6b281973534fac2579bc596d8f2e3c72b715e91fb77a4278ccc7c247e3119",
       "skillPath": ".claude/skills/guided-review/SKILL.md",
-      "computedHash": "04e2413472c5fd3080cc495ef24e4153016c7ff67cbffccdd394877f593f10fa"
+      "source": "jimhigson/guided-review",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

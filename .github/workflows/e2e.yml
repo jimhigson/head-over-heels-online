@@ -21,6 +21,8 @@ jobs:
             e2e-trigger-files:
               - 'src/**'
               - 'e2e/**'
+              # the e2e db runs the project's migrations
+              - 'supabase/migrations/**'
               - 'pnpm-lock.yaml'
               - '.github/workflows/e2e.yml'
 
@@ -89,6 +91,10 @@ jobs:
             pattern: "saveCompatLoad savesAndGameOver"
           - suite: gameLifecycle
             pattern: "persistOnReload reincarnationStack gameComplete quitGameFlow offlineCampaignCache"
+          - suite: remoteData
+            pattern: "campaignLoadFailure communityGamesList dbCampaignRestart loadingBorder"
+            # communityGamesList owns its db data, in the e2e db
+            localSupabaseDb: true
           - suite: menusAndRendering
             pattern: "crownsDialogs upscaleResponds onScreenControls mainMenuClosability gameRendersAfterRendererReset scrollAndKeyRebind playtestNoSave doughnuttedMonsters errorDialogSnapshot"
     name: E2E ${{ matrix.suite }}
@@ -123,11 +129,18 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('**/pnpm-lock.yaml') }}
 
+      # webkit needs its system libraries
       - name: Install Playwright browsers
-        run: pnpm playwright install chromium
+        run: pnpm playwright install --with-deps chromium webkit
 
+      # a local supabase in docker, running the project's migrations
+      - name: Start the e2e db
+        if: matrix.localSupabaseDb
+        run: pnpm e2e:db
+
+      # one engine each: chromium on desktop, webkit on mobile
       - name: Run Playwright tests
-        run: pnpm playwright test ${{ matrix.pattern }} --project chromium-desktop --project mobile-chrome
+        run: pnpm playwright test ${{ matrix.pattern }} --project chromium-desktop --project mobile-safari
 
       - name: Upload test results
         uses: actions/upload-artifact@v7

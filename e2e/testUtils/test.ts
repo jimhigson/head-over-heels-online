@@ -38,7 +38,29 @@ const assertVisualRegressionBuild = async (page: Page) => {
 export const test = playwrightTest.extend<{
   forwardBrowserConsole: void;
   relaySupabaseWhenEnabled: void;
+  useLocalSupabaseDb: boolean;
+  proxyToLocalSupabaseDbWhenUsed: void;
 }>({
+  // a spec that owns the db data the app sees opts in with
+  // `test.use({ useLocalSupabaseDb: true })`, for the e2e supabase db
+  // (`pnpm e2e:db`)
+  useLocalSupabaseDb: [false, { option: true }],
+  proxyToLocalSupabaseDbWhenUsed: [
+    async ({ page, useLocalSupabaseDb }, use) => {
+      if (!useLocalSupabaseDb) {
+        await use();
+        return;
+      }
+      // only loaded here, so specs on the hosted db never load a db client
+      const { proxyToLocalSupabaseDb } =
+        await import("./localSupabaseDb/proxyToLocalSupabaseDb");
+      await proxyToLocalSupabaseDb(page);
+      await use();
+      // a request still being forwarded as the test ends has no page to go to
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+    },
+    { auto: true },
+  ],
   // check browser hit a visual-regression build
   async page({ page }, provide) {
     const goto = page.goto.bind(page);
