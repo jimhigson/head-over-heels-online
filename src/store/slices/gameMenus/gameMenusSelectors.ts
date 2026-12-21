@@ -21,9 +21,10 @@ import { objectEntriesIter, valuesIter } from "../../../utils/entries";
 import { getAtPath, getAtSegments } from "../../../utils/getAtPath";
 import { size } from "../../../utils/iterators/size";
 import { selectorHook } from "../../../utils/preact/selectorHook";
+import { useSettledPromise } from "../../../utils/react/useSettledPromise";
 import { useAppSelector } from "../../hooks";
 import type { GameRootState } from "../../store";
-import { selectMaybeLoadedCampaignData } from "../campaigns/gameCampaignsApiSlice";
+import { selectMaybeCampaignPromise } from "../campaigns/selectMaybeCampaignPromise";
 import type {
   PickupsCollected,
   RoomPickupsCollected,
@@ -334,30 +335,30 @@ export const useRoomsExplored = <RoomId extends string>() => {
   );
 };
 
-export const selectCurrentCampaign = <RoomId extends string = string>(
+/**
+ * the campaign being played - a promise, since it is decoded asynchronously
+ */
+export const selectCurrentCampaignPromise = <RoomId extends string>(
   state: GameRootState,
-): Campaign<RoomId> => {
-  const maybeCampaign = selectMaybeCurrentCampaign<RoomId>(state);
-  if (!maybeCampaign) {
+): Promise<Campaign<RoomId>> => {
+  const { campaignLocator } = state.gameInPlay.gameInPlay;
+  const maybeCampaignPromise =
+    campaignLocator === undefined ? undefined : (
+      selectMaybeCampaignPromise<RoomId>(state, campaignLocator)
+    );
+  if (maybeCampaignPromise === undefined) {
     throw new Error(
-      `No current campaign. Campaign locator is:\n${JSON.stringify(state.gameInPlay.gameInPlay.campaignLocator, null, 2)}`,
+      `No current campaign. Campaign locator is:\n${JSON.stringify(campaignLocator, null, 2)}`,
     );
   }
-  return maybeCampaign;
+  return maybeCampaignPromise;
 };
 
-export const useCurrentCampaign = selectorHook(selectCurrentCampaign) as <
-  T extends string,
->() => Campaign<T>;
-
-export const selectMaybeCurrentCampaign = <RoomId extends string = string>(
-  state: GameRootState,
-): Campaign<RoomId> | undefined => {
-  const currentCampaignLocator = state.gameInPlay.gameInPlay.campaignLocator;
-  return currentCampaignLocator === undefined ? undefined : (
-      selectMaybeLoadedCampaignData<RoomId>(state, currentCampaignLocator)
-    );
-};
+/**
+ * the campaign being played - suspends until it is decoded
+ */
+export const useCurrentCampaign = <RoomId extends string>() =>
+  useSettledPromise(useAppSelector(selectCurrentCampaignPromise<RoomId>));
 
 /**
  * caching selector to get the spritesheet data for the currently

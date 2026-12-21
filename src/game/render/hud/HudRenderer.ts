@@ -175,13 +175,13 @@ export class HudRenderer<
   #characterTextureIds: Record<IndividualCharacterName, HudCharacterTextureId>;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  #mapButton: HudButtonRenderer<"map", RoomId, any, any>;
+  #mapButton: HudButtonRenderer<"map", string, any, any>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  #menuButton: HudButtonRenderer<"menu", RoomId, any, any>;
+  #menuButton: HudButtonRenderer<"menu", string, any, any>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  #rotateClockwiseButton: HudButtonRenderer<"rotateClockwise", RoomId, any, any>; // prettier-ignore
+  #rotateClockwiseButton: HudButtonRenderer<"rotateClockwise", string, any, any>; // prettier-ignore
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  #rotateAnticlockwiseButton: HudButtonRenderer<"rotateAnticlockwise", RoomId, any, any>; // prettier-ignore
+  #rotateAnticlockwiseButton: HudButtonRenderer<"rotateAnticlockwise", string, any, any>; // prettier-ignore
   #pointerIdleTracker = new IdleTracker();
 
   #unlisten;

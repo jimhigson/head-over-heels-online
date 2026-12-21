@@ -1,5 +1,5 @@
 import type { TextureTailwindClass } from "../../sprites/spritesheet/spritesheetData/TextureTailwindClass";
-import { editorCampaignsApiSlice } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { selectSupabaseUser } from "../../store/slices/auth/authApiSlice";
 import type { EditorRootState } from "../../store/store";
 import { MenuItemGlyphIcon } from "../../ui/menuBar/MenuItemGlyphIcon";
 import { copySelectedItemsToClipboard } from "../clipboard/copySelectedItemsToClipboard";
@@ -53,11 +53,8 @@ const selectSomethingSelected = (state: EditorRootState) =>
 const selectCampaignIsNamed = (state: EditorRootState) =>
   campaignIsNamed(selectCurrentCampaignInProgress(state));
 
-const selectSupabaseUser =
-  editorCampaignsApiSlice.endpoints.getSupabaseUser.select();
-
 const selectIsLoggedIn = (state: EditorRootState) => {
-  const user = selectSupabaseUser(state).data;
+  const user = selectSupabaseUser(state);
   return user !== null && user !== undefined;
 };
 

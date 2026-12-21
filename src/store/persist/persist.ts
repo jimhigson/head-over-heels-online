@@ -3,6 +3,8 @@ import type { PersistConfig } from "redux-persist/es/types";
 
 import { importSavedGamesMigrations } from "../../persistMigrations/savedGamesMigrations.import";
 import { importUserSettingsMigrations } from "../../persistMigrations/userSettingsMigrations.import";
+import { createApiPersistConfig } from "../../utils/redux/api/createApiPersistConfig";
+import { campaignsApi } from "../slices/campaigns/campaignsApiSlice";
 import {
   savedGamesPersistKey,
   savedGamesSlice,
@@ -12,7 +14,7 @@ import {
   smoothingSlice,
   type SmoothingState,
 } from "../slices/smoothing/smoothingSlice";
-import { spritesheetOverrideSlice } from "../slices/spritesheetOverrideSlice";
+import { spritesheetOverrideSlice } from "../slices/spritesheetOverride/spritesheetOverrideSlice";
 import {
   userSettingsSlice,
   type UserSettingsState,
@@ -82,4 +84,14 @@ const smoothingPersistConfig: PersistConfig<SmoothingState> = {
 export const smoothingPersistedReducer = persistReducer(
   smoothingPersistConfig,
   smoothingSlice.reducer,
+);
+
+export const campaignsPersistedReducer = persistReducer(
+  {
+    ...createApiPersistConfig(campaignsApi.endpoints),
+    key: "hohol/campaigns",
+    version: persistVersion,
+    storage,
+  },
+  campaignsApi.slice.reducer,
 );

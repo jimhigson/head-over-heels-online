@@ -1,7 +1,7 @@
 import { useEffect } from "preact/hooks";
 import type { EmptyObject } from "type-fest";
 
-import { useGetAllUsersLatestCampaignsQuery } from "../../../../../../store/slices/campaigns/gameCampaignsApiSlice";
+import { useCampaignDirectoryRequest } from "../../../../../../store/slices/campaigns/campaignsApiSlice";
 import { Dialog } from "../../../../../../ui/Dialog";
 import { DialogPortal } from "../../../../../../ui/DialogPortal";
 import { NonIdealState } from "../../../../../../ui/NonIdealState";
@@ -11,13 +11,13 @@ import { mainMenuDialogColourClasses } from "../mainMenu/mainMenuDialogColourCla
 import { CampaignListContent } from "./CampaignListContent";
 
 const CommunityGamesDialog = (_emptyProps: EmptyObject) => {
-  const { data, error, isLoading, refetch } =
-    useGetAllUsersLatestCampaignsQuery({ publishedOnly: true });
+  const { data, isError, isLoading, requestAgain } =
+    useCampaignDirectoryRequest("published");
 
   useEffect(() => {
-    // Force refetch on mount to get latest campaigns
-    refetch();
-  }, [refetch]);
+    // Force a new request on mount to get latest campaigns
+    requestAgain();
+  }, [requestAgain]);
 
   return (
     <DialogPortal>
@@ -44,7 +44,7 @@ const CommunityGamesDialog = (_emptyProps: EmptyObject) => {
             "[--leader-col-width:theme(width.3)] "
           }
         >
-          {error !== undefined ?
+          {isError ?
             <NonIdealState text="Failed to load campaigns" />
           : null}
           {isLoading ?

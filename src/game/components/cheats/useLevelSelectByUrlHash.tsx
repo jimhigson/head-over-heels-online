@@ -14,7 +14,10 @@ export const useLevelSelectByUrlHash = <RoomId extends string>(
     }
 
     const onHashChange = (e: HashChangeEvent) => {
-      const roomIdFromHash = cheatRoomIdFromUrlHash(gameApi.campaign, e.newURL);
+      const roomIdFromHash = cheatRoomIdFromUrlHash(
+        gameApi.gameState.campaign,
+        e.newURL,
+      );
 
       if (
         roomIdFromHash !== undefined &&

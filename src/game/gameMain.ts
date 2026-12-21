@@ -91,10 +91,10 @@ export const gameMain = async <RoomId extends string>(
    */
   app.renderer.gl.drawingBufferColorSpace = "display-p3";
 
-  if (campaignResult.error) {
+  if (campaignResult.type === "rejected") {
     // rebuild the error array (flattened to be serialisable for the redux store)
     // back into a linked cause chain of Errors:
-    const cause = campaignResult.error.reduceRight<Error | undefined>(
+    const cause = campaignResult.errors.reduceRight<Error | undefined>(
       (innerCause, { message, stack }) => {
         const error = new Error(message, { cause: innerCause });
         error.stack = stack;
@@ -165,7 +165,6 @@ export const gameMain = async <RoomId extends string>(
   ).start();
 
   return {
-    campaign,
     renderIn(containerElement) {
       containerElement.appendChild(app.canvas);
     },

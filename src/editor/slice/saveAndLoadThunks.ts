@@ -53,8 +53,9 @@ export const saveCampaign =
       };
     }
 
-    const { supabaseDb } = await importSupabaseDb();
-    const { data, error } = await supabaseDb.auth.getUser();
+    const { data, error } = await (
+      await importSupabaseDb()
+    ).supabaseDb.auth.getUser();
     if (error || data.user === null) {
       return {
         ok: false,
@@ -72,14 +73,15 @@ export const saveCampaign =
     const baseVersion =
       isFork || campaign.locator.version <= 0 ? null : campaign.locator.version;
 
-    const { data: saveResult } = await saveCampaignViaApi(
+    const saveRequestResult = await saveCampaignViaApi(
       selectCurrentCampaignInProgress(getState()),
       { baseVersion, force },
     );
-    if (saveResult === undefined) {
+    if (saveRequestResult.type === "rejected") {
       return { ok: false, failure: { type: "other", message: "save failed" } };
     }
 
+    const { data: saveResult } = saveRequestResult;
     if (saveResult.ok) {
       dispatch(saveSuccessful({ version: saveResult.version }));
     }
@@ -110,8 +112,9 @@ export const saveCampaignAs =
     overwriteConfirmed?: boolean;
   }): EditorThunk<Promise<SaveAsResult>> =>
   async (dispatch, getState) => {
-    const { supabaseDb } = await importSupabaseDb();
-    const { data, error } = await supabaseDb.auth.getUser();
+    const { data, error } = await (
+      await importSupabaseDb()
+    ).supabaseDb.auth.getUser();
     if (error || data.user === null) {
       return {
         needsConfirmation: false,
@@ -134,11 +137,11 @@ export const saveCampaignAs =
       };
     }
 
-    const { data: latest } = await getLatestCampaignVersionViaApi({
+    const latestResult = await getLatestCampaignVersionViaApi({
       campaignName,
       userId,
     });
-    if (latest === undefined) {
+    if (latestResult.type === "rejected") {
       return {
         needsConfirmation: false,
         saveResult: {
@@ -151,6 +154,7 @@ export const saveCampaignAs =
       };
     }
 
+    const { data: latest } = latestResult;
     if (latest > 0 && !overwriteConfirmed) {
       return { needsConfirmation: true, latest };
     }
@@ -286,14 +290,14 @@ export const loadCampaignIntoEditor =
   (campaignLocator: CampaignLocator): EditorThunk<Promise<void>> =>
   async (dispatch) => {
     const result = await loadCampaignFromApi(campaignLocator, {
-      forceRefetch: true,
+      forceNewRequest: true,
     });
 
-    if (result.data) {
+    if (result.type === "fulfilled") {
       const campaign = result.data as EditorCampaign;
       console.info("loaded", campaign);
       dispatch(loadCampaign({ campaign }));
-    } else if (result.error) {
-      console.error("Failed to load:", result.error);
+    } else {
+      console.error("Failed to load:", result.errors);
     }
   };
