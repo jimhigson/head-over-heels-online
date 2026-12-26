@@ -47,6 +47,12 @@ import {
   migrateItemJsonLocomotionAndWakesOnInPlace,
   migrateLocomotionAndWakesOnInPlace,
 } from "../../../model/migrations/5/5";
+import {
+  migrateControlsDisappearingInPlace,
+  migrateDisappearingConfigInPlace,
+  migrateEmitsDisappearingInPlace,
+  migrateItemJsonDisappearingInPlace,
+} from "../../../model/migrations/6/6";
 import type { CharacterName } from "../../../model/modelTypes";
 import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
 import type { Progression, RoomStateItems } from "../../../model/RoomState";
@@ -171,21 +177,25 @@ const itemTypesWithDisappearingState = {
   barrier: true,
   block: true,
   conveyor: true,
-  firedDoughnut: true,
-  pickup: true,
 } as const satisfies Record<ItemTypeWithDisappearingState, true>;
 
 /**
- * saves from before only the types that can disappear held a `disappearing`
- * gave every item one.
+ * saves from before `disappearing` was a boolean, held only by the types
+ * switches can make disappear, gave every item how it disappears, or null
+ * for not disappearing.
  *
  * Needed for saves from v27 (released August 2026) and earlier.
  */
-const deleteDisappearingInPlace = (
+const migrateDisappearingInPlace = (
   item: UnionOfAllItemInPlayTypes<string, string>,
 ): void => {
+  const state = item.state as {
+    disappearing?: { on: string } | boolean | null;
+  };
   if (!(item.type in itemTypesWithDisappearingState)) {
-    delete (item.state as { disappearing?: null }).disappearing;
+    delete state.disappearing;
+  } else if (typeof state.disappearing === "object") {
+    state.disappearing = state.disappearing !== null;
   }
 };
 
@@ -271,13 +281,14 @@ const migrateHeelsAbilitiesInPlace = (
   heelsAbilities.wouldPickUpNextItemId ??= null;
   if (heelsAbilities.carrying !== null) {
     deleteWouldPickUpNextInPlace(heelsAbilities.carrying);
-    deleteDisappearingInPlace(heelsAbilities.carrying);
+    migrateDisappearingInPlace(heelsAbilities.carrying);
     migrateLiftVelInPlace(heelsAbilities.carrying);
     migrateJoystickVotesInPlace(heelsAbilities.carrying);
     completeConfigTimesInPlace(heelsAbilities.carrying);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateItemJsonRenamedFieldsInPlace(heelsAbilities.carrying);
     migrateItemJsonLocomotionAndWakesOnInPlace(heelsAbilities.carrying);
+    migrateItemJsonDisappearingInPlace(heelsAbilities.carrying);
     // heels can carry a scenery player:
     if (heelsAbilities.carrying.type === "sceneryPlayer") {
       migrateSceneryPlayerInPlace(heelsAbilities.carrying);
@@ -396,6 +407,7 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateRenamedConfigFieldsInPlace(room.roomJson);
     migrateLocomotionAndWakesOnInPlace(room.roomJson);
+    migrateDisappearingConfigInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateMonsterControlsInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
@@ -416,7 +428,7 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
       // Needed for saves from v26 (released July 2026) and earlier.
       item.state.movedOrResizedOnProgression ??= 0 as Progression;
       deleteWouldPickUpNextInPlace(item);
-      deleteDisappearingInPlace(item);
+      migrateDisappearingInPlace(item);
       migrateLiftVelInPlace(item);
       migrateJoystickVotesInPlace(item);
       if (
@@ -434,6 +446,7 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
       // Needed for saves from v27 (released August 2026) and earlier.
       migrateItemJsonRenamedFieldsInPlace(item);
       migrateItemJsonLocomotionAndWakesOnInPlace(item);
+      migrateItemJsonDisappearingInPlace(item);
       // no released save needs this - only dev builds before v27 wrote names
       if (item.hintShadowDirections !== undefined) {
         item.hintShadowDirections =
@@ -643,6 +656,7 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateControlsDisabledInPlace(item.state);
           migrateControlsStatesInPlace(item.state);
+          migrateControlsDisappearingInPlace(item.state);
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateControllerMonsterControlsInPlace(item.config, room.roomJson);
           migrateControllerMonsterControlsInPlace(item.state, room.roomJson);
@@ -653,6 +667,7 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateEmitsRenamedFieldsInPlace(item.state.emits);
           migrateEmitsLocomotionAndWakesOnInPlace(item.state.emits);
+          migrateEmitsDisappearingInPlace(item.state.emits);
           // saves from before emitters could be disabled omit it:
           //
           // Needed for saves from v27 (released August 2026) and earlier.

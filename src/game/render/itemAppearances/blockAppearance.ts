@@ -61,7 +61,7 @@ export const blockAppearance: ItemAppearance<"block", BlockRenderProps> = ({
     general: { pixiRenderer, spritesheets, cameraAngle },
     item: {
       config: { style, times },
-      state: { disappearing: disappear },
+      state: { disappearing },
     },
     room,
   },
@@ -69,10 +69,9 @@ export const blockAppearance: ItemAppearance<"block", BlockRenderProps> = ({
 }) => {
   const cameraQuarterAngle = nearestQuarterAngle(cameraAngle);
   const currentlyRenderedProps = currentRendering?.renderProps;
-  const isDissapearing = disappear !== null;
   const render =
     currentlyRenderedProps === undefined ||
-    currentlyRenderedProps.isDissapearing !== isDissapearing ||
+    currentlyRenderedProps.isDissapearing !== disappearing ||
     !cameraQuarterAngleEqual(
       currentlyRenderedProps.renderedAtAngle,
       cameraQuarterAngle,
@@ -90,7 +89,7 @@ export const blockAppearance: ItemAppearance<"block", BlockRenderProps> = ({
           blockTextureId(
             room.color.shade === "dimmed",
             style,
-            isDissapearing,
+            disappearing,
             room.planet,
             spritesheets.originalSpritesheet.data,
           ),
@@ -111,6 +110,9 @@ export const blockAppearance: ItemAppearance<"block", BlockRenderProps> = ({
       // multiplied bake is the same size at every quarter turn):
       asReuseSprite(currentRendering?.output),
     ),
-    renderProps: { isDissapearing, renderedAtAngle: cameraQuarterAngle },
+    renderProps: {
+      isDissapearing: disappearing,
+      renderedAtAngle: cameraQuarterAngle,
+    },
   };
 };

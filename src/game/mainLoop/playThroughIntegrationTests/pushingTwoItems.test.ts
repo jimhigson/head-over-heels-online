@@ -7,6 +7,7 @@ import {
 } from "../../../_testUtils/basicRoom";
 import { heelsState, itemState } from "../../../_testUtils/characterState";
 import { describedForAllFrameRates } from "../../../_testUtils/describedForAllFrameRates";
+import { goIntoSymbiosis } from "../../../_testUtils/goIntoSymbiosis";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { makeCollisionCounter } from "../../../_testUtils/makeCollisionCounter";
 import { makeTestRenderState } from "../../../_testUtils/makeTestRenderState";
@@ -983,16 +984,7 @@ describedForAllFrameRates((frameRate) => {
           },
         });
 
-        playGameThrough(gameState, {
-          setupInitialInput(mockInputStateTracker) {
-            mockInputStateTracker.mockPressing("swop");
-          },
-          frameRate,
-          until: (gameState) =>
-            gameState.currentCharacterName === "headOverHeels",
-          failAfter: 1_000,
-        });
-        gameState.inputStateTracker.mockNotPressing("swop");
+        goIntoSymbiosis(gameState);
 
         const bottomBumps = makeCollisionCounter("headOverHeels", "bottom");
         const otherBumps = makeCollisionCounter("headOverHeels", "other");

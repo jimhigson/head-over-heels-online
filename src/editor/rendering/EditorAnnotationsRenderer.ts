@@ -365,7 +365,7 @@ class EditorAnnotationsRenderer<
           // direction arrow:
           this.#addTextAnnotation({
             annotationText:
-              disappearing !== null ? "*" : (
+              disappearing ? "*" : (
                 directionArrow(apparentDirection(direction, cameraAngle))
               ),
             yAdj: -12,
@@ -377,7 +377,7 @@ class EditorAnnotationsRenderer<
       case "barrier":
         // disappearing blocks/barriers look identical to permanent ones in the
         // editor, so mark them:
-        if (item.state.disappearing !== null) {
+        if (item.state.disappearing) {
           this.#addTextAnnotation({ annotationText: "*", yAdj: -12 });
         }
         break;

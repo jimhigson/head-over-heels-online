@@ -1,9 +1,19 @@
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { setUpBasicGame } from "../../../_testUtils/basicRoom";
-import { heelsState, item } from "../../../_testUtils/characterState";
+import {
+  type ItemsInTestRoomJson,
+  setUpBasicGame,
+} from "../../../_testUtils/basicRoom";
+import {
+  headState,
+  heelsState,
+  item,
+  itemState,
+} from "../../../_testUtils/characterState";
+import { goIntoSymbiosis } from "../../../_testUtils/goIntoSymbiosis";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
+import { itemIsInRoom, not } from "../../../_testUtils/playThroughUntilHelpers";
 import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
 import { size } from "../../../utils/iterators/size";
 
@@ -27,7 +37,7 @@ describe("dissapearing items", () => {
           position: { x: 0, y: 0, z: 0 },
           config: {
             style: "organic",
-            disappearing: { on: "stand" },
+            disappearing: true,
           },
         },
         disappearingBlock1: {
@@ -37,7 +47,7 @@ describe("dissapearing items", () => {
           position: { x: 0, y: 1, z: 1 },
           config: {
             style: "organic",
-            disappearing: { on: "stand" },
+            disappearing: true,
           },
         },
         disappearingBlock2: {
@@ -45,7 +55,7 @@ describe("dissapearing items", () => {
           position: { x: 0, y: 2, z: 0 },
           config: {
             style: "organic",
-            disappearing: { on: "stand" },
+            disappearing: true,
           },
         },
         disappearingBlock3: {
@@ -53,7 +63,7 @@ describe("dissapearing items", () => {
           position: { x: 0, y: 3, z: 0 },
           config: {
             style: "organic",
-            disappearing: { on: "stand" },
+            disappearing: true,
           },
         },
         pickup: {
@@ -100,7 +110,7 @@ describe("dissapearing items", () => {
           config: {
             style: "organic",
             times: { x: 3 },
-            disappearing: { on: "stand" },
+            disappearing: true,
           },
         },
       },
@@ -208,7 +218,7 @@ describe("dissapearing items", () => {
             position: { x: 0, y: 1, z: 0 },
             config: {
               style: "organic",
-              disappearing: { on: "stand" },
+              disappearing: true,
             },
           },
         },
@@ -247,7 +257,7 @@ describe("dissapearing items", () => {
               position: { x: 0, y: 1, z: 0 },
               config: {
                 style: "organic",
-                disappearing: block0Dissapearing ? { on: "stand" } : undefined,
+                disappearing: block0Dissapearing || undefined,
               },
             },
             block1: {
@@ -255,7 +265,7 @@ describe("dissapearing items", () => {
               position: { x: 0, y: 1, z: 1 },
               config: {
                 style: "organic",
-                disappearing: block1Dissapearing ? { on: "stand" } : undefined,
+                disappearing: block1Dissapearing || undefined,
               },
             },
           },
@@ -291,7 +301,7 @@ describe("dissapearing items", () => {
             position: { x: 0, y: 1, z: 0 },
             config: {
               style: "organic",
-              disappearing: { on: "stand" },
+              disappearing: true,
             },
           },
           block1: {
@@ -299,7 +309,7 @@ describe("dissapearing items", () => {
             position: { x: 0, y: 1, z: 1 },
             config: {
               style: "organic",
-              disappearing: { on: "stand" },
+              disappearing: true,
             },
           },
           block2: {
@@ -307,7 +317,7 @@ describe("dissapearing items", () => {
             position: { x: 0, y: 1, z: 2 },
             config: {
               style: "organic",
-              disappearing: { on: "stand" },
+              disappearing: true,
             },
           },
           block3: {
@@ -315,7 +325,7 @@ describe("dissapearing items", () => {
             position: { x: 0, y: 1, z: 3 },
             config: {
               style: "organic",
-              disappearing: { on: "stand" },
+              disappearing: true,
             },
           },
         },
@@ -360,7 +370,7 @@ describe("dissapearing items", () => {
           position: { x: 0, y: 1, z: 0 },
           config: {
             style: "organic",
-            disappearing: { on: "stand" },
+            disappearing: true,
           },
         },
         block1: {
@@ -368,20 +378,13 @@ describe("dissapearing items", () => {
           position: { x: 0, y: 1, z: 1 },
           config: {
             style: "organic",
-            disappearing: { on: "stand" },
+            disappearing: true,
           },
         },
       },
     });
 
-    playGameThrough(gameState, {
-      setupInitialInput(mockInputStateTracker) {
-        mockInputStateTracker.mockPressing("swop");
-      },
-      until() {
-        return gameState.currentCharacterName === "headOverHeels";
-      },
-    });
+    goIntoSymbiosis(gameState);
 
     playGameThrough(gameState, {
       setupInitialInput(mockInputStateTracker) {
@@ -394,5 +397,127 @@ describe("dissapearing items", () => {
     // but never get on top of either:
     expect(item(gameState, "block0")).toBeDefined();
     expect(item(gameState, "block1")).toBeDefined();
+  });
+
+  test.for<{ toucher: string; toucherItems: ItemsInTestRoomJson }>([
+    {
+      toucher: "heels",
+      toucherItems: {
+        heels: {
+          type: "player",
+          position: { x: 0, y: 1, z: 0 },
+          config: { which: "heels" },
+        },
+      },
+    },
+    {
+      toucher: "a turtle",
+      toucherItems: {
+        // the game needs a player, so heels is in the room, out of the way:
+        heels: {
+          type: "player",
+          position: { x: 7, y: 7, z: 0 },
+          config: { which: "heels" },
+        },
+        turtle: {
+          type: "turtle",
+          position: { x: 0, y: 1, z: 0 },
+          config: { locomotion: "forwards", direction: "left" },
+        },
+      },
+    },
+  ])(
+    "a disappearing barrier vanishes when $toucher walks into it",
+    ({ toucherItems }) => {
+      const gameState = setUpBasicGame({
+        firstRoomItems: {
+          ...toucherItems,
+          barrier: {
+            type: "barrier",
+            position: { x: 2, y: 1, z: 0 },
+            config: { axis: "y", disappearing: true },
+          },
+        },
+      });
+
+      playGameThrough(gameState, {
+        setupInitialInput(mockInputStateTracker) {
+          // heels walks into the barrier, where she is the toucher:
+          mockInputStateTracker.mockDirectionPressed = "left";
+        },
+        until: not(itemIsInRoom("barrier")),
+        failAfter: 2_000,
+      });
+    },
+  );
+
+  test("head jumping into a barrier wall passes through its disappearing barrier", () => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        head: {
+          type: "player",
+          position: { x: 1, y: 1, z: 0 },
+          config: { which: "head" },
+        },
+        // the wall is three barriers high, too high for head to jump over:
+        lowerBarrier: {
+          type: "barrier",
+          position: { x: 3, y: 1, z: 0 },
+          config: { axis: "y" },
+        },
+        disappearingBarrier: {
+          type: "barrier",
+          position: { x: 3, y: 1, z: 1 },
+          config: { axis: "y", disappearing: true },
+        },
+        upperBarrier: {
+          type: "barrier",
+          position: { x: 3, y: 1, z: 2 },
+          config: { axis: "y" },
+        },
+      },
+    });
+
+    playGameThrough(gameState, {
+      setupInitialInput(mockInputStateTracker) {
+        mockInputStateTracker.mockDirectionPressed = "left";
+        mockInputStateTracker.mockPressing("jump");
+      },
+      until: (gameState) => headState(gameState).standingOnItemId === null,
+    });
+
+    playGameThrough(gameState, {
+      setupInitialInput(mockInputStateTracker) {
+        mockInputStateTracker.mockNotPressing("jump");
+      },
+      // head is beyond the wall's far face:
+      until: (gameState) =>
+        headState(gameState).box.x >=
+        itemState<"barrier">(gameState, "lowerBarrier").box.x +
+          itemState<"barrier">(gameState, "lowerBarrier").box.xd,
+      failAfter: 3_000,
+    });
+  });
+
+  test("a disappearing conveyor vanishes when heels lands on it", () => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        heels: {
+          type: "player",
+          position: { x: 1, y: 1, z: 2 },
+          config: { which: "heels" },
+        },
+        conveyor: {
+          type: "conveyor",
+          position: { x: 1, y: 1, z: 0 },
+          config: { direction: "left", disappearing: true },
+        },
+      },
+    });
+
+    playGameThrough(gameState, {
+      until: not(itemIsInRoom("conveyor")),
+      failAfter: 1_000,
+    });
   });
 });

@@ -13,6 +13,15 @@ export class BarrierBehaviour extends DisappearingStateMixin(ItemBehaviour) {
     });
   }
 
+  /**
+   * disappearing barriers disappear on any touch, not only on being stood on
+   */
+  override disappearing<RoomId extends string, RoomItemId extends string>(
+    barrier: ItemTypeUnion<"barrier", RoomId, RoomItemId>,
+  ): boolean {
+    return barrier.state.disappearing;
+  }
+
   override shadowCastTexture<RoomId extends string, RoomItemId extends string>(
     barrier: ItemTypeUnion<"barrier", RoomId, RoomItemId>,
   ) {

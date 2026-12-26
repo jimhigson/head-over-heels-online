@@ -2,17 +2,23 @@ import type { Constructor } from "type-fest";
 
 import type { ExportedSoundId } from "../../_generated/sfxdex/soundIds";
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
+import type { ItemState } from "../../model/itemInPlay/ItemState";
+import type { JsonItemUnion } from "../../model/json/JsonItem";
 import type { Campaign } from "../../model/modelTypes";
 import type { PlanetsLiberated } from "../../store/slices/gameInPlay/gameInPlaySlice";
 import { store } from "../../store/store";
 import { emptyArray } from "../../utils/empty";
+import { omit } from "../../utils/pick";
+import type { Aabb } from "../../utils/vectors/vectors";
 import { entryTuneSoundsForRoom } from "./entryTuneSoundsForRoom";
 import type { ItemBehaviour } from "./ItemBehaviour";
+
+type TeleporterType = "portableTeleporter" | "teleporter";
 
 type TeleporterItem<
   RoomId extends string,
   RoomItemId extends string,
-> = ItemTypeUnion<"portableTeleporter" | "teleporter", RoomId, RoomItemId>;
+> = ItemTypeUnion<TeleporterType, RoomId, RoomItemId>;
 
 type ItemBehaviourClass = Constructor<ItemBehaviour>;
 
@@ -21,6 +27,18 @@ type ItemBehaviourClass = Constructor<ItemBehaviour>;
  */
 export const TeleporterMixin = <B extends ItemBehaviourClass>(Base: B) =>
   class Teleporter extends Base {
+    override initialState<RoomId extends string, RoomItemId extends string>(
+      jsonItem: JsonItemUnion<RoomId, RoomItemId, TeleporterType>,
+      aabb: Aabb,
+    ): ItemState<"portableTeleporter" | "teleporter", RoomId, RoomItemId> {
+      return {
+        ...super.initialState(jsonItem, aabb),
+        // config copied into state, so switches can change it at run-time:
+        ...structuredClone(omit(jsonItem.config, "times", "disabled")),
+        disabled: jsonItem.config.disabled ?? false,
+      };
+    }
+
     override isJumpOffable<RoomId extends string, RoomItemId extends string>(
       teleporter: TeleporterItem<RoomId, RoomItemId>,
     ): boolean {

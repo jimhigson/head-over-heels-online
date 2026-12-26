@@ -1,6 +1,10 @@
 import type { ItemTypeUnion } from "../../../_generated/types/ItemInPlayUnion";
 import type { ItemInPlayType } from "../../../model/itemInPlay/ItemInPlay";
+import type { ItemState } from "../../../model/itemInPlay/ItemState";
+import type { JsonItemUnion } from "../../../model/json/JsonItem";
 import type { RoomState } from "../../../model/RoomState";
+import { omit } from "../../../utils/pick";
+import type { Aabb } from "../../../utils/vectors/vectors";
 import type { GameState } from "../../gameState/GameState";
 import type { MechanicResult } from "../../physics/MechanicResult";
 import { collisionOrders } from "../../physics/mechanicsConstants";
@@ -18,6 +22,27 @@ export class EmitterBehaviour extends DisabledStateMixin(ItemBehaviour) {
   }
 
   override readonly collisionOrder = collisionOrders.untouchable;
+
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId, "emitter">,
+    aabb: Aabb,
+  ): ItemState<"emitter", RoomId, RoomItemId> {
+    return {
+      ...super.initialState(jsonItem, aabb),
+      ...omit(
+        jsonItem.config,
+        "disabled",
+        "offset",
+        "sound",
+        "times",
+        "whenPlayerInside",
+      ),
+      lastEmittedAtRoomTime:
+        (jsonItem.config.delay ?? jsonItem.config.period) -
+        jsonItem.config.period,
+      quantityEmitted: 0,
+    };
+  }
 
   override mechanicResults<RoomId extends string, RoomItemId extends string>(
     emitter: ItemTypeUnion<"emitter", RoomId, RoomItemId>,

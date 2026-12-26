@@ -13,7 +13,7 @@ describe("omitUnion", { timeout }, () => {
     //
     // The current behavior collapses the union properties:
     expect(result).toMatch(/value:\s*{\s*type:\s*"a"\s*\|\s*"b"/);
-    expect(result).toMatch(/data:\s*string\s*\|\s*false\s*\|\s*true/);
+    expect(result).toMatch(/data:\s*string\s*\|\s*boolean/);
 
     // This is actually the expected behavior for general Omit<Union> types
     // unless we add special handling like we did for emitter.emits

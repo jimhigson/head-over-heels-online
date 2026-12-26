@@ -42,7 +42,7 @@ export const placeholderFieldLabel = (field: string): string =>
  * how the editor shows a listed config value, in fixed-width characters: a
  * name as words, eg "player-near" as "player near", `undefined`
  * as left out, `null` as "none", and an object by its fields, eg
- * `{on: "stand"}` as "on stand"
+ * `{type: "player-near", radius: 3}` as "type player near radius 3"
  */
 export const configValueLabel = (listedValue: unknown): string =>
   fixedWidth(
