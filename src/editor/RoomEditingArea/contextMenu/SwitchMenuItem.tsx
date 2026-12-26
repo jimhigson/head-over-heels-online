@@ -1,3 +1,6 @@
+import type { VNode } from "preact";
+
+import type { TextureTailwindClass } from "../../../sprites/spritesheet/spritesheetData/TextureTailwindClass";
 import { editorStore } from "../../../store/store";
 import { MenuItem } from "../../../ui/menuBar/MenuItem";
 import { SwitchN } from "../../../ui/Switch";
@@ -5,6 +8,18 @@ import type { EditorCommandDispatchable } from "../../commands/EditorCommand";
 
 export type SwitchMenuItemProps<TValue extends boolean | string> = {
   label: string;
+  /**
+   * shown before the label: a sprite's texture, or any content
+   */
+  icon?: TextureTailwindClass | VNode;
+  /**
+   * coloured as a heading, for the items after it
+   */
+  isHeading?: boolean;
+  /**
+   * to tell the item from others with the same label
+   */
+  valueScope?: string;
   /**
    * in the order the switch cycles them
    */
@@ -23,6 +38,9 @@ export type SwitchMenuItemProps<TValue extends boolean | string> = {
  */
 export const SwitchMenuItem = <TValue extends boolean | string>({
   label,
+  icon,
+  isHeading = false,
+  valueScope,
   values,
   valueLabels,
   value,
@@ -33,6 +51,9 @@ export const SwitchMenuItem = <TValue extends boolean | string>({
   return (
     <MenuItem
       label={label}
+      icon={icon}
+      isHeading={isHeading}
+      valueScope={valueScope}
       keepsMenuOpen
       // choosing the item moves the switch on to its next value:
       onSelect={() => {

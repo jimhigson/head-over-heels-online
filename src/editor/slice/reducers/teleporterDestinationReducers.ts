@@ -3,7 +3,7 @@ import type { PayloadAction, SliceCaseReducers } from "@reduxjs/toolkit";
 import type { TeleporterLandingConfig } from "../../../model/json/resolveTeleporterLanding";
 import type { EditorRoomId, EditorRoomItemId } from "../../editorTypes";
 import type { LevelEditorState } from "../levelEditorSlice";
-import { clearContextMenuXyInPlace } from "./contextMenuReducers";
+import { clearContextMenuInPlace } from "./contextMenuReducers";
 import { mutateSelectedItemsInPlace } from "./mutateSelectedItemsInPlace";
 
 export const teleporterDestinationReducers = {
@@ -40,6 +40,6 @@ export const teleporterDestinationReducers = {
         }
       },
     );
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
   },
 } satisfies SliceCaseReducers<LevelEditorState>;

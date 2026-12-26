@@ -6,6 +6,7 @@ import {
   moveItemsToRoomInPlace,
 } from "../inPlaceMutators/moveItemsToRoomInPlace";
 import { setSelectionOnCursorRoomInPlace } from "../inPlaceMutators/setSelectionOnCursorRoomInPlace";
+import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { layoutNodesOfType } from "../PaneLayout";
 
@@ -33,6 +34,8 @@ export const moveItemsToRoomReducers = {
         openRoom.selection = [];
       }
     }
+    // they may have been what the tool works on, too:
+    updateForInvalidToolSelectionInPlace(editorState);
     changeCurrentRoomInPlace(editorState, moveArgs.toRoomId, toSubRoomId);
     setSelectionOnCursorRoomInPlace(
       editorState,

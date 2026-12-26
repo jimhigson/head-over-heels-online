@@ -8,7 +8,7 @@ import {
 } from "../levelEditorSelectors";
 import {
   explodeSelectedItems,
-  openItemContextMenu,
+  openSelectedItemContextMenu,
   setSelectedItemsInRoom,
 } from "../levelEditorSlice";
 import { existingLayoutNode } from "../PaneLayout";
@@ -41,7 +41,10 @@ const state1ExplodedBlock = reduceLevelEditorActions(
       { jsonItemId: "bm" as EditorRoomItemId, whichEditorGhost: undefined },
     ],
   }),
-  openItemContextMenu({ openRoomId: testOpenRoomId, scrXy: { x: 1, y: 1 } }),
+  openSelectedItemContextMenu({
+    openRoomId: testOpenRoomId,
+    scrXy: { x: 1, y: 1 },
+  }),
   explodeSelectedItems({ timestamp: 0 }),
 );
 
@@ -77,8 +80,7 @@ test("selects the exploded parts", () => {
 
 test("closes the context menu", () => {
   expect(
-    existingLayoutNode(state1ExplodedBlock.layout, testOpenRoomId)
-      .contextMenuXy,
+    existingLayoutNode(state1ExplodedBlock.layout, testOpenRoomId).contextMenu,
   ).toBeUndefined();
 });
 

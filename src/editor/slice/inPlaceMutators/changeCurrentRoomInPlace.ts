@@ -13,8 +13,9 @@ import {
   type TabId,
   tabOpenRoom,
 } from "../PaneLayout";
-import { clearContextMenuXyInPlace } from "../reducers/contextMenuReducers";
+import { clearContextMenuInPlace } from "../reducers/contextMenuReducers";
 import { commitPendingNudgeInPlace } from "./commitPendingNudgeInPlace";
+import { updateForInvalidToolSelectionInPlace } from "./updateForInvalidToolSelectionInPlace";
 
 /**
  * the cursor moving to another room, or to another pane: `show` puts the room
@@ -35,7 +36,9 @@ const moveCursorInPlace = (
   show();
   state.selectedRoomIds = [roomId];
   state.hoveredUndoIndex = 0;
-  clearContextMenuXyInPlace(state);
+  clearContextMenuInPlace(state);
+  // the room shown may have replaced the tool's, in a preview tab:
+  updateForInvalidToolSelectionInPlace(state);
 };
 
 export const changeCurrentRoomInPlace = (

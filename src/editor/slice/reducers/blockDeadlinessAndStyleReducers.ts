@@ -10,7 +10,7 @@ import {
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState,
 } from "../levelEditorSelectors";
 import type { LevelEditorState } from "../levelEditorSlice";
-import { clearContextMenuXyInPlace } from "./contextMenuReducers";
+import { clearContextMenuInPlace } from "./contextMenuReducers";
 import { mutateSelectedItemsInPlace } from "./mutateSelectedItemsInPlace";
 import type { UndoItemEntry } from "./undoDescription";
 import { pushUndoToCursorRoomInPlace } from "./undoReducers";
@@ -123,7 +123,7 @@ export const blockDeadlinessAndStyleReducers = {
         roomJson.items[id] = blockFromDeadlyBlock(item);
       }
     }
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
   },
   /**
    * set the subtype (style) of every selected item of the given type; blocks
