@@ -6,22 +6,18 @@ import { blockSizePx } from "../../../../blockSizePx";
 import { defaultRoomHeightBlocks } from "../../../../defaultRoomHeightBlocks";
 import { itemBehaviourKey } from "../../../../itemInPlay/ItemInPlay";
 import { roomItemsIterable } from "../../../../roomItemsInPlayIterators";
+import type { RoomJson } from "../../../../RoomJson";
 import { roomSpatialIndexKey } from "../../../../RoomState";
-import type {
-  VerificationRoomId,
-  VerificationRoomItemId,
-  VerificationRoomJson,
-} from "../../verificationTypes";
 import { overlapsAsSolid } from "./overlapsAsSolid";
 
 /**
  * the pairs of json items in a room whose loaded items overlap while solid to
  * each other, each pair once
  */
-export const overlappingSolidJsonItemPairs = (
-  roomId: VerificationRoomId,
-  room: VerificationRoomJson,
-): [VerificationRoomItemId, VerificationRoomItemId][] => {
+export const overlappingSolidJsonItemPairs = <RoomId extends string>(
+  roomId: RoomId,
+  room: RoomJson<RoomId, string>,
+): [string, string][] => {
   // loading builds a spatial index of the room's items, used here and then
   // dropped with the loaded room:
   const roomState = loadRoom({
@@ -38,7 +34,7 @@ export const overlappingSolidJsonItemPairs = (
   const roomTopZ = blockSizePx.z * (room.height ?? defaultRoomHeightBlocks);
 
   const pairKeys = new Set<string>();
-  const pairs: [VerificationRoomItemId, VerificationRoomItemId][] = [];
+  const pairs: [string, string][] = [];
   for (const item of roomItemsIterable(roomState.items)) {
     const { jsonItemId } = item;
     if (
@@ -56,7 +52,7 @@ export const overlappingSolidJsonItemPairs = (
       if (otherJsonItemId === undefined) {
         continue;
       }
-      const pair: [VerificationRoomItemId, VerificationRoomItemId] =
+      const pair: [string, string] =
         jsonItemId < otherJsonItemId ?
           [jsonItemId, otherJsonItemId]
         : [otherJsonItemId, jsonItemId];

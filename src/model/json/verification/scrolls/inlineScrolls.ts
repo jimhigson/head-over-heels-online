@@ -1,16 +1,12 @@
 import { produce } from "immer";
 
 import { entries } from "../../../../utils/entries";
+import type { OptionallyNamedCampaign } from "../../../modelTypes";
 import { iterateRoomJsonItemsWithIds } from "../../../RoomJsonItemIterators";
-import type {
-  VerificationCampaign,
-  VerificationRoomId,
-  VerificationRoomItemId,
-} from "../verificationTypes";
 
-export type InlineScroll = {
-  roomId: VerificationRoomId;
-  itemId: VerificationRoomItemId;
+export type InlineScroll<RoomId extends string> = {
+  roomId: RoomId;
+  itemId: string;
   /**
    * the scroll's markdown - one string per paragraph when written as an array
    */
@@ -21,9 +17,9 @@ export type InlineScroll = {
  * every scroll in the campaign whose markdown is written into the campaign
  * itself, rather than being a page of the manual
  */
-export function* inlineScrolls(
-  campaign: VerificationCampaign,
-): Generator<InlineScroll> {
+export function* inlineScrolls<RoomId extends string>(
+  campaign: OptionallyNamedCampaign<RoomId>,
+): Generator<InlineScroll<RoomId>> {
   for (const [roomId, room] of entries(campaign.rooms)) {
     for (const [itemId, pickup] of iterateRoomJsonItemsWithIds(
       room.items,
@@ -48,32 +44,35 @@ export function* inlineScrolls(
  * the campaign with one inline scroll's markdown changed, paragraph by
  * paragraph. Throws if the item is not an inline scroll, or nothing changed
  */
-export const withInlineScrollMarkdownMapped = (
-  campaign: VerificationCampaign,
-  roomId: VerificationRoomId,
-  itemId: VerificationRoomItemId,
+export const withInlineScrollMarkdownMapped = <RoomId extends string>(
+  campaign: OptionallyNamedCampaign<RoomId>,
+  roomId: RoomId,
+  itemId: string,
   mapMarkdown: (markdown: string) => string,
-): VerificationCampaign => {
-  const mappedCampaign = produce(campaign, (draft) => {
-    const item = draft.rooms[roomId].items[itemId];
-    if (
-      item.type !== "pickup" ||
-      item.config.gives !== "scroll" ||
-      item.config.source !== "inline"
-    ) {
-      throw new Error(
-        `item ‘${itemId}’ in ‘${roomId}’ is not a scroll with inline markdown`,
-      );
-    }
-    const { config } = item;
-    if (typeof config.markdown === "string") {
-      config.markdown = mapMarkdown(config.markdown);
-    } else {
-      for (const [index, markdown] of config.markdown.entries()) {
-        config.markdown[index] = mapMarkdown(markdown);
+): OptionallyNamedCampaign<RoomId> => {
+  const mappedCampaign = produce(
+    campaign,
+    (draft: OptionallyNamedCampaign<RoomId>) => {
+      const item = draft.rooms[roomId].items[itemId];
+      if (
+        item.type !== "pickup" ||
+        item.config.gives !== "scroll" ||
+        item.config.source !== "inline"
+      ) {
+        throw new Error(
+          `item ‘${itemId}’ in ‘${roomId}’ is not a scroll with inline markdown`,
+        );
       }
-    }
-  });
+      const { config } = item;
+      if (typeof config.markdown === "string") {
+        config.markdown = mapMarkdown(config.markdown);
+      } else {
+        for (const [index, markdown] of config.markdown.entries()) {
+          config.markdown[index] = mapMarkdown(markdown);
+        }
+      }
+    },
+  );
   if (mappedCampaign === campaign) {
     throw new Error(
       `the markdown of scroll ‘${itemId}’ in ‘${roomId}’ has nothing to change`,

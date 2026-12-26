@@ -1,13 +1,10 @@
 import { entries } from "../../../../utils/entries";
+import type { OptionallyNamedCampaign } from "../../../modelTypes";
 import {
   type AllRoomSubRoom,
   isWholeRoomSubRooms,
   type SubRoom,
 } from "../../../RoomJson";
-import type {
-  VerificationCampaign,
-  VerificationRoomId,
-} from "../verificationTypes";
 
 export type VerticalDirection = "above" | "below";
 
@@ -15,17 +12,17 @@ export const oppositeVerticalDirection = (
   direction: VerticalDirection,
 ): VerticalDirection => (direction === "above" ? "below" : "above");
 
-export type SubRoomCellRef = {
-  roomId: VerificationRoomId;
+export type SubRoomCellRef<RoomId extends string> = {
+  roomId: RoomId;
   /** the sub-room cell id ("*" for an undivided room) */
   cellId: string;
-  cell: AllRoomSubRoom<VerificationRoomId> | SubRoom<VerificationRoomId>;
+  cell: AllRoomSubRoom<RoomId> | SubRoom<RoomId>;
 };
 
 /** every sub-room cell of every room (the single "*" cell for undivided rooms) */
-export function* subRoomCells(
-  campaign: VerificationCampaign,
-): Generator<SubRoomCellRef> {
+export function* subRoomCells<RoomId extends string>(
+  campaign: OptionallyNamedCampaign<RoomId>,
+): Generator<SubRoomCellRef<RoomId>> {
   for (const [roomId, room] of entries(campaign.rooms)) {
     const subRooms = room.meta?.subRooms;
     if (subRooms === undefined) {
@@ -41,17 +38,17 @@ export function* subRoomCells(
   }
 }
 
-export type VerticalLinkRef = {
-  roomId: VerificationRoomId;
+export type VerticalLinkRef<RoomId extends string> = {
+  roomId: RoomId;
   cellId: string;
   direction: VerticalDirection;
-  link: { room: VerificationRoomId; subRoom?: string };
+  link: { room: RoomId; subRoom?: string };
 };
 
 /** every above/below link held by any room's sub-rooms */
-export function* verticalLinks(
-  campaign: VerificationCampaign,
-): Generator<VerticalLinkRef> {
+export function* verticalLinks<RoomId extends string>(
+  campaign: OptionallyNamedCampaign<RoomId>,
+): Generator<VerticalLinkRef<RoomId>> {
   for (const { roomId, cellId, cell } of subRoomCells(campaign)) {
     for (const direction of ["above", "below"] as const) {
       const link = cell[direction];

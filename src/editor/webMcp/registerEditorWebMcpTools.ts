@@ -8,7 +8,6 @@ import { allVerifiers } from "../../model/json/verification/allVerifiers";
 import type { CampaignVerificationIssue } from "../../model/json/verification/CampaignVerification";
 import { fixAllVerificationIssues } from "../../model/json/verification/fixAllVerificationIssues";
 import { verificationGraph } from "../../model/json/verification/helpers/verificationGraph";
-import type { VerificationCampaign } from "../../model/json/verification/verificationTypes";
 import type { CampaignLocator } from "../../model/modelTypes";
 import { makeCampaignDirectoryRequestThunk } from "../../store/slices/campaigns/campaignsApiSlice";
 import { type EditorRootState, editorStore } from "../../store/store";
@@ -83,17 +82,12 @@ const isDirectionXyz4 = (value: unknown): value is DirectionXyz4 =>
 
 const currentIssues = () => selectVerification(editorStore.getState());
 
-/** the open campaign, as the verifiers see it (plain-string ids) */
-const openCampaign = (): VerificationCampaign =>
-  selectCurrentCampaignInProgress(
-    editorStore.getState(),
-  ) as VerificationCampaign;
+const openCampaign = () =>
+  selectCurrentCampaignInProgress(editorStore.getState());
 
 /** apply a verifier's fixed campaign, as the verify dialog's Fix buttons do */
-const loadFixedCampaign = (campaign: VerificationCampaign) =>
-  editorStore.dispatch(
-    campaignJsonAutoFixed({ campaign: campaign as EditorCampaign }),
-  );
+const loadFixedCampaign = (campaign: EditorCampaign) =>
+  editorStore.dispatch(campaignJsonAutoFixed({ campaign }));
 
 /** issueData as it reads after a trip through json (eg, no undefined fields) */
 const asJsonData = (issueData: unknown): unknown =>
@@ -108,9 +102,9 @@ const verificationIssueAsJson = ({
   fixable,
   fixText,
   issueData,
-}: CampaignVerificationIssue<unknown>) => ({
+}: CampaignVerificationIssue<unknown, EditorRoomId>) => ({
   severity,
-  verifier: verifier.name,
+  verifier: verifier.verifierName,
   msg,
   roomId,
   itemIds,
@@ -731,7 +725,9 @@ const editorWebMcpTools: WebMCP.ModelContextTool[] = [
       required: ["verifier", "issueData"],
     },
     async execute({ verifier: verifierName, issueData }) {
-      const verifier = allVerifiers.find(({ name }) => name === verifierName);
+      const verifier = allVerifiers<EditorRoomId>().find(
+        (candidateVerifier) => candidateVerifier.verifierName === verifierName,
+      );
       if (verifier === undefined) {
         return jsonResult(`no verifier named ${String(verifierName)}`);
       }
