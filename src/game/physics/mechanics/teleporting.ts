@@ -1,4 +1,7 @@
-import type { ItemInPlay } from "../../../model/itemInPlay/ItemInPlay";
+import {
+  itemBehaviourKey,
+  type ItemInPlay,
+} from "../../../model/itemInPlay/ItemInPlay";
 import type { PlayableItem } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { CharacterName } from "../../../model/modelTypes";
 import type { RoomState } from "../../../model/RoomState";
@@ -12,7 +15,7 @@ import {
   type MechanicResult,
   unitMechanicalResult,
 } from "../MechanicResult";
-import { isTeleporter, teleporterIsActive } from "./teleporterIsActive";
+import { isTeleporter } from "./isTeleporter";
 
 export const teleporting: Mechanic<CharacterName> = <
   RoomId extends string,
@@ -44,7 +47,7 @@ export const teleporting: Mechanic<CharacterName> = <
   const standingOnActivatedTeleporter =
     standingOn !== null &&
     isTeleporter(standingOn) &&
-    teleporterIsActive(
+    !standingOn[itemBehaviourKey].isDisabled(
       standingOn,
       store.getState().gameInPlay.gameInPlay.planetsLiberated,
     );

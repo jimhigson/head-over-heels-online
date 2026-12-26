@@ -9,6 +9,8 @@ import { playGameThrough } from "../../../_testUtils/playGameThrough";
 import {
   allHaveHeld,
   hasCollided,
+  isActedOnBy,
+  isSwitchedOn,
 } from "../../../_testUtils/playThroughUntilHelpers";
 import {
   type DirectionXy8,
@@ -81,6 +83,161 @@ test("pushing joystick can move a charles bot", () => {
     },
     setupInitialInput(mockInputStateTracker) {
       // heels runs into the joystick
+      mockInputStateTracker.mockDirectionPressed = "left";
+    },
+  });
+});
+
+test("pushing a disabled joystick doesn't move a charles bot", () => {
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      heels: {
+        type: "player",
+        position: { x: 0, y: 0, z: 0 },
+        config: { which: "heels" },
+      },
+      joystick: {
+        type: "joystick",
+        config: { controls: ["charles"], disabled: true },
+        position: { x: 1, y: 0, z: 0 },
+      },
+      charles: {
+        type: "charles",
+        config: {},
+        position: { x: 0, y: 3, z: 0 },
+      },
+    },
+  });
+
+  playGameThrough(gameState, {
+    until: hasCollided("heels", "joystick"),
+    failAfter: 2_000,
+    setupInitialInput(mockInputStateTracker) {
+      // heels runs into the joystick
+      mockInputStateTracker.mockDirectionPressed = "left";
+    },
+  });
+
+  // heels keeps pushing:
+  playGameThrough(gameState, {
+    forTime: 2_000,
+    failAfter: isActedOnBy("charles", "joystick"),
+    setupInitialInput(mockInputStateTracker) {
+      mockInputStateTracker.mockDirectionPressed = "left";
+    },
+  });
+});
+
+test("a joystick enabled by a switch moves a charles bot", () => {
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      heels: {
+        type: "player",
+        position: { x: 0, y: 0, z: 0 },
+        config: { which: "heels" },
+      },
+      joystick: {
+        type: "joystick",
+        config: { controls: ["charles"], disabled: true },
+        position: { x: 1, y: 0, z: 0 },
+      },
+      charles: {
+        type: "charles",
+        config: {},
+        position: { x: 0, y: 3, z: 0 },
+      },
+      // falls onto the controller, switching it on:
+      ball: {
+        type: "ball",
+        position: { x: 6, y: 6, z: 5 },
+        config: {},
+      },
+      controller: {
+        type: "switch",
+        position: { x: 6, y: 6, z: 0 },
+        config: {
+          type: "in-room",
+          initiallyOn: false,
+          controls: [
+            { expectType: "joystick", disabled: false, itemIds: ["joystick"] },
+          ],
+        },
+      },
+    },
+  });
+
+  playGameThrough(gameState, {
+    until: isSwitchedOn("controller"),
+    failAfter: 3_000,
+  });
+
+  playGameThrough(gameState, {
+    until: isActedOnBy("charles", "joystick"),
+    failAfter: 3_000,
+    setupInitialInput(mockInputStateTracker) {
+      // heels runs into the joystick
+      mockInputStateTracker.mockDirectionPressed = "left";
+    },
+  });
+});
+
+test("a joystick disabled by a switch doesn't move a charles bot", () => {
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      heels: {
+        type: "player",
+        position: { x: 0, y: 0, z: 0 },
+        config: { which: "heels" },
+      },
+      joystick: {
+        type: "joystick",
+        config: { controls: ["charles"] },
+        position: { x: 1, y: 0, z: 0 },
+      },
+      charles: {
+        type: "charles",
+        config: {},
+        position: { x: 0, y: 3, z: 0 },
+      },
+      // falls onto the controller, switching it on:
+      ball: {
+        type: "ball",
+        position: { x: 6, y: 6, z: 5 },
+        config: {},
+      },
+      controller: {
+        type: "switch",
+        position: { x: 6, y: 6, z: 0 },
+        config: {
+          type: "in-room",
+          initiallyOn: false,
+          controls: [
+            { expectType: "joystick", disabled: true, itemIds: ["joystick"] },
+          ],
+        },
+      },
+    },
+  });
+
+  playGameThrough(gameState, {
+    until: isSwitchedOn("controller"),
+    failAfter: 3_000,
+  });
+
+  playGameThrough(gameState, {
+    until: hasCollided("heels", "joystick"),
+    failAfter: 2_000,
+    setupInitialInput(mockInputStateTracker) {
+      // heels runs into the joystick
+      mockInputStateTracker.mockDirectionPressed = "left";
+    },
+  });
+
+  // heels keeps pushing:
+  playGameThrough(gameState, {
+    forTime: 2_000,
+    failAfter: isActedOnBy("charles", "joystick"),
+    setupInitialInput(mockInputStateTracker) {
       mockInputStateTracker.mockDirectionPressed = "left";
     },
   });

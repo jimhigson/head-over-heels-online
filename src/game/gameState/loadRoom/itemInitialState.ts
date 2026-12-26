@@ -116,6 +116,7 @@ export const itemInitialState = <
         ...structuredClone(omit(jsonItem.config, "times")),
         direction: unitVectors[jsonItem.config.direction],
         disappearing: jsonItem.config.disappearing ?? null,
+        disabled: jsonItem.config.disabled ?? false,
       } satisfies ItemState<"conveyor", RoomId, RoomItemId>;
     case "deadlyBlock":
     case "lamp":
@@ -137,6 +138,7 @@ export const itemInitialState = <
           (jsonItem.config.delay ?? jsonItem.config.period) -
           jsonItem.config.period,
         quantityEmitted: 0,
+        disabled: jsonItem.config.disabled ?? false,
       } satisfies ItemState<"emitter", RoomId, RoomItemId>;
     case "firedDoughnut":
       return {
@@ -155,6 +157,7 @@ export const itemInitialState = <
         // config copied into state, so switches can change it at run-time:
         ...structuredClone(jsonItem.config),
         lastPushDirection: undefined,
+        disabled: jsonItem.config.disabled ?? false,
       } satisfies ItemState<"joystick", RoomId, RoomItemId>;
     case "lift":
       return {
@@ -163,6 +166,7 @@ export const itemInitialState = <
         ...structuredClone(jsonItem.config),
         direction: unitVectors[jsonItem.config.direction],
         vels: { lift: originXyz },
+        disabled: jsonItem.config.disabled ?? false,
       } satisfies ItemState<"lift", RoomId, RoomItemId>;
     case "mirror":
       return {

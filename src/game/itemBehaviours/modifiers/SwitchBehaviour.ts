@@ -11,10 +11,11 @@ import {
   switchMinTimeBetweenToggleMs,
 } from "../../physics/mechanicsConstants";
 import { shadowSmallBlock } from "../../render/shadows/shadowCastTextures";
+import { DisabledStateMixin } from "../DisabledStateMixin";
 import { ItemBehaviour } from "../ItemBehaviour";
 import { applyControlsList } from "./applyControlsList";
 
-export class SwitchBehaviour extends ItemBehaviour {
+export class SwitchBehaviour extends DisabledStateMixin(ItemBehaviour) {
   constructor() {
     super({
       snagsHelpfulMovement: true,

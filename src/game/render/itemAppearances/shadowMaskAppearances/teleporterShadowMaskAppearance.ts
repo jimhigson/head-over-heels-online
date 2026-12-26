@@ -1,9 +1,9 @@
 import type { Sprite } from "pixi.js";
 
+import { itemBehaviourKey } from "../../../../model/itemInPlay/ItemInPlay";
 import { isStoodOnByPlayable } from "../../../../model/stoodOnItemsLookup";
 import { maybeRenderContainerToSprite } from "../../../../utils/pixi/bakeContainerToSprite";
 import { nearestQuarterAngle } from "../../../../utils/vectors/cameraAngleVectors";
-import { teleporterIsActive } from "../../../physics/mechanics/teleporterIsActive";
 import { createSprite } from "../../createSprite";
 import type { ItemAppearance } from "../ItemAppearance";
 
@@ -39,7 +39,7 @@ export const teleporterShadowMaskAppearance: ItemAppearance<
 
   const currentlyRenderedProps = currentRendering?.renderProps;
 
-  const activated = teleporterIsActive(item, planetsLiberated);
+  const activated = !item[itemBehaviourKey].isDisabled(item, planetsLiberated);
 
   const flashing = activated && isStoodOnByPlayable(stoodOnBy, room);
 

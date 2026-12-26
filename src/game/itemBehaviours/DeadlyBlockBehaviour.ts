@@ -1,9 +1,10 @@
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
 import { collisionOrders, tickOrders } from "../physics/mechanicsConstants";
 import { shadowFullBlock } from "../render/shadows/shadowCastTextures";
+import { DisabledStateMixin } from "./DisabledStateMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
-export class DeadlyBlockBehaviour extends ItemBehaviour {
+export class DeadlyBlockBehaviour extends DisabledStateMixin(ItemBehaviour) {
   constructor() {
     super({
       shadowCastTexture: shadowFullBlock,
