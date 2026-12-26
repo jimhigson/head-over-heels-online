@@ -1,6 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 import type { Container, Texture } from "pixi.js";
 
+import { maxSmoothingFailures } from "../src/store/slices/smoothing/smoothingSlice";
+import {
+  fastForwardGameTime,
+  whilePainting,
+} from "./testUtils/advanceGameTime";
 import { enableSmoothUpscaledSprites } from "./testUtils/enableSmoothUpscaledSprites";
 import {
   paintRenderedFrame,
@@ -88,6 +93,31 @@ const hudRendererState = (page: Page) =>
  */
 const framesToProveTheHudSurvives = 30;
 
+/**
+ * make the first smoothings come back blank with no error reported, simulating
+ * a real GPU failure mode
+ */
+const makeSmoothedTextureBlank = (page: Page, smoothingsToBlank: number) =>
+  page.addInitScript((smoothingsToBlank) => {
+    const { readPixels } = WebGL2RenderingContext.prototype;
+    let smoothingsRead = 0;
+    WebGL2RenderingContext.prototype.readPixels = function (
+      this: WebGL2RenderingContext,
+      ...args: unknown[]
+    ) {
+      const [, , width, height] = args as [number, number, number, number];
+      // only a whole smoothed sheet is read back at this size
+      const isSmoothedSheet = width * height > 1_000_000;
+      if (isSmoothedSheet && smoothingsRead++ < smoothingsToBlank) {
+        return;
+      }
+      (readPixels as (...args: unknown[]) => void).apply(this, args);
+    };
+  }, smoothingsToBlank);
+
+const skipReason =
+  "smooths more than once, which takes minutes in software rendering";
+
 test.describe("upscaled sprites", () => {
   // the smoothing bake takes minutes where rendering is in software (eg CI's
   // SwiftShader)
@@ -126,6 +156,92 @@ test.describe("upscaled sprites", () => {
         maxDiffPixelRatio: upscaledSpritesHudTextMaxDiffPixelRatio,
       },
     );
+  });
+
+  test("a smoothing that comes back blank is tried again, and the dialog says so", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile-safari", skipReason);
+    test.setTimeout(testTimeout * maxSmoothingFailures);
+    await makeSmoothedTextureBlank(page, 1);
+    await startCampaignViaMenu(page, testInfo.project.name, "originalGame");
+    await enableOnScreenControls(page);
+
+    // the art is loaded already, so only a retry asks for it again - held, so
+    // the retry lasts until its dialog has been seen
+    const { promise: artReleased, resolve: releaseArt } =
+      Promise.withResolvers<void>();
+    const artUrl = /\/spritesBlockstack[^/]*\.webp/;
+    await page.route(artUrl, async (route) => {
+      await artReleased;
+      await route.fallback();
+    });
+    const retryStarted = page.waitForRequest(artUrl);
+    const smoothed = enableSmoothUpscaledSprites(page);
+    await retryStarted;
+
+    const dialog = page.locator('[data-dialog-id="smoothing"]');
+    // the dialog waits before showing, then again before closing
+    await fastForwardGameTime(page, 1_000);
+    await expect(dialog).toContainText("Retrying (2 of 3)");
+    releaseArt();
+    await smoothed;
+    await fastForwardGameTime(page, 1_000);
+    await dialog.waitFor({ state: "detached" });
+
+    await setZeroGameSpeed(page);
+    await paintRenderedFrame(page);
+
+    // the same as when the first smoothing works
+    await expect(page).toHaveScreenshot(
+      "upscaled-sprites-hud-live-toggle.png",
+      {
+        ...roomScreenshotOptions(testInfo.project.name),
+        maxDiffPixels: undefined,
+        maxDiffPixelRatio: upscaledSpritesHudTextMaxDiffPixelRatio,
+      },
+    );
+  });
+
+  test("after too many blank smoothings the game draws normal sprites, and keeps no blank sheet", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile-safari", skipReason);
+    test.setTimeout(testTimeout * maxSmoothingFailures);
+    await makeSmoothedTextureBlank(page, maxSmoothingFailures);
+    await startCampaignViaMenu(page, testInfo.project.name, "originalGame");
+    await enableOnScreenControls(page);
+    await setZeroGameSpeed(page);
+    await paintRenderedFrame(page);
+    const drawnWithNormalSprites = await page.screenshot();
+
+    await expect(enableSmoothUpscaledSprites(page)).rejects.toThrow(
+      `failed ${maxSmoothingFailures} times`,
+    );
+    await whilePainting(
+      page,
+      page
+        .locator('[data-dialog-id="smoothing"]')
+        .waitFor({ state: "detached" }),
+    );
+    await paintRenderedFrame(page);
+
+    expect(
+      (await page.screenshot()).equals(drawnWithNormalSprites),
+      "the game is drawn as it was before smoothing was turned on",
+    ).toBe(true);
+    expect(
+      await page.evaluate(async () => {
+        const cacheNames = await caches.keys();
+        const requests = await Promise.all(
+          cacheNames.map(async (name) => (await caches.open(name)).keys()),
+        );
+        return requests
+          .flat()
+          .filter(({ url }) => url.includes("/upscaled-spritesheets/")).length;
+      }),
+      "nothing is stored on the device",
+    ).toBe(0);
   });
 
   test("opening a display menu does not rebuild the hud every frame", async ({

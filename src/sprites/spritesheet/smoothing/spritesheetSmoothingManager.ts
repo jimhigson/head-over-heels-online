@@ -1,6 +1,7 @@
 import type { OverrideProperties } from "type-fest";
 
 import { closeMenuThunk } from "../../../store/slices/gameMenus/closeMenuThunk";
+import { menuClosed } from "../../../store/slices/gameMenus/gameMenusSlice";
 import { openMenuThunk } from "../../../store/slices/gameMenus/openMenuThunk";
 import { selectSmoothingInputs } from "../../../store/slices/smoothing/selectSmoothingInputs";
 import {
@@ -363,7 +364,8 @@ export class SpritesheetSmoothingManager {
       if (selectIsSmoothingInProgress(getState())) {
         dispatch(smoothingSettled({ smoothed: undefined }));
       }
-      dispatch(closeMenuThunk("smoothing"));
+      // nothing smoothed - just close the dialog:
+      dispatch(menuClosed({ menuId: "smoothing" }));
       return;
     }
 
@@ -424,6 +426,8 @@ export class SpritesheetSmoothingManager {
       // failing while stopped is the stopping, not a failure
       if (!signal.aborted) {
         console.error(new Error("spritesheet smoothing failed", { cause: e }));
+        // could have been a GPU error - don't keep a potentially botched texture
+        spritesheetArtLoader.dropLoadedArt();
         // counts towards smoothing being turned off on this device
         dispatch(smoothingFailed());
       }
