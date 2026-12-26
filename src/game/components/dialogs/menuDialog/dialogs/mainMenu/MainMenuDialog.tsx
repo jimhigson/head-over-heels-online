@@ -4,7 +4,7 @@ import type { EmptyObject } from "type-fest";
 
 import { useAppDispatch, useAppSelector } from "../../../../../../store/hooks";
 import { startAppListening } from "../../../../../../store/listenerMiddleware";
-import { useGetAllUsersLatestCampaignsQuery } from "../../../../../../store/slices/campaigns/gameCampaignsApiSlice";
+import { useCampaignDirectoryRequest } from "../../../../../../store/slices/campaigns/campaignsApiSlice";
 import {
   useEmulatedResolutionName,
   useIsGameRunning,
@@ -173,7 +173,7 @@ export const MainMenuDialog = (_emptyProps: EmptyObject) => {
     it at least gives more chance to load and the loading bars look cool I guess
     ¯\_(ツ)_/¯
    */
-  useGetAllUsersLatestCampaignsQuery({ publishedOnly: true });
+  useCampaignDirectoryRequest("published");
 
   useEffect(() => {
     // readiness signal for network-cost measurement (true-site-size)

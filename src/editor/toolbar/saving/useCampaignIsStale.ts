@@ -1,8 +1,9 @@
-import { skipToken } from "@reduxjs/toolkit/query/react";
+import { useMemo } from "preact/hooks";
 
 import { originalUserId } from "../../../gameInfo";
-import { useGetLatestCampaignVersionQuery } from "../../../store/slices/campaigns/editorCampaignsApiSlice";
+import { useLatestCampaignVersionRequest } from "../../../store/slices/campaigns/campaignsApiSlice";
 import { useEditorAppSelector } from "../../../store/store";
+import { skipRequest } from "../../../utils/redux/api/createUseRequest";
 import { selectCurrentCampaignVersion } from "../../slice/levelEditorSlice";
 
 export type CampaignStaleness = {
@@ -27,17 +28,20 @@ export const useCampaignIsStale = (): CampaignStaleness => {
     (state) => state.levelEditor.campaignInProgress.locator,
   );
 
-  const queryArg =
-    (
-      campaignName !== undefined &&
-      userId !== originalUserId &&
-      !campaignName.startsWith("data:")
-    ) ?
-      { userId, campaignName }
-    : skipToken;
+  // memoised so the request is made only when the campaign changes:
+  const requestArgs = useMemo(
+    () =>
+      (
+        campaignName !== undefined &&
+        userId !== originalUserId &&
+        !campaignName.startsWith("data:")
+      ) ?
+        { userId, campaignName }
+      : skipRequest,
+    [userId, campaignName],
+  );
 
-  // currentData, not data: data keeps the previous campaign's result after switching
-  const { currentData: latest } = useGetLatestCampaignVersionQuery(queryArg);
+  const { data: latest } = useLatestCampaignVersionRequest(requestArgs);
 
   return {
     isStale: latest !== undefined && latest > currentCampaignVersion,

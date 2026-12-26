@@ -1,7 +1,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-import type { SpritesheetName } from "../../sprites/spritesheet/spritesheetData/spritesheetMetaData";
-import { clearAllData } from "./clearAllData";
+import type { SpritesheetName } from "../../../sprites/spritesheet/spritesheetData/spritesheetMetaData";
+import { clearAllData } from "../clearAllData";
 
 type SpritesheetOverrideState = {
   overrides: Partial<Record<SpritesheetName, string>>;

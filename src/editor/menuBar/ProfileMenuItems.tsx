@@ -1,4 +1,4 @@
-import { useGetAuthProvidersQuery } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { useAuthProvidersRequest } from "../../store/slices/auth/authApiSlice";
 import { MenuItem } from "../../ui/menuBar/MenuItem";
 import { MenuText } from "../../ui/menuBar/MenuText";
 import { logInWithProvider } from "../auth/logInWithProvider";
@@ -13,7 +13,7 @@ import {
 export const ProfileMenuItems = () => {
   const user = useSupabaseUser();
   const { data: authProviders = [], isError: authProvidersFailed } =
-    useGetAuthProvidersQuery();
+    useAuthProvidersRequest();
   const isAuthServerUnreachable = useIsAuthServerUnreachable();
   const retryReachingAuthServer = useRetryReachingAuthServer();
 

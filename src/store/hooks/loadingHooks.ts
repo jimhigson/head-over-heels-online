@@ -5,7 +5,7 @@ import {
 } from "../selectors/loadingSelectors";
 
 /**
- * Hook to check if any RTK Query operations are currently loading
+ * Hook to check if any api requests or assets are currently loading
  */
 export const useIsLoading = selectorHook(selectIsLoading);
 

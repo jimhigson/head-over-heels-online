@@ -1,7 +1,6 @@
-import type { SetOptional } from "type-fest";
+import type { Except, SetOptional } from "type-fest";
 
 import type { Tables } from "../_generated/db";
-import type { EditorCampaign } from "../editor/editorTypes";
 import { migrateCampaignInPlace } from "../model/inPlaceMutators/migrateCampaignInPlace";
 import type {
   Campaign,
@@ -9,10 +8,12 @@ import type {
   DbCampaign,
 } from "../model/modelTypes";
 import type { CampaignDbClient } from "./CampaignDbClient";
-import {
-  compressCampaignObject,
-  decompressCampaignObject,
-} from "./compressCampaignObject";
+import { decompressCampaignObject } from "./compressCampaignObject";
+
+/**
+ * a campaign version's db row, less the columns nothing reads
+ */
+export type CampaignRow = Except<Tables<"campaigns">, "created_at" | "id">;
 
 /** strip the column-backed fields, leaving only what belongs in the db blob */
 export const campaignToDbCampaign = <RoomId extends string>(
@@ -26,10 +27,7 @@ export const campaignToDbCampaign = <RoomId extends string>(
  */
 export const dbCampaignToCampaign = <RoomId extends string>(
   dbCampaign: DbCampaign<RoomId>,
-  row: Pick<
-    Tables<"campaigns">,
-    "created_by" | "name" | "published" | "version"
-  >,
+  row: Pick<CampaignRow, "created_by" | "name" | "published" | "version">,
 ): Campaign<RoomId> => ({
   rooms: dbCampaign.rooms,
   locator: {
@@ -102,7 +100,10 @@ export const saveCampaignToDb = async (
    * should be the authed (editor) client
    */
   db: CampaignDbClient,
-  campaign: EditorCampaign,
+  /**
+   * the new version's row, less what the db decides: its owner and version
+   */
+  { name, data, published }: Pick<CampaignRow, "data" | "name" | "published">,
   {
     baseVersion,
     force = false,
@@ -113,15 +114,11 @@ export const saveCampaignToDb = async (
     force?: boolean;
   },
 ): Promise<SaveResult> => {
-  if (campaign.locator.campaignName === undefined) {
-    throw new Error("can not save a campaign without a name");
-  }
-
   try {
     const res = await db.rpc("save_campaign_version", {
-      p_name: campaign.locator.campaignName,
-      p_data: await compressCampaignObject(campaignToDbCampaign(campaign)),
-      p_published: campaign.meta?.published ?? false,
+      p_name: name,
+      p_data: data,
+      p_published: published,
       // undefined omits the arg, so the proc uses its NULL default (skip the lease)
       p_base_version: baseVersion ?? undefined,
       p_force: force,
@@ -143,11 +140,15 @@ export const saveCampaignToDb = async (
   }
 };
 
-export const loadCampaignFromDb = async (
+/**
+ * the campaign's row as the db gives it, with the campaign still encoded in
+ * its blob
+ */
+export const loadCampaignRowFromDb = async (
   /** client for the rpc call */
   db: CampaignDbClient,
   options: CampaignGetLocator,
-): Promise<Campaign<string>> => {
+): Promise<Tables<"campaigns">> => {
   const res = await db.rpc("get_latest_campaign", {
     p_campaign_name: options.campaignName,
     p_user_id: options.userId,
@@ -159,8 +160,17 @@ export const loadCampaignFromDb = async (
     throw new Error("could not get campaign", { cause: res.error });
   }
 
+  return res.data;
+};
+
+/**
+ * decode a campaign from its db row
+ */
+export const campaignFromRow = async (
+  row: CampaignRow,
+): Promise<Campaign<string>> => {
   const dbCampaign = await decompressCampaignObject<DbCampaign<string>>(
-    res.data.data,
+    row.data,
   );
 
   // db campaigns can predate format changes (eg walls without tiles):
@@ -168,8 +178,15 @@ export const loadCampaignFromDb = async (
 
   // rebuild from the row's columns (the source of truth); stale locator/meta/name
   // baked into old blobs is dropped - only rooms is read from the blob
-  return dbCampaignToCampaign(dbCampaign, res.data);
+  return dbCampaignToCampaign(dbCampaign, row);
 };
+
+export const loadCampaignFromDb = async (
+  /** client for the rpc call */
+  db: CampaignDbClient,
+  options: CampaignGetLocator,
+): Promise<Campaign<string>> =>
+  campaignFromRow(await loadCampaignRowFromDb(db, options));
 
 /**
  * The latest version number the db holds for a (user, campaign), or 0 if it has

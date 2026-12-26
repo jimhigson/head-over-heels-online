@@ -46,11 +46,12 @@ import {
   spritesheetOverridePersistedReducer,
   userSettingsPersistedReducer,
 } from "./persist/persist";
+import { removeLegacyCampaignCaches } from "./persist/removeLegacyCampaignCaches";
 import { recentActionsMiddleware } from "./recentActions";
 import { reportUncaughtErrorsToStore } from "./reportUncaughtErrorsToStore";
+import { apiReducers } from "./slices/apiReducers";
 import { assetsLoadingSlice } from "./slices/assetsLoading/assetsLoadingSlice";
-import { editorCampaignsApiSlice } from "./slices/campaigns/editorCampaignsApiSlice";
-import { gameCampaignsApiSlice } from "./slices/campaigns/gameCampaignsApiSlice";
+import { authApi, type StateWithAuth } from "./slices/auth/authApiSlice";
 import { debugSlice } from "./slices/debug/debugSlice";
 import { errorsSlice } from "./slices/errors/errorsSlice";
 import { gameInPlaySlice } from "./slices/gameInPlay/gameInPlaySlice";
@@ -58,18 +59,17 @@ import { registerGameMenusListeners } from "./slices/gameMenus/gameMenusListener
 import { gameMenusSlice } from "./slices/gameMenus/gameMenusSlice";
 import { playMenuSoundsOnStoreChanges } from "./slices/gameMenus/playMenuSoundsOnStoreChanges";
 import { gamepadsSlice } from "./slices/gamepads/gamepadsSlice";
-import { githubApiSlice } from "./slices/githubApiSlice";
-import { registerRtkQueryClearAllDataListeners } from "./slices/registerRtkQueryClearAllDataListeners";
 import { registerSavedGamesListeners } from "./slices/savedGames/savedGamesListeners";
 import { savedGamesSlice } from "./slices/savedGames/savedGamesSlice";
 import { smoothingSlice } from "./slices/smoothing/smoothingSlice";
-import { spritesheetOverrideSlice } from "./slices/spritesheetOverrideSlice";
+import { spritesheetOverrideSlice } from "./slices/spritesheetOverride/spritesheetOverrideSlice";
 import { upscaleSlice } from "./slices/upscale/upscaleSlice";
 import { userSettingsSlice } from "./slices/userSettings/userSettingsSlice";
 
 // Run BEFORE building the store so persistReducer's initial read picks up the
 // migrated key.
 migrateLegacySavedGames();
+removeLegacyCampaignCaches();
 
 const appReducer = combineSlices({
   [userSettingsSlice.reducerPath]: userSettingsPersistedReducer,
@@ -80,24 +80,24 @@ const appReducer = combineSlices({
 
   [errorsSlice.reducerPath]: errorsSlice.reducer,
 
+  ...apiReducers,
+
   ...(import.meta.env.VITE_APP === "editor" ?
     {
       // editor-specific, not loaded into the game:
       levelEditor: levelEditorPersistedReducer,
+      [authApi.slice.reducerPath]: authApi.slice.reducer,
       [editorSaveSlice.reducerPath]: editorSaveSlice.reducer,
       [editorRoomPreviewSlice.reducerPath]: editorRoomPreviewSlice.reducer,
-      [editorCampaignsApiSlice.reducerPath]: editorCampaignsApiSlice.reducer,
     }
   : {
       // game-specific, not loaded into the editors:
-      [githubApiSlice.reducerPath]: githubApiSlice.reducer,
       [spritesheetOverrideSlice.reducerPath]:
         spritesheetOverridePersistedReducer,
       [gameInPlaySlice.reducerPath]: gameInPlaySlice.reducer,
       [savedGamesSlice.reducerPath]: savedGamesPersistedReducer,
       [gameMenusSlice.reducerPath]: gameMenusSlice.reducer,
       [smoothingSlice.reducerPath]: smoothingPersistedReducer,
-      [gameCampaignsApiSlice.reducerPath]: gameCampaignsApiSlice.reducer,
       [debugSlice.reducerPath]: debugSlice.reducer,
       [gamepadsSlice.reducerPath]: gamepadsSlice.reducer,
     }),
@@ -124,12 +124,6 @@ export const store = configureStore({
       },
     })
       .prepend(listenerMiddleware.middleware)
-      .concat(
-        import.meta.env.VITE_APP === "editor" ?
-          editorCampaignsApiSlice.middleware
-        : gameCampaignsApiSlice.middleware,
-      )
-      .concat(githubApiSlice.middleware)
       .concat(import.meta.env.DEV ? [recentActionsMiddleware] : []),
 });
 
@@ -145,7 +139,6 @@ if (import.meta.env.VITE_APP !== "editor") {
   registerSavedGamesListeners();
   registerGameMenusListeners();
 }
-registerRtkQueryClearAllDataListeners();
 if (typeof window !== "undefined") {
   reportUncaughtErrorsToStore(store);
 }
@@ -157,15 +150,16 @@ export type AppStore = typeof store;
 /** game (not editor) state */
 export type GameRootState = Omit<
   ReturnType<typeof store.getState>,
-  "_persist" | "editorRoomPreview" | "editorSave" | "levelEditor"
+  "_persist" | "auth" | "editorRoomPreview" | "editorSave" | "levelEditor"
 >;
 
 /** editor state */
-export type EditorRootState = GameRootState & {
-  levelEditor: LevelEditorState;
-  editorRoomPreview: RoomPreviewSliceState;
-  editorSave: EditorSaveState;
-};
+export type EditorRootState = GameRootState &
+  StateWithAuth & {
+    levelEditor: LevelEditorState;
+    editorRoomPreview: RoomPreviewSliceState;
+    editorSave: EditorSaveState;
+  };
 
 export type AppDispatch = typeof store.dispatch;
 

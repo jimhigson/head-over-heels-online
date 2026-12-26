@@ -1,24 +1,12 @@
-import { createSelector } from "@reduxjs/toolkit";
-
 import { useAppSelector } from "../../store/hooks";
-import { campaignsApiSlice } from "../../store/slices/campaigns/campaignsApiSlice";
-import type { GameRootState } from "../../store/store";
+import { selectIsAnyCampaignRequestPending } from "../../store/slices/campaigns/campaignsApiSlice";
 import { Dialog } from "../../ui/Dialog";
 import { DialogPortal } from "../../ui/DialogPortal";
 import { LoadingBorder } from "../../ui/LoadingBorder";
 import { SpinnerHead, SpinnerHeels } from "../../ui/Spinner";
 
-const selectIsLoadingCampaign = createSelector(
-  [(state: GameRootState) => state[campaignsApiSlice.reducerPath].queries],
-  (queries) =>
-    Object.entries(queries ?? {}).some(
-      ([key, query]) =>
-        key.startsWith("getCampaign(") && query?.status === "pending",
-    ),
-);
-
 export const LoadingCampaignDialog = () => {
-  const isLoading = useAppSelector(selectIsLoadingCampaign);
+  const isLoading = useAppSelector(selectIsAnyCampaignRequestPending);
 
   if (!isLoading) {
     return null;

@@ -2,7 +2,8 @@ import { useEffect } from "preact/hooks";
 
 import { buildInfo } from "./buildInfo";
 import { parseMajorVersion } from "./parseMajorVersion";
-import { useGetLatestReleaseQuery } from "./store/slices/githubApiSlice";
+import { useLatestReleaseRequest } from "./store/slices/github/githubApiSlice";
+import { skipRequest } from "./utils/redux/api/createUseRequest";
 
 const { version: deployedVersion, majorVersion: deployedMajor } = buildInfo;
 
@@ -11,10 +12,10 @@ const { version: deployedVersion, majorVersion: deployedMajor } = buildInfo;
  * release is out (`undefined` until the latest release is known)
  */
 export const useGitRepoInfo = () => {
-  const { data: latestRelease } = useGetLatestReleaseQuery(undefined, {
+  const { data: latestRelease } = useLatestReleaseRequest(
     // e2e must not depend on GitHub's rate-limited api:
-    skip: import.meta.env.MODE === "visual-regression",
-  });
+    import.meta.env.MODE === "visual-regression" ? skipRequest : undefined,
+  );
 
   const latestTag = latestRelease?.tag_name;
   const latestMajor =

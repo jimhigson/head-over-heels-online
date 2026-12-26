@@ -8,7 +8,7 @@ import type { GameApi } from "../game/GameApi";
 import { parseMajorVersion } from "../parseMajorVersion";
 import { useAppSelector } from "../store/hooks";
 import { getRecentActions } from "../store/recentActions";
-import { githubApiSlice } from "../store/slices/githubApiSlice";
+import { selectLatestRelease } from "../store/slices/github/githubApiSlice";
 import { describeRuntimeEnvironment } from "../utils/detectEnv/describeRuntimeEnvironment";
 import type { SerialisableError } from "../utils/redux/createSerialisableErrors";
 import { Border } from "./Border";
@@ -56,8 +56,6 @@ const parseErrorForDisplay = (
   return { message, sanitizedStack };
 };
 
-const selectLatestRelease = githubApiSlice.endpoints.getLatestRelease.select();
-
 const describeBuild = (
   /** the latest release's tag, if it has been fetched */
   latestReleaseTag: string | undefined,
@@ -98,7 +96,7 @@ const writeErrorReport = (
 
   const gameApiPart =
     maybeGameApi ?
-      `Campaign Locator: ${JSON.stringify(maybeGameApi.campaign.locator)}`
+      `Campaign Locator: ${JSON.stringify(maybeGameApi.gameState.campaign.locator)}`
     : "No game api loaded";
 
   const errorsPart = errors.toReversed().map((error) => {
@@ -153,7 +151,7 @@ export const ErrorDialogReport = ({
     errors,
     useGameApiIfProvided(),
     // whatever has already been fetched - an error report never fetches:
-    useAppSelector(selectLatestRelease).data?.tag_name,
+    useAppSelector(selectLatestRelease)?.tag_name,
   );
 
   useEffect(() => {
