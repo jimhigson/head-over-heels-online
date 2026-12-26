@@ -1,3 +1,5 @@
+import type { ComponentChildren } from "preact";
+
 import type { EditorRootState, EditorThunk } from "../../../../store/store";
 import type { EditorRoomState } from "../../../editorTypes";
 import type { OpenRoomId } from "../../../slice/OpenRoom";
@@ -10,16 +12,26 @@ import type { EditorViewport } from "../../viewport/EditorViewport";
  * this allows us to test tool handlers which dispatch without mocking the store
  * to catch what was dispatched
  */
-export interface ToolHandler {
-  handleMouseMove(params: MouseMoveParams): EditorThunk;
-  handleMouseUp(params: MouseUpParams): EditorThunk;
-  handleMouseDown(params: MouseDownParams): EditorThunk;
-  handleMouseLeave(params: MouseLeaveParams): EditorThunk;
+export abstract class ToolHandler {
+  abstract handleMouseMove(params: MouseMoveParams): EditorThunk;
+  abstract handleMouseUp(params: MouseUpParams): EditorThunk;
+  abstract handleMouseDown(params: MouseDownParams): EditorThunk;
+  abstract handleMouseLeave(params: MouseLeaveParams): EditorThunk;
   /**
    * whether a drag starting at this mousedown would be used by this tool -
    * drags that no tool claims pan the editor view instead
    */
-  claimsDrag(params: MouseDownParams, storeState: EditorRootState): boolean;
+  abstract claimsDrag(
+    params: MouseDownParams,
+    storeState: EditorRootState,
+  ): boolean;
+  /**
+   * extra controls for this tool shown in the room editing pane - none unless
+   * the tool overrides this
+   */
+  toolInlineControls(): ComponentChildren {
+    return undefined;
+  }
 }
 
 // Base type containing common fields

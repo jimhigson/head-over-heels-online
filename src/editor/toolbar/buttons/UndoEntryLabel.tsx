@@ -1,12 +1,11 @@
 import { memo } from "preact/compat";
 
 import type { SceneryName } from "../../../sprites/planets";
-import { itemGlyph, textureForItem } from "../../../sprites/textureForItem";
 import { useEditorAppSelector } from "../../../store/store";
 import { Timeago } from "../../../ui/Timeago";
 import { camelToSpaced } from "../../../utils/casing";
-import { twClass } from "../../../utils/twClass.tsx";
-import type { EditorJsonItemUnion, EditorRoomId } from "../../editorTypes";
+import type { EditorRoomId } from "../../editorTypes";
+import { ItemIcon } from "../../ItemIcon";
 import { selectCursorRoomId } from "../../slice/levelEditorSlice";
 import {
   describeItem,
@@ -33,22 +32,6 @@ const editorGhostDescriptions = {
 
 const verbClass = "text-highlightBeige";
 const idClass = "text-pastelBlue";
-
-type ItemIconProps = {
-  item: EditorJsonItemUnion;
-  scenery: SceneryName;
-};
-
-const ItemIcon = ({ item, scenery }: ItemIconProps) => {
-  const glyph = itemGlyph(item);
-  return glyph !== undefined ?
-      <span class="text-single-line inline-block [--scale:1]">{glyph}</span>
-    : <span
-        class={twClass(
-          `sprite ${textureForItem(item, scenery)} inline-block [--scale:1]`,
-        )}
-      />;
-};
 
 const ItemIcons = ({
   items,
