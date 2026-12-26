@@ -182,5 +182,5 @@
       "onFail": "download"
     }
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.30.1"
 }

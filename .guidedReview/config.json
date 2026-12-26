@@ -1,0 +1,12 @@
+{
+  "actionOutputs": [
+    {
+      "title": "true site size",
+      "workflow": "true site size",
+      "job": "size",
+      "from": "log",
+      "start": "<!-- true-site-size -->",
+      "end": "[true-site-size]"
+    }
+  ]
+}
