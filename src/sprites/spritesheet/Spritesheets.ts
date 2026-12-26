@@ -541,6 +541,7 @@ export class Spritesheets {
    * refetches via loadImage, which re-bakes the original.
    */
   discardTexturesAfterContextLoss() {
+    spritesheetArtLoader.dropLoadedArt();
     this.#discardSmoothedSheet();
     destroySpritesheet(this.#originalSpritesheet);
     this.#originalSpritesheet = undefined;

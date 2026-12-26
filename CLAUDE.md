@@ -409,6 +409,9 @@ better model.
  * keep comments short - aim for 15 words or fewer. Longer is usually a sign that too much is being
  documented in one place. This is a guideline, not a hard rule: go longer where cutting would lose
  explanatory power.
+ * a comment must make sense to someone who hasn't seen the diff or the conversation behind it. Write a
+ plain sentence with one idea in it, not a clipped fragment. If it can't be said simply, make the code
+ clearer instead, or write more. Always use common, natural language ordering, avoiding yoda speak
  * comment on the single line that it applies to, placed precisely: eg: DO THIS:
 ```ts
 // heaviness depends on material

@@ -33,6 +33,10 @@ export type SmoothingInProgress = {
    * how far through it is, from 0 to 1
    */
   progress: number;
+  /**
+   * which try in a row this is, from 1: over 1 when those before it failed
+   */
+  attempt: number;
 };
 
 export type SmoothingState = {
@@ -89,7 +93,7 @@ export const smoothingSlice = createSlice({
       state,
       { payload: inputs }: PayloadAction<SmoothingInputs>,
     ) {
-      state.inProgress = { inputs, progress: 0 };
+      state.inProgress = { inputs, progress: 0, attempt: state.failures + 1 };
       // only one smoothing is held at a time, so the last one is gone
       state.smoothed = undefined;
     },
