@@ -11,12 +11,16 @@ insert into auth.users (id) values
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');  -- bob
 
 -- alice has three versions, bob has one (same name) to prove per-user scoping.
--- save_campaign_version(name, data, created_by, published):
+-- save_campaign_version(name, data, created_by, published), signed in as the saver:
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}', true);
 select save_campaign_version('Alice rooms', 'v1data', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', false);
 select save_campaign_version('Alice rooms', 'v2data', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', false);
 select save_campaign_version('Alice rooms', 'v3data', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', false);
 -- same name, different user
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}', true);
 select save_campaign_version('Alice rooms', 'bobdata', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', false);
+-- signed out again, for the reads below
+select set_config('request.jwt.claims', '', true);
 
 -- args are (name, user, version); NULL version returns the latest version
 select is(
