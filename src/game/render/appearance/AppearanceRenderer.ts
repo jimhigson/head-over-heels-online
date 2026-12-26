@@ -2,7 +2,7 @@ import { Container } from "pixi.js";
 
 import { destroyRenderTextureDescendants } from "../../../utils/pixi/destroyRenderTextureDescendants";
 import type { Renderer } from "../Renderer";
-import type { Appearance, AppearanceRendering } from "./Appearance";
+import type { Appearance, AppearanceOptions } from "./Appearance";
 
 /**
  * track changes of a subject over time, updating the rendering as necessary using a pluggable
@@ -16,14 +16,21 @@ export class AppearanceRenderer<
    */
   RenderContext extends object,
   TickContext extends object,
-  RenderProps extends object,
+  RenderProps extends number | object,
   /** the type of the thing returned by this renderer */
   Output extends Container = Container,
 > implements Renderer<RenderContext, TickContext, Container> {
-  /* what is currently rendered by the appearance,
-     and what render props did it use?
+  /**
+   * the options given to the appearance, reused every tick so ticking doesn't
+   * allocate. Its `currentRendering` is what is currently rendered by the
+   * appearance, and the render props it used
    */
-  #currentRendering?: AppearanceRendering<RenderProps, Output>;
+  #appearanceOptions?: AppearanceOptions<
+    RenderContext,
+    TickContext,
+    RenderProps,
+    Output
+  >;
 
   public readonly output: Container<Output> = new Container({
     label: `AppearanceRenderer`,
@@ -41,31 +48,38 @@ export class AppearanceRenderer<
   }
 
   destroy() {
-    if (this.#currentRendering?.output) {
-      destroyRenderTextureDescendants(this.#currentRendering.output);
+    const currentOutput = this.#appearanceOptions?.currentRendering?.output;
+    if (currentOutput) {
+      destroyRenderTextureDescendants(currentOutput);
     }
     this.output.destroy({ children: true });
   }
 
   tick(tickContext: TickContext) {
-    const rendering = this.#appearance({
+    // made on the first tick, which brings the first tick context:
+    const appearanceOptions = (this.#appearanceOptions ??= {
       renderContext: this.renderContext,
-      currentRendering: this.#currentRendering,
+      currentRendering: undefined,
       tickContext,
     });
+    appearanceOptions.tickContext = tickContext;
+
+    const rendering = this.#appearance(appearanceOptions);
 
     if (rendering !== "no-update") {
+      const { currentRendering } = appearanceOptions;
+
       // it is ok to return the same container back, in which case we don't need to do anything:
       if (this.output.children.at(0) !== rendering.output) {
-        if (this.#currentRendering?.output) {
-          this.output.removeChild(this.#currentRendering.output);
+        if (currentRendering?.output) {
+          this.output.removeChild(currentRendering.output);
 
-          // #currentRendering may contain dynamic textures that need to be freed
+          // the current rendering may contain dynamic textures that need to be freed
           // to prevent memory leaks. Without this, the dynamic teleporter shadow
           // maps textures (for multiplied teleporters) were not being freed
-          destroyRenderTextureDescendants(this.#currentRendering.output);
+          destroyRenderTextureDescendants(currentRendering.output);
 
-          this.#currentRendering.output.destroy({
+          currentRendering.output.destroy({
             // don't destroy textures here - hopefully the destroyRenderTextures above destroyed
             // the dynamic ones
             texture: false,
@@ -78,7 +92,7 @@ export class AppearanceRenderer<
         }
       }
 
-      this.#currentRendering = rendering;
+      appearanceOptions.currentRendering = rendering;
     }
   }
 }
