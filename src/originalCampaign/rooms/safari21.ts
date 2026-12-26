@@ -40,28 +40,28 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "towards-tripped-on-axis-xy4",
+        locomotion: "towards-tripped-on-axis-xy4",
       },
       position: { x: 3, y: 6, z: 0 },
       type: "homingBot",
     },
     m1: {
       config: {
-        movement: "towards-tripped-on-axis-xy4",
+        locomotion: "towards-tripped-on-axis-xy4",
       },
       position: { x: 2, y: 2, z: 0 },
       type: "homingBot",
     },
     m2: {
       config: {
-        movement: "patrol-randomly-diagonal",
+        locomotion: "patrol-randomly-diagonal",
       },
       position: { x: 4, y: 5, z: 0 },
       type: "dalek",
     },
     m3: {
       config: {
-        movement: "towards-tripped-on-axis-xy4",
+        locomotion: "towards-tripped-on-axis-xy4",
       },
       position: { x: 5, y: 4.5, z: 0 },
       type: "homingBot",

@@ -1,5 +1,8 @@
+import type { AllUnionFields } from "type-fest";
+
 import type { TypeOrValue } from "../../../model/json/getTypeOrValue";
-import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValues";
+import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValuesTable";
+import type { WakesOn } from "../../../model/json/utilityJsonConfigTypes";
 import type { RoomState } from "../../../model/RoomState";
 import { isStoodOnByPlayable } from "../../../model/stoodOnItemsLookup";
 import { squareDistanceXyBetweenBoxCentres } from "../../../utils/vectors/vectors";
@@ -20,12 +23,10 @@ import type {
 } from "./LocomotiveBehaviour";
 
 /**
- * if the item starts disabled, and what enables it, as named by its config's
- * `disabled`
+ * what wakes the item from starting disabled, as named by its config's
+ * `wakesOn` - undefined where nothing does
  */
-export type Disabled = TypeOrValue<
-  NonNullable<LocomotiveItem<string, string>["config"]["disabled"]>
->;
+export type WakesOnType = TypeOrValue<WakesOn> | undefined;
 
 const enableResult = Object.freeze({
   movementType: "steady",
@@ -70,15 +71,16 @@ const DisabledUntilPlayerNearMixin = <B extends LocomotiveBehaviourClass>(
         return unitMechanicalResult;
       }
 
+      const config: AllUnionFields<typeof locomotiveItem.config> =
+        locomotiveItem.config;
       const {
-        config: { disabled },
         state: { box: itemBox },
       } = locomotiveItem;
 
-      // this mixin is only for items configured disabled until the player is near:
+      // this mixin is only for items configured to wake when the player is near:
       const wakeIfNearRadius =
-        (typeof disabled === "object" ?
-          disabled.wakeIfNearRadius
+        (typeof config.wakesOn === "object" ?
+          config.wakesOn.radius
         : undefined) ?? defaultWakeIfNearRadiusBlocks;
 
       // near = the player's centre is inside an axis-aligned square around
@@ -113,22 +115,22 @@ const DisabledUntilStandMixin = <B extends LocomotiveBehaviourClass>(Base: B) =>
     }
   };
 
-// true and false only set the starting state, which switches can change in play:
+// with nothing to wake it, `disabled` only sets the starting state, which
+// switches can change in play:
 const NotSelfEnablingMixin: LocomotiveMixin = (Base) => Base;
 
 /**
- * the mixin giving the enabling an item's config names
+ * the mixin giving the waking an item's config names
  */
-export const activationMixinFor = (disabled: Disabled): LocomotiveMixin => {
-  switch (disabled) {
-    case true:
-    case false:
+export const activationMixinFor = (wakesOn: WakesOnType): LocomotiveMixin => {
+  switch (wakesOn) {
+    case undefined:
       return NotSelfEnablingMixin;
-    case "until-player-near":
+    case "player-near":
       return DisabledUntilPlayerNearMixin;
-    case "until-stand":
+    case "stand":
       return DisabledUntilStandMixin;
     default:
-      return disabled satisfies never;
+      return wakesOn satisfies never;
   }
 };

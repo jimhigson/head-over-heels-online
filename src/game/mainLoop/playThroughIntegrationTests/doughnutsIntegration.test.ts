@@ -156,7 +156,7 @@ describedForAllFrameRates((frameRate) => {
         type: "cyberman",
         position: { x: 4, y: 0, z: 0 },
         config: {
-          movement: "towards-on-shortest-axis-xy4",
+          locomotion: "towards-on-shortest-axis-xy4",
           direction: "away",
         },
       },
@@ -168,7 +168,7 @@ describedForAllFrameRates((frameRate) => {
         type: "emperorsGuardian",
         position: { x: 4, y: 0, z: 0 },
         config: {
-          movement: {
+          locomotion: {
             type: "towards-analogue-unless-planet-crowns",
             // from across the room:
             walkTowardsRadius: 8,
@@ -183,7 +183,7 @@ describedForAllFrameRates((frameRate) => {
         type: "skiHead",
         position: { x: 4, y: 0, z: 0 },
         config: {
-          movement: "forwards",
+          locomotion: "forwards",
           direction: "away",
           style: "greenAndPink",
         },
@@ -196,7 +196,7 @@ describedForAllFrameRates((frameRate) => {
         type: "skiHead",
         position: { x: 4, y: 5, z: 0 },
         config: {
-          movement: "forwards",
+          locomotion: "forwards",
           direction: "towards",
           style: "greenAndPink",
         },
@@ -250,7 +250,7 @@ describedForAllFrameRates((frameRate) => {
         type: "cyberman",
         position: { x: 4, y: 1, z: 0 },
         config: {
-          movement: "towards-on-shortest-axis-xy4",
+          locomotion: "towards-on-shortest-axis-xy4",
           direction: "away",
         },
       },
@@ -263,7 +263,7 @@ describedForAllFrameRates((frameRate) => {
         type: "emperorsGuardian",
         position: { x: 4, y: 1, z: 0 },
         config: {
-          movement: {
+          locomotion: {
             type: "towards-analogue-unless-planet-crowns",
             // from across the room:
             walkTowardsRadius: 8,
@@ -280,7 +280,7 @@ describedForAllFrameRates((frameRate) => {
         // right in front of the doughnut, so it is caught before reaching heels:
         position: { x: 4, y: 3.25, z: 0 },
         config: {
-          movement: "towards-on-shortest-axis-xy4",
+          locomotion: "towards-on-shortest-axis-xy4",
           direction: "towards",
         },
       },
@@ -295,7 +295,7 @@ describedForAllFrameRates((frameRate) => {
         // fast as a doughnut flies:
         position: { x: 4, y: 3.25, z: 0 },
         config: {
-          movement: {
+          locomotion: {
             type: "towards-analogue-unless-planet-crowns",
             // from across the room:
             walkTowardsRadius: 8,

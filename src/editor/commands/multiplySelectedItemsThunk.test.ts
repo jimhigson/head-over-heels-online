@@ -29,7 +29,7 @@ const monkey: EditorJsonItemUnion = {
   config: {
     disabled: true,
     direction: "towards",
-    movement: "patrol-randomly-xy4",
+    locomotion: "patrol-randomly-xy4",
   },
 };
 

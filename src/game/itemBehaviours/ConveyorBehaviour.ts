@@ -16,9 +16,12 @@ import {
   shadowFullBlockFlipX,
 } from "../render/shadows/shadowCastTextures";
 import { DisabledStateMixin } from "./DisabledStateMixin";
+import { DisappearingStateMixin } from "./DisappearingStateMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
-export class ConveyorBehaviour extends DisabledStateMixin(ItemBehaviour) {
+export class ConveyorBehaviour extends DisappearingStateMixin(
+  DisabledStateMixin(ItemBehaviour),
+) {
   constructor() {
     super({
       isCuboidWarped: true,

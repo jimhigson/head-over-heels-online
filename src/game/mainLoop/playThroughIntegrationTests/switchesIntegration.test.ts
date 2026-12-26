@@ -60,7 +60,7 @@ test("two switches can be ganged", () => {
       controls: [
         {
           expectType: "switch",
-          flip: true,
+          gang: true,
           itemIds: ["switch2"],
         },
       ],
@@ -71,7 +71,7 @@ test("two switches can be ganged", () => {
       controls: [
         {
           expectType: "switch",
-          flip: true,
+          gang: true,
           itemIds: ["switch"],
         },
       ],
@@ -112,7 +112,7 @@ test("two switches can be ganged but opposite", () => {
       controls: [
         {
           expectType: "switch",
-          flip: true,
+          gang: false,
           itemIds: ["switch2"],
         },
       ],
@@ -123,7 +123,7 @@ test("two switches can be ganged but opposite", () => {
       controls: [
         {
           expectType: "switch",
-          flip: true,
+          gang: false,
           itemIds: ["switch"],
         },
       ],
@@ -160,7 +160,7 @@ test("ganged switches fire their knock-on effects in a chain", () => {
       controls: [
         {
           expectType: "switch",
-          flip: true,
+          gang: false,
           itemIds: ["switch2"],
         },
       ],
@@ -171,7 +171,7 @@ test("ganged switches fire their knock-on effects in a chain", () => {
       controls: [
         {
           expectType: "switch",
-          flip: true,
+          gang: false,
           itemIds: ["switch"],
         },
         {
@@ -344,19 +344,19 @@ describe("switching conveyors", () => {
 
 test.for([
   {
-    name: "a ring (each flips the next)",
+    name: "a ring (each switches the next)",
     controlsBySwitch: {
-      switch1: [{ expectType: "switch", flip: true, itemIds: ["switch2"] }],
-      switch2: [{ expectType: "switch", flip: true, itemIds: ["switch3"] }],
-      switch3: [{ expectType: "switch", flip: true, itemIds: ["switch1"] }],
+      switch1: [{ expectType: "switch", gang: true, itemIds: ["switch2"] }],
+      switch2: [{ expectType: "switch", gang: true, itemIds: ["switch3"] }],
+      switch3: [{ expectType: "switch", gang: true, itemIds: ["switch1"] }],
     },
   },
   {
-    name: "a gang (each flips every switch)",
+    name: "a gang (each switches every switch)",
     controlsBySwitch: {
-      switch1: [{ expectType: "switch", flip: true }],
-      switch2: [{ expectType: "switch", flip: true }],
-      switch3: [{ expectType: "switch", flip: true }],
+      switch1: [{ expectType: "switch", gang: true }],
+      switch2: [{ expectType: "switch", gang: true }],
+      switch3: [{ expectType: "switch", gang: true }],
     },
   },
 ] satisfies Array<{

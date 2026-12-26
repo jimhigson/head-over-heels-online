@@ -9,18 +9,20 @@ import {
 } from "../../utils/vectors/vectors";
 import { mirrorOrientations } from "../MirrorOrientation";
 import { characterNames, individualCharacterNames } from "../modelTypes";
-import type {
-  ConfigEnumerableValues,
-  ConfigFromEnumerableValues,
-  WithPlaceholderNumbers,
+import {
+  type ConfigEnumerableValues,
+  type ConfigFromEnumerableValues,
+  numberPlaceholder,
+  type WithoutPlaceholders,
+  type WithPlaceholderNumbers,
 } from "./ConfigFromEnumerableValues";
 import { deadlyBlockStyles, portableBlockStyles } from "./ItemConfigMap";
 import type { JsonItemType } from "./JsonItem";
 import {
   booleanValues,
-  type Disabled,
-  type JsonMovement,
+  type JsonLocomotion,
   optionalBooleanValues,
+  type WakesOn,
 } from "./utilityJsonConfigTypes";
 
 /**
@@ -31,13 +33,13 @@ import {
  * value decides which other fields a config has (eg a conveyor's
  * `direction`, a floor's `floorType`) stays in its union
  */
-export const itemConfigEnumerableValues = {
+export const itemConfigEnumerableValuesTable = {
   bubbleRobot: {
-    movement: ["patrol-randomly-xy8"],
+    locomotion: ["patrol-randomly-xy8"],
     disabled: optionalBooleanValues,
   },
   computerBot: {
-    movement: [
+    locomotion: [
       // moonbase16
       "patrol-randomly-xy4-and-reverse",
       "towards-on-shortest-axis-xy4",
@@ -46,28 +48,28 @@ export const itemConfigEnumerableValues = {
     disabled: optionalBooleanValues,
   },
   dalek: {
-    movement: ["patrol-randomly-diagonal"],
+    locomotion: ["patrol-randomly-diagonal"],
     disabled: optionalBooleanValues,
   },
   elephant: {
-    movement: ["patrol-randomly-xy4"],
+    locomotion: ["patrol-randomly-xy4"],
     disabled: optionalBooleanValues,
   },
   elephantHead: {
-    movement: ["turn-to-player"],
+    locomotion: ["turn-to-player"],
     direction: directionsXy4,
     // is always unmoving:
     disabled: optionalBooleanValues,
   },
   emperor: {
-    movement: [
+    locomotion: [
       "towards-analogue",
       { type: "towards-analogue", walkTowardsRadius: "$number" },
     ],
     disabled: optionalBooleanValues,
   },
   emperorsGuardian: {
-    movement: [
+    locomotion: [
       "towards-analogue-unless-planet-crowns",
       {
         type: "towards-analogue-unless-planet-crowns",
@@ -77,7 +79,7 @@ export const itemConfigEnumerableValues = {
     disabled: optionalBooleanValues,
   },
   helicopterBug: {
-    movement: [
+    locomotion: [
       // blacktooth53market
       "towards-analogue",
       { type: "towards-analogue", walkTowardsRadius: "$number" },
@@ -86,11 +88,11 @@ export const itemConfigEnumerableValues = {
     disabled: optionalBooleanValues,
   },
   homingBot: {
-    movement: ["towards-tripped-on-axis-xy4"],
+    locomotion: ["towards-tripped-on-axis-xy4"],
     disabled: optionalBooleanValues,
   },
   monkey: {
-    movement: [
+    locomotion: [
       // moonbase16
       "patrol-randomly-xy4",
       "towards-on-shortest-axis-xy4",
@@ -99,7 +101,7 @@ export const itemConfigEnumerableValues = {
     disabled: optionalBooleanValues,
   },
   skiHead: {
-    movement: [
+    locomotion: [
       // #bookworld31
       "back-forth",
       "clockwise",
@@ -111,7 +113,7 @@ export const itemConfigEnumerableValues = {
     style: ["greenAndPink", "starsAndStripes"],
   },
   turtle: {
-    movement: [
+    locomotion: [
       "back-forth",
       "clockwise",
       // remake
@@ -122,17 +124,16 @@ export const itemConfigEnumerableValues = {
     disabled: optionalBooleanValues,
   },
   cyberman: {
-    movement: ["towards-on-shortest-axis-xy4"],
+    locomotion: ["towards-on-shortest-axis-xy4"],
     direction: directionsXy4,
-    disabled: [
-      // left out (the default) or false: walking around normally
+    // left out (the default) or false: walking around normally. True: charging
+    disabled: optionalBooleanValues,
+    wakesOn: [
+      // left out (the default): a charging cyberman does not wake up when approached
       undefined,
-      false,
       // can wake up from charging:
-      "until-player-near",
-      { type: "until-player-near", wakeIfNearRadius: "$number" },
-      // true: charging and does not wake up when approached
-      true,
+      "player-near",
+      { type: "player-near", radius: "$number" },
     ],
   },
   door: {
@@ -154,6 +155,10 @@ export const itemConfigEnumerableValues = {
      * collected); always works when not given
      */
     disabledUntilPlanetLiberated: [undefined, ...planets],
+    /**
+     * disabled teleporters don't teleport until a controller enables them
+     */
+    disabled: optionalBooleanValues,
   },
   barrier: {
     // the axis the barrier runs along
@@ -207,6 +212,14 @@ export const itemConfigEnumerableValues = {
      * disabled emitters don't emit until a controller enables them
      */
     disabled: optionalBooleanValues,
+    /**
+     * how long between emissions?
+     */
+    period: [numberPlaceholder],
+    /**
+     * how many total should this emitter emit? Null for no limit
+     */
+    maximum: [numberPlaceholder, null],
   },
   firedDoughnut: {
     // the direction of travel
@@ -221,6 +234,8 @@ export const itemConfigEnumerableValues = {
      * disabled lifts don't move until a controller enables them
      */
     disabled: optionalBooleanValues,
+    top: [numberPlaceholder],
+    bottom: [numberPlaceholder],
   },
   bubbles: {
     // actually not using any other styles, the game looks better with just white,
@@ -251,22 +266,21 @@ export const itemConfigEnumerableValues = {
     disabled: optionalBooleanValues,
   },
   movingPlatform: {
-    // in the source, called its locomotion - see JsonMovement:
-    movement: [
+    locomotion: [
       "back-forth",
       "clockwise",
       "towards-analogue",
       { type: "towards-analogue", walkTowardsRadius: "$number" },
     ],
     /* if this item starts disabled */
-    disabled: [
-      // left out (the default) or false: already moving when enter room
+    // left out (the default) or false: already moving when enter room. True:
+    // needs to be enabled by a switch, unless it wakes
+    disabled: optionalBooleanValues,
+    wakesOn: [
+      // left out (the default): only a switch enables it
       undefined,
-      false,
       // enabled when stood on
-      "until-stand",
-      // true: needs to be enabled by a switch
-      true,
+      "stand",
     ],
     direction: directionsXy4,
   },
@@ -313,40 +327,95 @@ export const itemConfigEnumerableValues = {
 } as const satisfies Record<
   string,
   ConfigEnumerableValues & {
-    movement?: readonly WithPlaceholderNumbers<JsonMovement>[];
-    disabled?: readonly WithPlaceholderNumbers<Disabled | undefined>[];
+    locomotion?: readonly WithPlaceholderNumbers<JsonLocomotion>[];
+    disabled?: readonly (boolean | undefined)[];
+    wakesOn?: readonly WithPlaceholderNumbers<undefined | WakesOn>[];
   }
 >;
 
 /**
- * the config fields of an item type that `itemConfigEnumerableValues` gives the values of
+ * the config fields of an item type that `itemConfigEnumerableValuesTable` gives the values of
  */
 export type ItemConfigFromEnumerableValues<T extends JsonItemType> =
-  ConfigFromEnumerableValues<(typeof itemConfigEnumerableValues)[T]>;
+  ConfigFromEnumerableValues<(typeof itemConfigEnumerableValuesTable)[T]>;
 
 /**
  * the item types whose config has `Field`, with its values listed
  */
 export type ItemTypeWithConfigField<Field extends string> = {
   [T in JsonItemType]: Field extends (
-    keyof (typeof itemConfigEnumerableValues)[T]
+    keyof (typeof itemConfigEnumerableValuesTable)[T]
   ) ?
     T
   : never;
 }[JsonItemType];
 
 /**
- * the item types that move themselves, in the pattern of their config's `movement`
+ * the item types that move themselves, in the pattern of their config's `locomotion`
  */
-export type LocomotiveItemType = ItemTypeWithConfigField<"movement">;
+export type LocomotiveItemType = ItemTypeWithConfigField<"locomotion">;
 
 /**
  * the item types whose config has a `direction`, with its values listed
  */
 export type DirectionalItemType = ItemTypeWithConfigField<"direction">;
 
+/**
+ * the self-moving item types whose config gives a direction, so a controller can turn them
+ */
+export type DirectionalLocomotiveItemType = Extract<
+  LocomotiveItemType,
+  DirectionalItemType
+>;
+
 export const isItemTypeWithConfigField = <Field extends string>(
   itemType: JsonItemType,
   field: Field,
 ): itemType is ItemTypeWithConfigField<Field> =>
-  field in itemConfigEnumerableValues[itemType];
+  field in itemConfigEnumerableValuesTable[itemType];
+
+/**
+ * a config field that `itemConfigEnumerableValuesTable` lists the values of,
+ * for some item type
+ */
+export type EnumerableConfigField = {
+  [T in JsonItemType]: keyof (typeof itemConfigEnumerableValuesTable)[T];
+}[JsonItemType];
+
+/**
+ * a value listed for config field `Field`, by any item type with it
+ */
+export type ListedConfigValue<Field extends EnumerableConfigField> =
+  // distributed, so a union of fields gives the values of each:
+  Field extends unknown ?
+    {
+      [
+        T in ItemTypeWithConfigField<Field>
+      ]: (typeof itemConfigEnumerableValuesTable)[T] extends {
+        readonly [K in Field]: readonly (infer Listed)[];
+      } ?
+        Listed
+      : never;
+    }[ItemTypeWithConfigField<Field>]
+  : never;
+
+/**
+ * a value config json holds for config field `Field` - undefined where it is
+ * left out
+ */
+export type ConfigFieldValue<Field extends EnumerableConfigField> =
+  WithoutPlaceholders<ListedConfigValue<Field>>;
+
+/**
+ * the values an item type lists for a config field, or undefined where its
+ * config has no such field
+ */
+export const listedConfigValues = <Field extends EnumerableConfigField>(
+  itemType: JsonItemType,
+  field: Field,
+): readonly ListedConfigValue<Field>[] | undefined => {
+  const configValues: ConfigEnumerableValues =
+    itemConfigEnumerableValuesTable[itemType];
+  // the table lists each field's values as its type gives them:
+  return configValues[field] as readonly ListedConfigValue<Field>[] | undefined;
+};

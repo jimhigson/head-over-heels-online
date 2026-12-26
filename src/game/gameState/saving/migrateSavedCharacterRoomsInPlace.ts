@@ -10,6 +10,7 @@ import {
 } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { ItemState } from "../../../model/itemInPlay/ItemState";
 import type { HeelsAbilities } from "../../../model/itemInPlay/ItemStateMap";
+import type { ItemTypeWithDisappearingState } from "../../../model/itemInPlay/ItemTypeWithDisappearingState";
 import {
   type LegacyWallConfig,
   migrateWallConfigInPlace,
@@ -38,9 +39,17 @@ import {
   migrateTeleporterLiberationInPlace,
   migrateVerticalLinkDirectionsInPlace,
 } from "../../../model/migrations/4/4";
+import {
+  migrateControllerFlipToGangInPlace,
+  migrateControlsStatesInPlace,
+  migrateEmitsLocomotionAndWakesOnInPlace,
+  migrateFlipToGangInPlace,
+  migrateItemJsonLocomotionAndWakesOnInPlace,
+  migrateLocomotionAndWakesOnInPlace,
+} from "../../../model/migrations/5/5";
 import type { CharacterName } from "../../../model/modelTypes";
 import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
-import type { Progression } from "../../../model/RoomState";
+import type { Progression, RoomStateItems } from "../../../model/RoomState";
 import { completeTimesXyz } from "../../../model/times";
 import { valuesIter } from "../../../utils/entries";
 import { neverTime } from "../../../utils/neverTime";
@@ -158,6 +167,28 @@ const deleteWouldPickUpNextInPlace = (item: { state: object }): void => {
   delete (item.state as { wouldPickUpNext?: boolean }).wouldPickUpNext;
 };
 
+const itemTypesWithDisappearingState = {
+  barrier: true,
+  block: true,
+  conveyor: true,
+  firedDoughnut: true,
+  pickup: true,
+} as const satisfies Record<ItemTypeWithDisappearingState, true>;
+
+/**
+ * saves from before only the types that can disappear held a `disappearing`
+ * gave every item one.
+ *
+ * Needed for saves from v27 (released August 2026) and earlier.
+ */
+const deleteDisappearingInPlace = (
+  item: UnionOfAllItemInPlayTypes<string, string>,
+): void => {
+  if (!(item.type in itemTypesWithDisappearingState)) {
+    delete (item.state as { disappearing?: null }).disappearing;
+  }
+};
+
 /**
  * Needed for saves from v27 (released August 2026) and earlier.
  */
@@ -240,11 +271,13 @@ const migrateHeelsAbilitiesInPlace = (
   heelsAbilities.wouldPickUpNextItemId ??= null;
   if (heelsAbilities.carrying !== null) {
     deleteWouldPickUpNextInPlace(heelsAbilities.carrying);
+    deleteDisappearingInPlace(heelsAbilities.carrying);
     migrateLiftVelInPlace(heelsAbilities.carrying);
     migrateJoystickVotesInPlace(heelsAbilities.carrying);
     completeConfigTimesInPlace(heelsAbilities.carrying);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateItemJsonRenamedFieldsInPlace(heelsAbilities.carrying);
+    migrateItemJsonLocomotionAndWakesOnInPlace(heelsAbilities.carrying);
     // heels can carry a scenery player:
     if (heelsAbilities.carrying.type === "sceneryPlayer") {
       migrateSceneryPlayerInPlace(heelsAbilities.carrying);
@@ -252,6 +285,8 @@ const migrateHeelsAbilitiesInPlace = (
     if (heelsAbilities.carrying.type === "portableTeleporter") {
       migrateTeleporterActivationConfigInPlace(heelsAbilities.carrying.config);
       migrateTeleporterLiberationConfigInPlace(heelsAbilities.carrying.config);
+      // saves from before teleporters could be disabled omit it:
+      heelsAbilities.carrying.state.disabled ??= false;
     }
   }
 };
@@ -283,6 +318,56 @@ const migrateItemBoxInPlace = (item: LegacyBoxCarrier): void => {
 };
 
 /**
+ * give the `flip` entries of a room's in-play switches, buttons and timers as
+ * `gang`, from the settings its switches are at. The switches must already
+ * have their settings as `isOn`
+ *
+ * Needed for saves from v27 (released August 2026) and earlier.
+ */
+const migrateInPlayFlipToGangInPlace = (
+  roomItems: RoomStateItems<string, string>,
+): void => {
+  const switchSettings = new Map<string, boolean>();
+  for (const item of roomItemsIterable(roomItems)) {
+    if (item.type === "switch" && item.jsonItemId !== undefined) {
+      switchSettings.set(item.jsonItemId, item.state.isOn);
+    }
+  }
+
+  for (const item of roomItemsIterable(roomItems)) {
+    if (
+      item.type !== "switch" &&
+      item.type !== "button" &&
+      item.type !== "timer"
+    ) {
+      continue;
+    }
+    const maybeControllerId = item.jsonItemId;
+    if (import.meta.env.DEV && maybeControllerId === undefined) {
+      throw new Error(`saved controller ${item.id} has no json item id`);
+    }
+    const controllerId = maybeControllerId!;
+    const controllerIsOn =
+      item.type === "button" ? item.state.pressed : item.state.isOn;
+    migrateControllerFlipToGangInPlace(
+      item.config,
+      controllerId,
+      controllerIsOn,
+      switchSettings,
+    );
+    if (item.type === "timer") {
+      // a timer's state copies its config:
+      migrateControllerFlipToGangInPlace(
+        item.state,
+        controllerId,
+        controllerIsOn,
+        switchSettings,
+      );
+    }
+  }
+};
+
+/**
  * migrate the rooms embedded in a saved game to the current format. Saves
  * embed both the room json and the loaded (in-play) items exactly as the
  * version that wrote them loaded them, so a save from an old version can
@@ -307,7 +392,10 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateModifiesToControlsInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
+    migrateFlipToGangInPlace(room.roomJson);
+    // Needed for saves from v27 (released August 2026) and earlier.
     migrateRenamedConfigFieldsInPlace(room.roomJson);
+    migrateLocomotionAndWakesOnInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateMonsterControlsInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
@@ -328,6 +416,7 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
       // Needed for saves from v26 (released July 2026) and earlier.
       item.state.movedOrResizedOnProgression ??= 0 as Progression;
       deleteWouldPickUpNextInPlace(item);
+      deleteDisappearingInPlace(item);
       migrateLiftVelInPlace(item);
       migrateJoystickVotesInPlace(item);
       if (
@@ -344,6 +433,7 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
       }
       // Needed for saves from v27 (released August 2026) and earlier.
       migrateItemJsonRenamedFieldsInPlace(item);
+      migrateItemJsonLocomotionAndWakesOnInPlace(item);
       // no released save needs this - only dev builds before v27 wrote names
       if (item.hintShadowDirections !== undefined) {
         item.hintShadowDirections =
@@ -458,6 +548,10 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           // Needed for saves from v27 (released August 2026) and earlier.
           item.state.durationOfTouch ??= 0;
           item.state.busyLickingDoughnutsOffFace ??= false;
+          // saves from before controllers could change it go as configured:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.state.locomotion ??= item.config.locomotion;
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateActivatedToDisabledInPlace(item.state);
           break;
@@ -472,6 +566,10 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           // Needed for saves from v27 (released August 2026) and earlier.
           item.state.durationOfTouch ??= 0;
           item.state.timeOfLastDirectionChange ??= Number.NEGATIVE_INFINITY;
+          // saves from before controllers could change it go as configured:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.state.locomotion ??= item.config.locomotion;
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateActivatedToDisabledInPlace(item.state);
           break;
@@ -508,6 +606,10 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateTeleporterActivationConfigInPlace(item.config);
           migrateTeleporterLiberationConfigInPlace(item.config);
+          // saves from before teleporters could be disabled omit it:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.state.disabled ??= false;
           break;
         case "head":
           migratePlayableStateInPlace(item.state);
@@ -540,6 +642,7 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           migrateConfigModifiesToControlsInPlace(item.state);
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateControlsDisabledInPlace(item.state);
+          migrateControlsStatesInPlace(item.state);
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateControllerMonsterControlsInPlace(item.config, room.roomJson);
           migrateControllerMonsterControlsInPlace(item.state, room.roomJson);
@@ -549,6 +652,7 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           //
           // Needed for saves from v27 (released August 2026) and earlier.
           migrateEmitsRenamedFieldsInPlace(item.state.emits);
+          migrateEmitsLocomotionAndWakesOnInPlace(item.state.emits);
           // saves from before emitters could be disabled omit it:
           //
           // Needed for saves from v27 (released August 2026) and earlier.
@@ -573,5 +677,9 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
       // legacy wall's length):
       completeConfigTimesInPlace(item);
     }
+    // after every item's own migrations, which give switches `isOn`:
+    //
+    // Needed for saves from v27 (released August 2026) and earlier.
+    migrateInPlayFlipToGangInPlace(room.items);
   }
 };

@@ -282,7 +282,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 1.5, y: 3.5, z: 0 },
           config: {
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "left",
           },
         },
@@ -292,7 +292,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 1.5, y: 3.5, z: 1 },
           config: {
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "left",
           },
         },
@@ -417,7 +417,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 2, y: 3, z: 0 },
           config: {
             disabled: false,
-            movement: "back-forth",
+            locomotion: "back-forth",
             direction: "left",
           },
         },

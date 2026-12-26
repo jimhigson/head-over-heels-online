@@ -40,7 +40,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "clockwise",
+        locomotion: "clockwise",
         direction: "away",
         style: "starsAndStripes",
       },

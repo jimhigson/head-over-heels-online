@@ -56,6 +56,7 @@ test("a switch saved in play by v27 has the fields in its controls renamed", () 
         switch: {
           type: "switch",
           id: "switch",
+          jsonItemId: "switch",
           config: {
             initialSetting: "right",
             modifies: [

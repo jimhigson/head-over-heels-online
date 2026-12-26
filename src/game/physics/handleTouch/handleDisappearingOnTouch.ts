@@ -1,3 +1,4 @@
+import type { Disappear } from "../../../model/Disappear";
 import {
   itemBehaviourKey,
   type ItemInPlayType,
@@ -25,23 +26,32 @@ export const handleDisappearingOnTouch = <
 >(
   e: ItemTouchEvent<RoomId, RoomItemId>,
 ) => {
-  if (e.touchedItem.state.disappearing) {
-    handleItemTouchingDissapearing(e);
+  const touchedItemDisappear = e.touchedItem[itemBehaviourKey].disappearing(
+    e.touchedItem,
+  );
+  if (touchedItemDisappear !== null) {
+    handleItemTouchingDissapearing(e, touchedItemDisappear);
   }
   // is the thing that moved has disappearing (more unusual case but could be a powerup falling on player for example,
   // flip and treat like it is the thing that was touched):
   // this could even mean that the 'wall' touches a firedDoughnut when the doughnut (which is dissapearing on touch)
   // hits the wall
+  const movingItemDisappear = e.movingItem[itemBehaviourKey].disappearing(
+    e.movingItem,
+  );
   if (
-    e.movingItem.state.disappearing &&
+    movingItemDisappear !== null &&
     // solid check: eg, firedDoughnuts don't disappear on touching the stopAutowalk in front of a door
     !e.touchedItem[itemBehaviourKey].isNonSolid(e.touchedItem, e.movingItem)
   ) {
-    handleItemTouchingDissapearing({
-      ...e,
-      movingItem: e.touchedItem,
-      touchedItem: e.movingItem,
-    });
+    handleItemTouchingDissapearing(
+      {
+        ...e,
+        movingItem: e.touchedItem,
+        touchedItem: e.movingItem,
+      },
+      movingItemDisappear,
+    );
   }
 };
 
@@ -50,6 +60,10 @@ const handleItemTouchingDissapearing = <
   RoomItemId extends string,
 >(
   e: ItemTouchEvent<RoomId, RoomItemId>,
+  /**
+   * how the touched item disappears
+   */
+  disappear: Disappear,
 ) => {
   if (
     // TODO: this could probably be replaced with a more generic 'notByType' like 'byType'
@@ -63,15 +77,7 @@ const handleItemTouchingDissapearing = <
     return;
   }
 
-  const {
-    touchedItem: {
-      state: { disappearing: disappear },
-    },
-  } = e;
-
   const shouldDisappear =
-    // needs to have disappearing behaviour:
-    disappear !== null &&
     // needs to not care about the type, or be touched by the right type:
     (disappear.byType === undefined ||
       disappear.byType.includes(e.movingItem.type)) &&

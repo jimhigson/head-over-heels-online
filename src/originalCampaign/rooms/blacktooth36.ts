@@ -52,7 +52,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "back-forth",
+        locomotion: "back-forth",
         direction: "left",
         style: "starsAndStripes",
       },
@@ -61,7 +61,7 @@ export const room = inferRoomJson({
     },
     m1: {
       config: {
-        movement: "back-forth",
+        locomotion: "back-forth",
         direction: "towards",
         style: "starsAndStripes",
       },
@@ -70,7 +70,7 @@ export const room = inferRoomJson({
     },
     m2: {
       config: {
-        movement: "back-forth",
+        locomotion: "back-forth",
         direction: "right",
         style: "greenAndPink",
       },
@@ -79,7 +79,7 @@ export const room = inferRoomJson({
     },
     m3: {
       config: {
-        movement: "back-forth",
+        locomotion: "back-forth",
         direction: "away",
         style: "greenAndPink",
       },

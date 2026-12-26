@@ -83,7 +83,7 @@ describedForAllFrameRates((frameRate) => {
           config: {
             style: "greenAndPink",
             disabled: false,
-            movement: "back-forth",
+            locomotion: "back-forth",
             direction: "left",
           },
         },
@@ -93,7 +93,7 @@ describedForAllFrameRates((frameRate) => {
           config: {
             style: "greenAndPink",
             disabled: false,
-            movement: "back-forth",
+            locomotion: "back-forth",
             direction: "right",
           },
         },

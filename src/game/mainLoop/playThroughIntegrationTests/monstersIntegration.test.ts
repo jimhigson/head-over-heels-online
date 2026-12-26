@@ -1,17 +1,33 @@
 import { beforeEach, expect, test } from "vitest";
 
-import { setUpBasicGame } from "../../../_testUtils/basicRoom";
+import {
+  basicCampaign,
+  setUpBasicGame,
+  setupGameForCampaign,
+} from "../../../_testUtils/basicRoom";
 import { headState, itemState } from "../../../_testUtils/characterState";
 import { describedForAllFrameRates } from "../../../_testUtils/describedForAllFrameRates";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
+import type { GameStateWithMockInput } from "../../../_testUtils/MockInputStateTracker";
 import {
   playGameThrough,
   type UntilFunction,
 } from "../../../_testUtils/playGameThrough";
-import { hasCollided } from "../../../_testUtils/playThroughUntilHelpers";
+import {
+  hasCollided,
+  isSwitchedOn,
+} from "../../../_testUtils/playThroughUntilHelpers";
 import type { IndividualCharacterName } from "../../../model/modelTypes";
-import { xyzEqual } from "../../../utils/vectors/vectors";
+import { store } from "../../../store/store";
+import { unitVectors } from "../../../utils/vectors/unitVectors";
+import {
+  nonZeroVectorClosestDirectionXy4,
+  rotateDirectionXy4,
+  xyzEqual,
+} from "../../../utils/vectors/vectors";
 import { selectCurrentPlayableItem } from "../../gameState/gameStateSelectors/selectPlayableItem";
+import { loadGameState } from "../../gameState/loadGameState";
+import { createSavedGame } from "../../gameState/saving/createSavedGame";
 
 beforeEach(() => {
   resetStore();
@@ -36,7 +52,7 @@ test.each(["head", "heels"] as const)(
           position: { x: 0, y: 3, z: 0 },
           config: {
             disabled: false,
-            movement: "towards-tripped-on-axis-xy4",
+            locomotion: "towards-tripped-on-axis-xy4",
           },
         },
       },
@@ -72,7 +88,7 @@ test("monsters don't fall out of rooms via the doorways", () => {
         config: {
           direction: "towards",
           disabled: false,
-          movement: "back-forth",
+          locomotion: "back-forth",
           style: "greenAndPink",
         },
       },
@@ -95,7 +111,7 @@ test("monsters don't fall out of rooms via the doorways", () => {
   expect(monsterPosition?.y).toBeGreaterThan(0); //didn't leave through the door
 });
 
-test("disabled:until-player-near", () => {
+test("disabled, waking on player-near", () => {
   const gameState = setUpBasicGame({
     firstRoomItems: {
       heels: {
@@ -117,8 +133,9 @@ test("disabled:until-player-near", () => {
         type: "cyberman",
         position: { x: 4, y: 2, z: 1 },
         config: {
-          disabled: "until-player-near",
-          movement: "towards-on-shortest-axis-xy4",
+          disabled: true,
+          wakesOn: "player-near",
+          locomotion: "towards-on-shortest-axis-xy4",
           direction: "left",
         },
       },
@@ -169,7 +186,7 @@ test("disabled:until-player-near", () => {
   });
 
   // move back right towards the monster but shouldn't re-enable it now:
-  // - the "until-player-near" is a one-time event only
+  // - waking on "player-near" is a one-time event only
   playGameThrough(gameState, {
     setupInitialInput(mockInputStateTracker) {
       mockInputStateTracker.mockDirectionPressed = "right";
@@ -181,11 +198,11 @@ test("disabled:until-player-near", () => {
 });
 
 test.for([
-  { disabled: "until-player-near", wakes: true },
-  { disabled: true, wakes: false },
+  { wakesOn: "player-near", wakes: true },
+  { wakesOn: undefined, wakes: false },
 ] as const)(
-  "a cyberman set disabled $disabled, approached by the player, wakes and disables the toaster it stands on: $wakes",
-  ({ disabled, wakes }) => {
+  "a cyberman set disabled, waking on $wakesOn, approached by the player, wakes and disables the toaster it stands on: $wakes",
+  ({ wakesOn, wakes }) => {
     const gameState = setUpBasicGame({
       firstRoomItems: {
         heels: {
@@ -206,8 +223,9 @@ test.for([
           type: "cyberman",
           position: { x: 4, y: 2, z: 1 },
           config: {
-            disabled,
-            movement: "towards-on-shortest-axis-xy4",
+            disabled: true,
+            wakesOn,
+            locomotion: "towards-on-shortest-axis-xy4",
             direction: "left",
           },
         },
@@ -231,23 +249,23 @@ test.for([
 
 test.for([
   // default radius, 3 blocks:
-  { disabled: "until-player-near", passAt: 2, wakes: true },
+  { wakesOn: "player-near", passAt: 2, wakes: true },
   // exactly on the edge of the square:
-  { disabled: "until-player-near", passAt: 3, wakes: true },
-  { disabled: "until-player-near", passAt: 4, wakes: false },
+  { wakesOn: "player-near", passAt: 3, wakes: true },
+  { wakesOn: "player-near", passAt: 4, wakes: false },
   {
-    disabled: { type: "until-player-near", wakeIfNearRadius: 5 },
+    wakesOn: { type: "player-near", radius: 5 },
     passAt: 4,
     wakes: true,
   },
   {
-    disabled: { type: "until-player-near", wakeIfNearRadius: 5 },
+    wakesOn: { type: "player-near", radius: 5 },
     passAt: 6,
     wakes: false,
   },
 ] as const)(
-  "a cyberman set disabled $disabled, walked past $passAt blocks away, wakes: $wakes",
-  ({ disabled, passAt, wakes }) => {
+  "a cyberman set disabled, waking on $wakesOn, walked past $passAt blocks away, wakes: $wakes",
+  ({ wakesOn, passAt, wakes }) => {
     const gameState = setUpBasicGame({
       firstRoomItems: {
         heels: {
@@ -259,8 +277,9 @@ test.for([
           type: "cyberman",
           position: { x: 4, y: 0, z: 0 },
           config: {
-            disabled,
-            movement: "towards-on-shortest-axis-xy4",
+            disabled: true,
+            wakesOn,
+            locomotion: "towards-on-shortest-axis-xy4",
             direction: "left",
           },
         },
@@ -304,7 +323,7 @@ test.for([
     wakes: false,
   },
 ] as const)(
-  "a cyberman set disabled until-player-near, walked past diagonally just $across the corner of its square, wakes: $wakes",
+  "a cyberman set disabled, waking on player-near, walked past diagonally just $across the corner of its square, wakes: $wakes",
   ({ heelsStart, end, wakes }) => {
     const gameState = setUpBasicGame({
       firstRoomItems: {
@@ -317,8 +336,9 @@ test.for([
           type: "cyberman",
           position: { x: 5, y: 5, z: 0 },
           config: {
-            disabled: "until-player-near",
-            movement: "towards-on-shortest-axis-xy4",
+            disabled: true,
+            wakesOn: "player-near",
+            locomotion: "towards-on-shortest-axis-xy4",
             direction: "left",
           },
         },
@@ -347,23 +367,23 @@ test.for([
 
 test.for([
   // default radius, 3 blocks:
-  { movement: "towards-analogue", passAt: 2, moves: true },
+  { locomotion: "towards-analogue", passAt: 2, moves: true },
   // exactly on the edge of the square:
-  { movement: "towards-analogue", passAt: 3, moves: true },
-  { movement: "towards-analogue", passAt: 4, moves: false },
+  { locomotion: "towards-analogue", passAt: 3, moves: true },
+  { locomotion: "towards-analogue", passAt: 4, moves: false },
   {
-    movement: { type: "towards-analogue", walkTowardsRadius: 5 },
+    locomotion: { type: "towards-analogue", walkTowardsRadius: 5 },
     passAt: 4,
     moves: true,
   },
   {
-    movement: { type: "towards-analogue", walkTowardsRadius: 5 },
+    locomotion: { type: "towards-analogue", walkTowardsRadius: 5 },
     passAt: 6,
     moves: false,
   },
 ] as const)(
-  "a helicopter bug moving $movement, walked past $passAt blocks away, moves: $moves",
-  ({ movement, passAt, moves }) => {
+  "a helicopter bug moving $locomotion, walked past $passAt blocks away, moves: $moves",
+  ({ locomotion, passAt, moves }) => {
     const gameState = setUpBasicGame({
       firstRoomItems: {
         heels: {
@@ -376,7 +396,7 @@ test.for([
           position: { x: 4, y: 0, z: 0 },
           config: {
             disabled: false,
-            movement,
+            locomotion,
           },
         },
         // the far end of the walk, past the bug:
@@ -437,7 +457,7 @@ test.for([
           position: { x: 5, y: 5, z: 0 },
           config: {
             disabled: false,
-            movement: "towards-analogue",
+            locomotion: "towards-analogue",
           },
         },
         // the far end of the walk, past the bug:
@@ -472,13 +492,13 @@ test.for([
     type: "cyberman",
     config: {
       disabled: true,
-      movement: "towards-on-shortest-axis-xy4",
+      locomotion: "towards-on-shortest-axis-xy4",
       direction: "left",
     },
   },
   {
     type: "dalek",
-    config: { disabled: true, movement: "patrol-randomly-diagonal" },
+    config: { disabled: true, locomotion: "patrol-randomly-diagonal" },
   },
 ] as const)(
   "a $type woken by a switch disables the toaster it stands on only if it is a cyberman",
@@ -562,7 +582,7 @@ test.for([1, 2] as const)(
           config: {
             style: "greenAndPink",
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "left",
           },
           position: {
@@ -623,7 +643,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 1, y: 3.5, z: 0 },
           config: {
             disabled: false,
-            movement: "back-forth",
+            locomotion: "back-forth",
             direction: "left",
           },
         },
@@ -659,4 +679,124 @@ describedForAllFrameRates((frameRate) => {
       },
     });
   });
+});
+
+test.for(["clockwise", "anticlockwise"] as const)(
+  "a switch sends a turtle round %s",
+  (sense: "anticlockwise" | "clockwise") => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        heels: {
+          type: "player",
+          position: { x: 0, y: 0, z: 0 },
+          config: { which: "heels" },
+        },
+        // falls onto the switch, turning it on:
+        ball: {
+          type: "ball",
+          position: { x: 6, y: 6, z: 5 },
+          config: {},
+        },
+        switch: {
+          type: "switch",
+          position: { x: 6, y: 6, z: 0 },
+          config: {
+            type: "in-room",
+            initiallyOn: false,
+            controls: [{ expectType: "turtle", sense, itemIds: ["turtle"] }],
+          },
+        },
+        turtle: {
+          type: "turtle",
+          position: { x: 3, y: 3, z: 0 },
+          config: {
+            // goes round the other way until the switch is on:
+            locomotion: sense === "clockwise" ? "anticlockwise" : "clockwise",
+            direction: "away",
+          },
+        },
+      },
+    });
+    const hasTurned: UntilFunction = (gameState) =>
+      !xyzEqual(
+        itemState<"turtle">(gameState, "turtle").facing,
+        unitVectors.away,
+      );
+
+    playGameThrough(gameState, {
+      until: isSwitchedOn("switch"),
+      failAfter: hasTurned,
+    });
+
+    playGameThrough(gameState, { until: hasTurned, failAfter: 10_000 });
+
+    expect(
+      nonZeroVectorClosestDirectionXy4(
+        itemState<"turtle">(gameState, "turtle").facing,
+      ),
+    ).toBe(rotateDirectionXy4("away", sense));
+  },
+);
+
+test("a turtle a switch sent round the other way still goes that way once saved and loaded", () => {
+  const campaign = basicCampaign({
+    firstRoomItems: {
+      heels: {
+        type: "player",
+        position: { x: 0, y: 0, z: 0 },
+        config: { which: "heels" },
+      },
+      // falls onto the switch, turning it on:
+      ball: {
+        type: "ball",
+        position: { x: 6, y: 6, z: 5 },
+        config: {},
+      },
+      switch: {
+        type: "switch",
+        position: { x: 6, y: 6, z: 0 },
+        config: {
+          type: "in-room",
+          initiallyOn: false,
+          controls: [
+            {
+              expectType: "turtle",
+              sense: "anticlockwise",
+              itemIds: ["turtle"],
+            },
+          ],
+        },
+      },
+      turtle: {
+        type: "turtle",
+        position: { x: 3, y: 3, z: 0 },
+        config: { locomotion: "clockwise", direction: "away" },
+      },
+    },
+  });
+  const gameState = setupGameForCampaign(campaign);
+  const hasTurned: UntilFunction = (gameState) =>
+    !xyzEqual(
+      itemState<"turtle">(gameState, "turtle").facing,
+      unitVectors.away,
+    );
+
+  playGameThrough(gameState, {
+    until: isSwitchedOn("switch"),
+    failAfter: hasTurned,
+  });
+
+  const loadedGameState = loadGameState({
+    campaign,
+    inputStateTracker: gameState.inputStateTracker,
+    savedGame: createSavedGame(gameState, store.getState()),
+  }) as GameStateWithMockInput;
+
+  playGameThrough(loadedGameState, { until: hasTurned, failAfter: 10_000 });
+
+  expect(
+    nonZeroVectorClosestDirectionXy4(
+      itemState<"turtle">(loadedGameState, "turtle").facing,
+    ),
+  ).toBe(rotateDirectionXy4("away", "anticlockwise"));
 });

@@ -439,7 +439,7 @@ const Cheats = <RoomId extends string>(_emptyProps: EmptyObject) => {
                 onClick={(e) => {
                   summonItem("dalek", {
                     disabled: false,
-                    movement: "patrol-randomly-diagonal",
+                    locomotion: "patrol-randomly-diagonal",
                   });
                   (e?.currentTarget as HTMLElement | undefined)?.blur();
                 }}
@@ -454,7 +454,7 @@ const Cheats = <RoomId extends string>(_emptyProps: EmptyObject) => {
                 onClick={(e) => {
                   summonItem("turtle", {
                     disabled: false,
-                    movement: "clockwise",
+                    locomotion: "clockwise",
                     direction: "towards",
                   });
                   (e?.currentTarget as HTMLElement | undefined)?.blur();
@@ -470,7 +470,7 @@ const Cheats = <RoomId extends string>(_emptyProps: EmptyObject) => {
                 onClick={(e) => {
                   summonItem("skiHead", {
                     disabled: false,
-                    movement: "clockwise",
+                    locomotion: "clockwise",
                     direction: "towards",
                     style:
                       Math.random() > 0.5 ? "greenAndPink" : "starsAndStripes",
@@ -488,7 +488,7 @@ const Cheats = <RoomId extends string>(_emptyProps: EmptyObject) => {
                 onClick={(e) => {
                   summonItem("emperorsGuardian", {
                     disabled: false,
-                    movement: "towards-analogue-unless-planet-crowns",
+                    locomotion: "towards-analogue-unless-planet-crowns",
                   });
                   (e?.currentTarget as HTMLElement | undefined)?.blur();
                 }}

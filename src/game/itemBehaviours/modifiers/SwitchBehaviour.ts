@@ -1,6 +1,6 @@
 import type { ItemInPlay } from "../../../model/itemInPlay/ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
-import type { SwitchItemModificationUnion } from "../../../model/json/SwitchConfig";
+import type { ItemState } from "../../../model/itemInPlay/ItemState";
 import type { RoomState } from "../../../model/RoomState";
 import { toggleUserSetting } from "../../../store/slices/userSettings/userSettingsSlice";
 import { store } from "../../../store/store";
@@ -55,26 +55,36 @@ export class SwitchBehaviour extends DisabledStateMixin(ItemBehaviour) {
   }
 
   /**
-   * switches flipped by other controllers toggle, so can chain their own
-   * targets. Disabled switches stay put
+   * switches switched by other controllers switch their own targets in turn
    */
   override onModified<RoomId extends string, RoomItemId extends string>(
     switchItem: ItemInPlay<"switch", RoomId, RoomItemId>,
-    modification: SwitchItemModificationUnion<RoomId, RoomItemId>,
-    room: Pick<RoomState<RoomId, RoomItemId>, "items" | "roomTime">,
+    previousState: ItemState<"switch", RoomId, RoomItemId>,
+    room: RoomState<RoomId, RoomItemId>,
     visited: Set<UnionOfAllItemInPlayTypes<RoomId, RoomItemId>>,
   ): void {
-    if ("flip" in modification && !switchItem.state.disabled) {
-      this.#toggle(switchItem, room, visited);
+    if (switchItem.state.isOn !== previousState.isOn) {
+      this.#switched(switchItem, room, visited);
     }
   }
 
   #toggle<RoomId extends string, RoomItemId extends string>(
     switchItem: ItemInPlay<"switch", RoomId, RoomItemId>,
-    room: Pick<RoomState<RoomId, RoomItemId>, "items" | "roomTime">,
+    room: RoomState<RoomId, RoomItemId>,
+  ): void {
+    switchItem.state.isOn = !switchItem.state.isOn;
+    this.#switched(switchItem, room);
+  }
+
+  /**
+   * the switch's setting has just changed, so it switches what it controls
+   */
+  #switched<RoomId extends string, RoomItemId extends string>(
+    switchItem: ItemInPlay<"switch", RoomId, RoomItemId>,
+    room: RoomState<RoomId, RoomItemId>,
     /**
-     * chain of causation - a list of the switches that flipped to flip this one.
-     * needed to avoid infinite loops
+     * chain of causation - a list of the switches that switched to switch
+     * this one. needed to avoid infinite loops
      */
     visited?: Set<UnionOfAllItemInPlayTypes<RoomId, RoomItemId>>,
   ): void {
@@ -85,10 +95,13 @@ export class SwitchBehaviour extends DisabledStateMixin(ItemBehaviour) {
       return;
     }
 
-    const isOn = !switchItem.state.isOn;
-    switchItem.state.isOn = isOn;
-
     // loop over the top-level of the switch's modification list:
-    applyControlsList(config.controls, isOn, switchItem, room, visited);
+    applyControlsList(
+      config.controls,
+      switchItem.state.isOn,
+      switchItem,
+      room,
+      visited,
+    );
   }
 }
