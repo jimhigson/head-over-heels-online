@@ -29,6 +29,7 @@ import {
 } from "../spritesheetData/spritesheetMetaData";
 import despeckleFrag from "./despeckle.frag";
 import despeckleShadingFrag from "./despeckleShading.frag";
+import { isSheetBlank } from "./isSheetBlank";
 import upscaleArcAnchorsFrag from "./upscaleArcAnchors.frag";
 import upscaleArcEllipseFrag from "./upscaleArcEllipse.frag";
 import upscaleArcPeaksFrag from "./upscaleArcPeaks.frag";
@@ -766,6 +767,10 @@ export async function* smoothingAlgorithm(
       const { pixels, width, height } = pixiRenderer.texture.getPixels(
         smoothedRenderTexture,
       );
+      if (isSheetBlank(pixels)) {
+        // a GPU that has failed (ie, context loss) can give a blank sheet back (all opaque) without any error
+        throw new Error("smoothing the spritesheet gave a blank sheet");
+      }
       return {
         // pixi types its readback as over any buffer, but it reads into a
         // plain ArrayBuffer
