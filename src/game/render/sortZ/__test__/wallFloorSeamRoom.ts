@@ -1,4 +1,7 @@
-import type { Campaign } from "../../../../model/modelTypes";
+import {
+  type Campaign,
+  campaignFormatVersion,
+} from "../../../../model/modelTypes";
 import { inferRoomJson, type RoomJson } from "../../../../model/RoomJson";
 
 /**
@@ -48,6 +51,7 @@ export const wallFloorSeamRoom = inferRoomJson({
  * a playtest-style `data:` campaign URL in the e2e sweep
  */
 export const wallFloorSeamRoomCampaign: Campaign<"wallFloorSeamRoom"> = {
+  formatVersion: campaignFormatVersion,
   locator: {
     campaignName: "wall-floor-seam-room",
     userId: "e2e",

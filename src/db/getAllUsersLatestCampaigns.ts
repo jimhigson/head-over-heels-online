@@ -1,4 +1,6 @@
+import { campaignFormatVersion } from "../model/modelTypes";
 import type { CampaignDbClient } from "./CampaignDbClient";
+import { loadsAnyCampaignFormat } from "./loadsAnyCampaignFormat";
 
 export type CampaignInfoInDirectory = {
   name: string;
@@ -30,6 +32,8 @@ export const getAllUsersLatestCampaigns = async (
 ): Promise<CampaignDirectory> => {
   const res = await db.rpc("get_all_users_latest_campaigns", {
     p_published_only: publishedOnly,
+    p_format_version: campaignFormatVersion,
+    p_any_format: loadsAnyCampaignFormat,
   });
 
   if (res.error) {

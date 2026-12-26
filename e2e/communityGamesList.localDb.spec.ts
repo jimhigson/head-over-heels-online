@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
+import { campaignFormatVersion } from "../src/model/modelTypes";
 import { skiHeadsMeetingRoom } from "./fixtures/skiHeadsMeetingRoom";
 import { whilePainting } from "./testUtils/advanceGameTime";
 import {
@@ -85,6 +86,7 @@ const publishCommunityCampaigns = async () => {
     [alice, castle],
   ] as const) {
     await saveCampaignToLocalSupabaseDb({
+      formatVersion: campaignFormatVersion,
       locator: { userId: user.id, campaignName, version: 1 },
       rooms: { skiHeadsMeetingRoom },
       meta: { published: true },
@@ -158,6 +160,31 @@ test("the community dialog lists every user's campaigns, in the db's order", asy
   ]);
 });
 
+test("the community dialog lists only campaigns in the game's own format, not older or newer ones", async ({
+  page,
+}, testInfo) => {
+  const formattedName = formatProjectName(testInfo.project.name);
+  const alice = await createLocalSupabaseDbUser("alice");
+  for (const { campaignName, formatVersion } of [
+    { campaignName: "older", formatVersion: campaignFormatVersion - 1 },
+    { campaignName: "own", formatVersion: campaignFormatVersion },
+    { campaignName: "newer", formatVersion: campaignFormatVersion + 1 },
+  ]) {
+    await saveCampaignToLocalSupabaseDb({
+      formatVersion,
+      locator: { userId: alice.id, campaignName, version: 1 },
+      rooms: { skiHeadsMeetingRoom },
+      meta: { published: true },
+    });
+  }
+
+  await page.goto("/?track=0");
+  await waitForDialog(page, "mainMenu");
+  await openCommunityGames(page, formattedName);
+
+  await expect(campaignItemsBy(page, [alice])).toHaveText([/‘own’/]);
+});
+
 test("the community dialog says so when its list can't be loaded", async ({
   page,
 }, testInfo) => {
@@ -198,6 +225,7 @@ test("the community dialog shows the list the main menu is fetching, and reopeni
 
   await test.step("carol saves a campaign; back out, and open again", async () => {
     await saveCampaignToLocalSupabaseDb({
+      formatVersion: campaignFormatVersion,
       locator: { userId: carol.id, campaignName: "tower", version: 1 },
       rooms: { skiHeadsMeetingRoom },
       meta: { published: true },

@@ -22,12 +22,14 @@ const loadCampaignRowWithTiming =
 const campaignRowToKeep = ({
   created_by,
   data,
+  format_version,
   name,
   published,
   version,
 }: Tables<"campaigns">): CampaignRow => ({
   created_by,
   data,
+  format_version,
   name,
   published,
   version,

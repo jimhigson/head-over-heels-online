@@ -61,6 +61,12 @@ My name is Jim Higson and my tag on github is jimhigson
 * the player can play the original campaign, a sequel, or
 a community-contributed campaign made using the level editor.
 The original campaign "original remastered" is at `src/originalCampaign/`, it is an exception in that it is distributed with the game. All others, including the sequel, are loaded from the db live on-demand.
+* campaigns are migrated by the editor, as it loads them and only once the user agrees (`MigrateCampaignDialog`), and by each release's db job, a github workflow (see below). The game never migrates them: it plays only campaigns saved in its own format (`campaignFormatVersion`, in `src/model/modelTypes.ts`, recorded in the db's `format_version` column)
+* the db returns each client the latest version saved in exactly the format it passes, so a campaign can be backported by saving a version in an older format; clients that pass none (v27 and earlier) read format 1. The editor sees every format, and refuses ones newer than its own
+* every change to the campaign json's shape increments `campaignFormatVersion` and adds the step migrating to it from the format before, as `src/model/migrations/<n>/<n>.ts`; `migrateCampaignInPlace` runs the steps a campaign needs. Campaigns saved before formats were recorded take every step, starting with `1/1.ts` (to format 1, v27's). The laboratory campaign tests read is then re-saved at the new format
+* format numbers are a single sequence: two branches must never change the format in parallel
+* each release's db job (`scripts/migrateAllCampaigns.ts`, run by `db-migrate.yml`) saves every campaign as a new version in the release's format, so the release can play them all - its latest published version too, where the latest is a draft
+* the game's only migrations are of the player's own persisted state (saved games, settings), lazy-loaded only when that state is out of date - never on the path to the menu or a new game
 
 ### Columnar campaign encoding
 * campaigns are columnar-encoded (`src/columnar/`) before storage: items are grouped by type and each field becomes one array, which compresses far better than row json. `compressCampaignObject`/`decompressCampaignObject` wrap this + gzip+base64 for the db; legacy non-columnar db rows (no `_enc` marker) still load

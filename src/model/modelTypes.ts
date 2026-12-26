@@ -17,7 +17,18 @@ export const otherIndividualCharacterName = (
 
 export type AnyWall = Wall<SceneryName>;
 
+/**
+ * Version of the campaign json this build reads and writes. Increment this any time
+ * the campaign format chagnges
+ */
+export const campaignFormatVersion = 2;
+
 export type Campaign<RoomId extends string> = {
+  /**
+   * the {@link campaignFormatVersion} of the build that saved the campaign, or
+   * null if it was saved before formats were recorded
+   */
+  formatVersion: null | number;
   rooms: Record<RoomId, RoomJson<RoomId, string, SceneryName>>;
   locator: CampaignLocator;
   meta?: {
@@ -32,12 +43,12 @@ export type Campaign<RoomId extends string> = {
 
 /**
  * The part of a Campaign stored in the db `data` column. Everything else
- * (userId, campaignName, version, published) lives in other db columns, so taking off
+ * (userId, campaignName, version, published, formatVersion) lives in other db columns, so taking off
  * the blob prevents data inconsistency and keeps things OAOO.
  */
 export type DbCampaign<RoomId extends string> = Omit<
   Campaign<RoomId>,
-  "locator" | "meta"
+  "formatVersion" | "locator" | "meta"
 >;
 
 /**

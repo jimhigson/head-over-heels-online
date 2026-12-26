@@ -21,8 +21,9 @@ import { columnarEncode, referencedItemIds } from "./encoder";
 // but not others.
 const fixtures: Record<string, Campaign<string>> = {
   original: originalCampaign,
-  sequel_25: sequel25 as Campaign<string>,
-  adversarial: adversarial as Campaign<string>,
+  // both from before campaign formats were recorded:
+  sequel_25: { ...sequel25, formatVersion: null } as Campaign<string>,
+  adversarial: { ...adversarial, formatVersion: null } as Campaign<string>,
 };
 
 /**

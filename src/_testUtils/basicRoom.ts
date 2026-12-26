@@ -1,6 +1,6 @@
 import { loadGameState } from "../game/gameState/loadGameState";
 import type { JsonItem } from "../model/json/JsonItem";
-import type { Campaign } from "../model/modelTypes";
+import { type Campaign, campaignFormatVersion } from "../model/modelTypes";
 import type { RoomJson } from "../model/RoomJson";
 import { addPerimeterWallsToRoom } from "./addPerimeterWallsToRoom";
 import { gameStartedWithCampaign } from "./initStoreForTests";
@@ -87,6 +87,7 @@ export const basicCampaign = ({
   secondRoomDeadlyFloor = false,
 }: BasicGameStateOptions): Campaign<TestRoomId> => {
   const campaign: Campaign<TestRoomId> = {
+    formatVersion: campaignFormatVersion,
     locator: {
       campaignName: "basicGameStateTestCampaign",
       userId: "anon",

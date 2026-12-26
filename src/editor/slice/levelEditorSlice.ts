@@ -302,6 +302,8 @@ export const levelEditorSlice = createSlice({
     selectCursorRoomId: selectCursorRoomIdFromLevelEditorState,
     selectCursorSubRoomId: selectCursorSubRoomIdFromLevelEditorState,
     selectCurrentCampaignInProgress: (state) => state.campaignInProgress,
+    selectCurrentCampaignFormatVersion: (state) =>
+      state.campaignInProgress.formatVersion,
     selectCurrentCampaignVersion: (state) =>
       state.campaignInProgress.locator.version,
     selectCurrentCommittedRoomJson:
@@ -372,6 +374,7 @@ export const {
   explodeSelectedItems,
   insertRoom,
   loadCampaign,
+  localCampaignMigrated,
   moveItemsToRoom,
   multiplyCurrentToolItem,
   multiplySelectedItems,
@@ -449,6 +452,7 @@ export const {
   selectActiveOpenRoomId,
   selectActiveOpenRoomDragInProgress,
   selectCurrentCampaignInProgress,
+  selectCurrentCampaignFormatVersion,
   selectCurrentCampaignVersion,
   selectCurrentEditingRoomColour,
   selectCurrentCommittedRoomJson,

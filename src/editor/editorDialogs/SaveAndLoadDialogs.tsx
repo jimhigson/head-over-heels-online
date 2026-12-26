@@ -5,6 +5,7 @@ import {
   selectEditorSaveDialog,
 } from "../slice/editorSaveSlice";
 import {
+  campaignMigrationConfirmedThunk,
   confirmOverwritePressed,
   latestVersionLoadedInsteadOfSaving,
   openCampaignSubmitted,
@@ -12,8 +13,9 @@ import {
   savePressed,
 } from "../slice/saveAndLoadThunks";
 import { ConfirmSaveOverDialog } from "../toolbar/saving/ConfirmSaveOverDialog";
-import { SaveFailedDialog } from "../toolbar/saving/SaveFailedDialog";
+import { IoErrorDialog } from "./IoErrorDialog";
 import { LoadingCampaignDialog } from "./LoadingCampaignDialog";
+import { MigrateCampaignDialog } from "./MigrateCampaignDialog";
 import { OpenCampaignDialog } from "./OpenCampaignDialog";
 import { SaveAsDialog } from "./SaveAsDialog";
 
@@ -48,6 +50,16 @@ export const SaveAndLoadDialogs = () => {
         />
       )}
 
+      {dialog?.type === "confirmMigration" && (
+        <MigrateCampaignDialog
+          formatVersion={dialog.campaign.formatVersion}
+          onMigrate={() =>
+            dispatch(campaignMigrationConfirmedThunk(dialog.campaign))
+          }
+          onCancel={() => dispatch(saveDialogClosed())}
+        />
+      )}
+
       {dialog?.type === "openCampaign" && (
         <OpenCampaignDialog
           onClose={() => dispatch(saveDialogClosed())}
@@ -57,11 +69,17 @@ export const SaveAndLoadDialogs = () => {
         />
       )}
 
-      {dialog?.type === "saveFailed" && (
-        <SaveFailedDialog
-          failure={dialog.failure}
+      {(dialog?.type === "saveFailed" || dialog?.type === "loadFailed") && (
+        <IoErrorDialog
+          ioError={dialog}
           onForceSave={() => dispatch(savePressed({ force: true }))}
-          onRetry={() => dispatch(savePressed())}
+          onRetry={() =>
+            dispatch(
+              dialog.type === "saveFailed" ?
+                savePressed()
+              : openCampaignSubmitted(dialog.failure.campaignLocator),
+            )
+          }
           onLoadLatest={() => dispatch(latestVersionLoadedInsteadOfSaving())}
           onClose={() => dispatch(saveDialogClosed())}
         />

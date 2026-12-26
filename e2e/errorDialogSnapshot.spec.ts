@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { campaignToDataParam } from "../src/db/campaignToDataParam";
-import type { Campaign } from "../src/model/modelTypes";
+import { type Campaign, campaignFormatVersion } from "../src/model/modelTypes";
 import type { SpritesheetName } from "../src/sprites/spritesheet/spritesheetData/spritesheetMetaData";
 import type { setEmulatedResolution } from "../src/store/slices/userSettings/userSettingsSlice";
 import { dispatchToStore } from "./testUtils/gameStateQueries";
@@ -19,6 +19,7 @@ import { test } from "./testUtils/test";
  * Playwright runner can't resolve.
  */
 const noPlayableCampaign: Campaign<string> = {
+  formatVersion: campaignFormatVersion,
   locator: {
     campaignName: "noPlayableTestCampaign",
     userId: "anon",

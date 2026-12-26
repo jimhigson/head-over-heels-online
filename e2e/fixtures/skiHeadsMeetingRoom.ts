@@ -1,4 +1,7 @@
-import type { Campaign } from "../../src/model/modelTypes";
+import {
+  type Campaign,
+  campaignFormatVersion,
+} from "../../src/model/modelTypes";
 import { inferRoomJson, type RoomJson } from "../../src/model/RoomJson";
 
 /**
@@ -54,6 +57,7 @@ export const skiHeadsMeetingRoom = inferRoomJson({
  * into a playtest-style `data:` campaign URL
  */
 export const skiHeadsMeetingRoomCampaign: Campaign<"skiHeadsMeetingRoom"> = {
+  formatVersion: campaignFormatVersion,
   locator: {
     campaignName: "ski-heads-meeting-room",
     userId: "e2e",
