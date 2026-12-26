@@ -169,7 +169,7 @@ export const InPlayItemsInRoomLayout = <
       ({
         item: {
           type,
-          state: { facing },
+          state: { direction },
         },
       }: {
         item: PlayableItem<"head", RoomId> | PlayableItem<"heels", RoomId>;
@@ -177,7 +177,7 @@ export const InPlayItemsInRoomLayout = <
         return (
           <PlayableItemInRoom
             characterName={type}
-            facing={facing}
+            direction={direction}
             isCurrent={currentCharacterName === type}
             onlyPlayableInRoom={false}
             onClick={onClick}

@@ -255,7 +255,7 @@
                         "additionalProperties": false,
                         "properties": {
                           "controls": {
-                            "$ref": "#/definitions/controls_a2a710"
+                            "$ref": "#/definitions/controls_734418"
                           },
                           "disabled": {
                             "description": "disabled buttons can't be pressed until a controller enables them",
@@ -1736,7 +1736,7 @@
                         "additionalProperties": false,
                         "properties": {
                           "controls": {
-                            "$ref": "#/definitions/controls_a2a710"
+                            "$ref": "#/definitions/controls_734418"
                           },
                           "disabled": {
                             "description": "disabled switches can't be toggled until a controller enables them",
@@ -1814,7 +1814,7 @@
                     "additionalProperties": false,
                     "properties": {
                       "controls": {
-                        "$ref": "#/definitions/controls_a2a710"
+                        "$ref": "#/definitions/controls_734418"
                       },
                       "delay": {
                         "type": "number"
@@ -2478,97 +2478,9 @@
       },
       "type": "object"
     },
-    "controls_5056f1": {
-      "anyOf": [
-        {
-          "$ref": "#/definitions/controls_barrier_ff826d"
-        },
-        {
-          "$ref": "#/definitions/controls_block_61f393"
-        },
-        {
-          "$ref": "#/definitions/controls_bubbleRobot_af60ba"
-        },
-        {
-          "$ref": "#/definitions/controls_button_2ba883"
-        },
-        {
-          "$ref": "#/definitions/controls_charles_8ce618"
-        },
-        {
-          "$ref": "#/definitions/controls_computerBot_208ce7"
-        },
-        {
-          "$ref": "#/definitions/controls_conveyor_3784ef"
-        },
-        {
-          "$ref": "#/definitions/controls_cyberman_d25559"
-        },
-        {
-          "$ref": "#/definitions/controls_dalek_dab2a4"
-        },
-        {
-          "$ref": "#/definitions/controls_deadlyBlock_bf7eac"
-        },
-        {
-          "$ref": "#/definitions/controls_elephant_13eaea"
-        },
-        {
-          "$ref": "#/definitions/controls_elephantHead_4af72d"
-        },
-        {
-          "$ref": "#/definitions/controls_emitter_29f5b1"
-        },
-        {
-          "$ref": "#/definitions/controls_emperor_0860a9"
-        },
-        {
-          "$ref": "#/definitions/controls_emperorsGuardian_a1fb87"
-        },
-        {
-          "$ref": "#/definitions/controls_helicopterBug_91bb3d"
-        },
-        {
-          "$ref": "#/definitions/controls_homingBot_a8bba1"
-        },
-        {
-          "$ref": "#/definitions/controls_joystick_d328c2"
-        },
-        {
-          "$ref": "#/definitions/controls_lamp_540e69"
-        },
-        {
-          "$ref": "#/definitions/controls_lift_d8f4ad"
-        },
-        {
-          "$ref": "#/definitions/controls_mirror_c92fa5"
-        },
-        {
-          "$ref": "#/definitions/controls_monkey_e2b95e"
-        },
-        {
-          "$ref": "#/definitions/controls_movingPlatform_f8af60"
-        },
-        {
-          "$ref": "#/definitions/controls_skiHead_3e102f"
-        },
-        {
-          "$ref": "#/definitions/controls_switch_5da29b"
-        },
-        {
-          "$ref": "#/definitions/controls_teleporter_17c7b5"
-        },
-        {
-          "$ref": "#/definitions/controls_timer_bc9ac7"
-        },
-        {
-          "$ref": "#/definitions/controls_turtle_20cd97"
-        }
-      ]
-    },
-    "controls_a2a710": {
+    "controls_734418": {
       "items": {
-        "$ref": "#/definitions/controls_5056f1"
+        "$ref": "#/definitions/controls_ea22cf"
       },
       "type": "array"
     },
@@ -2707,9 +2619,12 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_computerBot_208ce7": {
+    "controls_computerBot_93dde8": {
       "additionalProperties": false,
       "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_452008"
+        },
         "disabled": {
           "description": "the targets' disabled state for the on setting, and the opposite for the off setting:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
           "type": "boolean"
@@ -2718,11 +2633,8 @@
           "const": "computerBot",
           "type": "string"
         },
-        "facing": {
-          "$ref": "#/definitions/facing_452008"
-        },
         "falseState": {
-          "$ref": "#/definitions/falseState_87166f"
+          "$ref": "#/definitions/falseState_84b52d"
         },
         "itemIds": {
           "items": {
@@ -2736,7 +2648,7 @@
           "type": "boolean"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_87166f"
+          "$ref": "#/definitions/falseState_84b52d"
         }
       },
       "required": ["expectType"],
@@ -2777,9 +2689,12 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_cyberman_d25559": {
+    "controls_cyberman_d78f8a": {
       "additionalProperties": false,
       "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_452008"
+        },
         "disabled": {
           "description": "the targets' disabled state for the on setting, and the opposite for the off setting:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
           "type": "boolean"
@@ -2788,11 +2703,8 @@
           "const": "cyberman",
           "type": "string"
         },
-        "facing": {
-          "$ref": "#/definitions/facing_452008"
-        },
         "falseState": {
-          "$ref": "#/definitions/falseState_e8ad1c"
+          "$ref": "#/definitions/falseState_1e8c41"
         },
         "itemIds": {
           "items": {
@@ -2806,7 +2718,7 @@
           "type": "boolean"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_e8ad1c"
+          "$ref": "#/definitions/falseState_1e8c41"
         }
       },
       "required": ["expectType"],
@@ -2866,9 +2778,100 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_elephantHead_4af72d": {
+    "controls_ea22cf": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/controls_barrier_ff826d"
+        },
+        {
+          "$ref": "#/definitions/controls_block_61f393"
+        },
+        {
+          "$ref": "#/definitions/controls_bubbleRobot_af60ba"
+        },
+        {
+          "$ref": "#/definitions/controls_button_2ba883"
+        },
+        {
+          "$ref": "#/definitions/controls_charles_8ce618"
+        },
+        {
+          "$ref": "#/definitions/controls_computerBot_93dde8"
+        },
+        {
+          "$ref": "#/definitions/controls_conveyor_3784ef"
+        },
+        {
+          "$ref": "#/definitions/controls_cyberman_d78f8a"
+        },
+        {
+          "$ref": "#/definitions/controls_dalek_dab2a4"
+        },
+        {
+          "$ref": "#/definitions/controls_deadlyBlock_bf7eac"
+        },
+        {
+          "$ref": "#/definitions/controls_elephant_13eaea"
+        },
+        {
+          "$ref": "#/definitions/controls_elephantHead_3e7d2e"
+        },
+        {
+          "$ref": "#/definitions/controls_emitter_29f5b1"
+        },
+        {
+          "$ref": "#/definitions/controls_emperor_0860a9"
+        },
+        {
+          "$ref": "#/definitions/controls_emperorsGuardian_a1fb87"
+        },
+        {
+          "$ref": "#/definitions/controls_helicopterBug_91bb3d"
+        },
+        {
+          "$ref": "#/definitions/controls_homingBot_a8bba1"
+        },
+        {
+          "$ref": "#/definitions/controls_joystick_d328c2"
+        },
+        {
+          "$ref": "#/definitions/controls_lamp_540e69"
+        },
+        {
+          "$ref": "#/definitions/controls_lift_d8f4ad"
+        },
+        {
+          "$ref": "#/definitions/controls_mirror_c92fa5"
+        },
+        {
+          "$ref": "#/definitions/controls_monkey_bf47dd"
+        },
+        {
+          "$ref": "#/definitions/controls_movingPlatform_5436c1"
+        },
+        {
+          "$ref": "#/definitions/controls_skiHead_80e771"
+        },
+        {
+          "$ref": "#/definitions/controls_switch_5da29b"
+        },
+        {
+          "$ref": "#/definitions/controls_teleporter_17c7b5"
+        },
+        {
+          "$ref": "#/definitions/controls_timer_bc9ac7"
+        },
+        {
+          "$ref": "#/definitions/controls_turtle_d0a0aa"
+        }
+      ]
+    },
+    "controls_elephantHead_3e7d2e": {
       "additionalProperties": false,
       "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_452008"
+        },
         "disabled": {
           "description": "the targets' disabled state for the on setting, and the opposite for the off setting:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
           "type": "boolean"
@@ -2877,11 +2880,8 @@
           "const": "elephantHead",
           "type": "string"
         },
-        "facing": {
-          "$ref": "#/definitions/facing_452008"
-        },
         "falseState": {
-          "$ref": "#/definitions/falseState_5e7250"
+          "$ref": "#/definitions/falseState_5a21cb"
         },
         "itemIds": {
           "items": {
@@ -2895,7 +2895,7 @@
           "type": "boolean"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_5e7250"
+          "$ref": "#/definitions/falseState_5a21cb"
         }
       },
       "required": ["expectType"],
@@ -3177,9 +3177,12 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_monkey_e2b95e": {
+    "controls_monkey_bf47dd": {
       "additionalProperties": false,
       "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_452008"
+        },
         "disabled": {
           "description": "the targets' disabled state for the on setting, and the opposite for the off setting:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
           "type": "boolean"
@@ -3188,11 +3191,8 @@
           "const": "monkey",
           "type": "string"
         },
-        "facing": {
-          "$ref": "#/definitions/facing_452008"
-        },
         "falseState": {
-          "$ref": "#/definitions/falseState_a74049"
+          "$ref": "#/definitions/falseState_abca38"
         },
         "itemIds": {
           "items": {
@@ -3206,15 +3206,18 @@
           "type": "boolean"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_a74049"
+          "$ref": "#/definitions/falseState_abca38"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_movingPlatform_f8af60": {
+    "controls_movingPlatform_5436c1": {
       "additionalProperties": false,
       "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_452008"
+        },
         "disabled": {
           "description": "the targets' disabled state for the on setting, and the opposite for the off setting:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
           "type": "boolean"
@@ -3223,11 +3226,8 @@
           "const": "movingPlatform",
           "type": "string"
         },
-        "facing": {
-          "$ref": "#/definitions/facing_452008"
-        },
         "falseState": {
-          "$ref": "#/definitions/falseState_f4fc9c"
+          "$ref": "#/definitions/falseState_5641f0"
         },
         "itemIds": {
           "items": {
@@ -3241,15 +3241,18 @@
           "type": "boolean"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_f4fc9c"
+          "$ref": "#/definitions/falseState_5641f0"
         }
       },
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_skiHead_3e102f": {
+    "controls_skiHead_80e771": {
       "additionalProperties": false,
       "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_452008"
+        },
         "disabled": {
           "description": "the targets' disabled state for the on setting, and the opposite for the off setting:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
           "type": "boolean"
@@ -3258,11 +3261,8 @@
           "const": "skiHead",
           "type": "string"
         },
-        "facing": {
-          "$ref": "#/definitions/facing_452008"
-        },
         "falseState": {
-          "$ref": "#/definitions/falseState_56e758"
+          "$ref": "#/definitions/falseState_036913"
         },
         "itemIds": {
           "items": {
@@ -3276,7 +3276,7 @@
           "type": "boolean"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_56e758"
+          "$ref": "#/definitions/falseState_036913"
         }
       },
       "required": ["expectType"],
@@ -3372,9 +3372,12 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_turtle_20cd97": {
+    "controls_turtle_d0a0aa": {
       "additionalProperties": false,
       "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_452008"
+        },
         "disabled": {
           "description": "the targets' disabled state for the on setting, and the opposite for the off setting:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
           "type": "boolean"
@@ -3383,11 +3386,8 @@
           "const": "turtle",
           "type": "string"
         },
-        "facing": {
-          "$ref": "#/definitions/facing_452008"
-        },
         "falseState": {
-          "$ref": "#/definitions/falseState_ff6b93"
+          "$ref": "#/definitions/falseState_97cac9"
         },
         "itemIds": {
           "items": {
@@ -3404,7 +3404,7 @@
           "$ref": "#/definitions/sense_82219a"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_ff6b93"
+          "$ref": "#/definitions/falseState_97cac9"
         }
       },
       "required": ["expectType"],
@@ -3483,6 +3483,11 @@
       "type": "string"
     },
     "direction_3baae4": {
+      "enum": ["away", "left", "right", "towards"],
+      "type": "string"
+    },
+    "direction_452008": {
+      "description": "the direction the targets face for the on setting; they face the opposite direction for the off setting",
       "enum": ["away", "left", "right", "towards"],
       "type": "string"
     },
@@ -3971,26 +3976,6 @@
         }
       ]
     },
-    "facing_452008": {
-      "description": "the direction the targets face for the on setting; they face the opposite direction for the off setting",
-      "enum": ["away", "left", "right", "towards"],
-      "type": "string"
-    },
-    "facing_81ab63": {
-      "enum": [
-        "away",
-        "awayLeft",
-        "awayRight",
-        "down",
-        "left",
-        "right",
-        "towards",
-        "towardsLeft",
-        "towardsRight",
-        "up"
-      ],
-      "type": "string"
-    },
     "falseState_009ce1": {
       "additionalProperties": false,
       "properties": {
@@ -4020,6 +4005,21 @@
         },
         "top": {
           "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_036913": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_3baae4"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "locomotion": {
+          "$ref": "#/definitions/locomotion_f58316"
         }
       },
       "type": "object"
@@ -4068,6 +4068,23 @@
       },
       "type": "object"
     },
+    "falseState_1e8c41": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_3baae4"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "locomotion": {
+          "const": "towards-on-shortest-axis-xy4",
+          "description": "how the item moves itself. Starts as its config's, and controllers can change it",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "falseState_27f12b": {
       "additionalProperties": false,
       "properties": {
@@ -4077,29 +4094,29 @@
       },
       "type": "object"
     },
-    "falseState_56e758": {
+    "falseState_5641f0": {
       "additionalProperties": false,
       "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_3baae4"
+        },
         "disabled": {
           "type": "boolean"
         },
-        "facing": {
-          "$ref": "#/definitions/facing_81ab63"
-        },
         "locomotion": {
-          "$ref": "#/definitions/locomotion_f58316"
+          "$ref": "#/definitions/locomotion_3b5a31"
         }
       },
       "type": "object"
     },
-    "falseState_5e7250": {
+    "falseState_5a21cb": {
       "additionalProperties": false,
       "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_3baae4"
+        },
         "disabled": {
           "type": "boolean"
-        },
-        "facing": {
-          "$ref": "#/definitions/facing_81ab63"
         },
         "locomotion": {
           "const": "turn-to-player",
@@ -4127,6 +4144,21 @@
       },
       "type": "object"
     },
+    "falseState_84b52d": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_3baae4"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "locomotion": {
+          "$ref": "#/definitions/locomotion_d62cf9"
+        }
+      },
+      "type": "object"
+    },
     "falseState_866c00": {
       "additionalProperties": false,
       "properties": {
@@ -4141,17 +4173,17 @@
       },
       "type": "object"
     },
-    "falseState_87166f": {
+    "falseState_97cac9": {
       "additionalProperties": false,
       "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_3baae4"
+        },
         "disabled": {
           "type": "boolean"
         },
-        "facing": {
-          "$ref": "#/definitions/facing_81ab63"
-        },
         "locomotion": {
-          "$ref": "#/definitions/locomotion_d62cf9"
+          "$ref": "#/definitions/locomotion_001ade"
         }
       },
       "type": "object"
@@ -4183,14 +4215,14 @@
       },
       "type": "object"
     },
-    "falseState_a74049": {
+    "falseState_abca38": {
       "additionalProperties": false,
       "properties": {
+        "direction": {
+          "$ref": "#/definitions/direction_3baae4"
+        },
         "disabled": {
           "type": "boolean"
-        },
-        "facing": {
-          "$ref": "#/definitions/facing_81ab63"
         },
         "locomotion": {
           "$ref": "#/definitions/locomotion_c5cea8"
@@ -4240,23 +4272,6 @@
       },
       "type": "object"
     },
-    "falseState_e8ad1c": {
-      "additionalProperties": false,
-      "properties": {
-        "disabled": {
-          "type": "boolean"
-        },
-        "facing": {
-          "$ref": "#/definitions/facing_81ab63"
-        },
-        "locomotion": {
-          "const": "towards-on-shortest-axis-xy4",
-          "description": "how the item moves itself. Starts as its config's, and controllers can change it",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
     "falseState_ef8316": {
       "additionalProperties": false,
       "properties": {
@@ -4282,36 +4297,6 @@
         },
         "disappearing": {
           "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "falseState_f4fc9c": {
-      "additionalProperties": false,
-      "properties": {
-        "disabled": {
-          "type": "boolean"
-        },
-        "facing": {
-          "$ref": "#/definitions/facing_81ab63"
-        },
-        "locomotion": {
-          "$ref": "#/definitions/locomotion_3b5a31"
-        }
-      },
-      "type": "object"
-    },
-    "falseState_ff6b93": {
-      "additionalProperties": false,
-      "properties": {
-        "disabled": {
-          "type": "boolean"
-        },
-        "facing": {
-          "$ref": "#/definitions/facing_81ab63"
-        },
-        "locomotion": {
-          "$ref": "#/definitions/locomotion_001ade"
         }
       },
       "type": "object"

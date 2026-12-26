@@ -187,14 +187,14 @@ const disabledShorthand = {
   }),
 } as const;
 
-const facingShorthand = {
+const directionShorthand = {
   /**
    * the direction the targets face for the on setting; they face the opposite
    * direction for the off setting
    */
-  facing: shorthand<DirectionalLocomotiveItemType>()({
+  direction: shorthand<DirectionalLocomotiveItemType>()({
     values: directionsXy4,
-    field: "facing",
+    field: "direction",
     nextValue: (_item, controllerIsOn, direction) =>
       controllerIsOn ?
         unitVectors[direction]
@@ -209,8 +209,8 @@ const oppositeShorthand = {
    */
   opposite: shorthand<DirectionalLocomotiveItemType>()({
     values: [true],
-    field: "facing",
-    nextValue: ({ state }) => scaleXyz(state.facing, -1),
+    field: "direction",
+    nextValue: ({ state }) => scaleXyz(state.direction, -1),
   }),
 } as const;
 
@@ -329,10 +329,10 @@ const undirectionalMonsterSwitchModifiesRow =
 
 const directionalLocomotiveSwitchModifiesRow =
   switchModifiesRow<DirectionalLocomotiveItemType>()({
-    fields: ["disabled", "facing", "locomotion"],
+    fields: ["disabled", "direction", "locomotion"],
     shorthands: {
       ...disabledShorthand,
-      ...facingShorthand,
+      ...directionShorthand,
       ...oppositeShorthand,
     },
   });

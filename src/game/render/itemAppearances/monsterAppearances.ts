@@ -151,7 +151,7 @@ const directionalRenderPropsIfChanged = (
   // fixed in the world), stepping through intermediate facings mid-turn.
   // Rounding happens only here, at the final sprite pick:
   const resolvedFacingArtIndexXy4 = resolveSpriteDirectionIndexXy4(
-    state.facing,
+    state.direction,
     cameraAngle,
     isReflection,
   );

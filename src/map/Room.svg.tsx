@@ -382,7 +382,7 @@ const RoomSvgUnmemoised = <RoomId extends string>({
           characterName="head"
           isCurrent={currentCharacterName === "head"}
           onlyPlayableInRoom
-          facing={headItemInRoom.state.facing}
+          direction={headItemInRoom.state.direction}
           yAdjust={-8}
           onClick={onPlayableClick}
         />
@@ -391,7 +391,7 @@ const RoomSvgUnmemoised = <RoomId extends string>({
           characterName="heels"
           isCurrent={currentCharacterName === "heels"}
           onlyPlayableInRoom
-          facing={heelsItemInRoom.state.facing}
+          direction={heelsItemInRoom.state.direction}
           yAdjust={-8}
           onClick={onPlayableClick}
         />
@@ -400,14 +400,14 @@ const RoomSvgUnmemoised = <RoomId extends string>({
           <PlayableItemInRoom
             characterName="heels"
             onlyPlayableInRoom={false}
-            facing={headOverHeelsItemInRoom.state.facing}
+            direction={headOverHeelsItemInRoom.state.direction}
             yAdjust={-16}
             isCurrent
           />
           <PlayableItemInRoom
             characterName="head"
             onlyPlayableInRoom={false}
-            facing={headOverHeelsItemInRoom.state.facing}
+            direction={headOverHeelsItemInRoom.state.direction}
             isCurrent
             yAdjust={-36}
           />

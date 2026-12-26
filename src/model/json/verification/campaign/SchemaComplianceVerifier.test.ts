@@ -516,7 +516,7 @@ test.for<{ about: string; control: UnknownRecord }>([
   },
   {
     about: "a monster's states turning it",
-    control: { expectType: "computerBot", trueState: { facing: "left" } },
+    control: { expectType: "computerBot", trueState: { direction: "left" } },
   },
 ])("a switch's controls entry for $about passes", ({ control }) => {
   const campaign = campaignWithItem({
@@ -563,7 +563,7 @@ test.for<{ about: string; control: UnknownRecord }>([
     about: "a monster's states turning it by vector",
     control: {
       expectType: "computerBot",
-      trueState: { facing: { x: 1, y: 0, z: 0 } },
+      trueState: { direction: { x: 1, y: 0, z: 0 } },
     },
   },
   {

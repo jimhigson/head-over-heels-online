@@ -538,7 +538,7 @@ test("a switch's state turns a monster to face the direction it names", () => {
       controls: [
         {
           expectType: "computerBot",
-          trueState: { facing: "left" },
+          trueState: { direction: "left" },
           itemIds: ["computerBot"],
         },
       ],
@@ -561,7 +561,7 @@ test("a switch's state turns a monster to face the direction it names", () => {
     failAfter: 3_000,
   });
 
-  expect(itemState<"computerBot">(gameState, "computerBot").facing).toEqual(
+  expect(itemState<"computerBot">(gameState, "computerBot").direction).toEqual(
     unitVectors.left,
   );
 });

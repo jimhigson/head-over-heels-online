@@ -1915,12 +1915,13 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 13550.000000000271,
         },
-        "disabled": false,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": 1,
+          "z": 0,
         },
+        "disabled": false,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": 30016.66666666516,
           "total": {
@@ -1982,12 +1983,13 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "disabled": false,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": -1,
           "y": 0,
+          "z": 0,
         },
+        "disabled": false,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": 4033.333333333362,
           "total": {
@@ -3159,14 +3161,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 28966.666666665315,
         },
         "createdByEmitter": "emitter@17,0,7",
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -3244,14 +3246,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 21591.666666666388,
         },
         "createdByEmitter": "emitter@17,0,7",
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -3329,14 +3331,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 28966.666666665315,
         },
         "createdByEmitter": "emitter@17,0,7",
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -3414,14 +3416,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 28766.666666665344,
         },
         "createdByEmitter": "emitter@17,0,7",
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -3499,14 +3501,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 19325.00000000005,
         },
         "createdByEmitter": "emitter@17,0,7",
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -3672,12 +3674,12 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 6958.333333333259,
         },
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "expires": null,
         "gameTime": 30016.66666666516,
         "hasBag": true,
         "isBigJump": false,
@@ -4487,14 +4489,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 10200.000000000027,
         },
         "controllerTurnedOn": false,
-        "disabled": true,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "disabled": true,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -4565,14 +4567,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 15591.666666667086,
         },
         "controllerTurnedOn": false,
-        "disabled": true,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "disabled": true,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -4647,14 +4649,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "disabled": true,
-        "everEnabled": false,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 1,
           "y": 0,
           "z": 0,
         },
+        "disabled": true,
+        "everEnabled": false,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -4729,14 +4731,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 27341.66666666555,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -4804,14 +4806,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -4890,14 +4892,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 27283.333333332226,
         },
         "controllerTurnedOn": false,
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": -1,
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -4968,14 +4970,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 17366.666666667003,
         },
         "controllerTurnedOn": false,
-        "disabled": true,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "disabled": true,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5046,14 +5048,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 19924.999999999964,
         },
         "controllerTurnedOn": false,
-        "disabled": true,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "disabled": true,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5123,14 +5125,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 12175.000000000171,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5203,14 +5205,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 1,
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5285,14 +5287,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5363,14 +5365,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29908.333333331844,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": -0.7071067811865475,
           "y": 0.7071067811865475,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5444,14 +5446,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "disabled": true,
-        "everEnabled": false,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": -1,
           "y": 0,
           "z": 0,
         },
+        "disabled": true,
+        "everEnabled": false,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5526,14 +5528,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "disabled": true,
-        "everEnabled": false,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": -1,
           "y": 0,
           "z": 0,
         },
+        "disabled": true,
+        "everEnabled": false,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5609,14 +5611,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29374.99999999859,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 1,
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5694,14 +5696,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29999.999999998498,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": -1,
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5777,14 +5779,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29999.999999998498,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": -0,
           "y": -1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5860,14 +5862,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29674.999999998545,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": -1,
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -5943,14 +5945,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29866.666666665184,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -6026,14 +6028,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29833.333333331855,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -6108,14 +6110,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 19208.3333333334,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -6189,14 +6191,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29974.9999999985,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 1,
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -6268,14 +6270,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -9169,8 +9171,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "config": {
         "controls": [
           {
+            "direction": "left",
             "expectType": "skiHead",
-            "facing": "left",
             "itemIds": [
               "m13",
             ],
@@ -9220,8 +9222,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "config": {
         "controls": [
           {
+            "direction": "right",
             "expectType": "skiHead",
-            "facing": "right",
             "itemIds": [
               "m13",
             ],
@@ -9368,14 +9370,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 26266.666666665707,
         },
         "controllerTurnedOn": true,
-        "disabled": true,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": -0,
           "y": 1,
           "z": 0,
         },
+        "disabled": true,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -9450,14 +9452,14 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 24841.666666665915,
         },
-        "disabled": false,
-        "everEnabled": true,
-        "expires": null,
-        "facing": {
+        "direction": {
           "x": 1,
           "y": 0,
           "z": 0,
         },
+        "disabled": false,
+        "everEnabled": true,
+        "expires": null,
         "joystickVotes": {
           "atRoomTime": -9007199254740991,
           "total": {
@@ -11686,8 +11688,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "config": {
           "controls": [
             {
+              "direction": "left",
               "expectType": "skiHead",
-              "facing": "left",
               "itemIds": [
                 "m13",
               ],
@@ -11706,8 +11708,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "config": {
           "controls": [
             {
+              "direction": "right",
               "expectType": "skiHead",
-              "facing": "right",
               "itemIds": [
                 "m13",
               ],

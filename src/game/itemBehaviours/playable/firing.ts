@@ -56,10 +56,10 @@ export const firing = <RoomId extends string, RoomItemId extends string>(
 
   const { doughnuts, hasHooter } = headAbilities;
   const {
-    state: { box, facing },
+    state: { box, direction },
   } = firer;
 
-  const direction = unitVector(facing);
+  const directionUnitVector = unitVector(direction);
 
   if (fireActionPress !== "released") {
     const successful = hasHooter && pokeableToNumber(doughnuts) > 0;
@@ -72,7 +72,7 @@ export const firing = <RoomId extends string, RoomItemId extends string>(
     }
 
     const config: ItemInPlayConfig<"firedDoughnut"> = {
-      direction,
+      direction: directionUnitVector,
       times: unitXyz,
     };
     const firedDoughnut: ItemInPlay<"firedDoughnut", RoomId, RoomItemId> = {
@@ -91,13 +91,13 @@ export const firing = <RoomId extends string, RoomItemId extends string>(
         box: boxWithSize(
           addXyz(
             box,
-            scaleXyz(direction, aheadStart),
+            scaleXyz(directionUnitVector, aheadStart),
             firer.type === "headOverHeels" ? { z: blockSizePx.z } : originXyz,
           ),
           smallItemAabb,
         ),
         vels: {
-          fired: scaleXyz(direction, moveSpeedPixPerMs.firedDoughnut),
+          fired: scaleXyz(directionUnitVector, moveSpeedPixPerMs.firedDoughnut),
         },
       },
     };

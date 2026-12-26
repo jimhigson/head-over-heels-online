@@ -57,29 +57,29 @@ test("monsters' states can't make them disappear", () => {
 test("monsters with a direction can be turned to face one way for on, the other for off", () => {
   expectTypeOf<{
     expectType: "computerBot";
-    facing: "left";
+    direction: "left";
   }>().toExtend<Modification>();
 });
 
 test("monsters only face orthogonal directions", () => {
   expectTypeOf<{
     expectType: "computerBot";
-    facing: "awayLeft";
+    direction: "awayLeft";
   }>().not.toExtend<Modification>();
 });
 
 test("monsters' states can turn them to face a named direction", () => {
   expectTypeOf<{
     expectType: "computerBot";
-    trueState: { facing: "left" };
-    falseState: { facing: "away" };
+    trueState: { direction: "left" };
+    falseState: { direction: "away" };
   }>().toExtend<Modification>();
 });
 
 test("monsters' states name the direction they turn to, not its vector", () => {
   expectTypeOf<{
     expectType: "computerBot";
-    trueState: { facing: { x: 1; y: 0; z: 0 } };
+    trueState: { direction: { x: 1; y: 0; z: 0 } };
   }>().not.toExtend<Modification>();
 });
 
@@ -87,7 +87,7 @@ test("monsters without a direction can't be turned", () => {
   const turnedDalek: Modification = {
     expectType: "dalek",
     // @ts-expect-error - daleks don't face a direction
-    facing: "left",
+    direction: "left",
   };
   expectTypeOf(turnedDalek).toEqualTypeOf<Modification>();
 });

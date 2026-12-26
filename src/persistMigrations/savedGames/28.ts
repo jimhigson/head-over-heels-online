@@ -56,6 +56,11 @@ import {
   migrateEmitsDisappearingInPlace,
   migrateItemJsonDisappearingInPlace,
 } from "../../model/migrations/6/6";
+import {
+  migrateControlsFacingInPlace,
+  migrateFacingToDirectionInPlace,
+  migrateRoomControlsFacingInPlace,
+} from "../../model/migrations/7/7";
 import type { CharacterName } from "../../model/modelTypes";
 import { roomItemsIterable } from "../../model/roomItemsInPlayIterators";
 import type { Progression, RoomStateItems } from "../../model/RoomState";
@@ -226,14 +231,14 @@ const migrateSceneryPlayerInPlace = (
 };
 
 /**
- * saves from before Dec '25 omit the visual facing; it starts at the facing.
+ * saves from before Dec '25 omit the visual facing; it starts at the direction.
  *
  * Needed for saves from v1.13.0 (released December 2025) and earlier.
  */
 const migratePlayableStateInPlace = (
   playableState: ItemState<CharacterName, string, string>,
 ): void => {
-  playableState.visualFacingVector ??= playableState.facing;
+  playableState.visualFacingVector ??= playableState.direction;
 };
 
 /**
@@ -361,6 +366,30 @@ const migrateInPlayFlipToGangInPlace = (
 };
 
 /**
+ * give the directions in-play switches, buttons and timers turn their targets
+ * to as `direction`
+ *
+ * Needed for saves from v27 (released August 2026) and earlier.
+ */
+const migrateInPlayControlsFacingInPlace = (
+  roomItems: RoomStateItems<string, string>,
+): void => {
+  for (const item of roomItemsIterable(roomItems)) {
+    if (
+      item.type === "switch" ||
+      item.type === "button" ||
+      item.type === "timer"
+    ) {
+      migrateControlsFacingInPlace(item.config);
+    }
+    if (item.type === "timer") {
+      // a timer's state copies its config:
+      migrateControlsFacingInPlace(item.state);
+    }
+  }
+};
+
+/**
  * migrate the rooms embedded in a saved game to the current format. Saves
  * embed both the room json and the loaded (in-play) items exactly as the
  * version that wrote them loaded them, so a save from an old version can
@@ -394,6 +423,8 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
     migrateMonsterControlsInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateVerticalLinkDirectionsInPlace(room.roomJson);
+    // Needed for saves from v27 (released August 2026) and earlier.
+    migrateRoomControlsFacingInPlace(room.roomJson);
 
     // saves from before change-tracking was a progression count omit these:
     //
@@ -429,6 +460,10 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
       migrateItemJsonRenamedFieldsInPlace(item);
       migrateItemJsonLocomotionAndWakesOnInPlace(item);
       migrateItemJsonDisappearingInPlace(item);
+      // monsters, moving platforms, charles and the players:
+      //
+      // Needed for saves from v27 (released August 2026) and earlier.
+      migrateFacingToDirectionInPlace(item.state);
       // no released save needs this - only dev builds before v27 wrote names
       if (item.hintShadowDirections !== undefined) {
         item.hintShadowDirections =
@@ -680,6 +715,8 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
     //
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateInPlayFlipToGangInPlace(room.items);
+    // Needed for saves from v27 (released August 2026) and earlier.
+    migrateInPlayControlsFacingInPlace(room.items);
   }
 };
 
@@ -687,7 +724,10 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
  * a save as the last release (v27) wrote it
  */
 type V27SavedGame = LegacyPickupsSavedGame & {
-  gameState: { characterRooms: SavedCharacterRooms<string> };
+  gameState: {
+    characterRooms: SavedCharacterRooms<string>;
+    entryState: Partial<Record<CharacterName, { facing: Xyz }>>;
+  };
   gameInPlay: {
     campaignLocator?: StoredCampaignLocator;
     reincarnationPoint?: V27SavedGame;
@@ -717,7 +757,11 @@ export const migrateSavedGamesTo28 = (
   for (const save of valuesIter(saves)) {
     for (const chainedSave of savesInReincarnationChain(save)) {
       movePickupsCollectedToGameInPlayInPlace(chainedSave);
-      migrateSavedCharacterRoomsInPlace(chainedSave.gameState.characterRooms);
+      const { characterRooms, entryState } = chainedSave.gameState;
+      migrateSavedCharacterRoomsInPlace(characterRooms);
+      for (const characterEntryState of valuesIter(entryState)) {
+        migrateFacingToDirectionInPlace(characterEntryState);
+      }
       const { campaignLocator } = chainedSave.gameInPlay;
       if (campaignLocator !== undefined) {
         addTypeToCampaignLocatorInPlace(campaignLocator);

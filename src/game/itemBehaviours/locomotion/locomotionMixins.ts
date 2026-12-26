@@ -143,7 +143,7 @@ const walkTowardAnalogueIfInSquare = <
       // this isn't a unit vector, but since the walkVelocity can
       // be (0,0,0) seems safer not to convert it to one - not sure
       // anything uses this for the emperor's guardian anyway.
-      facing: walkVelocity,
+      direction: walkVelocity,
     },
   };
 };
@@ -174,7 +174,7 @@ const randomlyChangeDirection = <
   const produceNewWalk =
     xyzEqual(walking, originXyz) ?
       // standing on something but not walking - start walking, but only if any
-      // game time is passing at all: choosing a direction writes facing into
+      // game time is passing at all: choosing a direction writes it into
       // the state, so a frozen world would still change what is drawn
       deltaMS !== 0
       // change direction probabilistically, about once per second
@@ -215,7 +215,7 @@ const randomlyChangeDirection = <
       ),
     },
     stateDelta: {
-      facing: unitVectors[newDirectionName],
+      direction: unitVectors[newDirectionName],
     },
   };
 };
@@ -367,7 +367,7 @@ const WalksAlongShortestAxisTowardsPlayerMixin = <
       _deltaMS: number,
     ): MechanicResult<LocomotiveItemType, RoomId, RoomItemId> {
       const {
-        state: { box, standingOnItemId, timeOfLastDirectionChange, facing },
+        state: { box, standingOnItemId, timeOfLastDirectionChange, direction },
       } = locomotiveItem;
 
       if (standingOnItemId === null) {
@@ -411,16 +411,16 @@ const WalksAlongShortestAxisTowardsPlayerMixin = <
         ...originXyz,
         [travelAxis]: vectorXyToClosestPlayer[travelAxis] > 0 ? speed : -speed,
       };
-      const newFacing = unitVector(walkVelocity);
+      const newDirection = unitVector(walkVelocity);
 
-      const changedDirection = !xyEqual(newFacing, facing);
+      const changedDirection = !xyEqual(newDirection, direction);
       return {
         movementType: "vel",
         vels: {
           walking: walkVelocity,
         },
         stateDelta: {
-          facing: newFacing,
+          direction: newDirection,
           ...(changedDirection ?
             { timeOfLastDirectionChange: room.roomTime }
           : emptyObject),
@@ -444,7 +444,7 @@ const KeepsWalkingInSameDirectionMixin = <B extends LocomotiveBehaviourClass>(
     ): MechanicResult<LocomotiveItemType, RoomId, RoomItemId> {
       const {
         state: {
-          facing,
+          direction,
           vels: { walking },
           standingOnItemId,
         },
@@ -456,16 +456,16 @@ const KeepsWalkingInSameDirectionMixin = <B extends LocomotiveBehaviourClass>(
 
       return (
           xyEqual(walking, originXy) ||
-            // walking will usually be in the facing direction, but could have gotten out of
-            // sync if a switch/button changed the facing of this item
-            !areInSameDirection(walking, facing)
+            // walking will usually be in the item's direction, but could have gotten out of
+            // sync if a switch/button changed the direction of this item
+            !areInSameDirection(walking, direction)
         ) ?
           {
             movementType: "vel",
             vels: {
               walking:
                 // ie, we might have fallen and landed and not be walking:
-                scaleXyz(facing, moveSpeedPixPerMs[locomotiveItem.type]),
+                scaleXyz(direction, moveSpeedPixPerMs[locomotiveItem.type]),
             },
           }
         : unitMechanicalResult;
@@ -488,7 +488,7 @@ const TurnsToPlayerMixin = <B extends LocomotiveBehaviourClass>(Base: B) =>
       _deltaMS: number,
     ): MechanicResult<LocomotiveItemType, RoomId, RoomItemId> {
       const {
-        state: { box, facing },
+        state: { box, direction },
       } = locomotiveItem;
 
       const closestPlayable = findClosestPlayable(box, room);
@@ -500,7 +500,7 @@ const TurnsToPlayerMixin = <B extends LocomotiveBehaviourClass>(Base: B) =>
 
       const vectorXyToClosestPlayer = subXy(closestPlayable?.state.box, box);
 
-      const newFacing =
+      const newDirection =
         unitVectorsXy8Octants[
           nonZeroClosestDirectionIndexXy4(
             vectorXyToClosestPlayer.x,
@@ -508,13 +508,13 @@ const TurnsToPlayerMixin = <B extends LocomotiveBehaviourClass>(Base: B) =>
           )
         ];
 
-      const changedDirection = !xyEqual(newFacing, facing);
+      const changedDirection = !xyEqual(newDirection, direction);
 
       if (changedDirection) {
         return {
           movementType: "steady",
           stateDelta: {
-            facing: newFacing,
+            direction: newDirection,
           },
         };
       }
@@ -587,7 +587,7 @@ const TurnsOnTouchMixin =
             box,
             vels: { walking },
             disabled,
-            facing,
+            direction,
           },
           hash: itemHash,
         } = locomotiveItem;
@@ -613,22 +613,22 @@ const TurnsOnTouchMixin =
 
         const newWalking = turnedVector(walking, m, turnStrategy, turnRoll);
 
-        const newFacingUnscaled =
+        const newDirectionUnscaled =
           newWalking === undefined ?
-            // calc facing vector separately from walk, since walk can be (0,0,0) - usually if the item
+            // calc direction separately from walk, since walk can be (0,0,0) - usually if the item
             // is falling:
-            turnedVector(facing, m, turnStrategy, turnRoll)
+            turnedVector(direction, m, turnStrategy, turnRoll)
           : unitVector(newWalking);
 
-        if (newFacingUnscaled === undefined) {
+        if (newDirectionUnscaled === undefined) {
           // there is no direction to turn to - the touch does not block the way
-          // ahead. Keep walking and facing as they are
+          // ahead. Keep walking and direction as they are
           return;
         }
 
         locomotiveItem.state.vels.walking = newWalking ?? originXyz;
 
-        const facingMaybeReverse =
+        const directionScale =
           (
             turnStrategy === "perpendicular-or-reverse" &&
             // face backwards about a third of the time; re-hash the turn roll so
@@ -638,9 +638,9 @@ const TurnsOnTouchMixin =
             -1
           : 1;
 
-        locomotiveItem.state.facing = scaleXyz(
-          newFacingUnscaled,
-          facingMaybeReverse,
+        locomotiveItem.state.direction = scaleXyz(
+          newDirectionUnscaled,
+          directionScale,
         );
 
         locomotiveItem.state.durationOfTouch = 0;

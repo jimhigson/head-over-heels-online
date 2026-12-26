@@ -73,9 +73,10 @@ const joystickMovesAControlledItem = <
       );
   if (!votesCancelOut) {
     // the push direction, not the move: a tiny frame makes a near-zero move
-    controlledItem.state.facing = {
+    controlledItem.state.direction = {
       x: joystickVotes.total.x / totalLength,
       y: joystickVotes.total.y / totalLength,
+      z: 0,
     };
   }
 

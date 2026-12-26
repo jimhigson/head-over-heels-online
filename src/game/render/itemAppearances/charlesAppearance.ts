@@ -30,7 +30,7 @@ export const charlesAppearance: ItemAppearance<
   currentRendering,
 }) => {
   const {
-    state: { facing, disabled = false },
+    state: { direction, disabled = false },
   } = item;
   const currentlyRenderedProps = currentRendering?.renderProps;
 
@@ -38,7 +38,7 @@ export const charlesAppearance: ItemAppearance<
   // flip keeps the painted shading on charles' world faces (light source
   // fixed in the world):
   const resolvedFacingArtIndexXy4 = resolveSpriteDirectionIndexXy4(
-    facing,
+    direction,
     cameraAngle,
     isReflection,
   );

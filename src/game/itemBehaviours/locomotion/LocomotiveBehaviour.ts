@@ -82,7 +82,7 @@ export class LocomotiveBehaviour extends DisabledStateMixin(FreeItemBehaviour) {
       everEnabled: !config.disabled,
       timeOfLastDirectionChange: Number.NEGATIVE_INFINITY,
       durationOfTouch: 0,
-      facing:
+      direction:
         "direction" in config ?
           unitVectors[config.direction]
         : unitVectors.towards,

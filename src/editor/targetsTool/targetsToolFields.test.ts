@@ -16,12 +16,12 @@ test("a turtle's shorthands are listed directly above each setting's states for 
       settingValues: [false, true],
     },
     {
-      field: "facing",
+      field: "direction",
       shorthands: [
-        ["facing", ["away", "towards", "left", "right"]],
+        ["direction", ["away", "towards", "left", "right"]],
         ["opposite", [true]],
       ],
-      settingValues: undefined,
+      settingValues: ["away", "towards", "left", "right"],
     },
     {
       field: "locomotion",

@@ -39,7 +39,7 @@ export class CharlesBehaviour extends DisabledStateMixin(FreeItemBehaviour) {
 
     return {
       ...(super.initialState(jsonItem, aabb) as SuperInitialState),
-      facing: unitVectors.towards,
+      direction: unitVectors.towards,
     };
   }
 }

@@ -135,15 +135,15 @@ export class PlayableBehaviour extends FreeItemBehaviour {
     into.push(walking(playable, room, gameState, deltaMS));
 
     const {
-      state: { visualFacingVector, facing },
+      state: { visualFacingVector, direction },
     } = playable;
-    // turn visually towards the facing direction, rather than snapping:
+    // turn visually towards the direction, rather than snapping:
     into.push({
       movementType: "steady",
       stateDelta: {
         visualFacingVector: rotateVectorTowards(
           visualFacingVector,
-          facing,
+          direction,
           playableTurnVisualAngularVelocityRadiansPerMs,
           deltaMS,
         ),

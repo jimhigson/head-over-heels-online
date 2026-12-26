@@ -38,7 +38,7 @@ export const defaultCommonPlayableState = () => {
     jumped: false,
     teleporting: null,
     autoWalk: false,
-    facing: unitVectors["towards"],
+    direction: unitVectors["towards"],
     visualFacingVector: unitVectors["towards"],
     walkStartFacing: unitVectors["towards"],
     walkDistance: 0,

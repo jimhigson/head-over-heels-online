@@ -47,7 +47,7 @@ type DirectionalShadowMaskId = MaskIdOfTexture<
  */
 type FacingItemType = Extract<
   UnionOfAllItemInPlayTypes,
-  { state: { facing: unknown } }
+  { state: { direction: unknown } }
 >["type"];
 
 export const directionalShadowMaskAppearanceXy4 =
@@ -59,7 +59,7 @@ export const directionalShadowMaskAppearanceXy4 =
     renderContext: {
       general: { spritesheets, cameraAngle },
       item: {
-        state: { facing },
+        state: { direction },
       },
     },
     currentRendering,
@@ -68,7 +68,7 @@ export const directionalShadowMaskAppearanceXy4 =
     // rotate the facing by the continuous camera angle so the shadow matches
     // how the item appears once the camera has turned, stepping through
     // intermediate facings mid-turn in lockstep with the appearance it masks:
-    const rotatedFacing = rotateXy(facing, cameraAngle);
+    const rotatedFacing = rotateXy(direction, cameraAngle);
     const resolvedFacingIndexXy4 = nonZeroClosestDirectionIndexXy4(
       rotatedFacing.x,
       rotatedFacing.y,
