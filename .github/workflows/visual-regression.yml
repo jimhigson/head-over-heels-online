@@ -24,6 +24,8 @@ jobs:
               - 'e2e/**'
               - 'gfx/**'
               - 'pnpm-lock.yaml'
+              # the e2e db runs the project's migrations
+              - 'supabase/migrations/**'
               - '.github/workflows/visual-regression.yml'
               - '.github/actions/visual-test-setup/**'
 
@@ -169,6 +171,9 @@ jobs:
           - { os: windows-latest, suite: menuSnapshotsInGame, projectOption: --project chromium-desktop, no_uncolourised: "1", no_toppy: "1" }
           - { os: windows-latest, suite: menuSnapshotsMainMenu, projectOption: --project chromium-desktop, no_uncolourised: "1", no_toppy: "1" }
 
+          # COMMUNITY GAMES - uses the e2e db, which runs in docker, so Linux only
+          - { os: ubuntu-24.04-arm, suite: communityGamesSnapshot, projectOption: "--project chromium-desktop --project mobile-chrome", localSupabaseDb: true }
+
           # SETTINGS REFLECT IN GAME - chromium/mobile-chrome on Linux, webkit/mobile-safari on macOS
           - { os: ubuntu-24.04-arm, suite: settingsReflectInGame, projectOption: "--project chromium-desktop --project mobile-chrome" }
           - { os: macos-latest, suite: settingsReflectInGame, projectOption: "--project webkit-desktop --project mobile-safari" }
@@ -192,6 +197,7 @@ jobs:
         || startsWith(matrix.suite, 'menuSnapshotsDialogs') && format('MnuDlg {0}', contains(matrix.os, 'windows') && 'Win' || contains(matrix.os, 'macos') && 'Mac' || 'Lnx')
         || matrix.suite == 'menuSnapshotsInGame' && format('MnuGame {0}', contains(matrix.os, 'windows') && 'Win' || contains(matrix.os, 'macos') && 'Mac' || 'Lnx')
         || matrix.suite == 'menuSnapshotsMainMenu' && format('MnuMain {0}', contains(matrix.os, 'windows') && 'Win' || contains(matrix.os, 'macos') && 'Mac' || 'Lnx')
+        || matrix.suite == 'communityGamesSnapshot' && 'CmtyGames'
         || matrix.suite == 'settingsReflectInGame' && 'Settings'
         || matrix.suite == 'spritesPage' && 'Sprites'
         || matrix.suite == 'mainMenuNativeSize' && format('NativeSize {0}', contains(matrix.os, 'macos') && 'Mac' || 'Lnx')
@@ -218,6 +224,11 @@ jobs:
         uses: ./.github/actions/visual-test-setup
         with:
           project-option: ${{ matrix.projectOption }}
+
+      # a local supabase in docker, running the project's migrations
+      - name: Start the e2e db
+        if: matrix.localSupabaseDb
+        run: pnpm e2e:db
 
       - name: Run Playwright tests
         env:

@@ -108,6 +108,12 @@ jobs:
         with:
           project-option: ${{ matrix.projectOption }}
 
+      # a local supabase in docker, running the project's migrations, for the
+      # *.localDb.spec.ts files - which run on linux only
+      - name: Start the e2e db
+        if: runner.os == 'Linux'
+        run: pnpm e2e:db
+
       # --update-snapshots rewrites any differing/missing snapshot and exits without
       # failing on a pure image diff, so a normal regen still succeeds; but a real test
       # error now fails the job (no continue-on-error), so the collect/PR steps below do

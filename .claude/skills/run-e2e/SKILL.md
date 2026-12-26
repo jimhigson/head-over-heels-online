@@ -1,6 +1,6 @@
 ---
 name: run-e2e
-description: "MUST load before running `playwright test` or `pnpm playwright test` in ANY form, for ANY reason — e2e, visual regression, room snapshots, save-compat, or verifying a change 'via e2e'. In the Claude web sandbox it REPLACES the environment's generic advice to launch the pre-installed /opt/pw-browsers/chromium: that Chromium is too old to boot the game. Covers building first, CI-matching project scoping (chromium-desktop + mobile-chrome), and getting a browser that works. Also load on these failure signatures: 'Executable doesn't exist at /opt/pw-browsers/...', every test failing at browserType.launch, or 'getOrInsertComputed is not a function' at boot."
+description: "MUST load before running `playwright test` or `pnpm playwright test` in ANY form, for ANY reason — e2e, visual regression, room snapshots, save-compat, or verifying a change 'via e2e'. In the Claude web sandbox it REPLACES the environment's generic advice to launch the pre-installed /opt/pw-browsers/chromium: that Chromium is too old to boot the game. Covers building first, CI-matching project scoping (chromium-desktop + mobile-safari), and getting a browser that works. Also load on these failure signatures: 'Executable doesn't exist at /opt/pw-browsers/...', every test failing at browserType.launch, or 'getOrInsertComputed is not a function' at boot."
 ---
 
 # Running e2e / visual regression
@@ -16,22 +16,23 @@ pnpm build:game --mode visual-regression
 **Never run the bare multi-project suite in the sandbox without installing
 the browsers first** — `playwright test` without `--project` fails every test
 whose browser is missing, and the run tells you nothing. Start with
-`--project=chromium-desktop --project=mobile-chrome` (the E2E Gate pair);
-webkit also works here after
-the setup in the WebKit section below (`playwright install webkit` + apt
-libs), so add `--project=webkit-desktop` when a change affects rendering and
-deserves second-engine coverage. Firefox is untested in the sandbox.
+`--project=chromium-desktop --project=mobile-safari` (the E2E Gate pair).
+mobile-safari is webkit, which works here after the setup in the WebKit
+section below (`playwright install webkit` + apt libs); add
+`--project=webkit-desktop` when a change affects desktop rendering. Firefox
+is untested in the sandbox.
 
 Reuse `dist/` if nothing in the game changed since the last build.
 
 What CI actually runs (do not trust folklore - read the workflows):
-- **E2E Gate** (`e2e.yml`): `--project chromium-desktop --project mobile-chrome`
+- **E2E Gate** (`e2e.yml`): `--project chromium-desktop --project mobile-safari`
 - **Visual Regression Gate** (`visual-regression.yml`): a matrix of
   chromium-desktop + mobile-chrome (linux), webkit-desktop + mobile-safari
   (macOS), chromium-desktop (windows), mobile-safari-portrait.
 
 So local gate-parity for the functional e2e specs means BOTH
-`chromium-desktop` and `mobile-chrome`. For snapshot coverage add
+`chromium-desktop` and `mobile-safari`. For snapshot coverage use the Linux
+snapshot pair, `chromium-desktop` and `mobile-chrome`, and add
 webkit-desktop (works in the sandbox - see below).
 
 ## Visual regression only
@@ -139,6 +140,31 @@ Webkit renders matched CI's macOS webkit renders to within ~350px (the
 animated chevron/leader sprites), well inside the menu snapshots'
 `maxDiffPixelRatio: 0.03` (~5,900px) — so sandbox webkit is good enough to
 regenerate `webkit-desktop` baselines with `--update-snapshots`.
+
+## The e2e db (local supabase)
+
+Specs that own the db data the app sees - every editor spec, and the game's
+`*.localDb.spec.ts` - run against the e2e tests' own local supabase, in
+docker: `e2e/localSupabase/` (project `hohjs-e2e`, api on port 55321), apart
+from the dev stack. Start it before running them:
+
+```bash
+pnpm e2e:db   # idempotent; ~5s warm, a minute or so pulling images
+```
+
+Without it those specs fail at once with "the e2e supabase db isn't running".
+The other game specs use the hosted db, as builds do, and need no docker.
+
+- it runs the migrations in `supabase/migrations` (linked in) of the checkout
+  that started it. After switching to a branch with different migrations, or
+  to empty it, `pnpm exec supabase db reset --workdir e2e/localSupabase`
+- data is kept between runs, and every parallel test shares it; tests only
+  assert on what they made, so a full db is harmless
+- on CI these specs run on linux only, as no other runner has docker:
+  `playwright.config.ts` ignores `*.localDb.spec.ts` on the rest. CI starts the
+  db for the editor e2e job, and for the suites with `localSupabaseDb: true` in
+  the matrices of `e2e.yml` and `visual-regression.yml`
+- in the web sandbox, with no docker, these specs can't run
 
 ## Supabase / DB-backed specs in the sandbox
 

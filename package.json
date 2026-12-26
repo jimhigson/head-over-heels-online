@@ -75,6 +75,7 @@
     "dumpDb:data": "pg_dump-17 -h aws-0-eu-west-2.pooler.supabase.com -p 6543 -d postgres -U postgres.pkswdnpftrundnewgnya --data-only --schema=public --no-owner --no-privileges > db/data.sql",
     "gen:seed": "./scripts/fakeDb/genSeed.ts",
     "test:db": "supabase test db",
+    "e2e:db": "supabase start --workdir e2e/localSupabase",
     "prepare": "husky"
   },
   "dependencies": {
