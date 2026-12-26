@@ -23,7 +23,6 @@ describe("conditionalItemConfig", () => {
       "conditionalItemConfig",
       "UnknownConfig",
     );
-    // EmptyObject types resolve to Record<string, any> which is fine for JSON schema
-    expect(unknownResult).toBe("Record<string, any>");
+    expect(unknownResult).toBe("Record<string, never>");
   });
 });

@@ -6,6 +6,7 @@ import {
   type Xy,
   type Xyz,
 } from "../../utils/vectors/vectors";
+import { collisionOrders } from "../physics/mechanicsConstants";
 import { isDoorPartInHiddenWall } from "../render/renderBox/makeItemRenderBoxAtCameraAngle";
 import {
   shadowDoorFrameTopX,
@@ -54,6 +55,8 @@ export class DoorFrameBehaviour extends ItemBehaviour {
       isCuboidWarped: true,
     });
   }
+
+  override readonly collisionOrder = collisionOrders.doorFrame;
 
   // only the top casts, and only in a visible wall:
   override shadowCastTexture<RoomId extends string, RoomItemId extends string>(

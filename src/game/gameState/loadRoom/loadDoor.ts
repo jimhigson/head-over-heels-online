@@ -24,7 +24,7 @@ import { blockXyzToFineXyz } from "../../render/projections";
 import type { RoomDirectionalIndex } from "./buildRoomJsonDirectionalIndex";
 import { floorZAtPosition } from "./floorZAtPosition";
 import { isDoorOnFloorEdge } from "./isDoorOnFloorEdge";
-import { defaultBaseState } from "./itemDefaultStates";
+import { defaultBaseState } from "./itemDefaultState";
 import {
   autoWalkDistanceBlocks,
   doorOverallWidthPx,
@@ -250,7 +250,7 @@ export function* loadDoor<RoomId extends string, RoomItemId extends string>(
 
   // door portal:
   const portalConfig: ItemInPlayConfig<"portal", RoomId, RoomItemId> = {
-    ...pick(jsonDoor.config, "toRoom", "toDoor"),
+    ...pick(jsonDoor.config, "toRoom", "toItemId"),
     relativePoint: blockXyzToFineXyz({
       ...originXyz,
       // the relative point gets put halfway through the doorframe

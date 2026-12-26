@@ -24,7 +24,7 @@ import {
   xyzBoxEqual,
 } from "../../utils/vectors/vectors";
 import type { GameState } from "../gameState/GameState";
-import { defaultBaseState } from "../gameState/loadRoom/itemDefaultStates";
+import { defaultBaseState } from "../gameState/loadRoom/itemDefaultState";
 import { addItemToRoom } from "../gameState/mutators/addItemToRoom";
 import { deleteItemFromRoom } from "../gameState/mutators/deleteItemFromRoom";
 import {
@@ -390,9 +390,9 @@ export const tickLampLightBeams = <
   room: RoomState<RoomId, RoomItemId>,
 ): undefined => {
   const segments =
-    lamp.state.activated ?
-      castBeamSegments(lamp, room)
-    : (emptyArray as BeamSegment[]);
+    lamp.state.disabled ?
+      (emptyArray as BeamSegment[])
+    : castBeamSegments(lamp, room);
 
   let cursorId = lamp.state.firstBeam;
   let previousBeam: ItemTypeUnion<"lightBeam", RoomId, RoomItemId> | undefined;

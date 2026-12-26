@@ -2,7 +2,14 @@
 
 import { Command } from "commander";
 import * as path from "path";
-import { type JSDoc, Project, ts, type Type, type TypeChecker } from "ts-morph";
+import {
+  type Symbol as MorphSymbol,
+  Node,
+  Project,
+  ts,
+  type Type,
+  type TypeChecker,
+} from "ts-morph";
 import { fileURLToPath } from "url";
 
 import { normalizeTypeOutput } from "./normalizeTypeOutput";
@@ -34,6 +41,27 @@ export class TypeFlattener {
 
   public getTypeDefinitions(): string[] {
     return [...this.#typeDefinitions];
+  }
+
+  /**
+   * a property's jsdoc, as a comment to write before it - from its
+   * declaration, or failing that from its symbol, which also finds the docs
+   * of declarations with no jsdoc of their own in ts-morph, eg the object
+   * literal properties a mapped type is derived from
+   */
+  #jsDocCommentOf(prop: MorphSymbol, propDeclaration: Node): string {
+    const jsDocNodes =
+      Node.isJSDocable(propDeclaration) ? propDeclaration.getJsDocs() : [];
+    const commentText =
+      (jsDocNodes.length > 0 ? jsDocNodes[0].getCommentText() : undefined) ||
+      ts.displayPartsToString(
+        prop.compilerSymbol.getDocumentationComment(
+          this.#typeChecker.compilerObject,
+        ),
+      );
+    return commentText ?
+        `\n  /**\n   * ${commentText.replace(/\n/g, "\n   * ")}\n   */`
+      : "";
   }
 
   // Helper to ensure type names start with capital letter
@@ -224,28 +252,7 @@ export class TypeFlattener {
           );
         }
 
-        // Get JSDoc comments from the property
-        let jsDocComment = "";
-        if (propDeclaration) {
-          const jsDocNodes =
-            (
-              "getJsDocs" in propDeclaration &&
-              typeof (
-                propDeclaration as unknown as { getJsDocs?: () => unknown[] }
-              ).getJsDocs === "function"
-            ) ?
-              (
-                propDeclaration as unknown as { getJsDocs: () => unknown[] }
-              ).getJsDocs()
-            : [];
-          if (jsDocNodes.length > 0) {
-            const comment = (jsDocNodes[0] as JSDoc).getCommentText();
-            if (comment) {
-              const commentText = comment;
-              jsDocComment = `\n  /**\n   * ${commentText.replace(/\n/g, "\n   * ")}\n   */`;
-            }
-          }
-        }
+        const jsDocComment = this.#jsDocCommentOf(prop, propDeclaration);
 
         propertyDefinitions.push(
           `${jsDocComment}\n  ${propKey}${isOptional ? "?" : ""}: ${propTypeName};`,
@@ -259,8 +266,9 @@ export class TypeFlattener {
       }
     }
 
+    // only TS-internal keys, eg type-fest's EmptyObject - an object with no fields:
     if (propertyDefinitions.length === 0) {
-      return "Record<string, any>";
+      return "Record<string, never>";
     }
 
     return `{\n${propertyDefinitions.join("\n")}\n}`;
@@ -320,6 +328,14 @@ export class TypeFlattener {
       }
       // If no constraint, default to string for most generic parameters
       return "string";
+    }
+
+    // lookups keyed by a type parameter (eg `Wall<ScN>`) resolve to their constraint too
+    if (type.getFlags() & ts.TypeFlags.IndexedAccess) {
+      const constraint = type.getConstraint();
+      if (constraint) {
+        return this.processType(constraint, typeName, depth + 1);
+      }
     }
 
     // Handle NonEmptyRecord<T> types specially
@@ -946,40 +962,8 @@ export class TypeFlattener {
       }
     }
 
-    // If still no item types found, fall back to a comprehensive list
     if (itemTypes.length === 0) {
-      itemTypes = [
-        "door",
-        "bubbles",
-        "teleporter",
-        "barrier",
-        "block",
-        "deadlyBlock",
-        "spikes",
-        "portableBlock",
-        "pushableBlock",
-        "movingPlatform",
-        "moveableDeadly",
-        "conveyor",
-        "pickup",
-        "spring",
-        "sceneryPlayer",
-        "sceneryCrown",
-        "emitter",
-        "firedDoughnut",
-        "slidingDeadly",
-        "slidingBlock",
-        "player",
-        "monster",
-        "lift",
-        "joystick",
-        "charles",
-        "switch",
-        "hushPuppy",
-        "ball",
-        "wall",
-        "floor",
-      ];
+      throw new Error("could not read the item types from JsonItemType");
     }
 
     // Build the union of all JsonItem types
@@ -1100,28 +1084,7 @@ export class TypeFlattener {
           isOptional && includesUndefined, // Pass flag to strip undefined
         );
 
-        // Get JSDoc comments from the property
-        let jsDocComment = "";
-        if (propDeclaration) {
-          const jsDocNodes =
-            (
-              "getJsDocs" in propDeclaration &&
-              typeof (
-                propDeclaration as unknown as { getJsDocs?: () => unknown[] }
-              ).getJsDocs === "function"
-            ) ?
-              (
-                propDeclaration as unknown as { getJsDocs: () => unknown[] }
-              ).getJsDocs()
-            : [];
-          if (jsDocNodes.length > 0) {
-            const comment = (jsDocNodes[0] as JSDoc).getCommentText();
-            if (comment) {
-              const commentText = comment;
-              jsDocComment = `\n  /**\n   * ${commentText.replace(/\n/g, "\n   * ")}\n   */`;
-            }
-          }
-        }
+        const jsDocComment = this.#jsDocCommentOf(prop, propDeclaration);
 
         propertyDefinitions.push(
           `${jsDocComment}\n  ${propKey}${isOptional ? "?" : ""}: ${propTypeName};`,
@@ -1358,11 +1321,7 @@ export async function flattenTypes(
   // No longer output separate type definitions since everything is inlined
 
   // Output the main type with the new name (this will be the only export).
-  // The flattened type intentionally contains `any` (it is only consumed by the
-  // json-schema generator), so disable that rule for the generated file - it is
-  // otherwise linted (eg to keep union member order deterministic).
-  return `/* oxlint-disable no-explicit-any */
-// Auto-generated flattened types
+  return `// Auto-generated flattened types
 // Generated from ${typeName}
 
 // Type aliases for generic parameters that appear in the output

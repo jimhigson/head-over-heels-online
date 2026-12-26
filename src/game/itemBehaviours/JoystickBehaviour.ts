@@ -11,7 +11,10 @@ import {
 } from "../../utils/vectors/vectors";
 import { assignLatentMovement } from "../gameState/mutators/assignLatentMovement";
 import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
-import { moveSpeedPixPerMs } from "../physics/mechanicsConstants";
+import {
+  collisionOrders,
+  moveSpeedPixPerMs,
+} from "../physics/mechanicsConstants";
 import { mtv } from "../physics/mtv";
 import { recordActedOnBy } from "../physics/recordActedOnBy";
 import { ItemBehaviour } from "./ItemBehaviour";
@@ -27,6 +30,8 @@ export class JoystickBehaviour extends ItemBehaviour {
       snagsHelpfulMovement: true,
     });
   }
+
+  override readonly collisionOrder = collisionOrders.movementControl;
 
   override onTouch<RoomId extends string, RoomItemId extends string>(
     joystickItem: ItemInPlay<"joystick", RoomId, RoomItemId>,

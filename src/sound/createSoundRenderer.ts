@@ -1,4 +1,5 @@
 import type { ItemInPlayType } from "../model/itemInPlay/ItemInPlay";
+import type { UnionOfAllItemInPlayTypes } from "../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { ItemSoundRenderContext } from "./ItemSoundRenderContext";
 import type {
   ItemSoundRenderer,
@@ -29,66 +30,93 @@ import { SwitchSoundRenderer } from "./itemSoundRenderers/SwitchSoundRenderer";
 import { TeleporterSoundRenderer } from "./itemSoundRenderers/TeleporterSoundRenderer";
 import { ToasterSoundRenderer } from "./itemSoundRenderers/ToasterSoundRenderer";
 
-const rendererClasses: {
-  [T in ItemInPlayType]?: ItemSoundRendererConstructableClass<T>;
-} = {
-  ball: BallSoundRenderer,
-  bubbles: BubblesSoundRenderer,
-  button: ButtonSoundRenderer,
-  charles: CharlesSoundRenderer,
-  conveyor: ConveyorSoundRenderer,
-  emitter: EmitterSoundRenderer,
-  firedDoughnut: FiredDoughnutSoundRenderer,
-  head: PlayableSoundRenderer,
-  headOverHeels: PlayableSoundRenderer,
-  heels: PlayableSoundRenderer,
-  lamp: LampSoundRenderer,
-  lift: LiftSoundRenderer,
-  monster: MonsterSoundRenderer,
-  moveableDeadly: FreeItemSoundRenderer,
-  movingPlatform: MovingPlatformSoundRenderer,
-  particle: ParticleSoundRenderer,
-  pickup: FreeItemSoundRenderer,
-  portableBlock: PortableBlockSoundRenderer,
-  portableTeleporter:
-    TeleporterSoundRenderer as ItemSoundRendererConstructableClass<"portableTeleporter">,
-  pushableBlock: PushableBlockSoundRenderer,
-  sceneryCrown: FreeItemSoundRenderer,
-  sceneryPlayer: FreeItemSoundRenderer,
-  slidingBlock: SlidingBlockSoundRenderer,
-  slidingDeadly: SlidingDeadlySoundRenderer,
-  soundEffect: SoundEffectSoundRenderer,
-  spring: SpringSoundRenderer,
-  switch: SwitchSoundRenderer,
-  teleporter:
-    TeleporterSoundRenderer as ItemSoundRendererConstructableClass<"teleporter">,
+/**
+ * the class that renders this item's sound, if it makes any
+ */
+const soundRendererClassFor = (item: UnionOfAllItemInPlayTypes) => {
+  switch (item.type) {
+    case "ball":
+      return BallSoundRenderer;
+    case "bubbles":
+      return BubblesSoundRenderer;
+    case "button":
+      return ButtonSoundRenderer;
+    case "charles":
+      return CharlesSoundRenderer;
+    case "conveyor":
+      return ConveyorSoundRenderer;
+    case "deadlyBlock":
+      return item.config.style === "toaster" ? ToasterSoundRenderer : undefined;
+    case "emitter":
+      return EmitterSoundRenderer;
+    case "firedDoughnut":
+      return FiredDoughnutSoundRenderer;
+    case "head":
+    case "headOverHeels":
+    case "heels":
+      return PlayableSoundRenderer;
+    case "lamp":
+      return LampSoundRenderer;
+    case "lift":
+      return LiftSoundRenderer;
+    case "bubbleRobot":
+    case "computerBot":
+    case "cyberman":
+    case "dalek":
+    case "elephant":
+    case "elephantHead":
+    case "emperor":
+    case "emperorsGuardian":
+    case "helicopterBug":
+    case "homingBot":
+    case "monkey":
+    case "skiHead":
+    case "turtle":
+      return MonsterSoundRenderer;
+    case "moveableDeadly":
+    case "pickup":
+    case "sceneryCrown":
+    case "sceneryPlayer":
+      return FreeItemSoundRenderer satisfies ItemSoundRendererConstructableClass<
+        "moveableDeadly" | "pickup" | "sceneryCrown" | "sceneryPlayer"
+      >;
+    case "movingPlatform":
+      return MovingPlatformSoundRenderer;
+    case "particle":
+      return ParticleSoundRenderer;
+    case "portableBlock":
+      return item.config.style === "drum" ?
+          DrumSoundRenderer
+        : PortableBlockSoundRenderer;
+    case "portableTeleporter":
+    case "teleporter":
+      return TeleporterSoundRenderer;
+    case "pushableBlock":
+      return PushableBlockSoundRenderer;
+    case "slidingBlock":
+      return SlidingBlockSoundRenderer;
+    case "slidingDeadly":
+      return SlidingDeadlySoundRenderer;
+    case "soundEffect":
+      return SoundEffectSoundRenderer;
+    case "spring":
+      return SpringSoundRenderer;
+    case "switch":
+      return SwitchSoundRenderer;
+    default:
+      // item renders no sounds
+      return undefined;
+  }
 };
 
 export const createSoundRenderer = <T extends ItemInPlayType>(
   renderContext: ItemSoundRenderContext<T>,
 ): ItemSoundRenderer<T> | undefined => {
-  if (
-    renderContext.item.type === "deadlyBlock" &&
-    renderContext.item.config.style === "toaster"
-  ) {
-    return new ToasterSoundRenderer(
-      renderContext as ItemSoundRenderContext<"deadlyBlock">,
-    ) as ItemSoundRenderer<T>;
-  }
-
-  if (
-    renderContext.item.type === "portableBlock" &&
-    renderContext.item.config.style === "drum"
-  ) {
-    return new DrumSoundRenderer(
-      renderContext as ItemSoundRenderContext<"portableBlock">,
-    ) as ItemSoundRenderer<T>;
-  }
-
-  const ThisItemRendererClass = rendererClasses[renderContext.item.type] as
+  const SoundRendererClass = soundRendererClassFor(renderContext.item) as
     ItemSoundRendererConstructableClass<T> | undefined;
 
-  if (ThisItemRendererClass) {
-    return new ThisItemRendererClass(renderContext) as ItemSoundRenderer<T>;
-  }
+  return SoundRendererClass === undefined ?
+      // item renders no sounds
+      undefined
+    : new SoundRendererClass(renderContext);
 };

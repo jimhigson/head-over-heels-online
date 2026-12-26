@@ -58,7 +58,7 @@ export class CharlesSoundRenderer implements ItemSoundRenderer<"charles"> {
     );
 
     this.#servoBracketed.tick(controlledByJoystick);
-    this.#activatedBracketed.tick(item.state.activated ?? true);
+    this.#activatedBracketed.tick(!item.state.disabled);
 
     this.#freeItemSoundRenderer.tick(tickContext, controlledByJoystick);
   }

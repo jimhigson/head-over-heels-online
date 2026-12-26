@@ -50,13 +50,11 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy4",
-        startDirection: "towards",
-        which: "monkey",
+        direction: "towards",
       },
       position: { x: 3, y: 3, z: 0 },
-      type: "monster",
+      type: "monkey",
     },
     pi: {
       config: { gives: "doughnuts" },

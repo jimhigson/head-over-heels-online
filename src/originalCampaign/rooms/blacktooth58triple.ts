@@ -81,21 +81,17 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "towards-tripped-on-axis-xy4",
-        which: "homingBot",
       },
       position: { x: 4, y: 9, z: 1 },
-      type: "monster",
+      type: "homingBot",
     },
     m1: {
       config: {
-        activated: "on",
         movement: "towards-tripped-on-axis-xy4",
-        which: "homingBot",
       },
       position: { x: 7, y: 3, z: 1 },
-      type: "monster",
+      type: "homingBot",
     },
     pi: {
       config: { gives: "fast" },

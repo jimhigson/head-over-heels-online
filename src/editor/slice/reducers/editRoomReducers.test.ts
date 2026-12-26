@@ -26,10 +26,10 @@ import type {
 /** the room id linked above/below a room's primary sub-room */
 const roomAboveOf = <RoomId extends string>(room: {
   meta?: { subRooms?: SubRooms<RoomId> };
-}): RoomId | undefined => roomVerticalLink(room, "above")?.room;
+}): RoomId | undefined => roomVerticalLink(room, "up")?.room;
 const roomBelowOf = <RoomId extends string>(room: {
   meta?: { subRooms?: SubRooms<RoomId> };
-}): RoomId | undefined => roomVerticalLink(room, "below")?.room;
+}): RoomId | undefined => roomVerticalLink(room, "down")?.room;
 import { selectCursorRoomIdFromLevelEditorState } from "../levelEditorSelectors";
 import {
   applyItemTool,
@@ -240,7 +240,7 @@ describe("changing the id of the current room updates all references to that roo
     const state1 = produce(state0WithTwoRooms, (draft) => {
       draft.campaignInProgress.rooms[otherRoomId].meta = {
         subRooms: {
-          "*": { above: { room: testRoomId }, below: { room: testRoomId } },
+          "*": { up: { room: testRoomId }, down: { room: testRoomId } },
         },
       };
     });
@@ -389,16 +389,16 @@ describe('editing a door\'s "toRoom" config provides convenience methods to main
     expect(returnDoors).toHaveLength(1);
     const [returnDoor] = returnDoors;
     expect(returnDoor.config.direction).toBe("away");
-    // only one door links the two rooms, so neither end needs a toDoor (it
+    // only one door links the two rooms, so neither end needs a toItemId (it
     // would be redundant and the verifier would just strip it)
-    expect(returnDoor.config.toDoor).toBeUndefined();
+    expect(returnDoor.config.toItemId).toBeUndefined();
     const outgoingDoor = state1.campaignInProgress.rooms[testRoomId].items[
       "door1" as EditorRoomItemId
     ] as EditorJsonItem<"door">;
-    expect(outgoingDoor.config.toDoor).toBeUndefined();
+    expect(outgoingDoor.config.toItemId).toBeUndefined();
   });
 
-  test("adds a toDoor to disambiguate when more than one door links the two rooms", () => {
+  test("adds a toItemId to disambiguate when more than one door links the two rooms", () => {
     const state1WithTwoDoors: LevelEditorState = produce(
       state0WithTwoRooms,
       (draft) => {
@@ -435,9 +435,9 @@ describe('editing a door\'s "toRoom" config provides convenience methods to main
       )
       .toArray();
 
-    // the link is ambiguous, so a toDoor is needed and gets set
+    // the link is ambiguous, so a toItemId is needed and gets set
     expect(returnDoors.length).toBeGreaterThanOrEqual(1);
-    expect(returnDoors.some((door) => door.config.toDoor !== undefined)).toBe(
+    expect(returnDoors.some((door) => door.config.toItemId !== undefined)).toBe(
       true,
     );
   });
@@ -491,8 +491,8 @@ describe('editing a door\'s "toRoom" config provides convenience methods to main
 
     expect(returnDoor.config.toRoom).toBe(testRoomId);
     expect(returnDoor.position).toEqual({ x: 3, y: 0, z: 0 });
-    // only one door links the two rooms, so the repurposed door needs no toDoor
-    expect(returnDoor.config.toDoor).toBeUndefined();
+    // only one door links the two rooms, so the repurposed door needs no toItemId
+    expect(returnDoor.config.toItemId).toBeUndefined();
   });
 
   test("does not repurpose a door that is not in the opposite direction", () => {
@@ -604,7 +604,7 @@ describe('editing a door\'s "toRoom" config provides convenience methods to main
                   config: {
                     direction: "right",
                     toRoom: roomA,
-                    toDoor: aLeftDoorId,
+                    toItemId: aLeftDoorId,
                   },
                 },
                 [bLeftDoorId]: {
@@ -670,10 +670,10 @@ describe('editing a door\'s "toRoom" config provides convenience methods to main
     expect(aLeftDoor.config.direction).toBe("left");
 
     // B's right door still points to A (it was not repurposed to the wrong
-    // room), but its toDoor is now redundant - only one door links A and B - so
+    // room), but its toItemId is now redundant - only one door links A and B - so
     // it's cleaned up, matching what the verifier would do, instead of fought:
     expect(bRightDoor.config.toRoom).toBe(roomA);
-    expect(bRightDoor.config.toDoor).toBeUndefined();
+    expect(bRightDoor.config.toItemId).toBeUndefined();
     expect(bRightDoor.config.direction).toBe("right");
 
     // B's left door should not have been modified:
@@ -691,7 +691,7 @@ describe("setRoomAboveOrBelow", () => {
     const state0 = editorStateWithOneRoomWithNoItems;
     const state1 = reduceLevelEditorActions(
       state0,
-      setRoomAboveOrBelow({ direction: "above", createNew: true }),
+      setRoomAboveOrBelow({ direction: "up", createNew: true }),
     );
 
     const originalRoom = state1.campaignInProgress.rooms[testRoomId];
@@ -706,7 +706,7 @@ describe("setRoomAboveOrBelow", () => {
     const state0 = editorStateWithOneRoomWithNoItems;
     const state1 = reduceLevelEditorActions(
       state0,
-      setRoomAboveOrBelow({ direction: "above", createNew: true }),
+      setRoomAboveOrBelow({ direction: "up", createNew: true }),
     );
 
     expect(selectCursorRoomIdFromLevelEditorState(state1)).not.toBe(testRoomId);
@@ -725,17 +725,17 @@ describe("setRoomAboveOrBelow", () => {
           planet: "blacktooth",
           color: { hue: "cyan", shade: "basic" },
           items: {},
-          meta: { subRooms: { "*": { below: { room: testRoomId } } } },
+          meta: { subRooms: { "*": { down: { room: testRoomId } } } },
         };
         draft.campaignInProgress.rooms[testRoomId].meta = {
-          subRooms: { "*": { above: { room: roomB } } },
+          subRooms: { "*": { up: { room: roomB } } },
         };
       },
     );
 
     const state1 = reduceLevelEditorActions(
       state0WithRoomAbove,
-      setRoomAboveOrBelow({ direction: "above", createNew: true }),
+      setRoomAboveOrBelow({ direction: "up", createNew: true }),
     );
 
     const originalRoom = state1.campaignInProgress.rooms[testRoomId];
@@ -752,7 +752,7 @@ describe("setRoomAboveOrBelow", () => {
     const state0 = editorStateWithOneRoomWithNoItems;
     const state1 = reduceLevelEditorActions(
       state0,
-      setRoomAboveOrBelow({ direction: "below", createNew: true }),
+      setRoomAboveOrBelow({ direction: "down", createNew: true }),
     );
 
     const originalRoom = state1.campaignInProgress.rooms[testRoomId];
@@ -778,11 +778,10 @@ describe("undo descriptions for JSON edits", () => {
         position: { x: 1, y: 1, z: 0 },
       };
       room.items[monsterId] = {
-        type: "monster",
+        type: "dalek",
         config: {
-          which: "dalek",
           movement: "patrol-randomly-diagonal",
-          activated: "on",
+          disabled: false,
         },
         position: { x: 3, y: 3, z: 0 },
       };
@@ -823,8 +822,8 @@ describe("undo descriptions for JSON edits", () => {
     const editedRoom = produce(currentRoom, (draft) => {
       (draft.items[pickupId] as EditorJsonItem<"pickup">).config.gives =
         "hooter";
-      (draft.items[monsterId] as EditorJsonItem<"monster">).config.which =
-        "elephant";
+      (draft.items[monsterId] as EditorJsonItem<"dalek">).config.disabled =
+        true;
     });
 
     const state1 = reduceLevelEditorActions(
@@ -1029,7 +1028,7 @@ describe("makeHoleInSelectedFloor", () => {
 
     const room = state1.campaignInProgress.rooms[testRoomId];
     const linkedBelow = ["a", "b", "c", "d"].map((subRoomId) => {
-      const below = roomVerticalLink(room, "below", subRoomId)!;
+      const below = roomVerticalLink(room, "down", subRoomId)!;
       const roomBelow = state1.campaignInProgress.rooms[below.room];
       return {
         room: below.room,
@@ -1054,10 +1053,10 @@ describe("makeHoleInSelectedFloor", () => {
           planet: "blacktooth",
           color: { hue: "cyan", shade: "basic" },
           items: {},
-          meta: { subRooms: { "*": { above: { room: testRoomId } } } },
+          meta: { subRooms: { "*": { up: { room: testRoomId } } } },
         };
         draft.campaignInProgress.rooms[testRoomId].meta = {
-          subRooms: { "*": { below: { room: roomB } } },
+          subRooms: { "*": { down: { room: roomB } } },
         };
       },
     );

@@ -34,7 +34,7 @@ import { joystickAppearance } from "./joystickAppearance";
 import { lampAppearance } from "./lampAppearance";
 import { lightBeamAppearance } from "./lightBeamAppearance";
 import { mirrorAppearance } from "./mirror/mirrorAppearance";
-import { monsterAppearance } from "./monsterAppearance";
+import { monsterAppearances } from "./monsterAppearances";
 import { spikyBallAppearance } from "./spikyBallAppearance";
 import { springAppearance } from "./springAppearance";
 import { switchAppearance } from "./switchAppearance";
@@ -50,7 +50,7 @@ const itemAppearancesMap = {
   // clashing with the `itemAppearances` types
   doorFrame: itemAppearanceOutsideView(doorFrameAppearance),
   doorLegs: doorLegsAppearance,
-  monster: monsterAppearance,
+  ...monsterAppearances,
   floatingText: floatingTextAppearance,
 
   barrier: itemAppearanceRenderMemoised(

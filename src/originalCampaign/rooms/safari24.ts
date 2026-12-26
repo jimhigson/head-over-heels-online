@@ -51,36 +51,32 @@ export const room = inferRoomJson({
     },
     mp: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "towards",
+        direction: "towards",
       },
       position: { x: 0, y: 2.5, z: 0 },
       type: "movingPlatform",
     },
     mp1: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "away",
+        direction: "away",
       },
       position: { x: 7, y: 2.5, z: 0 },
       type: "movingPlatform",
     },
     mp2: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "left",
+        direction: "left",
       },
       position: { x: 3.5, y: 0, z: 0 },
       type: "movingPlatform",
     },
     mp3: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "right",
+        direction: "right",
       },
       position: { x: 3.5, y: 5, z: 0 },
       type: "movingPlatform",

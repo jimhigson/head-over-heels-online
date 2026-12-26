@@ -104,44 +104,38 @@ export const textureForItem = (
       break;
     case "charles":
       return twClass(`texture-charles_d6`);
-    case "monster":
-      switch (item.config.which) {
-        case "dalek":
-          return twClass(`texture-dalek_1`);
-        case "cyberman":
-          return twClass(`texture-cyberman_d6`);
-        case "bubbleRobot":
-        case "emperor":
-          return twClass(`texture-bubbles_cold_2`);
-        case "elephant":
-        case "elephantHead":
-          return twClass(`texture-elephant_d6`);
-        case "homingBot":
-          return twClass(`texture-headlessBase`);
-        case "monkey":
-          return twClass(`texture-monkey_d6`);
-        case "emperorsGuardian":
-          return twClass(`texture-ball`);
-        case "turtle":
-          return twClass(`texture-turtle_d6_1`);
-        case "helicopterBug":
-          return twClass(`texture-helicopterBug_1`);
-        case "skiHead":
-          switch (item.config.style) {
-            case "greenAndPink":
-              return twClass(`texture-skiHead_greenAndPink_d6`);
-            case "starsAndStripes":
-              return twClass(`texture-skiHead_starsAndStripes_d6`);
-            default:
-              item.config.style satisfies never;
-          }
-          break;
-        case "computerBot":
-          return twClass(`texture-computerBot_d6`);
+    case "dalek":
+      return twClass(`texture-dalek_1`);
+    case "cyberman":
+      return twClass(`texture-cyberman_d6`);
+    case "bubbleRobot":
+    case "emperor":
+      return twClass(`texture-bubbles_cold_2`);
+    case "elephant":
+    case "elephantHead":
+      return twClass(`texture-elephant_d6`);
+    case "homingBot":
+      return twClass(`texture-headlessBase`);
+    case "monkey":
+      return twClass(`texture-monkey_d6`);
+    case "emperorsGuardian":
+      return twClass(`texture-ball`);
+    case "turtle":
+      return twClass(`texture-turtle_d6_1`);
+    case "helicopterBug":
+      return twClass(`texture-helicopterBug_1`);
+    case "skiHead":
+      switch (item.config.style) {
+        case "greenAndPink":
+          return twClass(`texture-skiHead_greenAndPink_d6`);
+        case "starsAndStripes":
+          return twClass(`texture-skiHead_starsAndStripes_d6`);
         default:
-          item.config satisfies never;
+          item.config.style satisfies never;
       }
       break;
+    case "computerBot":
+      return twClass(`texture-computerBot_d6`);
     case "deadlyBlock":
       switch (item.config.style) {
         case "toaster":
@@ -264,14 +258,14 @@ export const textureForItem = (
             spritesheetName: "blockstack" as "blockstack",
             character: "head",
             action: "idle",
-            facingXy8: item.config.startDirection,
+            facingXy8: item.config.direction,
           });
         case "heels":
           return playableTailwindSpriteClassname({
             spritesheetName: "blockstack" as "blockstack",
             character: "heels",
             action: "idle",
-            facingXy8: item.config.startDirection,
+            facingXy8: item.config.direction,
           });
         default:
           item.config.which satisfies never;
@@ -375,21 +369,21 @@ export const textureForItem = (
     case "lamp":
       switch (item.config.direction) {
         case "left":
-          return (item.config.activated ?? true) ?
-              twClass("texture-lamp_on_d0")
-            : twClass("texture-lamp_off_d0");
+          return item.config.disabled ?
+              twClass("texture-lamp_off_d0")
+            : twClass("texture-lamp_on_d0");
         case "away":
-          return (item.config.activated ?? true) ?
-              twClass("texture-lamp_on_d2")
-            : twClass("texture-lamp_off_d2");
+          return item.config.disabled ?
+              twClass("texture-lamp_off_d2")
+            : twClass("texture-lamp_on_d2");
         case "towards":
-          return (item.config.activated ?? true) ?
-              twClass("texture-lamp_on_d6")
-            : twClass("texture-lamp_off_d6");
+          return item.config.disabled ?
+              twClass("texture-lamp_off_d6")
+            : twClass("texture-lamp_on_d6");
         case "right":
-          return (item.config.activated ?? true) ?
-              twClass("texture-lamp_on_d4")
-            : twClass("texture-lamp_off_d4");
+          return item.config.disabled ?
+              twClass("texture-lamp_off_d4")
+            : twClass("texture-lamp_on_d4");
         default:
           item.config.direction satisfies never;
       }

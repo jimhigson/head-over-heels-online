@@ -1,6 +1,11 @@
 import type { ZxSpectrumRoomColour } from "../originalGame";
 import type { SceneryName } from "../sprites/planets";
-import type { DirectionXy4, Xy, Xyz } from "../utils/vectors/vectors";
+import type {
+  DirectionXy4,
+  DirectionZ,
+  Xy,
+  Xyz,
+} from "../utils/vectors/vectors";
 import type { JsonItemUnion } from "./json/JsonItem";
 
 /**
@@ -19,13 +24,13 @@ export type NonContiguousRelationship<RoomId extends string> = {
 };
 
 export type AllRoomSubRoom<RoomId extends string> = {
-  above?: { room: RoomId; subRoom?: string };
-  below?: { room: RoomId; subRoom?: string };
+  up?: { room: RoomId; subRoom?: string };
+  down?: { room: RoomId; subRoom?: string };
   nonContiguousRelationship?: NonContiguousRelationship<RoomId>;
 };
 export type SubRoom<RoomId extends string> = {
-  above?: { room: RoomId; subRoom?: string };
-  below?: { room: RoomId; subRoom?: string };
+  up?: { room: RoomId; subRoom?: string };
+  down?: { room: RoomId; subRoom?: string };
   nonContiguousRelationship?: NonContiguousRelationship<RoomId>;
   /**
    * the grid position (on the map) of this sub-room
@@ -99,7 +104,7 @@ export const roomVerticalLinkHolders = <RoomId extends string>(room: {
  */
 export const roomVerticalLink = <RoomId extends string>(
   room: { meta?: { subRooms?: SubRooms<RoomId> } },
-  direction: "above" | "below",
+  direction: DirectionZ,
   subRoomId?: string,
 ): { room: RoomId; subRoom?: string } | undefined => {
   const subRooms = room.meta?.subRooms;

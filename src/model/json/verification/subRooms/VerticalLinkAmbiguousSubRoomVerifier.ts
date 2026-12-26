@@ -1,3 +1,7 @@
+import {
+  type DirectionZ,
+  oppositeDirectionZ,
+} from "../../../../utils/vectors/vectors";
 import type { OptionallyNamedCampaign } from "../../../modelTypes";
 import {
   type CampaignVerificationIssue,
@@ -5,17 +9,12 @@ import {
   notAutoFixable,
 } from "../CampaignVerification";
 import { valueMd } from "../helpers/messageMarkdown";
-import {
-  oppositeVerticalDirection,
-  subRoomCells,
-  type VerticalDirection,
-  verticalLinks,
-} from "../helpers/verticalLinks";
+import { subRoomCells, verticalLinks } from "../helpers/verticalLinks";
 
 type VerticalLinkAmbiguousSubRoom<RoomId extends string> = {
   roomId: RoomId;
   cellId: string;
-  direction: VerticalDirection;
+  direction: DirectionZ;
   targetRoom: RoomId;
 };
 
@@ -36,7 +35,7 @@ export class VerticalLinkAmbiguousSubRoomVerifier<
       if (link.subRoom !== undefined || !(link.room in campaign.rooms)) {
         continue;
       }
-      const returningDirection = oppositeVerticalDirection(direction);
+      const returningDirection = oppositeDirectionZ(direction);
       const returningCellCount = subRoomCells(campaign)
         .filter(
           ({ roomId: cellRoomId, cell }) =>

@@ -25,42 +25,34 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy4",
-        which: "elephant",
       },
       position: { x: 0, y: 0, z: 0 },
-      type: "monster",
+      type: "elephant",
     },
     m1: {
       config: {
-        activated: "on",
         movement: "turn-to-player",
-        startDirection: "right",
-        which: "elephantHead",
+        direction: "right",
       },
       position: { x: 2, y: 3, z: 0 },
-      type: "monster",
+      type: "elephantHead",
     },
     m2: {
       config: {
-        activated: "on",
         movement: "turn-to-player",
-        startDirection: "right",
-        which: "elephantHead",
+        direction: "right",
       },
       position: { x: 3, y: 1, z: 0 },
-      type: "monster",
+      type: "elephantHead",
     },
     m3: {
       config: {
-        activated: "on",
         movement: "turn-to-player",
-        startDirection: "right",
-        which: "elephantHead",
+        direction: "right",
       },
       position: { x: 3, y: 5, z: 0 },
-      type: "monster",
+      type: "elephantHead",
     },
     w: {
       config: { direction: "right", tiles: ["wall", "shield"] },

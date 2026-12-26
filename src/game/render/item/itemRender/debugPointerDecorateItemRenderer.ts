@@ -50,7 +50,7 @@ export const debugPointerDecorateItemRenderer: DecorateItemMaybeRenderer = (
         subRooms === undefined ? undefined
         : isWholeRoomSubRooms(subRooms) ? subRooms["*"]
         : subRooms[subRoomId];
-      const roomAbove = holder?.above?.room;
+      const roomAbove = holder?.up?.room;
       if (roomAbove !== undefined) {
         changeCharacterRoom({
           gameState,

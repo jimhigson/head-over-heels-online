@@ -318,7 +318,7 @@ test("teleporter can be inactive based on a store value", () => {
         config: {
           toRoom: secondRoomId,
           toItemId: "teleporterLanding",
-          activatedIfPlanetLiberated: "egyptus",
+          disabledUntilPlanetLiberated: "egyptus",
         },
       },
     },
@@ -356,7 +356,7 @@ test("teleporter can be inactive based on a store value", () => {
     }
   `);
 });
-test("teleporter can be activated based on a store value", () => {
+test("teleporter is disabled until its planet is liberated", () => {
   // set
   const gameState = setUpBasicGame({
     firstRoomItems: {
@@ -381,7 +381,7 @@ test("teleporter can be activated based on a store value", () => {
         config: {
           toRoom: secondRoomId,
           toItemId: "teleporterLanding",
-          activatedIfPlanetLiberated: "egyptus",
+          disabledUntilPlanetLiberated: "egyptus",
         },
       },
     },

@@ -64,7 +64,7 @@ export const room = inferRoomJson({
     j2: { config: {}, position: { x: 3, y: 4, z: 1 }, type: "joystick" },
     j3: { config: {}, position: { x: 4, y: 3, z: 1 }, type: "joystick" },
     l: {
-      config: { bottom: 0, top: 8 },
+      config: { bottom: 0, direction: "up", top: 8 },
       position: { x: 7, y: 0, z: 0 },
       type: "lift",
     },

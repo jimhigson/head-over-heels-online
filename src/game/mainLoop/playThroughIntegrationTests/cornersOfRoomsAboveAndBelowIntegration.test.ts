@@ -68,7 +68,7 @@ const liftsInCorners = (roomSize: number): ItemsInTestRoomJson =>
       {
         type: "lift",
         // up into the room above, as the original game's lifts do:
-        config: { bottom: 0, top: 11 },
+        config: { direction: "up", bottom: 0, top: 11 },
         position: { ...cornerBlock(liftCorner, roomSize), z: 0 },
       },
     ]),
@@ -123,7 +123,7 @@ const roomsAboveAndBelowCampaign = ({
       ...(passing === "falling" && { head: head(roomAboveSize, 0) }),
     },
     firstRoomProps: {
-      meta: { subRooms: { "*": { below: { room: secondRoomId } } } },
+      meta: { subRooms: { "*": { down: { room: secondRoomId } } } },
     },
     secondRoomItems: {
       floor: {
@@ -140,7 +140,7 @@ const roomsAboveAndBelowCampaign = ({
       ...(passing === "rising" && { head: head(roomBelowSize, 1) }),
     },
     secondRoomProps: {
-      meta: { subRooms: { "*": { above: { room: firstRoomId } } } },
+      meta: { subRooms: { "*": { up: { room: firstRoomId } } } },
     },
   });
 };
@@ -358,7 +358,7 @@ const roomWithHoleAboveCampaign = (
       ...(head.room === firstRoomId && headItem),
     },
     firstRoomProps: {
-      meta: { subRooms: { "*": { below: { room: secondRoomId } } } },
+      meta: { subRooms: { "*": { down: { room: secondRoomId } } } },
     },
     secondRoomItems: {
       floor: standableFloor({ x: 0, y: 0 }, { x: 6, y: 6 }),
@@ -366,7 +366,7 @@ const roomWithHoleAboveCampaign = (
       ...(head.room === secondRoomId && headItem),
     },
     secondRoomProps: {
-      meta: { subRooms: { "*": { above: { room: firstRoomId } } } },
+      meta: { subRooms: { "*": { up: { room: firstRoomId } } } },
     },
   });
 };

@@ -122,7 +122,7 @@ test("removeRoom clears roomAbove/roomBelow referencing deleted room", () => {
       addRooms(draft);
       draft.campaignInProgress.rooms[roomB].meta = {
         subRooms: {
-          "*": { above: { room: roomA }, below: { room: roomA } },
+          "*": { up: { room: roomA }, down: { room: roomA } },
         },
       };
     }),
@@ -132,7 +132,7 @@ test("removeRoom clears roomAbove/roomBelow referencing deleted room", () => {
 
   const remainingLinks = roomVerticalLinkHolders(
     state1.campaignInProgress.rooms[roomB],
-  ).some((holder) => holder.above !== undefined || holder.below !== undefined);
+  ).some((holder) => holder.up !== undefined || holder.down !== undefined);
   expect(remainingLinks).toBe(false);
 });
 

@@ -1,6 +1,5 @@
 import { produce } from "immer";
 
-import type { DoorConfig } from "../../../../model/json/ItemConfigMap";
 import {
   isXyRectInFootprints,
   roomFootprints,
@@ -16,7 +15,6 @@ import {
 } from "../../../../utils/vectors/vectors";
 import type {
   EditorItemInPlayUnion,
-  EditorRoomId,
   EditorRoomItemId,
   EditorRoomState,
   EditorUnionOfAllItemInPlayTypes,
@@ -117,8 +115,9 @@ const itemToolPlacement = (
       [
         produce(toolItems[0], (draft) => {
           const wall = pointingAtItem as EditorItemInPlayUnion<"wall">;
-          (draft.config as DoorConfig<EditorRoomId>).direction =
-            nonZeroVectorClosestDirectionXy4(wall.config.direction);
+          draft.config.direction = nonZeroVectorClosestDirectionXy4(
+            wall.config.direction,
+          );
         }),
       ]
       // otherwise, can use as-is

@@ -21,7 +21,7 @@ import { boundingBoxForItem } from "../../collision/boundingBoxes";
 import { getBehaviourForItemTypeAndConfig } from "../../itemBehaviours/attachBehaviourToItem";
 import { blockSizePx } from "../../physics/mechanicsConstants";
 import { fadeInOrOutDuration } from "../../render/animationTimings";
-import { defaultBaseState } from "../loadRoom/itemDefaultStates";
+import { defaultBaseState } from "../loadRoom/itemDefaultState";
 import { positionCentredInBlock } from "../loadRoom/positionCentredInBlock";
 import { addItemToRoom } from "./addItemToRoom";
 import { deleteItemFromRoom } from "./deleteItemFromRoom";

@@ -11,8 +11,8 @@ import {
 /**
  * the representative sample of original-campaign rooms that save fixtures are
  * captured in: an exact minimum set-cover so that between them, the saves
- * embed at least one of every json item type and one of every monster `which`
- * that appears anywhere in the original campaign.
+ * embed at least one of every json item type that appears anywhere in the
+ * original campaign.
  *
  * (seven json item types are remake/editor-only and appear in no original
  * room, so no original-campaign save can cover them: bubbles, firedDoughnut,
@@ -24,19 +24,19 @@ import {
 export const saveCompatRoomIds = [
   "blacktooth0switches", // button, block, door, floor, pickup, switch, wall
   "blacktooth23heels", // player, barrier, teleporter, deadlyBlock, conveyor
-  "blacktooth74", // monster, portableBlock, which:monkey
-  "blacktooth86", // which:emperorsGuardian
-  "blacktooth87crown", // which:emperor, which:dalek
-  "safari11", // which:elephant, which:elephantHead
+  "blacktooth74", // monkey, portableBlock
+  "blacktooth86", // emperorsGuardian
+  "blacktooth87crown", // emperor, dalek
+  "safari11", // elephant, elephantHead
   "penitentiary11", // moveableDeadly
-  "moonbase4", // which:computerBot
-  "blacktooth16", // which:bubbleRobot, slidingDeadly
-  "bookworld21", // which:homingBot, slidingBlock
-  "blacktooth76", // which:skiHead, which:turtle
+  "moonbase4", // computerBot
+  "blacktooth16", // bubbleRobot, slidingDeadly
+  "bookworld21", // homingBot, slidingBlock
+  "blacktooth76", // skiHead, turtle
   "moonbase3", // spring, charles, joystick, spikes, movingPlatform
   "blacktooth37", // ball
-  "blacktooth63", // which:helicopterBug, hushPuppy
-  "blacktooth33", // lift, which:cyberman
+  "blacktooth63", // helicopterBug, hushPuppy
+  "blacktooth33", // lift, cyberman
   "finalroom", // sceneryCrown, sceneryPlayer, emitter, pushableBlock
 ] as const;
 

@@ -15,13 +15,17 @@ import {
 import { describedForAllFrameRates } from "../../../_testUtils/describedForAllFrameRates";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
-import { itemIsOutOfBounds } from "../../../_testUtils/playThroughUntilHelpers";
+import {
+  areTouching,
+  isSwitchedOn,
+  itemIsOutOfBounds,
+  not,
+} from "../../../_testUtils/playThroughUntilHelpers";
 import { itemBehaviourKey } from "../../../model/itemInPlay/ItemInPlay";
 import {
   isFreeItem,
   type PlayableItem,
 } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
-import type { LiftState } from "../../../model/itemInPlay/ItemStateMap";
 import {
   iterateRoomItemEntries,
   roomItemsIterable,
@@ -55,6 +59,7 @@ describe("lifts", () => {
         position: { x: 0, y: 0, z: 0 },
         config: {
           bottom: 0 as number,
+          direction: "up",
           top: liftTop as number,
         },
       },
@@ -99,7 +104,7 @@ describe("lifts", () => {
         },
         lift: {
           type: "lift",
-          config: { bottom: 0, top: 6, startDirection: "down" },
+          config: { bottom: 0, top: 6, direction: "down" },
           position: { x: 0, y: 0, z: 3 },
         },
       },
@@ -110,6 +115,129 @@ describe("lifts", () => {
     expect(itemState<"lift">(gameState, "lift").box.z).toBeLessThan(
       3 * blockSizePx.z,
     );
+  });
+
+  test("a lift turns back down at its top, and back up at its bottom", () => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        // load needs a playable somewhere; kept well away from the lift
+        heels: {
+          type: "player",
+          config: { which: "heels" },
+          position: { x: 7, y: 7, z: 0 },
+        },
+        lift: {
+          type: "lift",
+          config: { bottom: 0, top: 3, direction: "up" },
+          position: { x: 0, y: 0, z: 0 },
+        },
+      },
+    });
+
+    playGameThrough(gameState, {
+      until: (gameState) =>
+        itemState<"lift">(gameState, "lift").vels.lift.z < 0,
+      failAfter: 6_000,
+    });
+    expect(itemState<"lift">(gameState, "lift").box.z).toBeCloseTo(
+      3 * blockSizePx.z,
+      0,
+    );
+
+    playGameThrough(gameState, {
+      until: (gameState) =>
+        itemState<"lift">(gameState, "lift").vels.lift.z > 0,
+      failAfter: 6_000,
+    });
+    expect(itemState<"lift">(gameState, "lift").box.z).toBeCloseTo(0, 0);
+  });
+
+  test("a rising lift blocked by a block stays up against it, without turning back down", () => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        // load needs a playable somewhere; kept well away from the lift
+        heels: {
+          type: "player",
+          config: { which: "heels" },
+          position: { x: 7, y: 7, z: 0 },
+        },
+        lift: {
+          type: "lift",
+          config: { bottom: 0, top: 6, direction: "up" },
+          position: { x: 0, y: 0, z: 0 },
+        },
+        // well short of the lift's top:
+        block: {
+          type: "block",
+          config: { style: "organic" },
+          position: { x: 0, y: 0, z: 3 },
+        },
+      },
+    });
+
+    playGameThrough(gameState, {
+      until: areTouching("lift", "block"),
+      failAfter: 6_000,
+    });
+
+    playGameThrough(gameState, {
+      forTime: 8_000,
+      failAfter: not(areTouching("lift", "block")),
+    });
+  });
+
+  test("head walking into a switch turns a rising lift back down before it reaches the block above it", () => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        head: {
+          type: "player",
+          config: { which: "head" },
+          position: { x: 1, y: 0, z: 0 },
+        },
+        switch: {
+          type: "switch",
+          config: {
+            type: "in-room",
+            initiallyOn: false,
+            controls: [
+              {
+                expectType: "lift",
+                itemIds: ["lift"],
+                trueState: { direction: "down" },
+                falseState: { direction: "up" },
+              },
+            ],
+          },
+          position: { x: 3, y: 0, z: 0 },
+        },
+        // rising from part way up, so far from both its ends:
+        lift: {
+          type: "lift",
+          config: { bottom: 0, top: 8, direction: "up" },
+          position: { x: 5, y: 5, z: 1 },
+        },
+        // in the rising lift's way:
+        block: {
+          type: "block",
+          config: { style: "organic" },
+          position: { x: 5, y: 5, z: 4 },
+        },
+      },
+    });
+
+    // head walks into the switch while the lift is still rising:
+    playGameThrough(gameState, {
+      setupInitialInput(mockInputStateTracker) {
+        mockInputStateTracker.mockDirectionPressed = "left";
+      },
+      until: isSwitchedOn("switch"),
+      failAfter: areTouching("lift", "block"),
+    });
+
+    playGameThrough(gameState, {
+      until: areTouching("lift", "floor"),
+      failAfter: areTouching("lift", "block"),
+    });
   });
 
   test("player on a lift reaches lift height", () => {
@@ -144,6 +272,7 @@ describe("lifts", () => {
           position: { x: 0, y: 0, z: 1 },
           config: {
             bottom: 0,
+            direction: "up",
             top: liftTop,
           },
         },
@@ -175,12 +304,13 @@ describe("lifts", () => {
           position: { x: 5, y: 5, z: 0 },
           config: {
             bottom: 0,
+            direction: "up",
             top: defaultRoomHeightBlocks,
           },
         },
       },
       firstRoomProps: {
-        meta: { subRooms: { "*": { above: { room: "secondRoom" } } } },
+        meta: { subRooms: { "*": { up: { room: "secondRoom" } } } },
       },
       secondRoomItems: {
         // a block to stand on when getting to the new room:
@@ -191,7 +321,7 @@ describe("lifts", () => {
         },
       },
       secondRoomProps: {
-        meta: { subRooms: { "*": { below: { room: "firstRoom" } } } },
+        meta: { subRooms: { "*": { down: { room: "firstRoom" } } } },
         // 2nd room should have no floor?
       },
     });
@@ -220,6 +350,7 @@ describe("lifts", () => {
           position: { x: 5, y: 5, z: 5 },
           config: {
             bottom: 0,
+            direction: "up",
             top: 9,
           },
         },
@@ -275,6 +406,7 @@ describe("lifts", () => {
           position: { x: 5, y: 5, z: 0 },
           config: {
             bottom: 0,
+            direction: "up",
             top: defaultRoomHeightBlocks,
           },
         },
@@ -309,6 +441,7 @@ describe("lifts", () => {
           position: { x: 5, y: 5, z: 0 },
           config: {
             bottom: 0,
+            direction: "up",
             top: 5,
           },
         },
@@ -345,7 +478,7 @@ describe("stacks of items on lifts", () => {
           type: "sceneryPlayer",
           config: {
             which: "headOverHeels",
-            startDirection: "towards",
+            direction: "towards",
           },
           position: {
             x: 0,
@@ -464,7 +597,7 @@ describe("stacks of items on lifts", () => {
         },
         sp_2_of_2: {
           config: {
-            startDirection: "towards",
+            direction: "towards",
             which: "head",
           },
           position: {
@@ -498,7 +631,7 @@ describe("stacks of items on lifts", () => {
         },
         sp_1_of_1: {
           config: {
-            startDirection: "towards",
+            direction: "towards",
             which: "heels",
           },
           position: {
@@ -521,7 +654,7 @@ describe("stacks of items on lifts", () => {
         },
         sp0: {
           config: {
-            startDirection: "towards",
+            direction: "towards",
             which: "heels",
           },
           position: {
@@ -544,7 +677,7 @@ describe("stacks of items on lifts", () => {
         },
         sp0: {
           config: {
-            startDirection: "towards",
+            direction: "towards",
             which: "head",
           },
           position: {
@@ -564,6 +697,7 @@ describe("stacks of items on lifts", () => {
           type: "lift",
           config: {
             bottom: 0,
+            direction: "up",
             top: 11,
           },
           position: {
@@ -591,13 +725,8 @@ describe("stacks of items on lifts", () => {
 
     // wait until the lift is descending:
     playGameThrough(gameState, {
-      until(gameState) {
-        const liftState = itemState(gameState, "lift") as LiftState<
-          string,
-          string
-        >;
-        return liftState.direction === "down";
-      },
+      until: (gameState) =>
+        itemState<"lift">(gameState, "lift").direction.z < 0,
     });
 
     // everything that was on a lift to be standing on something initially:
@@ -664,7 +793,7 @@ describe("riding lifts", () => {
         },
         lift: {
           type: "lift",
-          config: { bottom: 0, top: 6 },
+          config: { direction: "up", bottom: 0, top: 6 },
           position: { x: 0, y: 0, z: 6 },
         },
       },
@@ -700,7 +829,7 @@ describe("riding lifts", () => {
         },
         lift: {
           type: "lift",
-          config: { bottom: 0, top: 3 },
+          config: { direction: "up", bottom: 0, top: 3 },
           position: { x: 0, y: 0, z: 1 },
         },
         rider: {
@@ -728,7 +857,7 @@ describe("riding lifts", () => {
         },
         lift: {
           type: "lift",
-          config: { bottom: 0, top: 6 },
+          config: { direction: "up", bottom: 0, top: 6 },
           position: { x: 0, y: 0, z: 6 },
         },
       },
@@ -770,7 +899,7 @@ describe("riding lifts", () => {
         },
         lift: {
           type: "lift",
-          config: { bottom: 0, top: 6 },
+          config: { direction: "up", bottom: 0, top: 6 },
           position: { x: 4, y: 4, z: 6 },
         },
       },
@@ -817,7 +946,7 @@ describe("riding lifts", () => {
         },
         lift: {
           type: "lift",
-          config: { bottom: 0, top: 10 },
+          config: { direction: "up", bottom: 0, top: 10 },
           position: { x: 0, y: 0, z: 0 },
         },
       },
@@ -855,7 +984,7 @@ describe("riding lifts", () => {
         },
         lift: {
           type: "lift",
-          config: { bottom: 0, top: 10 },
+          config: { direction: "up", bottom: 0, top: 10 },
           position: { x: 0, y: 0, z: 10 },
         },
       },
@@ -897,7 +1026,7 @@ describedForAllFrameRates((frameRate) => {
         },
         lift: {
           type: "lift",
-          config: { bottom: 0, top: 3 },
+          config: { direction: "up", bottom: 0, top: 3 },
           position: { x: 0, y: 0, z: 0 },
         },
       },
@@ -925,7 +1054,7 @@ describedForAllFrameRates((frameRate) => {
         lift: {
           type: "lift",
           // bottoms out resting on the block, so turns to go up while on it:
-          config: { bottom: 1, top: 4 },
+          config: { direction: "up", bottom: 1, top: 4 },
           position: { x: 0, y: 0, z: 1 },
         },
         block: {

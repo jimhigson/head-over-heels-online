@@ -15,12 +15,7 @@ export const insertRoomInDirectionThunk =
         break;
       case "up":
       case "down":
-        dispatch(
-          setRoomAboveOrBelow({
-            direction: direction === "up" ? "above" : "below",
-            createNew: true,
-          }),
-        );
+        dispatch(setRoomAboveOrBelow({ direction, createNew: true }));
         break;
       default:
         direction satisfies never;

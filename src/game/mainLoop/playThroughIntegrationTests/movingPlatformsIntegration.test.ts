@@ -25,9 +25,9 @@ test("platforms that move when stood on", () => {
       moving: {
         type: "movingPlatform",
         config: {
-          activated: "on-stand",
+          disabled: "until-stand",
           movement: "back-forth",
-          startDirection: "left",
+          direction: "left",
         },
         position: { x: 0, y: 0, z: 0 },
       },
@@ -62,9 +62,9 @@ describedForAllFrameRates((frameRate) => {
           type: "movingPlatform",
           position: { x: 2, y: 3, z: 0 },
           config: {
-            activated: "on",
+            disabled: false,
             movement: "back-forth",
-            startDirection: "left",
+            direction: "left",
           },
         },
       },
@@ -90,9 +90,9 @@ describedForAllFrameRates((frameRate) => {
           type: "movingPlatform",
           position: { x: 2, y: 3, z: 0 },
           config: {
-            activated: "on",
+            disabled: false,
             movement: "back-forth",
-            startDirection: "left",
+            direction: "left",
           },
         },
         // 12px items side by side, both on the platform:
