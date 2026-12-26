@@ -170,8 +170,7 @@
     "web-audio-test-api": "0.5.2",
     "webmcp-types": "^0.1.11",
     "workbox-window": "^7.4.1",
-    "wrangler": "^4.161.0",
-    "xml-js": "^1.6.11"
+    "wrangler": "^4.161.0"
   },
   "engines": {
     "node": ">=26.14.0"

@@ -466,9 +466,6 @@ importers:
       wrangler:
         specifier: ^4.161.0
         version: 4.161.0(@cloudflare/workers-types@5.20261113.1)(@types/node@26.6.6)
-      xml-js:
-        specifier: ^1.6.11
-        version: 1.6.11
 
 packages:
 
@@ -5975,10 +5972,6 @@ packages:
     resolution: {integrity: sha512-g/eziiSUNBSsdDJtCLB8bdYEUMj4jR7AGeUo96p/3dTafgjHhpF4RiCFPiRILwjQoDXx5MqkBr4fwWtR3Ky4Wg==}
     engines: {node: '>=20'}
 
-  xml-js@1.6.11:
-    resolution: {integrity: sha512-7rVi2KMfwfWFl+GpPg6m80IVMWXLRjO+PxTq7V2CDhoGak0wzYzFgUY2m4XJ47OGdXd8eLE8EmwfAmdjw7lC1g==}
-    hasBin: true
-
   xml-parse-from-string@1.0.1:
     resolution: {integrity: sha512-ErcKwJTF54uRzzNMXq2X5sMIy88zJvfN2DmdoQvy7PAFJ+tPRU6ydWuOKNMyfmOjdyBQTFREi60s0Y0SyI0G0g==}
 
@@ -11470,10 +11463,6 @@ snapshots:
     dependencies:
       is-wsl: 3.1.1
       powershell-utils: 0.1.0
-
-  xml-js@1.6.11:
-    dependencies:
-      sax: 1.4.1
 
   xml-parse-from-string@1.0.1: {}
 

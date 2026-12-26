@@ -3,7 +3,7 @@ import type { HotUpdateOptions, PluginOption, ViteDevServer } from "vite";
 
 const testFilePattern = /\.(test|spec)\.[tj]sx?$/;
 const nonRuntimeDirPattern =
-  /[/\\](e2e|_testUtils|scripts|db|manual|sounds|zx_savestates|campaignXml2Json)[/\\]/;
+  /[/\\](e2e|_testUtils|scripts|db|manual|sounds|zx_savestates)[/\\]/;
 
 export const hmrOnlyPreact = (): PluginOption => {
   let reload: (() => void) | undefined;
