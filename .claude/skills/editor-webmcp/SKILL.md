@@ -1,6 +1,6 @@
 ---
 name: editor-webmcp
-description: Use this when the user asks to drive the editor.
+description: Load BEFORE any browser use on the level editor - driving, checking, screenshotting or inspecting it, including to verify your own change, before reaching for any browser tool (chrome-devtools, claude-in-chrome, playwright).
 ---
 
 See skill `use-web-mcp` to get access to the webmcp tools. Do not offer to fall back to other ways such as driving

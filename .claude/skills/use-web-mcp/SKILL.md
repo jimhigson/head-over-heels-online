@@ -1,6 +1,6 @@
 ---
 name: use-web-mcp
-description: Get an agent talking to the Head over Heels game's and level editor's own webmcp tools - which builds expose them, connecting to the user's everyday Chrome or launching a dedicated webmcp-enabled one (incl. first-time setup on a new machine), pointing the chrome-devtools MCP at it, opening the app, and the calling pattern. Also lists the game's tools. For using the editor's tools, follow up with the editor-webmcp skill (or the editor's getUsageSkill tool).
+description: Load BEFORE any browser use on the game or editor, and whenever a browser tool fails to connect. Get an agent talking to the Head over Heels game's and level editor's own webmcp tools - which builds expose them, connecting to the user's everyday Chrome or launching a dedicated webmcp-enabled one (incl. first-time setup on a new machine), pointing the chrome-devtools MCP at it, opening the app, and the calling pattern. Also lists the game's tools. For using the editor's tools, follow up with the editor-webmcp skill (or the editor's getUsageSkill tool).
 ---
 
 The game and the level editor register **webmcp** tools with the browser (`document.modelContext.registerTool`). They give an agent direct, typed access to the app - no DOM scraping, no `_e2e_store` visual-regression build needed.
