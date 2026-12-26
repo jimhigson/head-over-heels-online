@@ -48,15 +48,15 @@ test("a switch can disable another switch", () => {
     {
       type: "in-room",
       initiallyOn: false,
-      modifies: [
-        { expectType: "switch", disables: true, targets: ["targetSwitch"] },
+      controls: [
+        { expectType: "switch", disables: true, itemIds: ["targetSwitch"] },
       ],
     },
     {
       targetSwitch: {
         type: "switch",
         position: { x: 2, y: 2, z: 0 },
-        config: { type: "in-room", initiallyOn: true, modifies: [] },
+        config: { type: "in-room", initiallyOn: true, controls: [] },
       },
     },
   );
@@ -75,8 +75,8 @@ test("a switch can enable a switch that starts disabled", () => {
     {
       type: "in-room",
       initiallyOn: false,
-      modifies: [
-        { expectType: "switch", disables: false, targets: ["targetSwitch"] },
+      controls: [
+        { expectType: "switch", disables: false, itemIds: ["targetSwitch"] },
       ],
     },
     {
@@ -87,7 +87,7 @@ test("a switch can enable a switch that starts disabled", () => {
           type: "in-room",
           initiallyOn: true,
           disabled: true,
-          modifies: [],
+          controls: [],
         },
       },
     },
@@ -108,7 +108,7 @@ test("a disabled switch can't be toggled", () => {
       type: "in-room",
       initiallyOn: false,
       disabled: true,
-      modifies: [],
+      controls: [],
     },
     {},
   );
@@ -123,7 +123,7 @@ test("a disabled switch isn't flipped by a ganged switch", () => {
     {
       type: "in-room",
       initiallyOn: false,
-      modifies: [{ expectType: "switch", flip: true, targets: ["ganged"] }],
+      controls: [{ expectType: "switch", flip: true, itemIds: ["ganged"] }],
     },
     {
       ganged: {
@@ -133,7 +133,7 @@ test("a disabled switch isn't flipped by a ganged switch", () => {
           type: "in-room",
           initiallyOn: false,
           disabled: true,
-          modifies: [],
+          controls: [],
         },
       },
     },
@@ -153,15 +153,15 @@ test("a switch can disable a button", () => {
     {
       type: "in-room",
       initiallyOn: false,
-      modifies: [
-        { expectType: "button", disables: true, targets: ["targetButton"] },
+      controls: [
+        { expectType: "button", disables: true, itemIds: ["targetButton"] },
       ],
     },
     {
       targetButton: {
         type: "button",
         position: { x: 2, y: 2, z: 0 },
-        config: { type: "in-room", modifies: [] },
+        config: { type: "in-room", controls: [] },
       },
     },
   );
@@ -191,7 +191,7 @@ test("a disabled button can't be pressed", () => {
       button: {
         type: "button",
         position: { x: 6, y: 6, z: 0 },
-        config: { type: "in-room", disabled: true, modifies: [] },
+        config: { type: "in-room", disabled: true, controls: [] },
       },
     },
   });
@@ -215,7 +215,7 @@ test.for([
       {
         type: "in-room",
         initiallyOn: false,
-        modifies: [{ expectType: "mirror", rotates, targets: ["mirror"] }],
+        controls: [{ expectType: "mirror", rotates, itemIds: ["mirror"] }],
       },
       {
         mirror: {
@@ -244,8 +244,8 @@ test("a switch can disable itself", () => {
     {
       type: "in-room",
       initiallyOn: false,
-      modifies: [
-        { expectType: "switch", disables: true, targets: ["controller"] },
+      controls: [
+        { expectType: "switch", disables: true, itemIds: ["controller"] },
       ],
     },
     {},
@@ -265,7 +265,7 @@ test("a switch flipped by a ganged switch can disable the switch that flipped it
     {
       type: "in-room",
       initiallyOn: false,
-      modifies: [{ expectType: "switch", flip: true, targets: ["ganged"] }],
+      controls: [{ expectType: "switch", flip: true, itemIds: ["ganged"] }],
     },
     {
       ganged: {
@@ -274,8 +274,8 @@ test("a switch flipped by a ganged switch can disable the switch that flipped it
         config: {
           type: "in-room",
           initiallyOn: false,
-          modifies: [
-            { expectType: "switch", disables: true, targets: ["controller"] },
+          controls: [
+            { expectType: "switch", disables: true, itemIds: ["controller"] },
           ],
         },
       },

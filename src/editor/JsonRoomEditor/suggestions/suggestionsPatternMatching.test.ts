@@ -241,7 +241,7 @@ describe("matchesPattern", () => {
   it("matches patterns with multiple wildcards", () => {
     const jsonContent = {
       config: {
-        modifies: {
+        controls: {
           switch1: {
             item1: {
               controls: {
@@ -267,7 +267,7 @@ describe("matchesPattern", () => {
 
     expect(
       matchesPattern(
-        "config.modifies.*.*.controls.*",
+        "config.controls.*.*.controls.*",
         reversedPath,
         nodeAncestors,
       ),
@@ -276,7 +276,7 @@ describe("matchesPattern", () => {
     // Should not match with wrong structure
     expect(
       matchesPattern(
-        "config.modifies.*.controls.*",
+        "config.controls.*.controls.*",
         reversedPath,
         nodeAncestors,
       ),
@@ -380,9 +380,9 @@ describe("matchesPattern", () => {
 
   it("matches wildcard in middle of pattern", () => {
     const jsonContent = {
-      modifies: {
+      controls: {
         anyValue: {
-          targets: {
+          itemIds: {
             targetId: "value",
           },
         },
@@ -402,18 +402,18 @@ describe("matchesPattern", () => {
     const reversedPath = path.toReversed();
 
     expect(
-      matchesPattern("modifies.*.targets.*", reversedPath, nodeAncestors),
+      matchesPattern("controls.*.itemIds.*", reversedPath, nodeAncestors),
     ).toBe(true);
 
     // Does not match with a wrong node:
     expect(
-      matchesPattern("modifies.*.targetsWrong.*", reversedPath, nodeAncestors),
+      matchesPattern("controls.*.itemIdsWrong.*", reversedPath, nodeAncestors),
     ).toBe(false);
 
     // Can also match without wildcards
     expect(
       matchesPattern(
-        "modifies.anyValue.targets.targetId",
+        "controls.anyValue.itemIds.targetId",
         reversedPath,
         nodeAncestors,
       ),
@@ -422,9 +422,9 @@ describe("matchesPattern", () => {
 
   it("handles numeric indices in path", () => {
     const jsonContent = {
-      modifies: [
+      controls: [
         {
-          targets: ["target1", "target2"],
+          itemIds: ["target1", "target2"],
         },
       ],
     };
@@ -442,7 +442,7 @@ describe("matchesPattern", () => {
     const reversedPath = path.toReversed();
 
     expect(
-      matchesPattern("modifies.*.targets.*", reversedPath, nodeAncestors),
+      matchesPattern("controls.*.itemIds.*", reversedPath, nodeAncestors),
     ).toBe(true);
   });
 

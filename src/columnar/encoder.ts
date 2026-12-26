@@ -59,7 +59,7 @@ const deltaEncode = (values: number[]): number[] => {
  * values, so this matches strings against ids without coupling to any config
  * shape. Two kinds:
  *
- *  - in-room: a switch/button/timer's `modifies[].targets` or a joystick's
+ *  - in-room: a switch/button/timer's `controls[].itemIds` or a joystick's
  *    `controls` names an id in the same room (a string value equal to one of
  *    that room's ids).
  *  - cross-room: a door/teleporter pairs `toRoom` with an id field
