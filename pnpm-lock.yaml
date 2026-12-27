@@ -185,7 +185,7 @@ overrides:
   postcss: 8.5.32
 
 patchedDependencies:
-  pixi.js: 51293a45813b26155e5975f985cc34ab61a9197253ca337d2eeed680cf150d76
+  pixi.js: ec80fc1cdc5d69a880d82123b96a197ac70c8923ecc58bd96d6c1b543ef302b8
   web-audio-test-api@0.5.2: 6c6d74924638170f83809b194c9d52e593b861e19c8530520078fc00094fc8c8
 
 importers:
@@ -194,7 +194,7 @@ importers:
     dependencies:
       '@blockstacking/jims-shaders':
         specifier: 2.0.0
-        version: 2.0.0(pixi.js@8.16.0(patch_hash=51293a45813b26155e5975f985cc34ab61a9197253ca337d2eeed680cf150d76))
+        version: 2.0.0(pixi.js@8.16.0(patch_hash=ec80fc1cdc5d69a880d82123b96a197ac70c8923ecc58bd96d6c1b543ef302b8))
       '@github/mini-throttle':
         specifier: ^2.1.1
         version: 2.1.1
@@ -242,7 +242,7 @@ importers:
         version: 2.0.2
       pixi.js:
         specifier: 8.16.0
-        version: 8.16.0(patch_hash=51293a45813b26155e5975f985cc34ab61a9197253ca337d2eeed680cf150d76)
+        version: 8.16.0(patch_hash=ec80fc1cdc5d69a880d82123b96a197ac70c8923ecc58bd96d6c1b543ef302b8)
       preact:
         specifier: 11.2.0
         version: 11.2.0(preact-render-to-string@6.8.3)
@@ -385,9 +385,6 @@ importers:
       node:
         specifier: runtime:26.14.0
         version: runtime:26.14.0
-      normalize-wheel-es:
-        specifier: ^1.2.0
-        version: 1.2.0
       opentype.js:
         specifier: ^2.0.0
         version: 2.0.0
@@ -3284,8 +3281,8 @@ packages:
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
-  baseline-browser-mapping@2.10.38:
-    resolution: {integrity: sha512-31/02mVB4yuQU6adKk5SlY6m+mxDwUq5KZkyYgnLrrKl7TEm1+3PyDtDBz2kOv/wxZz41GHsvV1A/u6RmiyBvw==}
+  baseline-browser-mapping@2.11.46:
+    resolution: {integrity: sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -3359,8 +3356,8 @@ packages:
     resolution: {integrity: sha512-L28STB170nwWS63UjtlEOE3dldQApaJXZkOI1uMFfzf3rRuPegHaHesyee+YxQ+W6SvRDQV6UrdOdRiR153wJg==}
     engines: {node: '>=6'}
 
-  caniuse-lite@1.0.30001799:
-    resolution: {integrity: sha512-hG1bReV+OUU+MOqK4t/ZWI0tZOyz3rqS9XuhOUz1cIcbwBKjOyJEJuw9ER5JuNyqxNk8u/JUVbGibBOL1yrjFw==}
+  caniuse-lite@1.0.30001835:
+    resolution: {integrity: sha512-IG9v1v4TDMba/t3JZ1D1z1N+t2WIkFg3OnHbYwKR0tgbFbDK86BjYKUF1tPV4AzSESzvrSEDCPHvNs6oL5oyww==}
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -4753,9 +4750,6 @@ packages:
   normalize-path@3.0.0:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
     engines: {node: '>=0.10.0'}
-
-  normalize-wheel-es@1.2.0:
-    resolution: {integrity: sha512-Wj7+EJQ8mSuXr2iWfnujrimU35R2W4FAErEyTmJoJ7ucwTn2hOUSsRehMb5RSYkxXGTM7Y9QpvPmp++w5ftoJw==}
 
   npm-run-path@4.0.1:
     resolution: {integrity: sha512-S48WzZW777zhNIrn7gxOlISNAqi9ZC/uQFnRdbeIHhZhCA6UqpkOT8T1G7BvfdgP4Er8gF4sUbaS0i7QvIfCWw==}
@@ -7067,9 +7061,9 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@blockstacking/jims-shaders@2.0.0(pixi.js@8.16.0(patch_hash=51293a45813b26155e5975f985cc34ab61a9197253ca337d2eeed680cf150d76))':
+  '@blockstacking/jims-shaders@2.0.0(pixi.js@8.16.0(patch_hash=ec80fc1cdc5d69a880d82123b96a197ac70c8923ecc58bd96d6c1b543ef302b8))':
     dependencies:
-      pixi.js: 8.16.0(patch_hash=51293a45813b26155e5975f985cc34ab61a9197253ca337d2eeed680cf150d76)
+      pixi.js: 8.16.0(patch_hash=ec80fc1cdc5d69a880d82123b96a197ac70c8923ecc58bd96d6c1b543ef302b8)
 
   '@borewit/text-codec@0.2.3': {}
 
@@ -8813,7 +8807,7 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  baseline-browser-mapping@2.10.38: {}
+  baseline-browser-mapping@2.11.46: {}
 
   binary-extensions@2.3.0: {}
 
@@ -8844,8 +8838,8 @@ snapshots:
 
   browserslist@4.28.4:
     dependencies:
-      baseline-browser-mapping: 2.10.38
-      caniuse-lite: 1.0.30001799
+      baseline-browser-mapping: 2.11.46
+      caniuse-lite: 1.0.30001835
       electron-to-chromium: 1.5.378
       node-releases: 2.0.49
       update-browserslist-db: 1.2.3(browserslist@4.28.4)
@@ -8883,7 +8877,7 @@ snapshots:
 
   camelcase@5.3.1: {}
 
-  caniuse-lite@1.0.30001799: {}
+  caniuse-lite@1.0.30001835: {}
 
   chai@6.3.0: {}
 
@@ -10221,8 +10215,6 @@ snapshots:
 
   normalize-path@3.0.0: {}
 
-  normalize-wheel-es@1.2.0: {}
-
   npm-run-path@4.0.1:
     dependencies:
       path-key: 3.1.1
@@ -10455,7 +10447,7 @@ snapshots:
     dependencies:
       pngjs: 6.0.0
 
-  pixi.js@8.16.0(patch_hash=51293a45813b26155e5975f985cc34ab61a9197253ca337d2eeed680cf150d76):
+  pixi.js@8.16.0(patch_hash=ec80fc1cdc5d69a880d82123b96a197ac70c8923ecc58bd96d6c1b543ef302b8):
     dependencies:
       '@pixi/colord': 2.9.6
       '@types/earcut': 3.0.0

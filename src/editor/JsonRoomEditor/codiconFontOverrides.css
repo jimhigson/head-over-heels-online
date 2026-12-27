@@ -10,7 +10,7 @@
  * iconsStyleSheet.ts), so it would otherwise win on both specificity and order.
  *
  * The `--colour-*` custom properties come from the tailwind base layer
- * (fallbackColourVariables.ts), loaded via index.css before this sheet.
+ * (colourVariables.ts), loaded via index.css before this sheet.
  */
 
 :root {

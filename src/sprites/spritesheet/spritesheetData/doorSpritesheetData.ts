@@ -1,7 +1,6 @@
 import type { SpritesheetData, SpritesheetFrameData } from "pixi.js";
 
 import { fromAllEntries } from "../../../utils/entries";
-import { concat } from "../../../utils/iterators/concat";
 import { addXy, type AxisXy, type Xy } from "../../../utils/vectors/vectors";
 
 // which sceneries have their own door styles?
@@ -110,7 +109,7 @@ export function* doorFrames<SN extends DoorSceneryName>(
 
 export const doorSpritesheetData = {
   frames: fromAllEntries(
-    concat(
+    Iterator.concat(
       doorFrames("generic", "y", { x: 362, y: 617 }),
       doorFrames("generic", "x", { x: 364, y: 617 }),
     ),

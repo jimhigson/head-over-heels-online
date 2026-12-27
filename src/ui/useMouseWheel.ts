@@ -1,8 +1,19 @@
-import normalizeWheel from "normalize-wheel-es";
 import type { RefObject } from "preact";
 import { useCallback, useEffect, useRef } from "preact/hooks";
 
-/** normalised mouse wheel handler */
+/**
+ * wheelDeltaY is in every supported browser, but not in the dom typings
+ */
+type WheelEventWithWheelDelta = WheelEvent & { wheelDeltaY: number };
+
+/**
+ * wheelDeltaY for one notch of a mouse wheel
+ */
+const wheelDeltaPerNotch = 120;
+
+/**
+ * calls back once per whole notch scrolled, accumulating smaller movements
+ */
 const useMouseWheel = (
   elementRef: RefObject<Element | null>,
   callback: (direction: -1 | 1, wheelEvent: WheelEvent) => void,
@@ -16,14 +27,12 @@ const useMouseWheel = (
         return;
       }
 
-      const wheelEvent = e as WheelEvent;
+      const wheelEvent = e as WheelEventWithWheelDelta;
 
       wheelEvent.preventDefault();
       wheelEvent.stopPropagation();
 
-      const norm = normalizeWheel(wheelEvent);
-
-      wheelY.current -= norm.spinY;
+      wheelY.current += wheelEvent.wheelDeltaY / wheelDeltaPerNotch;
 
       if (wheelY.current >= 1) {
         callback(1, wheelEvent);

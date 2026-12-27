@@ -3,7 +3,7 @@
  * (workbench-hover) and the rich content/error hovers both render the
  * .monaco-hover box. They
  * mount near document.body, so the palette --colour-* vars (set on :root by
- * fallbackColourVariables.ts) and the HUD font (set on body) reach them, but
+ * colourVariables.ts) and the HUD font (set on body) reach them, but
  * --block resolves to its 8px fallback unless a scaled ancestor sets it.
  */
 .monaco-hover,

@@ -1,4 +1,3 @@
-import normalizeWheel from "normalize-wheel-es";
 import type { RefObject } from "preact";
 import { useEffect } from "preact/hooks";
 
@@ -70,8 +69,12 @@ export const usePanZoomWheel = (
       wheelEvent.preventDefault();
       wheelEvent.stopPropagation();
 
-      // pixels whatever the deltaMode:
-      const { pixelX, pixelY } = normalizeWheel(wheelEvent);
+      // Firefox gives these in pixels only if they are read before deltaMode:
+      const { deltaX, deltaY } = wheelEvent;
+      // Windows can be set to scroll a whole page for each notch of the wheel:
+      const isInPages = wheelEvent.deltaMode === WheelEvent.DOM_DELTA_PAGE;
+      const pixelX = isInPages ? deltaX * element.clientWidth : deltaX;
+      const pixelY = isInPages ? deltaY * element.clientHeight : deltaY;
 
       if (wheelEvent.ctrlKey || wheelEvent.metaKey) {
         const cappedPixelY = Math.max(
