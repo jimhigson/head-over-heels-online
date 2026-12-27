@@ -1,6 +1,8 @@
 import type { ItemInPlay } from "../../model/itemInPlay/ItemInPlay";
+import type { UnionOfAllItemInPlayTypes } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { ItemState } from "../../model/itemInPlay/ItemState";
 import type { JsonItemUnion } from "../../model/json/JsonItem";
+import type { SwitchItemModification } from "../../model/json/SwitchItemModificationUnion";
 import { flippedMirrorOrientation } from "../../model/MirrorOrientation";
 import type { RoomState } from "../../model/RoomState";
 import { neverTime } from "../../utils/neverTime";
@@ -85,26 +87,55 @@ export class MirrorBehaviour extends ItemBehaviour {
       (contactX - (mirrorBox.x + mirrorBox.xd / 2)) * movementVector.y -
       (contactY - (mirrorBox.y + mirrorBox.yd / 2)) * movementVector.x;
 
-    mirrorItem.state.orientation = flippedMirrorOrientation(
-      mirrorItem.state.orientation,
+    this.#rotate(
+      mirrorItem,
+      torqueZ < 0 ? "anticlockwise" : "clockwise",
+      roomTime,
     );
-    mirrorItem.state.flipDirection =
-      torqueZ < 0 ? "anticlockwise" : "clockwise";
-    mirrorItem.state.flippedAtRoomTime = roomTime;
   }
 
   /**
-   * controllers only rotate mirrors, so a modified mirror turns to its other
-   * orientation, the way its state's flipDirection gives
+   * the entry's `rotates` turns the mirror that way every time its controller
+   * changes setting. Given by the state for one setting instead, it only turns
+   * the mirror when the controller changes to that setting
    */
-  override onModified<RoomId extends string, RoomItemId extends string>(
+  override onControlledByOtherItem<
+    RoomId extends string,
+    RoomItemId extends string,
+  >(
     mirrorItem: ItemInPlay<"mirror", RoomId, RoomItemId>,
-    _previousState: ItemState<"mirror", RoomId, RoomItemId>,
+    modification: SwitchItemModification<"mirror", RoomId, RoomItemId>,
+    isOn: boolean,
     room: RoomState<RoomId, RoomItemId>,
+    visited: Set<UnionOfAllItemInPlayTypes<RoomId, RoomItemId>>,
+  ): void {
+    super.onControlledByOtherItem(
+      mirrorItem,
+      modification,
+      isOn,
+      room,
+      visited,
+    );
+
+    const maybeRotates =
+      modification.rotates ?? modification[`${isOn}State`]?.rotates;
+    if (maybeRotates !== undefined) {
+      this.#rotate(mirrorItem, maybeRotates, room.roomTime);
+    }
+  }
+
+  /**
+   * turn the mirror 90°, to its other orientation
+   */
+  #rotate<RoomId extends string, RoomItemId extends string>(
+    mirrorItem: ItemInPlay<"mirror", RoomId, RoomItemId>,
+    rotates: "anticlockwise" | "clockwise",
+    roomTime: number,
   ): void {
     mirrorItem.state.orientation = flippedMirrorOrientation(
       mirrorItem.state.orientation,
     );
-    mirrorItem.state.flippedAtRoomTime = room.roomTime;
+    mirrorItem.state.rotates = rotates;
+    mirrorItem.state.flippedAtRoomTime = roomTime;
   }
 }

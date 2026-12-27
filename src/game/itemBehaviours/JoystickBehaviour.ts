@@ -20,7 +20,7 @@ import {
 } from "../physics/mechanicsConstants";
 import { mtv } from "../physics/mtv";
 import { recordActedOnBy } from "../physics/recordActedOnBy";
-import { DisabledStateMixin } from "./DisabledStateMixin";
+import { DisabledMixin } from "./DisabledMixin";
 import type { JoystickControllableItem } from "./isJoystickControllable";
 import { ItemBehaviour } from "./ItemBehaviour";
 
@@ -115,7 +115,7 @@ const joystickMovesAControlledItem = <
   }
 };
 
-export class JoystickBehaviour extends DisabledStateMixin(ItemBehaviour) {
+export class JoystickBehaviour extends DisabledMixin(ItemBehaviour) {
   constructor() {
     super({
       snagsHelpfulMovement: true,

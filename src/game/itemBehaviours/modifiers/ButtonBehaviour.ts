@@ -13,9 +13,9 @@ import {
   buttonStayPressedAfterReleasePeriod,
   collisionOrderToggledOnTouch,
 } from "../../physics/mechanicsConstants";
-import { DisabledStateMixin } from "../DisabledStateMixin";
+import { DisabledMixin } from "../DisabledMixin";
 import { ItemBehaviour } from "../ItemBehaviour";
-import { applyControlsList } from "./applyControlsList";
+import { ControllerMixin } from "./ControllerMixin";
 
 const pressedMechanicResult: MechanicResult<"button", string, string> = {
   movementType: "steady",
@@ -30,7 +30,9 @@ const releasedMechanicResult: MechanicResult<"button", string, string> = {
   },
 };
 
-export class ButtonBehaviour extends DisabledStateMixin(ItemBehaviour) {
+export class ButtonBehaviour extends DisabledMixin(
+  ControllerMixin(ItemBehaviour),
+) {
   override readonly collisionOrder = collisionOrderToggledOnTouch;
 
   override initialState<RoomId extends string, RoomItemId extends string>(
@@ -69,7 +71,7 @@ export class ButtonBehaviour extends DisabledStateMixin(ItemBehaviour) {
     const release = !isStoodOn && roomTime > deactivateTime && pressed;
     if (release) {
       if (config.type !== "in-store") {
-        applyControlsList(config.controls, false, button, room);
+        this.switchControlledItems(button, config.controls, false, room);
       }
       into.push(
         releasedMechanicResult as MechanicResult<"button", RoomId, RoomItemId>,
@@ -88,7 +90,7 @@ export class ButtonBehaviour extends DisabledStateMixin(ItemBehaviour) {
           store.dispatch(actionCreator());
         }
       } else {
-        applyControlsList(config.controls, true, button, room);
+        this.switchControlledItems(button, config.controls, true, room);
       }
       into.push(
         pressedMechanicResult as MechanicResult<"button", RoomId, RoomItemId>,

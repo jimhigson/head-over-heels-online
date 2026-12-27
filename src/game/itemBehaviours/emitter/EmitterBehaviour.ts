@@ -9,11 +9,11 @@ import type { GameState } from "../../gameState/GameState";
 import type { MechanicResult } from "../../physics/MechanicResult";
 import { collisionOrderUntouchable } from "../../physics/mechanicsConstants";
 import { nonRenderingItemFixedZIndex } from "../../render/sortZ/fixedZIndexes";
-import { DisabledStateMixin } from "../DisabledStateMixin";
+import { DisabledMixin } from "../DisabledMixin";
 import { ItemBehaviour } from "../ItemBehaviour";
 import { emitting } from "./emitting";
 
-export class EmitterBehaviour extends DisabledStateMixin(ItemBehaviour) {
+export class EmitterBehaviour extends DisabledMixin(ItemBehaviour) {
   constructor() {
     super({
       fixedZIndex: nonRenderingItemFixedZIndex,

@@ -365,3 +365,36 @@ test.for([
     expect(carriedMonster.state).not.toHaveProperty("facing");
   },
 );
+
+test("a saved mirror that last flipped clockwise last rotated clockwise", () => {
+  const savedCharacterRooms = {
+    head: {
+      roomJson: {
+        id: "room",
+        planet: "egyptus",
+        color: { hue: "cyan", shade: "basic" },
+        items: {},
+      },
+      roomTime: 0,
+      progression: 0,
+      items: {
+        mirror: {
+          type: "mirror",
+          id: "mirror",
+          config: { orientation: "awayLeft" },
+          state: {
+            orientation: "awayRight",
+            flipDirection: "clockwise",
+            box: { x: 0, y: 0, z: 0, xd: 0, yd: 0, zd: 0 },
+          },
+        },
+      },
+    },
+  } as unknown as SavedCharacterRooms<string>;
+
+  migrateSavedCharacterRoomsInPlace(savedCharacterRooms);
+
+  const { mirror } = savedCharacterRooms.head!.items;
+  expect(mirror).toMatchObject({ state: { rotates: "clockwise" } });
+  expect(mirror!.state).not.toHaveProperty("flipDirection");
+});

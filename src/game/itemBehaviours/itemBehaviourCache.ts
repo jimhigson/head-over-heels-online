@@ -67,6 +67,7 @@ import { TimerBehaviour } from "./modifiers/TimerBehaviour";
 import { CybermanBehaviour } from "./monsters/CybermanBehaviour";
 import { EmperorsGuardianBehaviour } from "./monsters/EmperorsGuardianBehaviour";
 import { MonsterBehaviour } from "./monsters/MonsterBehaviour";
+import { TurtleBehaviour } from "./monsters/TurtleBehaviour";
 import { MovingPlatformBehaviour } from "./MovingPlatformBehaviour";
 import { OutOfBoundsBehaviour } from "./OutOfBoundsBehaviour";
 import { BagPickupBehaviour } from "./pickups/BagPickupBehaviour";
@@ -144,7 +145,7 @@ const locomotiveBehaviourRecipes: {
   monkey: [MonsterBehaviour, emptyObject],
   skiHead: [MonsterBehaviour, emptyObject],
   turtle: [
-    MonsterBehaviour,
+    TurtleBehaviour,
     { ...monsterCastingShadowWhileStoodOnOptions, ...portableMonsterOptions },
   ],
   movingPlatform: [MovingPlatformBehaviour, emptyObject],

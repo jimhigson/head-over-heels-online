@@ -741,7 +741,7 @@ test.for([
       },
     });
 
-    expect(itemState<"mirror">(gameState, "mirror1").flipDirection).toBe(
+    expect(itemState<"mirror">(gameState, "mirror1").rotates).toBe(
       expectedFlipDirection,
     );
   },

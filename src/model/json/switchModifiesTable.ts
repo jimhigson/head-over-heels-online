@@ -1,13 +1,10 @@
-import { unitVectors } from "../../utils/vectors/unitVectors";
-import { directionsXy4, scaleXyz } from "../../utils/vectors/vectors";
-import type { ItemInPlay, ItemInPlayType } from "../itemInPlay/ItemInPlay";
+import { directionsXy4 } from "../../utils/vectors/vectors";
+import type { ItemInPlayType } from "../itemInPlay/ItemInPlay";
 import type { ItemState } from "../itemInPlay/ItemState";
 import type { ItemTypeWithDisappearingState } from "../itemInPlay/ItemTypeWithDisappearingState";
-import type { RoomState } from "../RoomState";
 import type { DirectionalLocomotiveItemType } from "./itemConfigEnumerableValuesTable";
 import type { JsonItemType } from "./JsonItem";
 import type { MonsterItemType } from "./MonsterItemType";
-import { otherOfPair } from "./otherOfPair";
 import { booleanValues } from "./utilityJsonConfigTypes";
 
 /**
@@ -17,8 +14,8 @@ type StateField<T extends ItemInPlayType> = keyof ItemState<T, string, string> &
   string;
 
 /**
- * a key a `controls` entry can give in place of its states, and what it does
- * to the entry's targets, of type T
+ * a key a `controls` entry can give in place of its states. What it does to the
+ * entry's targets, of type T, is up to their behaviour's `onControlledByOtherItem`
  */
 type Shorthand<
   T extends ItemInPlayType,
@@ -34,22 +31,6 @@ type Shorthand<
    * the field of the targets' state it sets
    */
   field: Field;
-  /**
-   * the field's value each time a target's controller changes setting - the
-   * target's own value for no change
-   */
-  nextValue: (
-    item: ItemInPlay<T>,
-    /**
-     * whether the controller is turning on
-     */
-    controllerIsOn: boolean,
-    /**
-     * the value json gives the shorthand
-     */
-    value: Values[number],
-    room: RoomState<string, string>,
-  ) => ItemState<T, string, string>[Field];
 };
 
 /**
@@ -58,12 +39,6 @@ type Shorthand<
 export type UnknownShorthand = {
   values: readonly unknown[];
   field: string;
-  nextValue: (
-    item: never,
-    controllerIsOn: boolean,
-    value: never,
-    room: RoomState<string, string>,
-  ) => unknown;
 };
 
 /**
@@ -83,19 +58,12 @@ type Shorthands<
     {
       values: readonly unknown[];
       field: Field;
-      nextValue: (
-        item: ItemInPlay<T>,
-        controllerIsOn: boolean,
-        value: never,
-        room: RoomState<string, string>,
-      ) => unknown;
     }
   >
 >;
 
 /**
- * a shorthand for items of type T, its `nextValue` typed for their items, the
- * values it lists, and the field it sets
+ * a shorthand for items of type T, checked: the field it sets is of their state
  */
 const shorthand =
   <T extends ItemInPlayType>() =>
@@ -131,8 +99,8 @@ type SwitchModifiesRow<
 
 /**
  * a row of the table for items of type T, checked: its fields are of their
- * state, its shorthands apply to their items and set only its fields, and its
- * default shorthand is one of them
+ * state, its shorthands set only its fields, and its default shorthand is one
+ * of them
  */
 const switchModifiesRow =
   <T extends ItemInPlayType>() =>
@@ -182,8 +150,6 @@ const disabledShorthand = {
   disabled: shorthand<DisableableItemType>()({
     values: booleanValues,
     field: "disabled",
-    nextValue: (_item, controllerIsOn, isDisabledForOn) =>
-      controllerIsOn === isDisabledForOn,
   }),
 } as const;
 
@@ -195,10 +161,6 @@ const directionShorthand = {
   direction: shorthand<DirectionalLocomotiveItemType>()({
     values: directionsXy4,
     field: "direction",
-    nextValue: (_item, controllerIsOn, direction) =>
-      controllerIsOn ?
-        unitVectors[direction]
-      : scaleXyz(unitVectors[direction], -1),
   }),
 } as const;
 
@@ -210,7 +172,6 @@ const oppositeShorthand = {
   opposite: shorthand<DirectionalLocomotiveItemType>()({
     values: [true],
     field: "direction",
-    nextValue: ({ state }) => scaleXyz(state.direction, -1),
   }),
 } as const;
 
@@ -229,8 +190,6 @@ const senseShorthand = {
   sense: shorthand<"turtle">()({
     values: senses,
     field: "locomotion",
-    nextValue: (_turtle, controllerIsOn, senseForOn) =>
-      controllerIsOn ? senseForOn : otherOfPair(senses, senseForOn),
   }),
 } as const;
 
@@ -244,8 +203,6 @@ const disappearingShorthand = {
   disappearing: shorthand<ItemTypeWithDisappearingState>()({
     values: booleanValues,
     field: "disappearing",
-    nextValue: (_item, controllerIsOn, isDisappearingForOn) =>
-      controllerIsOn === isDisappearingForOn,
   }),
 } as const;
 
@@ -256,8 +213,7 @@ const rotatesShorthand = {
    */
   rotates: shorthand<"mirror">()({
     values: ["clockwise", "anticlockwise"],
-    field: "flipDirection",
-    nextValue: (_mirror, _controllerIsOn, rotation) => rotation,
+    field: "rotates",
   }),
 } as const;
 
@@ -277,11 +233,6 @@ const gangShorthand = {
   gang: shorthand<"switch">()({
     values: [true, false],
     field: "isOn",
-    nextValue: (targetSwitch, controllerIsOn, isInStep) =>
-      // disabled switches stay as they are:
-      targetSwitch.state.disabled ?
-        targetSwitch.state.isOn
-      : controllerIsOn === isInStep,
   }),
 } as const;
 
@@ -293,8 +244,6 @@ const flipShorthand = {
   flip: shorthand<"switch">()({
     values: [true],
     field: "isOn",
-    // disabled switches stay as they are:
-    nextValue: ({ state: { disabled, isOn } }) => (disabled ? isOn : !isOn),
   }),
 } as const;
 
@@ -307,10 +256,6 @@ const reversesShorthand = {
   reverses: shorthand<"conveyor">()({
     values: booleanValues,
     field: "direction",
-    nextValue: (conveyor, controllerIsOn, reversesForOn) =>
-      controllerIsOn === reversesForOn ?
-        scaleXyz(conveyor.config.direction, -1)
-      : conveyor.config.direction,
   }),
 } as const;
 
@@ -417,7 +362,7 @@ export const switchModifiesTable = {
     shorthands: disabledShorthand,
   }),
   mirror: switchModifiesRow<"mirror">()({
-    fields: ["flipDirection"],
+    fields: ["rotates"],
     shorthands: rotatesShorthand,
   }),
   teleporter: switchModifiesRow<"teleporter">()({

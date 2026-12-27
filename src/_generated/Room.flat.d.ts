@@ -764,18 +764,20 @@ export type RoomJsonSchema = {
                     trueState?: {
                       /**
                        * which way (in screen terms) the mirror last turned - decided by which
-                       * side of the pane's centre it was pushed on. The flip transition frame
-                       * renders the pane mid-turn in this direction
+                       * side of the pane's centre it was pushed on, or given by the switch that
+                       * turned it. The flip transition frame renders the pane mid-turn in this
+                       * direction
                        */
-                      flipDirection?: "anticlockwise" | "clockwise";
+                      rotates?: "anticlockwise" | "clockwise";
                     };
                     falseState?: {
                       /**
                        * which way (in screen terms) the mirror last turned - decided by which
-                       * side of the pane's centre it was pushed on. The flip transition frame
-                       * renders the pane mid-turn in this direction
+                       * side of the pane's centre it was pushed on, or given by the switch that
+                       * turned it. The flip transition frame renders the pane mid-turn in this
+                       * direction
                        */
-                      flipDirection?: "anticlockwise" | "clockwise";
+                      rotates?: "anticlockwise" | "clockwise";
                     };
                     /**
                      * the way the mirror turns (90°, to its other orientation) every time
@@ -4291,18 +4293,20 @@ export type RoomJsonSchema = {
                     trueState?: {
                       /**
                        * which way (in screen terms) the mirror last turned - decided by which
-                       * side of the pane's centre it was pushed on. The flip transition frame
-                       * renders the pane mid-turn in this direction
+                       * side of the pane's centre it was pushed on, or given by the switch that
+                       * turned it. The flip transition frame renders the pane mid-turn in this
+                       * direction
                        */
-                      flipDirection?: "anticlockwise" | "clockwise";
+                      rotates?: "anticlockwise" | "clockwise";
                     };
                     falseState?: {
                       /**
                        * which way (in screen terms) the mirror last turned - decided by which
-                       * side of the pane's centre it was pushed on. The flip transition frame
-                       * renders the pane mid-turn in this direction
+                       * side of the pane's centre it was pushed on, or given by the switch that
+                       * turned it. The flip transition frame renders the pane mid-turn in this
+                       * direction
                        */
-                      flipDirection?: "anticlockwise" | "clockwise";
+                      rotates?: "anticlockwise" | "clockwise";
                     };
                     /**
                      * the way the mirror turns (90°, to its other orientation) every time
@@ -5279,18 +5283,20 @@ export type RoomJsonSchema = {
                 trueState?: {
                   /**
                    * which way (in screen terms) the mirror last turned - decided by which
-                   * side of the pane's centre it was pushed on. The flip transition frame
-                   * renders the pane mid-turn in this direction
+                   * side of the pane's centre it was pushed on, or given by the switch that
+                   * turned it. The flip transition frame renders the pane mid-turn in this
+                   * direction
                    */
-                  flipDirection?: "anticlockwise" | "clockwise";
+                  rotates?: "anticlockwise" | "clockwise";
                 };
                 falseState?: {
                   /**
                    * which way (in screen terms) the mirror last turned - decided by which
-                   * side of the pane's centre it was pushed on. The flip transition frame
-                   * renders the pane mid-turn in this direction
+                   * side of the pane's centre it was pushed on, or given by the switch that
+                   * turned it. The flip transition frame renders the pane mid-turn in this
+                   * direction
                    */
-                  flipDirection?: "anticlockwise" | "clockwise";
+                  rotates?: "anticlockwise" | "clockwise";
                 };
                 /**
                  * the way the mirror turns (90°, to its other orientation) every time

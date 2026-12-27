@@ -10,11 +10,13 @@ import type { MechanicResult } from "../../physics/MechanicResult";
 import { periodicItemShouldAct } from "../../physics/mechanics/periodicItemShouldAct";
 import { collisionOrderUntouchable } from "../../physics/mechanicsConstants";
 import { nonRenderingItemFixedZIndex } from "../../render/sortZ/fixedZIndexes";
-import { DisabledStateMixin } from "../DisabledStateMixin";
+import { DisabledMixin } from "../DisabledMixin";
 import { ItemBehaviour } from "../ItemBehaviour";
-import { applyControlsList } from "./applyControlsList";
+import { ControllerMixin } from "./ControllerMixin";
 
-export class TimerBehaviour extends DisabledStateMixin(ItemBehaviour) {
+export class TimerBehaviour extends DisabledMixin(
+  ControllerMixin(ItemBehaviour),
+) {
   constructor() {
     super({
       fixedZIndex: nonRenderingItemFixedZIndex,
@@ -73,10 +75,9 @@ export class TimerBehaviour extends DisabledStateMixin(ItemBehaviour) {
       const isOn = !state.isOn;
       state.isOn = isOn;
 
-      applyControlsList(state.controls, isOn, timer, room);
+      state.lastFiredAtRoomTime = room.roomTime;
 
-      // the timer may have modified itself, which replaces its state object:
-      timer.state.lastFiredAtRoomTime = room.roomTime;
+      this.switchControlledItems(timer, state.controls, isOn, room);
     }
   }
 }

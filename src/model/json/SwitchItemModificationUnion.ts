@@ -99,3 +99,12 @@ export type SwitchItemModificationUnion<
     } & Shorthands<T>
   >;
 }[SwitchChangeableItemType];
+
+/**
+ * a `controls` entry that changes items of type T
+ */
+export type SwitchItemModification<
+  T extends SwitchChangeableItemType,
+  RoomId extends string,
+  RoomItemId extends string,
+> = Extract<SwitchItemModificationUnion<RoomId, RoomItemId>, { expectType: T }>;

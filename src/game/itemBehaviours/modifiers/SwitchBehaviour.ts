@@ -2,6 +2,7 @@ import type { ItemInPlay } from "../../../model/itemInPlay/ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type { ItemState } from "../../../model/itemInPlay/ItemState";
 import type { JsonItemUnion } from "../../../model/json/JsonItem";
+import type { SwitchItemModification } from "../../../model/json/SwitchItemModificationUnion";
 import type { RoomState } from "../../../model/RoomState";
 import { toggleUserSetting } from "../../../store/slices/userSettings/userSettingsSlice";
 import { store } from "../../../store/store";
@@ -13,11 +14,13 @@ import {
   switchMinTimeBetweenToggleMs,
 } from "../../physics/mechanicsConstants";
 import { shadowSmallBlock } from "../../render/shadows/shadowCastTextures";
-import { DisabledStateMixin } from "../DisabledStateMixin";
+import { DisabledMixin } from "../DisabledMixin";
 import { ItemBehaviour } from "../ItemBehaviour";
-import { applyControlsList } from "./applyControlsList";
+import { ControllerMixin } from "./ControllerMixin";
 
-export class SwitchBehaviour extends DisabledStateMixin(ItemBehaviour) {
+export class SwitchBehaviour extends DisabledMixin(
+  ControllerMixin(ItemBehaviour),
+) {
   constructor() {
     super({
       snagsHelpfulMovement: true,
@@ -68,15 +71,39 @@ export class SwitchBehaviour extends DisabledStateMixin(ItemBehaviour) {
   }
 
   /**
-   * switches switched by other controllers switch their own targets in turn
+   * the entry's `gang` is whether this switch is on when its controller is, or
+   * the opposite. Its `flip` changes this switch to its other setting. A switch
+   * switched by its controller switches its own targets in turn
    */
-  override onModified<RoomId extends string, RoomItemId extends string>(
+  override onControlledByOtherItem<
+    RoomId extends string,
+    RoomItemId extends string,
+  >(
     switchItem: ItemInPlay<"switch", RoomId, RoomItemId>,
-    previousState: ItemState<"switch", RoomId, RoomItemId>,
+    modification: SwitchItemModification<"switch", RoomId, RoomItemId>,
+    isOn: boolean,
     room: RoomState<RoomId, RoomItemId>,
     visited: Set<UnionOfAllItemInPlayTypes<RoomId, RoomItemId>>,
   ): void {
-    if (switchItem.state.isOn !== previousState.isOn) {
+    const wasOn = switchItem.state.isOn;
+
+    super.onControlledByOtherItem(
+      switchItem,
+      modification,
+      isOn,
+      room,
+      visited,
+    );
+    // disabled switches stay as they are:
+    if (!switchItem.state.disabled) {
+      if (modification.gang !== undefined) {
+        switchItem.state.isOn = isOn === modification.gang;
+      } else if (modification.flip) {
+        switchItem.state.isOn = !wasOn;
+      }
+    }
+
+    if (switchItem.state.isOn !== wasOn) {
       this.#switched(switchItem, room, visited);
     }
   }
@@ -108,11 +135,10 @@ export class SwitchBehaviour extends DisabledStateMixin(ItemBehaviour) {
       return;
     }
 
-    // loop over the top-level of the switch's modification list:
-    applyControlsList(
+    this.switchControlledItems(
+      switchItem,
       config.controls,
       switchItem.state.isOn,
-      switchItem,
       room,
       visited,
     );

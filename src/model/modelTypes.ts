@@ -20,7 +20,7 @@ export type AnyWall = Wall<SceneryName>;
  * Version of the campaign json this build reads and writes. Increment this any time
  * the campaign format chagnges
  */
-export const campaignFormatVersion = 7;
+export const campaignFormatVersion = 8;
 
 export type CampaignRooms<RoomId extends string> = Record<
   RoomId,

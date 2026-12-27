@@ -255,7 +255,7 @@
                         "additionalProperties": false,
                         "properties": {
                           "controls": {
-                            "$ref": "#/definitions/controls_734418"
+                            "$ref": "#/definitions/controls_f1bccb"
                           },
                           "disabled": {
                             "description": "disabled buttons can't be pressed until a controller enables them",
@@ -1736,7 +1736,7 @@
                         "additionalProperties": false,
                         "properties": {
                           "controls": {
-                            "$ref": "#/definitions/controls_734418"
+                            "$ref": "#/definitions/controls_f1bccb"
                           },
                           "disabled": {
                             "description": "disabled switches can't be toggled until a controller enables them",
@@ -1814,7 +1814,7 @@
                     "additionalProperties": false,
                     "properties": {
                       "controls": {
-                        "$ref": "#/definitions/controls_734418"
+                        "$ref": "#/definitions/controls_f1bccb"
                       },
                       "delay": {
                         "type": "number"
@@ -2478,11 +2478,93 @@
       },
       "type": "object"
     },
-    "controls_734418": {
-      "items": {
-        "$ref": "#/definitions/controls_ea22cf"
-      },
-      "type": "array"
+    "controls_3df40a": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/controls_barrier_ff826d"
+        },
+        {
+          "$ref": "#/definitions/controls_block_61f393"
+        },
+        {
+          "$ref": "#/definitions/controls_bubbleRobot_af60ba"
+        },
+        {
+          "$ref": "#/definitions/controls_button_2ba883"
+        },
+        {
+          "$ref": "#/definitions/controls_charles_8ce618"
+        },
+        {
+          "$ref": "#/definitions/controls_computerBot_93dde8"
+        },
+        {
+          "$ref": "#/definitions/controls_conveyor_3784ef"
+        },
+        {
+          "$ref": "#/definitions/controls_cyberman_d78f8a"
+        },
+        {
+          "$ref": "#/definitions/controls_dalek_dab2a4"
+        },
+        {
+          "$ref": "#/definitions/controls_deadlyBlock_bf7eac"
+        },
+        {
+          "$ref": "#/definitions/controls_elephant_13eaea"
+        },
+        {
+          "$ref": "#/definitions/controls_elephantHead_3e7d2e"
+        },
+        {
+          "$ref": "#/definitions/controls_emitter_29f5b1"
+        },
+        {
+          "$ref": "#/definitions/controls_emperor_0860a9"
+        },
+        {
+          "$ref": "#/definitions/controls_emperorsGuardian_a1fb87"
+        },
+        {
+          "$ref": "#/definitions/controls_helicopterBug_91bb3d"
+        },
+        {
+          "$ref": "#/definitions/controls_homingBot_a8bba1"
+        },
+        {
+          "$ref": "#/definitions/controls_joystick_d328c2"
+        },
+        {
+          "$ref": "#/definitions/controls_lamp_540e69"
+        },
+        {
+          "$ref": "#/definitions/controls_lift_d8f4ad"
+        },
+        {
+          "$ref": "#/definitions/controls_mirror_aeb65e"
+        },
+        {
+          "$ref": "#/definitions/controls_monkey_bf47dd"
+        },
+        {
+          "$ref": "#/definitions/controls_movingPlatform_5436c1"
+        },
+        {
+          "$ref": "#/definitions/controls_skiHead_80e771"
+        },
+        {
+          "$ref": "#/definitions/controls_switch_5da29b"
+        },
+        {
+          "$ref": "#/definitions/controls_teleporter_17c7b5"
+        },
+        {
+          "$ref": "#/definitions/controls_timer_bc9ac7"
+        },
+        {
+          "$ref": "#/definitions/controls_turtle_d0a0aa"
+        }
+      ]
     },
     "controls_barrier_ff826d": {
       "additionalProperties": false,
@@ -2778,94 +2860,6 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_ea22cf": {
-      "anyOf": [
-        {
-          "$ref": "#/definitions/controls_barrier_ff826d"
-        },
-        {
-          "$ref": "#/definitions/controls_block_61f393"
-        },
-        {
-          "$ref": "#/definitions/controls_bubbleRobot_af60ba"
-        },
-        {
-          "$ref": "#/definitions/controls_button_2ba883"
-        },
-        {
-          "$ref": "#/definitions/controls_charles_8ce618"
-        },
-        {
-          "$ref": "#/definitions/controls_computerBot_93dde8"
-        },
-        {
-          "$ref": "#/definitions/controls_conveyor_3784ef"
-        },
-        {
-          "$ref": "#/definitions/controls_cyberman_d78f8a"
-        },
-        {
-          "$ref": "#/definitions/controls_dalek_dab2a4"
-        },
-        {
-          "$ref": "#/definitions/controls_deadlyBlock_bf7eac"
-        },
-        {
-          "$ref": "#/definitions/controls_elephant_13eaea"
-        },
-        {
-          "$ref": "#/definitions/controls_elephantHead_3e7d2e"
-        },
-        {
-          "$ref": "#/definitions/controls_emitter_29f5b1"
-        },
-        {
-          "$ref": "#/definitions/controls_emperor_0860a9"
-        },
-        {
-          "$ref": "#/definitions/controls_emperorsGuardian_a1fb87"
-        },
-        {
-          "$ref": "#/definitions/controls_helicopterBug_91bb3d"
-        },
-        {
-          "$ref": "#/definitions/controls_homingBot_a8bba1"
-        },
-        {
-          "$ref": "#/definitions/controls_joystick_d328c2"
-        },
-        {
-          "$ref": "#/definitions/controls_lamp_540e69"
-        },
-        {
-          "$ref": "#/definitions/controls_lift_d8f4ad"
-        },
-        {
-          "$ref": "#/definitions/controls_mirror_c92fa5"
-        },
-        {
-          "$ref": "#/definitions/controls_monkey_bf47dd"
-        },
-        {
-          "$ref": "#/definitions/controls_movingPlatform_5436c1"
-        },
-        {
-          "$ref": "#/definitions/controls_skiHead_80e771"
-        },
-        {
-          "$ref": "#/definitions/controls_switch_5da29b"
-        },
-        {
-          "$ref": "#/definitions/controls_teleporter_17c7b5"
-        },
-        {
-          "$ref": "#/definitions/controls_timer_bc9ac7"
-        },
-        {
-          "$ref": "#/definitions/controls_turtle_d0a0aa"
-        }
-      ]
-    },
     "controls_elephantHead_3e7d2e": {
       "additionalProperties": false,
       "properties": {
@@ -3009,6 +3003,12 @@
       "required": ["expectType"],
       "type": "object"
     },
+    "controls_f1bccb": {
+      "items": {
+        "$ref": "#/definitions/controls_3df40a"
+      },
+      "type": "array"
+    },
     "controls_fba182": {
       "description": "item ids of all the items (probably Charles) that this joystick controls. if omitted, the joystick controls every charles in its room — which is how the original game always behaved.",
       "items": {
@@ -3151,7 +3151,7 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_mirror_c92fa5": {
+    "controls_mirror_aeb65e": {
       "additionalProperties": false,
       "properties": {
         "expectType": {
@@ -3159,7 +3159,7 @@
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_7e15f5"
+          "$ref": "#/definitions/falseState_c5c79d"
         },
         "itemIds": {
           "items": {
@@ -3171,7 +3171,7 @@
           "$ref": "#/definitions/rotates_743480"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_7e15f5"
+          "$ref": "#/definitions/falseState_c5c79d"
         }
       },
       "required": ["expectType"],
@@ -4126,15 +4126,6 @@
       },
       "type": "object"
     },
-    "falseState_7e15f5": {
-      "additionalProperties": false,
-      "properties": {
-        "flipDirection": {
-          "$ref": "#/definitions/flipDirection_e5faca"
-        }
-      },
-      "type": "object"
-    },
     "falseState_8067dc": {
       "additionalProperties": false,
       "properties": {
@@ -4248,6 +4239,15 @@
       },
       "type": "object"
     },
+    "falseState_c5c79d": {
+      "additionalProperties": false,
+      "properties": {
+        "rotates": {
+          "$ref": "#/definitions/rotates_44a1ae"
+        }
+      },
+      "type": "object"
+    },
     "falseState_d6ca53": {
       "additionalProperties": false,
       "properties": {
@@ -4310,11 +4310,6 @@
       },
       "required": ["direction"],
       "type": "object"
-    },
-    "flipDirection_e5faca": {
-      "description": "which way (in screen terms) the mirror last turned - decided by which side of the pane's centre it was pushed on. The flip transition frame renders the pane mid-turn in this direction",
-      "enum": ["anticlockwise", "clockwise"],
-      "type": "string"
     },
     "floatingText_config_630c74": {
       "additionalProperties": false,
@@ -4772,6 +4767,11 @@
       },
       "required": ["x", "y", "z"],
       "type": "object"
+    },
+    "rotates_44a1ae": {
+      "description": "which way (in screen terms) the mirror last turned - decided by which side of the pane's centre it was pushed on, or given by the switch that turned it. The flip transition frame renders the pane mid-turn in this direction",
+      "enum": ["anticlockwise", "clockwise"],
+      "type": "string"
     },
     "rotates_743480": {
       "description": "the way the mirror turns (90°, to its other orientation) every time its controller changes setting",

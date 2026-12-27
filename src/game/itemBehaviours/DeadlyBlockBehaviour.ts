@@ -4,10 +4,10 @@ import {
   tickOrderPlainSolid,
 } from "../physics/mechanicsConstants";
 import { shadowFullBlock } from "../render/shadows/shadowCastTextures";
-import { DisabledStateMixin } from "./DisabledStateMixin";
+import { DisabledMixin } from "./DisabledMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
-export class DeadlyBlockBehaviour extends DisabledStateMixin(ItemBehaviour) {
+export class DeadlyBlockBehaviour extends DisabledMixin(ItemBehaviour) {
   constructor() {
     super({
       shadowCastTexture: shadowFullBlock,
