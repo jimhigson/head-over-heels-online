@@ -87,6 +87,7 @@ import {
   type LegacyPickupsSavedGame,
   movePickupsCollectedToGameInPlayInPlace,
 } from "../movePickupsCollectedToGameInPlayInPlace";
+import { nameSequelSavesInPlace } from "../nameSequelSavesInPlace";
 import { savesInReincarnationChain } from "../savesInReincarnationChain";
 
 /**
@@ -741,6 +742,7 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
  * a save as the last release (v27) wrote it
  */
 type V27SavedGame = LegacyPickupsSavedGame & {
+  saveTime: number;
   gameState: {
     characterRooms: SavedCharacterRooms<string>;
     entryState: Partial<Record<CharacterName, { facing: Xyz }>>;
@@ -754,7 +756,8 @@ type V27SavedGame = LegacyPickupsSavedGame & {
 /**
  * move pickupsCollected from each save's gameState to its gameInPlay, and bring
  * its rooms up to the current item formats, so a save never needs migrating as
- * a game is loaded from it. Also give campaign locators their type.
+ * a game is loaded from it. Also give campaign locators their type, and move
+ * saves of the sequel to the one name it now has.
  *
  * Needed for saves from v27 (released August 2026) and earlier.
  */
@@ -785,5 +788,6 @@ export const migrateSavedGamesTo28 = (
       }
     }
   }
+  nameSequelSavesInPlace({ saves, lastSavedCampaignLocator });
   return state;
 };

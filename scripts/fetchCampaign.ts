@@ -22,6 +22,8 @@ const supabase = createClient(
 const res = await supabase.rpc("get_latest_campaign", {
   p_campaign_name: campaignName,
   p_user_id: userId,
+  // the newest version, whichever format it was saved in:
+  p_any_format: true,
 });
 
 if (res.error) {

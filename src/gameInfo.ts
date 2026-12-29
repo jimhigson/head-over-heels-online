@@ -32,9 +32,8 @@ export const originalCampaignLocator: BundledCampaignLocator = {
 export const sequelCampaignLocator: DbCampaignLocator = {
   type: "db",
   userId: jimAtBlockstackingUserId,
-  // for non-release versions, this should match the number of the *next* release, so that any json format changes can appear
-  // in the db at the next release version, without breaking compatibility with the current released version. After release,
-  // the version number is incremented and will match this value again.
-  campaignName: "sequel_28",
+  // the same for every release: each is given the latest version in its own
+  // campaign format
+  campaignName: "sequel",
   version: latestCampaignVersion,
 };
