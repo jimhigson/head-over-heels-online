@@ -128,6 +128,13 @@ export type EndpointDefinition<Args, Data, Failure> = {
    * endpoint using `this` as a const outside `createApi`
    */
   addToCache?(writeToCache: WriteToCache, data: Data, args: Args): void;
+  /**
+   * where to keep the data for these args, for args too big to be a key, or if
+   * only one answer should be kept however some of them change. The data is
+   * loaded again when any other arg is no longer the same (by `===`), and what
+   * was kept is given until then. If not given, the key is all of the args
+   */
+  cacheKey?(args: Args): string;
 } & (DataInStoreOptions<Args, Data> | ExternalCacheOptions);
 
 type DataInStoreOptions<Args, Data> = {
@@ -240,9 +247,18 @@ export type RequestStatus<Failure = unknown> =
   | { type: "fulfilled" };
 
 /**
+ * a request's status, and what was asked with
+ */
+type RequestStatusOfArgs<Args, Failure> = RequestStatus<Failure> & {
+  args: Args;
+};
+
+/**
  * the status of each method requested from one address
  */
-export type RequestStatuses = Partial<Record<RequestMethod, RequestStatus>>;
+export type RequestStatuses = Partial<
+  Record<RequestMethod, RequestStatusOfArgs<ApiArgs, unknown>>
+>;
 
 /**
  * an endpoint's entries, one for each args it was asked with
@@ -261,8 +277,8 @@ export type ApiCacheFor<Endpoints extends ApiEndpointsDefinition> = {
  */
 type ApiRequestsFor<Endpoints extends ApiEndpointsDefinition> = {
   [E in EndpointName<Endpoints>]?: EntriesByArgs<{
-    get?: RequestStatus<Endpoints[E]["error"]>;
-    post?: RequestStatus<PostError<Endpoints, E>>;
+    get?: RequestStatusOfArgs<Endpoints[E]["args"], Endpoints[E]["error"]>;
+    post?: RequestStatusOfArgs<Endpoints[E]["args"], PostError<Endpoints, E>>;
   }>;
 };
 

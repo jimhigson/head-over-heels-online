@@ -3,9 +3,11 @@ import {
   createSlice,
   type PayloadAction,
 } from "@reduxjs/toolkit";
+import { shallowEqual } from "react-redux";
 
 import { emptyObject } from "../../empty";
 import type {
+  ApiAddressFor,
   ApiArgs,
   ApiCacheFor,
   ApiDataFor,
@@ -34,28 +36,9 @@ type LooseApiState = {
 /**
  * the same key for equal args, whatever order their properties were set in
  */
-export const argsKey = (args: ApiArgs = emptyObject): string =>
+const argsKey = (args: ApiArgs = emptyObject): string =>
   // an array replacer sets the order properties are written in:
   JSON.stringify(args, Object.keys(args).sort());
-
-const setRequestStatus = (
-  { requests }: LooseApiState,
-  {
-    endpoint,
-    args,
-    method,
-  }: { endpoint: string; args: ApiArgs; method: RequestMethod },
-  requestStatus: RequestStatus,
-) => {
-  ((requests[endpoint] ??= {})[argsKey(args)] ??= {})[method] = requestStatus;
-};
-
-const keepAnswer = (
-  { cache }: LooseApiState,
-  { endpoint, args, data }: { endpoint: string; args: ApiArgs; data: unknown },
-) => {
-  (cache[endpoint] ??= {})[argsKey(args)] = data;
-};
 
 export type InProgressOptions = {
   /**
@@ -143,6 +126,40 @@ export const createApiSlice = <
 ) => {
   apiNames.push(name);
 
+  /**
+   * the key that what an endpoint is asked with these args is kept under
+   */
+  const keyOf = (endpoint: EndpointName<Endpoints>, args: ApiArgs): string =>
+    endpointDefinitions[endpoint].cacheKey?.(args) ?? argsKey(args);
+
+  const setRequestStatus = (
+    state: ApiStateFor<Endpoints>,
+    {
+      endpoint,
+      args,
+      method,
+    }: {
+      endpoint: EndpointName<Endpoints>;
+      args: ApiArgs;
+      method: RequestMethod;
+    },
+    requestStatus: RequestStatus,
+  ) => {
+    const { requests } = state as LooseApiState;
+    ((requests[endpoint] ??= {})[keyOf(endpoint, args)] ??= {})[method] = {
+      ...requestStatus,
+      args,
+    };
+  };
+
+  const keepAnswer = (
+    state: ApiStateFor<Endpoints>,
+    { endpoint, args, data }: ApiDataFor<Endpoints>,
+  ) => {
+    const { cache } = state as LooseApiState;
+    (cache[endpoint] ??= {})[keyOf(endpoint, args)] = data;
+  };
+
   const initialState = {
     ...initialExtraState,
     cache: {},
@@ -159,7 +176,7 @@ export const createApiSlice = <
           payload: { background = false, ...request },
         }: PayloadAction<ApiRequestFor<Endpoints> & Partial<LoadOptions>>,
       ) {
-        setRequestStatus(state as LooseApiState, request, {
+        setRequestStatus(state as ApiStateFor<Endpoints>, request, {
           type: "pending",
           background,
         });
@@ -178,9 +195,9 @@ export const createApiSlice = <
         >,
       ) {
         for (const answer of written) {
-          keepAnswer(state as LooseApiState, answer);
+          keepAnswer(state as ApiStateFor<Endpoints>, answer);
         }
-        setRequestStatus(state as LooseApiState, request, {
+        setRequestStatus(state as ApiStateFor<Endpoints>, request, {
           type: "fulfilled",
         });
       },
@@ -193,7 +210,7 @@ export const createApiSlice = <
           error: unknown;
         }>,
       ) {
-        setRequestStatus(state as LooseApiState, request, {
+        setRequestStatus(state as ApiStateFor<Endpoints>, request, {
           type: "rejected",
           error,
         });
@@ -206,7 +223,21 @@ export const createApiSlice = <
         state,
         { payload: answer }: PayloadAction<ApiDataFor<Endpoints>>,
       ) {
-        keepAnswer(state as LooseApiState, answer);
+        keepAnswer(state as ApiStateFor<Endpoints>, answer);
+      },
+      /**
+       * removes what is kept at an address, and the status of its requests
+       */
+      dataForgotten(
+        state,
+        {
+          payload: { endpoint, args },
+        }: PayloadAction<ApiAddressFor<Endpoints>>,
+      ) {
+        const { cache, requests } = state as LooseApiState;
+        const key = keyOf(endpoint, args);
+        delete cache[endpoint]?.[key];
+        delete requests[endpoint]?.[key];
       },
     },
     extraReducers,
@@ -242,13 +273,21 @@ export const createApiSlice = <
     const kept: EntriesByArgs<Endpoints[E]["data"]> = (externalCache[
       endpoint
     ] ??= {});
-    kept[argsKey(args)] = data;
+    kept[keyOf(endpoint, args)] = data;
+  };
+
+  const removeFromExternalCache = <E extends EndpointName<Endpoints>>(
+    endpoint: E,
+    args: Endpoints[E]["args"],
+  ) => {
+    delete externalCache[endpoint]?.[keyOf(endpoint, args)];
   };
 
   // not one of the slice's selectors, since those can't be generic per call:
   /**
    * what an endpoint answered when asked with these args, if it has - whether
-   * it is kept in the store or outside it
+   * it is kept in the store or outside it. An endpoint with its own `cacheKey`
+   * can give its answer to earlier args with the same key
    */
   const selectApiData = <E extends EndpointName<Endpoints>>(
     state: StateWithApiFor<Endpoints, Name>,
@@ -258,22 +297,37 @@ export const createApiSlice = <
     const cache = definition.externalCache ? externalCache : state[name].cache;
     const kept: EntriesByArgs<Endpoints[E]["data"]> =
       cache[endpoint] ?? emptyObject;
-    const key = argsKey(args);
+    const key = keyOf(endpoint, args);
     // not by the value, since null can be an answer:
     return key in kept ? kept[key] : definition.lookupInCache?.(kept, args);
   };
 
+  /**
+   * how the request went, or undefined if it hasn't been made with these args,
+   * or a request with other args has since taken its place
+   */
   const selectRequestStatus = (
     state: StateWithApiFor<Endpoints, Name>,
     { endpoint, args, method }: ApiRequestFor<Endpoints>,
-  ): RequestStatus | undefined =>
-    state[name].requests[endpoint]?.[argsKey(args)]?.[method];
+  ): RequestStatus | undefined => {
+    const maybeRequestStatus =
+      state[name].requests[endpoint]?.[keyOf(endpoint, args)]?.[method];
+    return (
+        maybeRequestStatus !== undefined &&
+          endpointDefinitions[endpoint].cacheKey !== undefined &&
+          !shallowEqual(maybeRequestStatus.args, args)
+      ) ?
+        undefined
+      : maybeRequestStatus;
+  };
 
   return {
     slice,
+    keyOf,
     selectApiData,
     selectRequestStatus,
     keepInExternalCache,
+    removeFromExternalCache,
   };
 };
 
@@ -304,3 +358,13 @@ export type KeepInExternalCacheFor<
   Endpoints extends ApiEndpointsDefinition,
   Name extends string,
 > = CreatedApiSliceFor<Endpoints, Name>["keepInExternalCache"];
+
+export type KeyOfFor<
+  Endpoints extends ApiEndpointsDefinition,
+  Name extends string,
+> = CreatedApiSliceFor<Endpoints, Name>["keyOf"];
+
+export type RemoveFromExternalCacheFor<
+  Endpoints extends ApiEndpointsDefinition,
+  Name extends string,
+> = CreatedApiSliceFor<Endpoints, Name>["removeFromExternalCache"];

@@ -56,9 +56,9 @@ const getRenderer = (): Promise<Renderer> => {
 
 /**
  * render a single, non-interactive frame of a room to a 320×240 webp data url,
- * with the room centred. The caller is responsible for serialising calls -
- * the single renderer and its Spritesheets can only hold one room's
- * (planet, colour) at a time.
+ * with the room centred. The single renderer and its Spritesheets can only hold
+ * one room's (planet, colour) at a time, so once the renderer is ready, drawing
+ * must stay synchronous for calls not to overlap.
  */
 export const renderRoomPreviewImage = async (
   roomId: EditorRoomId,

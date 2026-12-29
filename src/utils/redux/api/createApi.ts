@@ -109,6 +109,25 @@ type EndpointLoaders<
 };
 
 /**
+ * a function for each endpoint that forgets what it answered for some args, eg
+ * `forgetUsersName` for the `name` endpoint of the `users` api. It is loaded
+ * again when next asked for
+ */
+type EndpointForgetters<
+  Endpoints extends ApiEndpointsDefinition,
+  Name extends string,
+> = {
+  [
+    E in EndpointName<Endpoints> as `forget${Capitalize<Name>}${Capitalize<E>}`
+  ]: (
+    store: ApiDispatcher<Endpoints, Name>,
+    ...params: undefined extends Endpoints[E]["args"] ?
+      [args?: Endpoints[E]["args"]]
+    : [args: Endpoints[E]["args"]]
+  ) => void;
+};
+
+/**
  * a selector for each endpoint, of what it answered for some args, or undefined
  * if it hasn't yet. Eg `selectUsersName` for the `name` endpoint of the `users`
  * api
@@ -148,8 +167,8 @@ type EndpointPosters<
 /**
  * everything needed to load from, and save to, a set of endpoints, keeping
  * what they answer in a store: a slice to add to the store, a hook, a
- * selector and a function to load it for each endpoint, and a function to post to
- * each that can be posted to
+ * selector and functions to load and forget it for each endpoint, and a function
+ * to post to each that can be posted to
  */
 export const createApi = <
   Definitions extends AnyEndpointDefinitions,
@@ -163,22 +182,30 @@ export const createApi = <
 }: CreateApiOptions<Definitions, Name, ExtraState>) => {
   type Endpoints = EndpointsOf<Definitions>;
 
-  const { slice, selectApiData, selectRequestStatus, keepInExternalCache } =
-    createApiSlice<Endpoints, Name, ExtraState>(
-      name,
-      endpoints,
-      initialExtraState,
-      extraReducers,
-    );
-  const { makePostThunk, makeRequestThunk } = createRequestThunks<
+  const {
+    slice,
+    keyOf,
+    selectApiData,
+    selectRequestStatus,
+    keepInExternalCache,
+    removeFromExternalCache,
+  } = createApiSlice<Endpoints, Name, ExtraState>(
+    name,
+    endpoints,
+    initialExtraState,
+    extraReducers,
+  );
+  const { forgetThunk, makePostThunk, makeRequestThunk } = createRequestThunks<
     Endpoints,
     Name
   >(
     name,
     slice.actions,
+    keyOf,
     selectRequestStatus,
     selectApiData,
     keepInExternalCache,
+    removeFromExternalCache,
     endpoints,
   );
 
@@ -202,6 +229,10 @@ export const createApi = <
       args: Endpoints[typeof endpoint]["args"],
       requestOptions?: RequestOptions,
     ) => dispatch(makeRequestThunk(endpoint, args, requestOptions));
+    generated[`forget${capitalisedName}`] = (
+      { dispatch }: ApiDispatcher<Endpoints, Name>,
+      args: Endpoints[typeof endpoint]["args"],
+    ) => dispatch(forgetThunk(endpoint, args));
     if (endpoints[endpoint].post !== undefined) {
       generated[`post${capitalisedName}`] = (
         { dispatch }: ApiDispatcher<Endpoints, Name>,
@@ -223,7 +254,8 @@ export const createApi = <
     endpoints: endpoints as EndpointDefinitionsFor<Endpoints>,
     selectApiData,
     selectRequestStatus,
-    ...(generated as EndpointHooks<Endpoints, Name> &
+    ...(generated as EndpointForgetters<Endpoints, Name> &
+      EndpointHooks<Endpoints, Name> &
       EndpointLoaders<Endpoints, Name> &
       EndpointPosters<Endpoints, Name> &
       EndpointSelectors<Endpoints, Name>),
