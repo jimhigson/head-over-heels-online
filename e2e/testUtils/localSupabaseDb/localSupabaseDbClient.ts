@@ -90,7 +90,7 @@ export const localSupabaseDbClient = (): SupabaseClient<Database> => {
 /**
  * where the app's supabase client keeps its session in localStorage
  */
-const sessionStorageKey = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
+export const sessionStorageKey = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
 
 /**
  * sign the user in to the local db, and have the page start with that session,

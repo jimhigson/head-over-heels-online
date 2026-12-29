@@ -178,7 +178,7 @@ const campaignEndpoint = {
   ) {
     const version = await saveCampaignToDb(
       await importCampaignDbClient(),
-      { name: campaignName, data, published },
+      { created_by: userId, name: campaignName, data, published },
       { baseVersion, force },
     );
     return {
@@ -276,6 +276,7 @@ export const campaignsApi = createApi({
 });
 
 export const {
+  useCampaignsByLocatorRequest,
   useCampaignsDirectoryRequest,
   useCampaignsLatestVersionNumberRequest,
   useCampaignsUsernameRequest,

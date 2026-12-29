@@ -1,6 +1,7 @@
 import { combineSlices, configureStore } from "@reduxjs/toolkit";
+import type { User } from "@supabase/supabase-js";
 import { produce } from "immer";
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 
 import type { SaveFailure } from "../../db/campaign";
 import {
@@ -8,13 +9,18 @@ import {
   campaignFormatVersion,
   latestCampaignVersion,
 } from "../../model/modelTypes";
+import { authApi, loggedOut } from "../../store/slices/auth/authApiSlice";
 import { loadCampaignFromApi } from "../../store/slices/campaigns/campaignApiHelpers";
 import type { CampaignInStore } from "../../store/slices/campaigns/CampaignInStore";
 import {
   loadCampaignsLatestVersionNumber,
   postCampaignsByLocator,
 } from "../../store/slices/campaigns/campaignsApiSlice";
-import type { EditorAppStore, EditorRootState } from "../../store/store";
+import type {
+  EditorAppStore,
+  EditorRootState,
+  EditorThunk,
+} from "../../store/store";
 import {
   editorSaveSlice,
   migrationConfirmationShown,
@@ -34,8 +40,10 @@ import {
 import {
   campaignMigrationConfirmedThunk,
   revertPressed,
+  type SaveAsResult,
   saveCampaign,
   saveCampaignAs,
+  type SaveResult,
 } from "./saveAndLoadCampaignThunks";
 
 vi.mock("../../store/slices/campaigns/campaignApiHelpers", () => ({
@@ -51,22 +59,18 @@ vi.mock(
   }),
 );
 
-vi.mock("../../db/supabaseDb.import", () => ({
-  importSupabaseDb: async () => ({
-    supabaseDb: {
-      auth: {
-        // matches editorStateWithOneRoomWithNoItems's locator userId
-        getUser: async () => ({
-          data: { user: { id: "testUserId" } },
-          error: null,
-        }),
-      },
-    },
-  }),
-}));
-
 const mockLoadLatestVersionNumber = vi.mocked(loadCampaignsLatestVersionNumber);
 const mockPostCampaign = vi.mocked(postCampaignsByLocator);
+
+const authStateLoggedIn = authApi.slice.reducer(
+  undefined,
+  authApi.slice.actions.dataLoaded({
+    endpoint: "currentUser",
+    args: undefined,
+    // matches editorStateWithOneRoomWithNoItems's locator userId
+    data: { id: "testUserId" } as User,
+  }),
+);
 
 /**
  * run a thunk against a real slice reducer: dispatched actions are recorded and
@@ -78,10 +82,11 @@ const runThunk = async <T>(
     dispatch: (actionOrThunk: unknown) => unknown,
     getState: () => EditorRootState,
   ) => Promise<T>,
+  auth: EditorRootState["auth"] = authStateLoggedIn,
 ) => {
   let sliceState = initialState;
   const dispatched: Array<LevelEditorSliceAction> = [];
-  const getState = () => ({ levelEditor: sliceState }) as EditorRootState;
+  const getState = () => ({ auth, levelEditor: sliceState }) as EditorRootState;
   const dispatch = (actionOrThunk: unknown): unknown => {
     if (typeof actionOrThunk === "function") {
       return actionOrThunk(dispatch, getState);
@@ -103,6 +108,11 @@ const state0AtVersion7 = produce(editorStateWithOneRoomWithNoItems, (draft) => {
     campaignName: "testCampaign",
     version: 7,
   };
+});
+
+beforeEach(() => {
+  mockPostCampaign.mockReset();
+  mockLoadLatestVersionNumber.mockReset();
 });
 
 test("save-as a never-saved name saves without a lease (the original false-conflict bug)", async () => {
@@ -155,7 +165,6 @@ test("save-as onto an existing name asks for confirmation without mutating state
     status: "fulfilled",
     value: 18,
   });
-  mockPostCampaign.mockClear();
 
   const { result, dispatched } = await runThunk(
     state0AtVersion7,
@@ -228,7 +237,6 @@ test("save-as with the name unchanged is a plain save keeping the existing lease
       version: 8,
     },
   } satisfies CampaignInStore;
-  mockLoadLatestVersionNumber.mockClear();
   mockPostCampaign.mockResolvedValue({
     status: "fulfilled",
     value: savedCampaign,
@@ -368,3 +376,41 @@ test("reverting a campaign that was migrated on opening migrates it again withou
   );
   expect(state.levelEditor.remoteCampaign).toEqual(campaignInFormat1);
 });
+
+test.for<{
+  name: string;
+  save: () => EditorThunk<Promise<SaveAsResult | SaveResult>>;
+  expectedResult: SaveAsResult | SaveResult;
+}>([
+  {
+    name: "saving",
+    save: () => saveCampaign(),
+    expectedResult: {
+      status: "rejected",
+      reason: { type: "auth", message: "You are not signed in" },
+    },
+  },
+  {
+    name: "saving as another name",
+    save: () => saveCampaignAs({ campaignName: "aFreshName", publish: false }),
+    expectedResult: {
+      needsConfirmation: false,
+      saveResult: {
+        status: "rejected",
+        reason: { type: "auth", message: "You are not signed in" },
+      },
+    },
+  },
+])(
+  "$name writes nothing if nobody is signed in",
+  async ({ save, expectedResult }) => {
+    const { result } = await runThunk(
+      state0AtVersion7,
+      (dispatch) => dispatch(save()) as Promise<SaveAsResult | SaveResult>,
+      authApi.slice.reducer(authStateLoggedIn, loggedOut()),
+    );
+
+    expect(result).toEqual(expectedResult);
+    expect(mockPostCampaign).not.toHaveBeenCalled();
+  },
+);

@@ -1,5 +1,7 @@
-import { useEffect, useState } from "preact/hooks";
+import type { PropsWithChildren } from "preact/compat";
+import type { EmptyObject } from "type-fest";
 
+import { originalCampaignLocator } from "../../gameInfo";
 import { type Bounds, MapSvg } from "../../map/Map.svg";
 import { getMapColoursClass } from "../../map/mapColours";
 import { mapSvgMarginX } from "../../map/mapConstants";
@@ -7,10 +9,13 @@ import { MapContextProvider } from "../../map/MapContext";
 import { mapDialogColourClasses } from "../../map/mapDialogColourClasses";
 import { useCampaignMap } from "../../map/useCampaignMap";
 import type { Campaign } from "../../model/modelTypes";
-import { loadOriginalCampaign } from "../../originalCampaign/loadOriginalCampaign";
 import { mapSettingsHooks } from "../../store/mapSettingsHooks";
+import type { CampaignInStore } from "../../store/slices/campaigns/CampaignInStore";
+import { useCampaignsByLocatorRequest } from "../../store/slices/campaigns/campaignsApiSlice";
+import { stableCampaignPromise } from "../../store/slices/campaigns/stableCampaignPromise";
 import { emptyArray } from "../../utils/empty";
 import { useElementSize } from "../../utils/preact/useElementSize";
+import { useSettledPromise } from "../../utils/react/useSettledPromise";
 
 /**
  * how wide a map area is drawn, margins included
@@ -80,15 +85,26 @@ const mapPageRoomId = (): null | string =>
   new URLSearchParams(window.location.search).get("roomId");
 
 /**
- * the original campaign, once loaded - it's bundled with the game, so needs
- * nothing from the store or the db
+ * a message shown in place of the map, on the page's black background
  */
-const useOriginalCampaign = (): Campaign<string> | undefined => {
-  const [campaign, setCampaign] = useState<Campaign<string>>();
-  useEffect(() => {
-    loadOriginalCampaign().then(setCampaign);
-  }, []);
-  return campaign;
+const MapPageMessage = ({ children }: PropsWithChildren<EmptyObject>) => (
+  <span class="text-multi-line whitespace-pre-line text-white">{children}</span>
+);
+
+type CampaignRoomMapProps = {
+  campaignInStore: CampaignInStore;
+  roomId: string;
+};
+
+/**
+ * the map of the area holding the room. Suspends while the campaign is decoded
+ */
+const CampaignRoomMap = ({ campaignInStore, roomId }: CampaignRoomMapProps) => {
+  const campaign = useSettledPromise(stableCampaignPromise(campaignInStore));
+
+  return roomId in campaign.rooms ?
+      <CampaignAreaMap campaign={campaign} roomId={roomId} />
+    : <MapPageMessage>{`there is no room ‘${roomId}’ in the campaign`}</MapPageMessage>;
 };
 
 /**
@@ -97,18 +113,26 @@ const useOriginalCampaign = (): Campaign<string> | undefined => {
  */
 export const MapPage = () => {
   const roomId = mapPageRoomId();
-  const campaign = useOriginalCampaign();
+  const { data: maybeCampaignInStore, error } = useCampaignsByLocatorRequest(
+    originalCampaignLocator,
+  );
 
   return (
     <>
       <title>Map</title>
       {roomId === null ?
-        <span>the map page needs a roomId</span>
-      : campaign === undefined ?
+        <MapPageMessage>the map page needs a roomId</MapPageMessage>
+      : error !== undefined ?
+        <MapPageMessage>
+          {`Could not load the original campaign:\n${error.map(({ message }) => message).join("\n")}`}
+        </MapPageMessage>
+      : maybeCampaignInStore === undefined ?
         null
-      : !(roomId in campaign.rooms) ?
-        <span>{`there is no room ‘${roomId}’ in the original campaign`}</span>
-      : <CampaignAreaMap campaign={campaign} roomId={roomId} />}
+      : <CampaignRoomMap
+          campaignInStore={maybeCampaignInStore}
+          roomId={roomId}
+        />
+      }
     </>
   );
 };

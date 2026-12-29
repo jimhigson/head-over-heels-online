@@ -60,7 +60,12 @@ test("a save the db refuses throws, and the reason can be read from what was thr
 
   const thrown = await saveCampaignToDb(
     refusingDb,
-    { name: "name", data: "compressed", published: false },
+    {
+      created_by: "testUserId",
+      name: "name",
+      data: "compressed",
+      published: false,
+    },
     { baseVersion: 6 },
   ).catch((e: unknown) => e);
 

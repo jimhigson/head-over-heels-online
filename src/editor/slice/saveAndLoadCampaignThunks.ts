@@ -2,13 +2,13 @@ import { produce } from "immer";
 
 import { importColumnarEncode } from "../../columnar/encoder.import";
 import { noVersionInFormatMessage } from "../../db/campaign";
-import { importSupabaseDb } from "../../db/supabaseDb.import";
 import { isOlderCampaignFormat } from "../../model/migrations/isOlderCampaignFormat";
 import { migrateCampaignInPlace } from "../../model/migrations/migrateCampaignInPlace";
 import {
   campaignFormatVersion,
   latestCampaignVersion,
 } from "../../model/modelTypes";
+import { selectLoggedInUser } from "../../store/slices/auth/authApiSlice";
 import { loadCampaignFromApi } from "../../store/slices/campaigns/campaignApiHelpers";
 import {
   loadCampaignsLatestVersionNumber,
@@ -55,6 +55,11 @@ const saveFailedResult: SaveResult = {
   reason: { type: "other", message: "save failed" },
 };
 
+const notSignedInResult: SaveResult = {
+  status: "rejected",
+  reason: { type: "auth", message: "You are not signed in" },
+};
+
 /**
  * throws if the campaign isn't in the current format, as every save is recorded
  * as being in it
@@ -92,17 +97,12 @@ export const saveCampaign =
       };
     }
 
-    const { data, error } = await (
-      await importSupabaseDb()
-    ).supabaseDb.auth.getUser();
-    if (error || data.user === null) {
-      return {
-        status: "rejected",
-        reason: { type: "auth", message: "You are not signed in" },
-      };
+    // the db refuses the save if this login has expired:
+    const maybeUser = selectLoggedInUser(getState());
+    if (maybeUser === undefined) {
+      return notSignedInResult;
     }
-
-    const userId = data.user.id;
+    const { id: userId } = maybeUser;
     const { locator } = campaign;
     // saving someone else's campaign, or a bundled one, forks it under your own
     // user: a new campaign with no prior version, so there's nothing to lease against
@@ -190,19 +190,11 @@ export const saveCampaignAs =
   }): EditorThunk<Promise<SaveAsResult>> =>
   async (dispatch, getState) => {
     checkFormatToSave(selectCurrentCampaignInProgress(getState()));
-    const { data, error } = await (
-      await importSupabaseDb()
-    ).supabaseDb.auth.getUser();
-    if (error || data.user === null) {
-      return {
-        needsConfirmation: false,
-        saveResult: {
-          status: "rejected",
-          reason: { type: "auth", message: "You are not signed in" },
-        },
-      };
+    const maybeUser = selectLoggedInUser(getState());
+    if (maybeUser === undefined) {
+      return { needsConfirmation: false, saveResult: notSignedInResult };
     }
-    const userId = data.user.id;
+    const { id: userId } = maybeUser;
 
     const { locator } = selectCurrentCampaignInProgress(getState());
     if (

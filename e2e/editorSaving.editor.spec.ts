@@ -20,6 +20,7 @@ import {
 import {
   endLocalSupabaseDbSession,
   localSupabaseDbClient,
+  sessionStorageKey,
   signInToLocalSupabaseDb,
 } from "./testUtils/localSupabaseDb/localSupabaseDbClient";
 import { test } from "./testUtils/test";
@@ -376,7 +377,7 @@ test("a save that can't reach the server fails, and can be retried", async ({
   ).toBeVisible();
 });
 
-test("a save whose session the auth server no longer accepts says to log in, and saves nothing", async ({
+test("saving with an expired login says to log in again, saves nothing, and shows the user as logged out", async ({
   page,
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
@@ -397,13 +398,26 @@ test("a save whose session the auth server no longer accepts says to log in, and
   const toolbar = page.getByRole("group", { name: "toolbar" });
   await expect(toolbar).toContainText("Your campaign: ‘my-campaign’ v3");
   await toolbar.getByRole("button", { name: "Add room", exact: true }).click();
+  // so the login can't be renewed once it expires:
   await endLocalSupabaseDbSession(session);
 
-  await toolbar.getByRole("button", { name: "Save", exact: true }).click();
+  // the login expires just as save is clicked - both in one step, or the page
+  // could notice first, and make save unavailable:
+  await toolbar
+    .getByRole("button", { name: "Save", exact: true })
+    .evaluate((saveButton: HTMLButtonElement, storageKey) => {
+      const storedSession = JSON.parse(localStorage.getItem(storageKey)!);
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({ ...storedSession, expires_at: 1 }),
+      );
+      saveButton.click();
+    }, sessionStorageKey);
 
   await expect(page.getByRole("dialog", { name: "Save failed" })).toContainText(
     "You are not signed in - log in and try again.",
   );
+  await expect(toolbar).toContainText("Not logged in");
   expect(
     await getLatestCampaignVersionNumber(localSupabaseDbClient(), {
       userId: tester.id,
