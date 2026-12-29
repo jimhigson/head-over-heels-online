@@ -64,9 +64,9 @@ test("cancelling the migration of an older campaign leaves the campaign that was
 
   await toolbar.getByRole("button", { name: "Open…", exact: true }).click();
   await page
-    .getByRole("dialog", { name: "Open campaign" })
-    .getByRole("button", { name: oldCampaign, exact: true })
+    .getByRole("button", { name: `Old versions of ${oldCampaign}` })
     .click();
+  await page.getByRole("button", { name: "Open version 1" }).click();
   const migrateDialog = page.getByRole("dialog", {
     name: "Campaign is in an older format",
   });
@@ -81,27 +81,31 @@ test("an older campaign can be saved as soon as it is migrated, as a new version
   page,
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
+  const oldCampaign = uniqueName("old-campaign");
   await saveCampaignToLocalSupabaseDb({
     formatVersion: 1,
     locator: {
       type: "db",
       userId: tester.id,
-      campaignName: "old-campaign",
+      campaignName: oldCampaign,
       version: 1,
     },
     rooms: roomsInFormat1,
   });
   await signInToLocalSupabaseDb(page, tester);
-  await page.goto(
-    `./?${new URLSearchParams({ campaignType: "db", campaignName: "old-campaign", campaignAuthorUserId: tester.id })}`,
-  );
+  await page.goto("./");
   const toolbar = page.getByRole("group", { name: "toolbar" });
+  await toolbar.getByRole("button", { name: "Open…", exact: true }).click();
+  await page
+    .getByRole("button", { name: `Old versions of ${oldCampaign}` })
+    .click();
+  await page.getByRole("button", { name: "Open version 1" }).click();
 
   await page
     .getByRole("dialog", { name: "Campaign is in an older format" })
     .getByRole("button", { name: "Migrate the campaign to the current format" })
     .click();
-  await expect(toolbar).toContainText("Your campaign: ‘old-campaign’ v1");
+  await expect(toolbar).toContainText(`Your campaign: ‘${oldCampaign}’ v1`);
   await toolbar.getByRole("button", { name: "Save", exact: true }).click();
 
   await expect(
@@ -110,14 +114,14 @@ test("an older campaign can be saved as soon as it is migrated, as a new version
   expect(
     await loadCampaignFixtureFromDb(localSupabaseDbClient(), {
       userId: tester.id,
-      campaignName: "old-campaign",
+      campaignName: oldCampaign,
     }),
   ).toEqual({
     formatVersion: campaignFormatVersion,
     locator: {
       type: "db",
       userId: tester.id,
-      campaignName: "old-campaign",
+      campaignName: oldCampaign,
       version: 2,
     },
     meta: { published: false },
@@ -130,19 +134,26 @@ test("reverting an older campaign undoes the edits since it was migrated, withou
   page,
 }) => {
   const alice = await createLocalSupabaseDbUser("alice");
+  const oldCampaign = uniqueName("old-campaign");
   await saveCampaignToLocalSupabaseDb({
     formatVersion: 1,
     locator: {
       type: "db",
       userId: alice.id,
-      campaignName: "old-campaign",
+      campaignName: oldCampaign,
       version: 1,
     },
     rooms: roomsInFormat1,
   });
-  await page.goto(
-    `./?${new URLSearchParams({ campaignType: "db", campaignName: "old-campaign", campaignAuthorUserId: alice.id })}`,
-  );
+  await page.goto("./");
+  await page
+    .getByRole("group", { name: "toolbar" })
+    .getByRole("button", { name: "Open…", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: `Old versions of ${oldCampaign}` })
+    .click();
+  await page.getByRole("button", { name: "Open version 1" }).click();
   const migrateDialog = page.getByRole("dialog", {
     name: "Campaign is in an older format",
   });

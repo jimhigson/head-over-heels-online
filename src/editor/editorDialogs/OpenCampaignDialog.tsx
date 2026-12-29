@@ -1,7 +1,10 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 
 import type { CampaignDirectoryDao } from "../../db/getAllUsersLatestCampaigns";
-import { useCampaignsDirectoryRequest } from "../../store/slices/campaigns/campaignsApiSlice";
+import {
+  useCampaignsDirectoryRequest,
+  type VersionlessDbCampaignLocator,
+} from "../../store/slices/campaigns/campaignsApiSlice";
 import { Border } from "../../ui/Border";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
@@ -12,6 +15,7 @@ import { useKeyboardShortcut } from "../../ui/useKeyboardShortcut";
 import { emptyObject } from "../../utils/empty";
 import type { EditorSavedCampaignLocator } from "../editorTypes";
 import { CampaignListForEditor } from "./CampaignListForEditor";
+import { CampaignVersionsTable } from "./CampaignVersionsTable";
 
 export const OpenCampaignDialog = ({
   /**
@@ -27,6 +31,10 @@ export const OpenCampaignDialog = ({
   onDone: (param: { campaignLocator: EditorSavedCampaignLocator }) => void;
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  // while set, that campaign's history is shown in place of the list
+  const [historyLocator, setHistoryLocator] = useState<
+    undefined | VersionlessDbCampaignLocator
+  >();
 
   const { data, error, isLoading, requestAgain } = useCampaignsDirectoryRequest(
     {
@@ -59,10 +67,27 @@ export const OpenCampaignDialog = ({
           class="scale-editor p-1"
         >
           <div class="text-white bg-midRed text-center py-half">
-            <span class="text-double-height">Open Campaign</span>
+            <span class="text-double-height">
+              {historyLocator === undefined ?
+                "Open Campaign"
+              : `History of ${historyLocator.campaignName}`}
+            </span>
           </div>
 
-          {isLoading ?
+          {historyLocator !== undefined ?
+            <>
+              <Button
+                onClick={() => setHistoryLocator(undefined)}
+                class="px-1 py-half self-start"
+              >
+                <span class="text-white text-single-line">Back</span>
+              </Button>
+              <CampaignVersionsTable
+                campaignNameLocator={historyLocator}
+                onSelect={handleSelect}
+              />
+            </>
+          : isLoading ?
             // while loading, only the spinner shows - no clickable options yet
             <SpinnerHead loadingBorder />
           : <>
@@ -81,6 +106,7 @@ export const OpenCampaignDialog = ({
                   data ?? (emptyObject as CampaignDirectoryDao)
                 }
                 onSelect={handleSelect}
+                onShowHistory={setHistoryLocator}
               />
             </>
           }

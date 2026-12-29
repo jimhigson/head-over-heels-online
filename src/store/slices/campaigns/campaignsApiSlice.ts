@@ -7,8 +7,8 @@ import {
 } from "../../../db/campaign";
 import { importCampaignDbClient } from "../../../db/campaignDbClient.import";
 import { getAllUsersLatestCampaigns } from "../../../db/getAllUsersLatestCampaigns";
+import { getCampaignVersions } from "../../../db/getCampaignVersions";
 import { getUsername } from "../../../db/getUsername";
-import { loadsAnyCampaignFormat } from "../../../db/loadsAnyCampaignFormat";
 import {
   campaignFormatVersion,
   type CampaignLocator,
@@ -35,7 +35,7 @@ export type CampaignDirectoryArgs = {
 };
 
 // for when requesting the latest of a campaign, not knowing the version:
-type LoadLatestCampaignVersionNumberArgs = Pick<
+export type VersionlessDbCampaignLocator = Pick<
   DbCampaignLocator,
   "campaignName" | "userId"
 >;
@@ -68,7 +68,7 @@ export type CampaignPostBody = {
  * been saved
  */
 const latestCampaignVersionNumberEndpoint = {
-  load: async (args: LoadLatestCampaignVersionNumberArgs) =>
+  load: async (args: VersionlessDbCampaignLocator) =>
     getLatestCampaignVersionNumber(await importCampaignDbClient(), args),
 };
 
@@ -102,12 +102,12 @@ const loadCampaignFromSource = async (
 };
 
 /**
- * the newest version kept of a db campaign, of those this app loads, if there is
+ * the newest version kept of a db campaign in this build's format, if there is
  * one
  */
 const newestDbCampaignInStore = (
   campaignsInStore: EntriesByArgs<CampaignInStore>,
-  { userId, campaignName }: LoadLatestCampaignVersionNumberArgs,
+  { userId, campaignName }: VersionlessDbCampaignLocator,
 ): CampaignInStore | undefined => {
   let maybeNewest: CampaignInStore | undefined;
   let newestVersion = -1;
@@ -121,8 +121,7 @@ const newestDbCampaignInStore = (
     if (
       campaignDbRowDao.created_by === userId &&
       campaignDbRowDao.name === campaignName &&
-      (loadsAnyCampaignFormat ||
-        campaignDbRowDao.format_version === campaignFormatVersion) &&
+      campaignDbRowDao.format_version === campaignFormatVersion &&
       campaignDbRowDao.version > newestVersion
     ) {
       maybeNewest = campaignInStore;
@@ -238,6 +237,16 @@ export const campaignsApi = createApi({
     byLocator: campaignEndpoint,
     latestVersionNumber: latestCampaignVersionNumberEndpoint,
     /**
+     * every version saved of a campaign, newest first, without the campaigns
+     */
+    versions: {
+      load: async (campaignNameLocator: VersionlessDbCampaignLocator) =>
+        getCampaignVersions(
+          await importCampaignDbClient(),
+          campaignNameLocator,
+        ),
+    },
+    /**
      * every user's latest campaigns
      */
     directory: {
@@ -270,6 +279,7 @@ export const {
   useCampaignsDirectoryRequest,
   useCampaignsLatestVersionNumberRequest,
   useCampaignsUsernameRequest,
+  useCampaignsVersionsRequest,
   loadCampaignsDirectory,
   postCampaignsByLocator,
   loadCampaignsByLocator,

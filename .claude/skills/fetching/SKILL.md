@@ -16,7 +16,7 @@ as `{ cache, requests }`:
 
 | # | api | endpoints | in |
 | --- | --- | --- | --- |
-| 1 | `campaignsApi` | `byLocator`, `directory`, `latestVersionNumber`, `username` | game and editor |
+| 1 | `campaignsApi` | `byLocator`, `directory`, `latestVersionNumber`, `username`, `versions` | game and editor |
 | 2 | `authApi` | `currentUser`, `providers` | editor only |
 | 3 | `githubApi` | `latestRelease` | game and editor |
 | 4 | `soundsApi` | `byId` | game and editor |

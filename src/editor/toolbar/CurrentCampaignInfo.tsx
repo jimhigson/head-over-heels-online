@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import { latestCampaignVersion } from "../../model/modelTypes";
 import { useAppDispatch } from "../../store/hooks";
 import { useEditorAppSelector } from "../../store/store";
+import { selectIsChosenVersion } from "../slice/editorSaveSlice";
 import { loadCampaignIntoEditor } from "../slice/saveAndLoadCampaignThunks";
 import { CampaignOwnerName } from "./CampaignOwnerName";
 import { StaleVersionDialog } from "./saving/StaleVersionDialog";
@@ -24,6 +25,10 @@ export const CurrentCampaignInfo = () => {
   const currentUser = useLoggedInUser();
   const isOwnedByCurrentUser =
     locator.type !== "unsaved" && currentUser?.id === locator.userId;
+
+  const isChosenVersion = useEditorAppSelector(
+    (state) => locator.type === "db" && selectIsChosenVersion(state, locator),
+  );
 
   const dispatch = useAppDispatch();
   // remember the version we dismissed for, so a further db change re-prompts
@@ -51,6 +56,7 @@ export const CurrentCampaignInfo = () => {
         </>
       : <span class="text-midRed">{`(untitled)`}</span>}
       {versionIsStale &&
+        !isChosenVersion &&
         latestVersion !== undefined &&
         dismissedForVersion !== latestVersion &&
         locator.type === "db" && (

@@ -129,26 +129,41 @@ export const saveFailureFromThrown = (thrown: unknown): SaveFailure =>
   );
 
 /**
+ * what `loadCampaignFromDb` fails with if asked for the latest version of a
+ * campaign that has none in this build's format
+ */
+export const noVersionInFormatMessage = `the campaign has no version in format ${campaignFormatVersion}`;
+
+/**
  * the campaign's row as the db gives it, with the campaign still encoded in
- * its blob
+ * its blob. The latest version is the latest in this build's format
  */
 export const loadCampaignFromDb = async (
   /** client for the rpc call */
   db: CampaignDbClient,
   locator: LoadCampaignFromDbArgs,
 ): Promise<CampaignDbRowDao> => {
+  const isForLatest = locator.version === latestCampaignVersion;
   const res = await db.rpc("get_latest_campaign", {
     p_campaign_name: locator.campaignName,
     p_user_id: locator.userId,
     // the db doesn't recognise -1 - needs undefined
-    p_version:
-      locator.version === latestCampaignVersion ? undefined : locator.version,
+    p_version: isForLatest ? undefined : locator.version,
     p_format_version: campaignFormatVersion,
-    p_any_format: loadsAnyCampaignFormat,
+    p_any_format: loadsAnyCampaignFormat && !isForLatest,
   });
 
   if (res.error) {
     throw new Error("could not get campaign", { cause: res.error });
+  }
+
+  // the db gives a row of nulls if it has no such version:
+  if (res.data.version === null) {
+    throw new Error(
+      isForLatest ?
+        noVersionInFormatMessage
+      : `the campaign has no version ${locator.version}`,
+    );
   }
 
   return res.data;
