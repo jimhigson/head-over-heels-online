@@ -73,7 +73,9 @@ export const editorStateWithOneRoomWithNoItems: LevelEditorState = {
   },
   focusedTabGroupId: testTabGroupId,
   campaignInProgress: {
+    // as if loaded from the db, although this fake campaign is only local:
     locator: {
+      type: "db",
       campaignName: "testCampaign",
       userId: "testUserId",
       version: 0,

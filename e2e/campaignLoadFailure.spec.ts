@@ -54,7 +54,7 @@ test("campaign not in the db - booting into it shows the error, with no LOADING 
   page,
 }) => {
   await page.goto(
-    `/?cheats=1&track=0&campaignName=e2e-no-such-campaign&campaignAuthorUserId=${jimAtBlockstackingUserId}`,
+    `/?${new URLSearchParams({ cheats: "1", track: "0", campaignType: "db", campaignName: "e2e-no-such-campaign", campaignAuthorUserId: jimAtBlockstackingUserId })}`,
   );
 
   await test.step("the error dialog opens, reporting the campaign load", async () => {
@@ -69,4 +69,17 @@ test("campaign not in the db - booting into it shows the error, with no LOADING 
       page.getByRole("status").filter({ hasText: "LOADING" }),
     ).toHaveCount(0);
   });
+});
+
+test("a playtest url whose rooms can't be read shows the error", async ({
+  page,
+}) => {
+  await page.goto(
+    `/?${new URLSearchParams({ cheats: "1", track: "0", campaignType: "data", campaignName: "damaged", campaignAuthorUserId: "e2e", roomsData: "not-rooms" })}`,
+  );
+
+  await whilePainting(page, page.locator(errorDialogSelector).waitFor());
+  await expect(page.locator(errorReportSelector)).toContainText(
+    "could not load campaign",
+  );
 });

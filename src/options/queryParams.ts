@@ -1,3 +1,4 @@
+import type { CampaignLocator } from "../model/modelTypes";
 import type { DeploymentType } from "../utils/detectEnv/detectDeploymentType";
 import type { DeviceType } from "../utils/detectEnv/detectDeviceType";
 
@@ -7,6 +8,10 @@ type AllowedQueryParams = {
   playAsHeels: "1" | null;
   campaignName: null | string;
   campaignAuthorUserId: null | string;
+  // the type of the campaign's locator:
+  campaignType: CampaignLocator["type"] | null;
+  // for the "data" type, the campaign's encoded rooms:
+  roomsData: null | string;
   // for sprites page
   scale: `${number}` | null;
   // explicit tracking control: "1" to track, "0" to skip; if absent, uses hostname detection

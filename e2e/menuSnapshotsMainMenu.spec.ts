@@ -47,7 +47,9 @@ for (const spritesheetName of enabledSpritesheets) {
           console.log(
             `${formattedName} ${elapsed()}: Navigating to / with deployment=${deploymentType}`,
           );
-          await page.goto(`/?track=0&deployment=${deploymentType}`);
+          await page.goto(
+            `/?${new URLSearchParams({ track: "0", deployment: deploymentType })}`,
+          );
           await waitForDialog(page, "mainMenu");
         });
 

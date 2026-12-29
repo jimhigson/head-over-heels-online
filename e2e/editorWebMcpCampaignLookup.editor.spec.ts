@@ -32,7 +32,12 @@ test("the loadCampaign tool loads the campaign of the one user going by the user
 }) => {
   const alice = await createLocalSupabaseDbUser("alice");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: alice.id, campaignName: "alices-campaign", version: 2 },
+    locator: {
+      type: "db",
+      userId: alice.id,
+      campaignName: "alices-campaign",
+      version: 2,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   await stubModelContext(page);
@@ -45,6 +50,7 @@ test("the loadCampaign tool loads the campaign of the one user going by the user
     }),
   ).toEqual({
     loaded: {
+      type: "db",
       userId: alice.id,
       campaignName: "alices-campaign",
       version: 2,
@@ -59,7 +65,7 @@ test("the loadCampaign tool says when several users go by the username", async (
   for (const campaignName of ["first-campaign", "second-campaign"]) {
     const anonUser = await createAnonLocalSupabaseDbUser();
     await saveCampaignToLocalSupabaseDb({
-      locator: { userId: anonUser.id, campaignName, version: 1 },
+      locator: { type: "db", userId: anonUser.id, campaignName, version: 1 },
       rooms: { skiHeadsMeetingRoom },
     });
   }

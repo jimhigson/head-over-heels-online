@@ -74,7 +74,13 @@ const runThunk = async <T>(
 };
 
 const state0AtVersion7 = produce(editorStateWithOneRoomWithNoItems, (draft) => {
-  draft.campaignInProgress.locator.version = 7;
+  // as if loaded from the db, although this fake campaign is only local:
+  draft.campaignInProgress.locator = {
+    type: "db",
+    userId: "testUserId",
+    campaignName: "testCampaign",
+    version: 7,
+  };
 });
 
 test("save-as a never-saved name saves without a lease (the original false-conflict bug)", async () => {
@@ -111,7 +117,12 @@ test("save-as a never-saved name saves without a lease (the original false-confl
   });
   expect(mockPostCampaign).toHaveBeenCalledWith(
     expect.anything(),
-    { campaignName: "aFreshName", userId: "testUserId", version: -1 },
+    {
+      type: "db",
+      campaignName: "aFreshName",
+      userId: "testUserId",
+      version: -1,
+    },
     expect.objectContaining({ baseVersion: null, force: false }),
   );
 });
@@ -239,8 +250,8 @@ test("a refused save gives the reason, and leaves the version as it was", async 
       ),
   );
 
-  expect([result, finalState().campaignInProgress.locator.version]).toEqual([
+  expect([result, finalState().campaignInProgress.locator]).toEqual([
     { status: "rejected", reason: conflict },
-    7,
+    state0AtVersion7.campaignInProgress.locator,
   ]);
 });

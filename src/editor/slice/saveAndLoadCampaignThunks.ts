@@ -1,13 +1,17 @@
-import { compressCampaignObject } from "../../db/compressCampaignObject";
+import { importColumnarEncode } from "../../columnar/encoder.import";
 import { importSupabaseDb } from "../../db/supabaseDb.import";
-import type { CampaignLocator } from "../../model/modelTypes";
 import { loadCampaignFromApi } from "../../store/slices/campaigns/campaignApiHelpers";
 import {
   loadCampaignsLatestVersionNumber,
   postCampaignsByLocator,
 } from "../../store/slices/campaigns/campaignsApiSlice";
 import type { EditorThunk } from "../../store/store";
-import { campaignIsNamed, type EditorCampaign } from "../editorTypes";
+import { compressObject } from "../../utils/compressObject";
+import {
+  campaignIsSaved,
+  type EditorSavedCampaignLocator,
+  type SavedEditorCampaign,
+} from "../editorTypes";
 import {
   overwriteConfirmationShown,
   saveAsDialogShown,
@@ -23,10 +27,8 @@ import {
   loadCampaign,
   saveSuccessful,
   selectCurrentCampaignInProgress,
-  setCampaignName,
+  setCampaignLocator,
   setCampaignPublished,
-  setCampaignUserId,
-  setCampaignVersion,
 } from "./levelEditorSlice";
 
 /**
@@ -53,7 +55,7 @@ export const saveCampaign =
     // nudges still being previewed are saved too:
     dispatch(commitPendingNudge());
     const campaign = selectCurrentCampaignInProgress(getState());
-    if (!campaignIsNamed(campaign)) {
+    if (!campaignIsSaved(campaign)) {
       return {
         status: "rejected",
         reason: {
@@ -78,16 +80,24 @@ export const saveCampaign =
     // with no prior version, so there's nothing to lease against
     const isFork = userId !== campaign.locator.userId;
     if (isFork) {
-      dispatch(setCampaignUserId(userId));
+      dispatch(
+        setCampaignLocator({
+          type: "db",
+          userId,
+          campaignName: campaign.locator.campaignName,
+          version: campaign.locator.version,
+        }),
+      );
     }
     const baseVersion =
       isFork || campaign.locator.version <= 0 ? null : campaign.locator.version;
 
     let compressedCampaignRoomsData: string;
     try {
-      compressedCampaignRoomsData = await compressCampaignObject({
-        rooms: campaign.rooms,
-      });
+      const columnarEncode = await importColumnarEncode();
+      compressedCampaignRoomsData = await compressObject(
+        columnarEncode(campaign.rooms),
+      );
     } catch (e) {
       console.error("could not compress the campaign", e);
       return saveFailedResult;
@@ -95,8 +105,14 @@ export const saveCampaign =
 
     const saveResult = await postCampaignsByLocator(
       { dispatch },
-      // saved as the latest - the db gives it its actual version:
-      { userId, campaignName: campaign.locator.campaignName, version: -1 },
+      {
+        type: "db",
+        userId,
+        campaignName: campaign.locator.campaignName,
+        // -1 means save as the latest +1 - the db stored proc gives back the actual version
+        // it saved under:
+        version: -1,
+      },
       {
         data: compressedCampaignRoomsData,
         published: campaign.meta?.published ?? false,
@@ -106,7 +122,14 @@ export const saveCampaign =
     );
     if (saveResult.status === "fulfilled") {
       dispatch(
-        saveSuccessful({ version: saveResult.value.campaignDbRowDao.version }),
+        saveSuccessful({
+          campaignLocator: {
+            type: "db",
+            userId,
+            campaignName: campaign.locator.campaignName,
+            version: saveResult.value.campaignDbRowDao.version,
+          },
+        }),
       );
     }
     return saveResult;
@@ -151,7 +174,11 @@ export const saveCampaignAs =
     const userId = data.user.id;
 
     const { locator } = selectCurrentCampaignInProgress(getState());
-    if (userId === locator.userId && campaignName === locator.campaignName) {
+    if (
+      locator.type !== "unsaved" &&
+      userId === locator.userId &&
+      campaignName === locator.campaignName
+    ) {
       // saving over ourselves is just a plain save - keep the existing version
       // lease so a genuine remote conflict still surfaces
       dispatch(setCampaignPublished(publish));
@@ -184,13 +211,13 @@ export const saveCampaignAs =
       return { needsConfirmation: true, latest };
     }
 
-    dispatch(setCampaignUserId(userId));
-    dispatch(setCampaignName(campaignName));
     dispatch(setCampaignPublished(publish));
-    // 0 for a never-saved name (no lease - the db assigns v1); otherwise the
+    // version 0 for a never-saved name (no lease - the db assigns v1); otherwise the
     // fetched latest becomes the force-with-lease base, so a save racing in
     // between the check and the save is still caught as a conflict
-    dispatch(setCampaignVersion(latest));
+    dispatch(
+      setCampaignLocator({ type: "db", userId, campaignName, version: latest }),
+    );
 
     return {
       needsConfirmation: false,
@@ -223,7 +250,7 @@ export const saveOutcomeShown =
 export const savePressed =
   ({ force = false }: { force?: boolean } = {}): EditorThunk<Promise<void>> =>
   async (dispatch, getState) => {
-    if (!campaignIsNamed(selectCurrentCampaignInProgress(getState()))) {
+    if (!campaignIsSaved(selectCurrentCampaignInProgress(getState()))) {
       dispatch(saveAsDialogShown());
       return;
     }
@@ -285,7 +312,7 @@ export const latestVersionLoadedInsteadOfSaving =
   (): EditorThunk<Promise<void>> => async (dispatch, getState) => {
     const campaign = selectCurrentCampaignInProgress(getState());
     dispatch(saveDialogClosed());
-    if (campaignIsNamed(campaign)) {
+    if (campaignIsSaved(campaign)) {
       await dispatch(
         loadCampaignIntoEditor({ ...campaign.locator, version: -1 }),
       );
@@ -296,15 +323,15 @@ export const latestVersionLoadedInsteadOfSaving =
 export const revertPressed =
   (): EditorThunk<Promise<void>> => async (dispatch, getState) => {
     const campaign = selectCurrentCampaignInProgress(getState());
-    if (!campaignIsNamed(campaign)) {
-      throw new Error("can only revert if already on a named campaign");
+    if (!campaignIsSaved(campaign)) {
+      throw new Error("can only revert a campaign that has been saved");
     }
     await dispatch(loadCampaignIntoEditor(campaign.locator));
   };
 
 /** the OpenCampaignDialog's selection: close it and load the chosen campaign */
 export const openCampaignSubmitted =
-  (campaignLocator: CampaignLocator): EditorThunk<Promise<void>> =>
+  (campaignLocator: EditorSavedCampaignLocator): EditorThunk<Promise<void>> =>
   async (dispatch) => {
     dispatch(saveDialogClosed());
     await dispatch(loadCampaignIntoEditor(campaignLocator));
@@ -312,14 +339,14 @@ export const openCampaignSubmitted =
 
 /** fetch a campaign fresh from the api and load it into the editor */
 export const loadCampaignIntoEditor =
-  (campaignLocator: CampaignLocator): EditorThunk<Promise<void>> =>
+  (campaignLocator: EditorSavedCampaignLocator): EditorThunk<Promise<void>> =>
   async (dispatch) => {
     const result = await loadCampaignFromApi(campaignLocator, {
       forceNewRequest: true,
     });
 
     if (result.status === "fulfilled") {
-      const campaign = result.value as EditorCampaign;
+      const campaign = result.value as SavedEditorCampaign;
       console.info("loaded", campaign);
       dispatch(loadCampaign({ campaign }));
     } else {

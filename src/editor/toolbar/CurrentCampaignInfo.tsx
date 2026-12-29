@@ -9,7 +9,7 @@ import { useCampaignIsStale } from "./saving/useCampaignIsStale";
 import { useLoggedInUser } from "./useLoggedInUser";
 
 export const CurrentCampaignInfo = () => {
-  const { campaignName, userId: ownerUserId } = useEditorAppSelector(
+  const locator = useEditorAppSelector(
     (state) => state.levelEditor.campaignInProgress.locator,
   );
   const {
@@ -21,7 +21,8 @@ export const CurrentCampaignInfo = () => {
   // is the loaded campaign owned by the logged-in user? the username for *other*
   // owners is fetched lazily, only in that branch, by CampaignOwnerName
   const currentUser = useLoggedInUser();
-  const isOwnedByCurrentUser = currentUser?.id === ownerUserId;
+  const isOwnedByCurrentUser =
+    locator.type !== "unsaved" && currentUser?.id === locator.userId;
 
   const dispatch = useAppDispatch();
   // remember the version we dismissed for, so a further db change re-prompts
@@ -32,12 +33,12 @@ export const CurrentCampaignInfo = () => {
   return (
     <span class="select-text">
       {isOwnedByCurrentUser ? "Your campaign:" : "Campaign:"}{" "}
-      {campaignName ?
+      {locator.type !== "unsaved" ?
         <>
-          <span class="text-highlightBeige">{`‘${campaignName}’`}</span>{" "}
+          <span class="text-highlightBeige">{`‘${locator.campaignName}’`}</span>{" "}
           <span class="text-lightGrey">v{ourVersion}</span>{" "}
           {isOwnedByCurrentUser ? null : (
-            <CampaignOwnerName userId={ownerUserId} />
+            <CampaignOwnerName userId={locator.userId} />
           )}{" "}
           {versionIsStale ?
             <span class="text-midRed animate-flash">
@@ -49,18 +50,12 @@ export const CurrentCampaignInfo = () => {
       {versionIsStale &&
         latestVersion !== undefined &&
         dismissedForVersion !== latestVersion &&
-        campaignName && (
+        locator.type === "db" && (
           <StaleVersionDialog
             ours={ourVersion}
             latest={latestVersion}
             onLoadLatest={() =>
-              dispatch(
-                loadCampaignIntoEditor({
-                  userId: ownerUserId,
-                  campaignName,
-                  version: -1,
-                }),
-              )
+              dispatch(loadCampaignIntoEditor({ ...locator, version: -1 }))
             }
             onDismiss={() => setDismissedForVersion(latestVersion)}
           />

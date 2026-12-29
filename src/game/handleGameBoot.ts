@@ -1,11 +1,11 @@
 import type { PersistPartial } from "redux-persist/es/persistReducer";
 
 import { campaignLocatorFromUrl } from "../options/campaignLocatorFromUrl";
-import { typedURLSearchParams } from "../options/queryParams";
 import { startAppListening } from "../store/listenerMiddleware";
 import { gameStarted } from "../store/slices/gameInPlay/gameInPlaySlice";
 import {
   gameStateLocatorKey,
+  type SavableCampaignLocator,
   savedGameLoadedOnAppLoad,
   savedGamesPersistKey,
   type SavedGamesSliceState,
@@ -27,9 +27,11 @@ import { appTicker } from "../utils/ticker/appTickerInstance";
  */
 const routeFromSavedGames = (
   savedGames: SavedGamesSliceState | undefined,
+  /**
+   * the campaign that the url names, if any
+   */
+  paramCampaignLocator: SavableCampaignLocator | undefined,
 ): void => {
-  const paramCampaignLocator = campaignLocatorFromUrl();
-
   if (paramCampaignLocator !== undefined) {
     const savedForParam =
       savedGames?.saves[gameStateLocatorKey(paramCampaignLocator)];
@@ -67,7 +69,7 @@ const routeFromSavedGames = (
  * One-shot app-boot routing: decide what game (if any) to start based on
  * the URL and the persisted savedGames slice. Three branches:
  *
- *   1. `data:` URL → playtest session encoded in the URL itself. The
+ *   1. `data` campaign URL → playtest session encoded in the URL itself. The
  *      decision is fully URL-driven, so it dispatches `gameStarted`
  *      synchronously without waiting for redux-persist rehydrate.
  *   2. Named-campaign URL or no URL params → routes via
@@ -81,18 +83,13 @@ const routeFromSavedGames = (
  * orderings produce the same behaviour.
  */
 export const handleGameBoot = () => {
-  const campaignNameParam = typedURLSearchParams().get("campaignName");
+  const maybeUrlCampaignLocator = campaignLocatorFromUrl();
 
-  if (campaignNameParam?.startsWith("data:")) {
+  if (maybeUrlCampaignLocator?.type === "data") {
     // playtest session — start the game directly, skipping crowns intro
     store.dispatch(
       gameStarted({
-        campaignLocator: {
-          userId:
-            typedURLSearchParams().get("campaignAuthorUserId") ?? "editorUser",
-          campaignName: campaignNameParam,
-          version: -1,
-        },
+        campaignLocator: maybeUrlCampaignLocator,
         noShowCrowns: true,
       }),
     );
@@ -104,7 +101,7 @@ export const handleGameBoot = () => {
   const savedGames = store.getState().savedGames as SavedGamesSliceState &
     PersistPartial;
   if (savedGames._persist?.rehydrated) {
-    routeFromSavedGames(savedGames);
+    routeFromSavedGames(savedGames, maybeUrlCampaignLocator);
     return;
   }
 
@@ -116,7 +113,7 @@ export const handleGameBoot = () => {
     effect(action) {
       // one shot-listener: clean up
       unsubscribe();
-      routeFromSavedGames(action.payload);
+      routeFromSavedGames(action.payload, maybeUrlCampaignLocator);
     },
   });
 };

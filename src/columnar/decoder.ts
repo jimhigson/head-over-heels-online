@@ -1,6 +1,6 @@
 import type { UnknownRecord } from "type-fest";
 
-import type { Campaign } from "../model/modelTypes";
+import type { CampaignRooms } from "../model/modelTypes";
 import { naturalCompare } from "../utils/naturalCompare";
 
 /**
@@ -28,16 +28,17 @@ export type ColumnarRooms = {
 };
 
 /**
- * A campaign whose `rooms` have been columnar-encoded. The discriminator
- * `_enc` is written as the first key so the format can be sniffed from the
- * start of a stream, but the decoder never relies on key position.
+ * A campaign's rooms, columnar-encoded. Nothing else about the campaign is
+ * kept here. The discriminator `_enc` is written as the first key so the format
+ * can be sniffed from the start of a stream, but the decoder never relies on key
+ * position.
  */
 export type ColumnarEncoded = {
   _enc: string;
   /** the value a column uses to mean "this optional field is absent on this item" */
   _absent: string;
   rooms: ColumnarRooms;
-} & UnknownRecord;
+};
 
 export const columnarVersion = "col1";
 
@@ -107,10 +108,11 @@ const synthesiseId = (
   return `${base}~${n}`;
 };
 
-export const columnarDecode = <RoomId extends string>(
-  encoded: ColumnarEncoded,
-): Campaign<RoomId> => {
-  const { _enc, _absent, rooms: columnar, ...rest } = encoded;
+export const columnarDecode = <RoomId extends string>({
+  _enc,
+  _absent,
+  rooms: columnar,
+}: ColumnarEncoded): CampaignRooms<RoomId> => {
   if (_enc !== columnarVersion) {
     throw new Error(`unknown columnar encoding version: ${_enc}`);
   }
@@ -167,13 +169,5 @@ export const columnarDecode = <RoomId extends string>(
     rooms[roomId] = sortKeysDeep(builtRooms[roomId]);
   }
 
-  // campaign-level fields (locator, meta, …) are key-sorted too; `rooms` is
-  // slotted in alphabetically but keeps its own internal order
-  const sortedRest = sortKeysDeep(rest) as UnknownRecord;
-  const campaign: UnknownRecord = {};
-  for (const k of [...Object.keys(sortedRest), "rooms"].sort()) {
-    campaign[k] = k === "rooms" ? rooms : sortedRest[k];
-  }
-
-  return campaign as Campaign<RoomId>;
+  return rooms as CampaignRooms<RoomId>;
 };

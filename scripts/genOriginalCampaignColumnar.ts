@@ -15,6 +15,6 @@ await writeFile(
   JSON.stringify(
     // the blob only decodes back for play (its editable source is the .ts), so
     // drop the ids nothing references to save bytes:
-    columnarEncode(campaign, { dropUnreferencedIds: true }),
+    columnarEncode(campaign.rooms, { dropUnreferencedIds: true }),
   ),
 );

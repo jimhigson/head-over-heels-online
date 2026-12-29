@@ -30,12 +30,17 @@ test("saving an edited campaign saves it as the next version, flashing that vers
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
+    locator: {
+      type: "db",
+      userId: tester.id,
+      campaignName: "my-campaign",
+      version: 3,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   await signInToLocalSupabaseDb(page, tester);
   await page.goto(
-    `./?${new URLSearchParams({ campaignName: "my-campaign", campaignAuthorUserId: tester.id })}`,
+    `./?${new URLSearchParams({ campaignType: "db", campaignName: "my-campaign", campaignAuthorUserId: tester.id })}`,
   );
   const toolbar = page.getByRole("group", { name: "toolbar" });
   await expect(toolbar).toContainText("Your campaign: ‘my-campaign’ v3");
@@ -126,7 +131,12 @@ test("saving as a name already saved asks first, then stacks a new version on it
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: tester.id, campaignName: "existing", version: 6 },
+    locator: {
+      type: "db",
+      userId: tester.id,
+      campaignName: "existing",
+      version: 6,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   await signInToLocalSupabaseDb(page, tester);
@@ -168,7 +178,12 @@ test("after saving over a name already saved, the just-saved campaign is not fla
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: tester.id, campaignName: "existing", version: 6 },
+    locator: {
+      type: "db",
+      userId: tester.id,
+      campaignName: "existing",
+      version: 6,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   await signInToLocalSupabaseDb(page, tester);
@@ -202,7 +217,12 @@ test("a save conflicting with a newer version in the db can be forced, after con
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
+    locator: {
+      type: "db",
+      userId: tester.id,
+      campaignName: "my-campaign",
+      version: 3,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   await signInToLocalSupabaseDb(page, tester);
@@ -211,7 +231,7 @@ test("a save conflicting with a newer version in the db can be forced, after con
     "get_latest_campaign_version",
   );
   await page.goto(
-    `./?${new URLSearchParams({ campaignName: "my-campaign", campaignAuthorUserId: tester.id })}`,
+    `./?${new URLSearchParams({ campaignType: "db", campaignName: "my-campaign", campaignAuthorUserId: tester.id })}`,
   );
   const toolbar = page.getByRole("group", { name: "toolbar" });
   await expect(toolbar).toContainText("Your campaign: ‘my-campaign’ v3");
@@ -220,7 +240,12 @@ test("a save conflicting with a newer version in the db can be forced, after con
   // saved elsewhere since this was loaded:
   for (const version of [4, 5]) {
     await saveCampaignToLocalSupabaseDb({
-      locator: { userId: tester.id, campaignName: "my-campaign", version },
+      locator: {
+        type: "db",
+        userId: tester.id,
+        campaignName: "my-campaign",
+        version,
+      },
       rooms: { skiHeadsMeetingRoom },
     });
   }
@@ -253,7 +278,12 @@ test("a save conflicting with a newer version in the db can load that version in
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
+    locator: {
+      type: "db",
+      userId: tester.id,
+      campaignName: "my-campaign",
+      version: 3,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   await signInToLocalSupabaseDb(page, tester);
@@ -262,7 +292,7 @@ test("a save conflicting with a newer version in the db can load that version in
     "get_latest_campaign_version",
   );
   await page.goto(
-    `./?${new URLSearchParams({ campaignName: "my-campaign", campaignAuthorUserId: tester.id })}`,
+    `./?${new URLSearchParams({ campaignType: "db", campaignName: "my-campaign", campaignAuthorUserId: tester.id })}`,
   );
   const toolbar = page.getByRole("group", { name: "toolbar" });
   await expect(toolbar).toContainText("Your campaign: ‘my-campaign’ v3");
@@ -271,7 +301,12 @@ test("a save conflicting with a newer version in the db can load that version in
   // saved elsewhere since this was loaded:
   for (const version of [4, 5]) {
     await saveCampaignToLocalSupabaseDb({
-      locator: { userId: tester.id, campaignName: "my-campaign", version },
+      locator: {
+        type: "db",
+        userId: tester.id,
+        campaignName: "my-campaign",
+        version,
+      },
       rooms: { skiHeadsMeetingRoom },
     });
   }
@@ -296,7 +331,12 @@ test("a save that can't reach the server fails, and can be retried", async ({
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
+    locator: {
+      type: "db",
+      userId: tester.id,
+      campaignName: "my-campaign",
+      version: 3,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   await signInToLocalSupabaseDb(page, tester);
@@ -305,7 +345,7 @@ test("a save that can't reach the server fails, and can be retried", async ({
     (supabaseDbReachable ? answerFromEarlierRoutes : answerUnreachable)(route),
   );
   await page.goto(
-    `./?${new URLSearchParams({ campaignName: "my-campaign", campaignAuthorUserId: tester.id })}`,
+    `./?${new URLSearchParams({ campaignType: "db", campaignName: "my-campaign", campaignAuthorUserId: tester.id })}`,
   );
   const toolbar = page.getByRole("group", { name: "toolbar" });
   await expect(toolbar).toContainText("Your campaign: ‘my-campaign’ v3");
@@ -329,12 +369,17 @@ test("a save whose session the auth server no longer accepts says to log in, and
 }) => {
   const tester = await createLocalSupabaseDbUser("tester");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: tester.id, campaignName: "my-campaign", version: 3 },
+    locator: {
+      type: "db",
+      userId: tester.id,
+      campaignName: "my-campaign",
+      version: 3,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   const session = await signInToLocalSupabaseDb(page, tester);
   await page.goto(
-    `./?${new URLSearchParams({ campaignName: "my-campaign", campaignAuthorUserId: tester.id })}`,
+    `./?${new URLSearchParams({ campaignType: "db", campaignName: "my-campaign", campaignAuthorUserId: tester.id })}`,
   );
   const toolbar = page.getByRole("group", { name: "toolbar" });
   await expect(toolbar).toContainText("Your campaign: ‘my-campaign’ v3");
@@ -360,12 +405,17 @@ test("saving someone else's campaign saves a copy of the same name under your ow
   const tester = await createLocalSupabaseDbUser("tester");
   const alice = await createLocalSupabaseDbUser("alice");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: alice.id, campaignName: "alices-campaign", version: 2 },
+    locator: {
+      type: "db",
+      userId: alice.id,
+      campaignName: "alices-campaign",
+      version: 2,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   await signInToLocalSupabaseDb(page, tester);
   await page.goto(
-    `./?${new URLSearchParams({ campaignName: "alices-campaign", campaignAuthorUserId: alice.id })}`,
+    `./?${new URLSearchParams({ campaignType: "db", campaignName: "alices-campaign", campaignAuthorUserId: alice.id })}`,
   );
   const toolbar = page.getByRole("group", { name: "toolbar" });
   await expect(toolbar).toContainText(

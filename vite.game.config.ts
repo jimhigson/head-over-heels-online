@@ -55,6 +55,9 @@ export default defineConfig(({ mode: _mode }) => {
 
     clearScreen: false,
 
+    // tests in source files are left out of builds:
+    define: { "import.meta.vitest": "undefined" },
+
     envPrefix: ["VITE_", "TAURI_"],
 
     css: {

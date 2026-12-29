@@ -176,7 +176,7 @@ test.describe("persistence across reload", () => {
     page,
   }, testInfo) => {
     const formattedName = formatProjectName(testInfo.project.name);
-    const url = `/?cheats=1&track=0&campaignName=${sequelCampaignLocator.campaignName}&campaignAuthorUserId=${jimAtBlockstackingUserId}`;
+    const url = `/?${new URLSearchParams({ cheats: "1", track: "0", campaignType: "db", campaignName: sequelCampaignLocator.campaignName, campaignAuthorUserId: jimAtBlockstackingUserId })}`;
     await page.goto(url);
     await waitForGameState(page);
     // first visit to a named URL with no save shows the crowns intro
@@ -206,7 +206,7 @@ test.describe("persistence across reload", () => {
     page,
   }, testInfo) => {
     const formattedName = formatProjectName(testInfo.project.name);
-    const url = `/?cheats=1&track=0&campaignName=${sequelCampaignLocator.campaignName}&campaignAuthorUserId=${jimAtBlockstackingUserId}`;
+    const url = `/?${new URLSearchParams({ cheats: "1", track: "0", campaignType: "db", campaignName: sequelCampaignLocator.campaignName, campaignAuthorUserId: jimAtBlockstackingUserId })}`;
     await page.goto(url);
     await waitForGameState(page);
     // first visit to a named URL with no save shows the crowns intro
@@ -237,7 +237,7 @@ test.describe("persistence across reload", () => {
     page,
   }, testInfo) => {
     const formattedName = formatProjectName(testInfo.project.name);
-    const url = `/?cheats=1&track=0&campaignName=swops_test&campaignAuthorUserId=${jimAtBlockstackingUserId}`;
+    const url = `/?${new URLSearchParams({ cheats: "1", track: "0", campaignType: "db", campaignName: "swops_test", campaignAuthorUserId: jimAtBlockstackingUserId })}`;
 
     await test.step("Visit named URL with no save → crowns intro shown (case 3)", async () => {
       await page.goto(url);

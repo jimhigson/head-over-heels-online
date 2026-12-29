@@ -23,6 +23,8 @@ jobs:
               - 'e2e/**'
               - 'playwright.editor.config.ts'
               - 'vite.editor.config.ts'
+              # the editor playtests in the game
+              - 'vite.game.config.ts'
               # the e2e db runs the project's migrations
               - 'supabase/migrations/**'
               - 'pnpm-lock.yaml'
@@ -62,9 +64,10 @@ jobs:
       - name: Start the e2e db
         run: pnpm e2e:db
 
-      # the editor's playwright config builds the editor (in visual-regression
-      # mode, which is what exposes the store and the editor's e2e api) and
-      # previews it as its own webServer - there is no separate build step
+      # the editor's playwright config builds the editor, and the game it
+      # playtests in (both in visual-regression mode, which is what exposes the
+      # store and the e2e apis) and serves them from its own webServer - there is
+      # no separate build step
       - name: Run editor Playwright tests
         run: pnpm playwright test --config playwright.editor.config.ts
 

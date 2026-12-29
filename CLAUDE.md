@@ -63,7 +63,8 @@ a community-contributed campaign made using the level editor.
 The original campaign "original remastered" is at `src/originalCampaign/`, it is an exception in that it is distributed with the game. All others, including the sequel, are loaded from the db live on-demand.
 
 ### Columnar campaign encoding
-* campaigns are columnar-encoded (`src/columnar/`) before storage: items are grouped by type and each field becomes one array, which compresses far better than row json. `compressCampaignObject`/`decompressCampaignObject` wrap this + gzip+base64 for the db; legacy non-columnar db rows (no `_enc` marker) still load
+* campaigns' rooms are columnar-encoded (`src/columnar/`) before storage: items are grouped by type and each field becomes one array, which compresses far better than row json. `compressObject`/`decompressObject` then gzip+base64 them; legacy non-columnar db rows (no `_enc` marker) still load
+* only rooms are encoded. Everything else about a campaign is kept beside them, in its `CampaignDbRowDao`: the columns of its db row, or the `CampaignLocator` made from a playtest url
 * the encoder must stay editor/build-only (never in the game bundle); decoder is shared
 
 
@@ -157,7 +158,7 @@ and we trust that to pre-load in the service worker for us, so the actual game e
  * there is a level editor also built for creating new rooms for the game
  * this is for creating new non-original levels which are specific to the remake
  *	A level editor supports door placement which removes or splits walls where the door appears.
- * editor-authored campaigns can be loaded directly using a URL such as http://localhost:5200/?campaignName=(campaignName)&campaignAuthorUserId=(userid) - or downloaded using the `/fetch-campaign` skill. One userid to consider is referenced in the codebase as `jimAtBlockstackingUserId`
+ * editor-authored campaigns can be loaded directly using a URL such as http://localhost:5200/?campaignType=db&campaignName=(campaignName)&campaignAuthorUserId=(userid) - or downloaded using the `/fetch-campaign` skill. One userid to consider is referenced in the codebase as `jimAtBlockstackingUserId`
 
 ### Schema
  * the editor's json editor is monaco and there is a json schema generated from typescript types by running `pnpm gen:roomSchema`
@@ -230,6 +231,13 @@ and we trust that to pre-load in the service worker for us, so the actual game e
  *	Code avoids legacy constructs and uses satisfies never for exhaustive switches.
  *  when writing a ts source, either as a script or in the game or editor, run it through eslint and prettier to fix linting and formatting issues. Use the --fix or --write options as appropriate so that these tools can fix the source
  * do not use `import *` - instead, import the individual parts of the package that you need.
+ * wrap every dynamic import in the app in `importOnce` (`src/utils/importOnce.ts`), usually in a `*.import.ts` file beside the module. Safari has a bug when the same module is dynamically imported more than once:
+ ```ts
+ // encoder.import.ts
+ export const importColumnarEncode = importOnce(
+   async () => (await import("./encoder.ts")).columnarEncode,
+ );
+ ```
  * an import of only types is a top-level `import type { Foo } from "..."`; one that mixes types and values marks the types inline: `import { bar, type Foo } from "..."`. Node's type stripping keeps an `import { type Foo }` as a real import of the module, so the top-level form is what removes it (both enforced by lint)
  * for private methods of classes, use this.#foo, not `private foo` as per modern js. Erasable syntax only.
  * if making a switch/case that is intended to be exaustive, use `default: xxx satisfies never` so that ts confirms this.

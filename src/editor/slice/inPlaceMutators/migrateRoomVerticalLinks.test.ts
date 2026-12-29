@@ -10,7 +10,8 @@ import type {
 import { migrateRoomVerticalLinks } from "./migrateRoomVerticalLinks";
 
 const campaignOf = (rooms: Record<string, EditorRoomJson>): EditorCampaign => ({
-  locator: { campaignName: "test", userId: "test", version: 0 },
+  // as if loaded from the db, although this fake campaign is only local:
+  locator: { type: "db", campaignName: "test", userId: "test", version: 0 },
   rooms: rooms as EditorCampaign["rooms"],
 });
 

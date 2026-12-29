@@ -1,6 +1,11 @@
-import type { Campaign } from "../model/modelTypes";
+import {
+  columnarDecode,
+  type ColumnarEncoded,
+  isColumnarEncoded,
+} from "../columnar/decoder";
+import type { Campaign, CampaignRooms } from "../model/modelTypes";
+import { decompressObject } from "../utils/compressObject";
 import type { CampaignDbRowDao } from "./campaign";
-import { decompressCampaignObject } from "./compressCampaignObject";
 
 /**
  * the campaign in a db row, in whichever format it was authored. The row's
@@ -14,11 +19,13 @@ export const decodeCampaignDbRowDao = async ({
   published,
   version,
 }: CampaignDbRowDao): Promise<Campaign<string>> => {
-  const { rooms } =
-    await decompressCampaignObject<Pick<Campaign<string>, "rooms">>(data);
+  const stored = await decompressObject<
+    { rooms: CampaignRooms<string> } | ColumnarEncoded
+  >(data);
   return {
-    rooms,
-    locator: { userId, campaignName, version },
+    // rows saved before columnar encoding hold the rooms as they are:
+    rooms: isColumnarEncoded(stored) ? columnarDecode(stored) : stored.rooms,
+    locator: { type: "db", userId, campaignName, version },
     meta: { published },
   };
 };

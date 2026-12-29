@@ -26,6 +26,7 @@ const CampaignMenuItem = ({
       doubleHeightWhenFocussed
       onSelect={useDispatchActionCallback(gameStarted, {
         campaignLocator: {
+          type: "db",
           userId,
           campaignName,
           version: -1,

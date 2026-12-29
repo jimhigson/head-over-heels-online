@@ -5,6 +5,10 @@ import { migrateSavedCharacterRoomsInPlace } from "../game/gameState/saving/migr
 import type { SavedCharacterRooms } from "../game/gameState/saving/SavedGameState";
 import { valuesIter } from "../utils/entries";
 import {
+  addTypeToCampaignLocatorInPlace,
+  type StoredCampaignLocator,
+} from "./addTypeToCampaignLocatorInPlace";
+import {
   type LegacyPickupsSavedGame,
   movePickupsCollectedToGameInPlayInPlace,
 } from "./movePickupsCollectedToGameInPlayInPlace";
@@ -15,7 +19,10 @@ import { savesInReincarnationChain } from "./savesInReincarnationChain";
  */
 type V27SavedGame = LegacyPickupsSavedGame & {
   gameState: { characterRooms: SavedCharacterRooms<string> };
-  gameInPlay: { reincarnationPoint?: V27SavedGame };
+  gameInPlay: {
+    campaignLocator?: StoredCampaignLocator;
+    reincarnationPoint?: V27SavedGame;
+  };
 };
 
 /**
@@ -52,20 +59,28 @@ export const savedGamesMigrations = createMigrate({
   },
   // v28: pickupsCollected moved from each save's gameState to its gameInPlay.
   // Saved rooms are also brought up to the current item formats here, so a
-  // save never needs migrating as it loads.
+  // save never needs migrating as it loads. Campaign locators gained a type.
   //
   // Needed for saves from v27 (released August 2026) and earlier.
   28(state) {
     if (!state) {
       return state;
     }
-    const { saves } = state as unknown as {
+    const { saves, lastSavedCampaignLocator } = state as unknown as {
       saves: Record<string, V27SavedGame>;
+      lastSavedCampaignLocator?: StoredCampaignLocator;
     };
+    if (lastSavedCampaignLocator !== undefined) {
+      addTypeToCampaignLocatorInPlace(lastSavedCampaignLocator);
+    }
     for (const save of valuesIter(saves)) {
       for (const chainedSave of savesInReincarnationChain(save)) {
         movePickupsCollectedToGameInPlayInPlace(chainedSave);
         migrateSavedCharacterRoomsInPlace(chainedSave.gameState.characterRooms);
+        const { campaignLocator } = chainedSave.gameInPlay;
+        if (campaignLocator !== undefined) {
+          addTypeToCampaignLocatorInPlace(campaignLocator);
+        }
       }
     }
     return state;

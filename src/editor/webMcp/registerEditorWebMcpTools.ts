@@ -8,7 +8,7 @@ import type { CampaignVerificationIssue } from "../../model/json/verification/Ca
 import { fixAllVerificationIssues } from "../../model/json/verification/fixAllVerificationIssues";
 import { verificationGraph } from "../../model/json/verification/helpers/verificationGraph";
 import type { VerificationCampaign } from "../../model/json/verification/verificationTypes";
-import type { CampaignLocator } from "../../model/modelTypes";
+import type { DbCampaignLocator } from "../../model/modelTypes";
 import { loadCampaignsDirectory } from "../../store/slices/campaigns/campaignsApiSlice";
 import { type EditorRootState, editorStore } from "../../store/store";
 import { emptyObject } from "../../utils/empty";
@@ -24,7 +24,7 @@ import { jsonResult } from "../../webMcp/jsonResult";
 import { getModelContext } from "../../webMcp/modelContext";
 import { reduxWebMcpTools } from "../../webMcp/reduxWebMcpTools";
 import {
-  campaignIsNamed,
+  campaignIsSaved,
   type EditorCampaign,
   type EditorRoomId,
   type EditorRoomItemId,
@@ -181,13 +181,13 @@ const userIdsForUsername = async (username: string): Promise<string[]> => {
 };
 
 /**
- * the campaign a `loadCampaign` call asks for, ignoring version - or why it
+ * the latest version of the campaign a `loadCampaign` call asks for - or why it
  * can't be found
  */
 const requestedCampaignLocator = async (
   username: unknown,
   campaignName: unknown,
-): Promise<Omit<CampaignLocator, "version"> | string> => {
+): Promise<DbCampaignLocator | string> => {
   if (username === undefined && campaignName === undefined) {
     return sequelCampaignLocator;
   }
@@ -201,7 +201,7 @@ const requestedCampaignLocator = async (
   if (otherUserIds.length > 0) {
     return `several users are named ${username}`;
   }
-  return { userId, campaignName };
+  return { type: "db", userId, campaignName, version: -1 };
 };
 
 /**
@@ -439,7 +439,7 @@ const editorWebMcpTools: WebMCP.ModelContextTool[] = [
     inputSchema: { type: "object", properties: {} },
     async execute() {
       const campaign = selectCurrentCampaignInProgress(editorStore.getState());
-      if (!campaignIsNamed(campaign)) {
+      if (!campaignIsSaved(campaign)) {
         return jsonResult(
           "the campaign has never been saved: nothing to revert to",
         );
@@ -580,7 +580,7 @@ const editorWebMcpTools: WebMCP.ModelContextTool[] = [
     async execute({ campaignName, publish, overwriteConfirmed }) {
       const campaign = selectCurrentCampaignInProgress(editorStore.getState());
       if (typeof campaignName !== "string") {
-        if (!campaignIsNamed(campaign)) {
+        if (!campaignIsSaved(campaign)) {
           return jsonResult(
             "the campaign has never been saved: give a campaignName",
           );

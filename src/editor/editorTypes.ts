@@ -9,18 +9,33 @@ import type {
   JsonItemType,
   JsonItemUnion,
 } from "../model/json/JsonItem";
-import type { Campaign, OptionallyNamedCampaign } from "../model/modelTypes";
+import type {
+  BundledCampaignLocator,
+  Campaign,
+  DbCampaignLocator,
+  UnsavedCampaignLocator,
+} from "../model/modelTypes";
 import type { RoomJson, RoomJsonItems } from "../model/RoomJson";
 import type { RoomState, RoomStateItems } from "../model/RoomState";
 
-export type NamedEditorCampaign = Campaign<EditorRoomId>;
+/**
+ * campaign locator for a campaign in the editor that has a full locator because it has been saved somewhere,
+ * or we are loading a bundled campaign.
+ */
+export type EditorSavedCampaignLocator =
+  BundledCampaignLocator | DbCampaignLocator;
 
-export type EditorCampaign = OptionallyNamedCampaign<EditorRoomId>;
+export type SavedEditorCampaign = Campaign<
+  EditorRoomId,
+  EditorSavedCampaignLocator
+>;
 
-export const campaignIsNamed = (
+export type EditorCampaign =
+  Campaign<EditorRoomId, UnsavedCampaignLocator> | SavedEditorCampaign;
+
+export const campaignIsSaved = (
   campaign: EditorCampaign,
-): campaign is NamedEditorCampaign =>
-  campaign.locator.campaignName !== undefined;
+): campaign is SavedEditorCampaign => campaign.locator.type !== "unsaved";
 
 export type EditorRoomId = Tagged<string, "EditorRoomId">;
 export type EditorRoomItemId<ItemId extends string = string> = Tagged<

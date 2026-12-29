@@ -127,7 +127,13 @@ export const setSubRoomCell = (
 export const campaignOf = (
   rooms: Record<string, VerificationRoomJson>,
 ): VerificationCampaign => ({
-  locator: { campaignName: "test", userId: "test", version: 0 },
+  locator: {
+    // as if loaded from the db, although this fake campaign is only local:
+    type: "db",
+    campaignName: "test",
+    userId: "test",
+    version: 0,
+  },
   rooms: rooms as VerificationCampaign["rooms"],
 });
 

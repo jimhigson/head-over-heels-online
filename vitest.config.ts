@@ -18,6 +18,7 @@ export default defineConfig({
   test: {
     // Only include .test.ts and .test.tsx files, exclude .spec.ts (used by Playwright)
     include: ["**/*.test.ts", "**/*.test.tsx"],
+    includeSource: ["src/**/*.{ts,tsx}"],
     exclude: [
       "**/*.spec.ts",
       // at any depth, eg a skill's own install under .claude/skills:

@@ -7,7 +7,7 @@ import { useCampaignIsStale } from "../toolbar/saving/useCampaignIsStale";
  * to save
  */
 export const EditorMenuBarTitle = () => {
-  const { campaignName } = useEditorAppSelector(
+  const locator = useEditorAppSelector(
     (state) => state.levelEditor.campaignInProgress.locator,
   );
   const { ours: ourVersion } = useCampaignIsStale();
@@ -15,10 +15,10 @@ export const EditorMenuBarTitle = () => {
 
   return (
     <span class="text-single-line whitespace-nowrap text-lightGrey">
-      {campaignName === undefined ?
+      {locator.type === "unsaved" ?
         "untitled"
       : <>
-          {`‘${campaignName}’ `}
+          {`‘${locator.campaignName}’ `}
           <span class="text-midGrey">{`v${ourVersion}`}</span>
         </>
       }

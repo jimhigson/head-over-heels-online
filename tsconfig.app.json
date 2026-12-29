@@ -25,7 +25,7 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": false,
-    "types": ["umami"],
+    "types": ["umami", "vitest/importMeta"],
     "erasableSyntaxOnly": true,
     // written by `tsc -b`, which builds the macros project first
     "tsBuildInfoFile": "node_modules/.cache/tsApp/tsconfig.app.tsbuildinfo"

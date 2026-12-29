@@ -1,7 +1,9 @@
 import type { Page } from "@playwright/test";
 
-import { campaignToDataParam } from "../../src/db/campaignToDataParam";
-import type { Campaign } from "../../src/model/modelTypes";
+import { makeDataCampaignLocator } from "../../src/columnar/makeDataCampaignLocator";
+import type { CampaignRooms } from "../../src/model/modelTypes";
+import { typedURLSearchParams } from "../../src/options/queryParams";
+import { setCampaignSearchParams } from "../../src/options/setCampaignSearchParams";
 import type { ResolutionName } from "../../src/originalGame";
 import {
   dispatchToStore,
@@ -11,7 +13,7 @@ import {
 } from "./gameStateQueries";
 
 /**
- * boot straight into a campaign via a playtest-style `data:` campaign url, with
+ * boot straight into a campaign via a playtest url, with
  * physics frozen for deterministic snapshots. A playtest boots directly into
  * the campaign's start room, so there is no uncaptured room to freeze in first;
  * instead physics is frozen via the store the moment it exists - long before
@@ -21,19 +23,24 @@ import {
  */
 export const bootPlaytestCampaign = async <RoomId extends string>(
   page: Page,
-  campaign: Campaign<RoomId>,
+  /**
+   * the rooms of the campaign to play
+   */
+  rooms: CampaignRooms<RoomId>,
   /**
    * set before the room renders, so the whole room fits on screen; null leaves
    * it unset, so the platform default applies
    */
   emulatedResolution: null | ResolutionName,
 ) => {
-  const params = new URLSearchParams({
-    campaignName: await campaignToDataParam(campaign),
-    campaignAuthorUserId: "e2e",
-    cheats: "1",
-    track: "0",
-  });
+  const searchParams = typedURLSearchParams("cheats=1&track=0");
+  setCampaignSearchParams(
+    searchParams,
+    await makeDataCampaignLocator(rooms, {
+      userId: "e2e",
+      campaignName: "e2e-campaign",
+    }),
+  );
 
   // Freeze the game before its very first physics tick, race-free. store.ts
   // publishes the store to `window._e2e_store` synchronously at module-eval,
@@ -62,7 +69,7 @@ export const bootPlaytestCampaign = async <RoomId extends string>(
     });
   });
 
-  await page.goto(`/?${params.toString()}`);
+  await page.goto(`/?${searchParams}`);
   await page.waitForFunction(() => window._e2e_store !== undefined, {
     timeout: 30_000,
   });
@@ -74,7 +81,7 @@ export const bootPlaytestCampaign = async <RoomId extends string>(
     type: "userSettings/setEmulatedResolution",
     payload: emulatedResolution,
   });
-  // playtest (data: url) mode skips the crowns intro dialog entirely:
+  // playtest mode skips the crowns intro dialog entirely:
   await waitForGameReady(page);
   await setZeroGameSpeed(page);
   // nothing paints on its own in an e2e build - draw the first frame. The

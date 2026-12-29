@@ -54,11 +54,13 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: `pnpm build:editor --mode visual-regression && pnpm preview:editor --port ${webserverPort} --strictPort`,
+    // the game is served beside the editor, for playtesting in. It is built
+    // first, since its build empties the dir that the editor's goes inside:
+    command: `pnpm build:game --mode visual-regression && pnpm build:editor --mode visual-regression && pnpm preview:game --port ${webserverPort} --strictPort`,
     url: `http://localhost:${webserverPort}/editor/`,
     // the port is fresh each run, so there is never a server to reuse
     reuseExistingServer: false,
-    // the command builds the editor before serving it
+    // the command builds the game and the editor before serving them
     timeout: 300_000,
   },
 });

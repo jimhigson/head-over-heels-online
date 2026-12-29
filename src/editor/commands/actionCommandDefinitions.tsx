@@ -5,7 +5,7 @@ import { MenuItemGlyphIcon } from "../../ui/menuBar/MenuItemGlyphIcon";
 import { copySelectedItemsToClipboard } from "../clipboard/copySelectedItemsToClipboard";
 import { pasteItemsFromClipboard } from "../clipboard/pasteItemsFromClipboard";
 import { showEditorCmdKThunk } from "../cmdK/showEditorCmdKThunk";
-import { campaignIsNamed } from "../editorTypes";
+import { campaignIsSaved } from "../editorTypes";
 import { playtest } from "../playtest";
 import { fitOpenRoomInViewThunk } from "../RoomEditingArea/viewport/fitOpenRoomInViewThunk";
 import { stepOpenRoomZoomThunk } from "../RoomEditingArea/viewport/stepOpenRoomZoomThunk";
@@ -50,8 +50,8 @@ const selectSomethingSelected = (state: EditorRootState) =>
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections(state)
     .length > 0;
 
-const selectCampaignIsNamed = (state: EditorRootState) =>
-  campaignIsNamed(selectCurrentCampaignInProgress(state));
+const selectCampaignIsSaved = (state: EditorRootState) =>
+  campaignIsSaved(selectCurrentCampaignInProgress(state));
 
 const selectIsLoggedIn = (state: EditorRootState) =>
   selectLoggedInUser(state) !== undefined;
@@ -292,7 +292,7 @@ Load your saved campaign, or anyone else's for editing
     type: "action",
     label: "Revert to saved",
     selectIsAvailable: (state) =>
-      selectCampaignIsNamed(state) && selectCampaignHasUnsavedChanges(state),
+      selectCampaignIsSaved(state) && selectCampaignHasUnsavedChanges(state),
     action: () => revertPressed(),
   },
   saveCampaign: {
@@ -339,7 +339,7 @@ Copies a link to the clipboard
 Give anyone the link to your game
 `,
     selectIsAvailable: (state) =>
-      selectCampaignIsNamed(state) && !selectCampaignHasUnsavedChanges(state),
+      selectCampaignIsSaved(state) && !selectCampaignHasUnsavedChanges(state),
     action: () => copyCampaignShareLink,
   },
   playtest: {

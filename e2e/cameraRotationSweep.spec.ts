@@ -4,14 +4,14 @@ import {
   type PageAssertionsToHaveScreenshotOptions,
 } from "@playwright/test";
 
-import { quarterMaskFaultRoomCampaign } from "../src/game/render/sortZ/__test__/quarterMaskFaultRoom";
-import { wallFloorSeamRoomCampaign } from "../src/game/render/sortZ/__test__/wallFloorSeamRoom";
+import { quarterMaskFaultRoom } from "../src/game/render/sortZ/__test__/quarterMaskFaultRoom";
+import { wallFloorSeamRoom } from "../src/game/render/sortZ/__test__/wallFloorSeamRoom";
 import type { OriginalCampaignRoomId } from "../src/originalCampaign/OriginalCampaignRoomId";
 import type { ResolutionName } from "../src/originalGame";
 import type { SpritesheetName } from "../src/sprites/spritesheet/spritesheetData/spritesheetMetaData";
 import { defaultEmulatedResolution } from "../src/store/slices/userSettings/defaultUserSettings";
-import { allItemsTestRoomCampaign } from "./fixtures/allItemsTestRoom";
-import { skiHeadsMeetingRoomCampaign } from "./fixtures/skiHeadsMeetingRoom";
+import { allItemsTestRoom } from "./fixtures/allItemsTestRoom";
+import { skiHeadsMeetingRoom } from "./fixtures/skiHeadsMeetingRoom";
 import { bootPlaytestCampaign } from "./testUtils/bootPlaytestCampaign";
 import { enableSmoothUpscaledSprites } from "./testUtils/enableSmoothUpscaledSprites";
 import {
@@ -152,7 +152,7 @@ type SweepScenario<C extends SweepCampaign = SweepCampaign> = {
   /**
    * original: boot the burnt-in campaign through the menus and navigate by
    * hash. allItemsTestRoom: boot the inline test campaign via a playtest-style
-   * `data:` url. rotate-camera-test, sequel_28: db campaigns loaded by url,
+   * url. rotate-camera-test, sequel_28: db campaigns loaded by url,
    * entered by hash like the original
    */
   campaign: C;
@@ -632,7 +632,7 @@ const capturesForScenario = ({
  * the url that boots a db-hosted campaign of jimAtBlockstackingUserId's
  */
 const dbCampaignUrl = (campaignName: "rotate-camera-test" | "sequel_28") =>
-  `/?campaignName=${campaignName}&campaignAuthorUserId=2924c962-99f1-4dd2-9b9c-fef832dc991b&cheats=1&track=0`;
+  `/?${new URLSearchParams({ cheats: "1", track: "0", campaignType: "db", campaignName, campaignAuthorUserId: "2924c962-99f1-4dd2-9b9c-fef832dc991b" })}`;
 
 /**
  * put the camera at an arbitrary angle (degrees anticlockwise from the base
@@ -726,25 +726,25 @@ const bootScenario = async (page: Page, scenario: SweepScenario) => {
   if (scenario.campaign === "allItemsTestRoom") {
     await bootPlaytestCampaign(
       page,
-      allItemsTestRoomCampaign,
+      { allItemsTestRoom },
       emulatedResolutionPayload(scenario),
     );
   } else if (scenario.campaign === "wallFloorSeamRoom") {
     await bootPlaytestCampaign(
       page,
-      wallFloorSeamRoomCampaign,
+      { wallFloorSeamRoom },
       emulatedResolutionPayload(scenario),
     );
   } else if (scenario.campaign === "skiHeadsMeetingRoom") {
     await bootPlaytestCampaign(
       page,
-      skiHeadsMeetingRoomCampaign,
+      { skiHeadsMeetingRoom },
       emulatedResolutionPayload(scenario),
     );
   } else if (scenario.campaign === "quarterMaskFaultRoom") {
     await bootPlaytestCampaign(
       page,
-      quarterMaskFaultRoomCampaign,
+      { quarterMaskFaultRoom },
       emulatedResolutionPayload(scenario),
     );
   } else if (

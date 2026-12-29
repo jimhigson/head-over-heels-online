@@ -7,7 +7,7 @@
    */
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
-    "types": ["umami", "node", "vite/client"]
+    "types": ["umami", "node", "vite/client", "vitest/importMeta"]
   },
   "include": [
     "e2eAugmentations.d.ts",

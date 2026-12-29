@@ -64,3 +64,52 @@ test("v28 migrates every save in a reincarnation chain, its pickups and its room
     },
   });
 });
+
+test("v28 gives a type to every campaign locator", async () => {
+  const originalLocator = {
+    userId: "@@original",
+    campaignName: "original",
+    version: -1,
+  };
+  const dbLocator = { userId: "user", campaignName: "my campaign", version: 2 };
+  const gameState = { characterRooms: {} };
+  const v27State = {
+    _persist: { version: 27, rehydrated: false },
+    lastSavedCampaignLocator: { ...dbLocator },
+    saves: {
+      original: {
+        gameState: { ...gameState },
+        gameInPlay: {
+          campaignLocator: { ...originalLocator },
+          reincarnationPoint: {
+            gameState: { ...gameState },
+            gameInPlay: { campaignLocator: { ...originalLocator } },
+          },
+        },
+      },
+      community: {
+        gameState: { ...gameState },
+        gameInPlay: { campaignLocator: { ...dbLocator } },
+      },
+    },
+  };
+
+  expect(await savedGamesMigrations(v27State, 28)).toMatchObject({
+    lastSavedCampaignLocator: { type: "db", ...dbLocator },
+    saves: {
+      original: {
+        gameInPlay: {
+          campaignLocator: { type: "bundled", ...originalLocator },
+          reincarnationPoint: {
+            gameInPlay: {
+              campaignLocator: { type: "bundled", ...originalLocator },
+            },
+          },
+        },
+      },
+      community: {
+        gameInPlay: { campaignLocator: { type: "db", ...dbLocator } },
+      },
+    },
+  });
+});

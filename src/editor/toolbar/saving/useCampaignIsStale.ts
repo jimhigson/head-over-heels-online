@@ -1,4 +1,3 @@
-import { originalUserId } from "../../../gameInfo";
 import { useCampaignsLatestVersionNumberRequest } from "../../../store/slices/campaigns/campaignsApiSlice";
 import { useEditorAppSelector } from "../../../store/store";
 import { selectCurrentCampaignVersion } from "../../slice/levelEditorSlice";
@@ -21,17 +20,16 @@ export const useCampaignIsStale = (): CampaignStaleness => {
     selectCurrentCampaignVersion,
   );
   // only the locator, so edits to the campaign's rooms don't re-render:
-  const { userId, campaignName } = useEditorAppSelector(
+  const locator = useEditorAppSelector(
     (state) => state.levelEditor.campaignInProgress.locator,
   );
 
-  const canBeInDb =
-    campaignName !== undefined &&
-    userId !== originalUserId &&
-    !campaignName.startsWith("data:");
   const { data: latest } = useCampaignsLatestVersionNumberRequest(
-    canBeInDb ? { userId, campaignName } : undefined,
-    { skip: !canBeInDb },
+    // only these fields, since the args are what the answer is stored under:
+    locator.type === "db" ?
+      { userId: locator.userId, campaignName: locator.campaignName }
+    : undefined,
+    { skip: locator.type !== "db" },
   );
 
   return {

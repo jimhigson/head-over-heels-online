@@ -3,7 +3,7 @@ import { emptyArray } from "../../../utils/empty";
 import { actionCommandDefinitions } from "../../commands/actionCommandDefinitions";
 import { CommandMenuItem } from "../../commands/CommandMenuItem";
 import { CommandToolbarButton } from "../../commands/CommandToolbarButton";
-import { campaignIsNamed } from "../../editorTypes";
+import { campaignIsSaved } from "../../editorTypes";
 import { selectJustSaved } from "../../slice/editorSaveSlice";
 import {
   selectCurrentCampaignInProgress,
@@ -19,8 +19,8 @@ export const SaveAndLoadButtons = () => {
   const user = useLoggedInUser();
   const campaignHasUnsavedChanges = useCampaignHasUnsavedChanges();
   const justSaved = useEditorAppSelector(selectJustSaved);
-  const haveNamedCampaign: boolean = useEditorAppSelector((state) =>
-    campaignIsNamed(selectCurrentCampaignInProgress(state)),
+  const haveSavedCampaign: boolean = useEditorAppSelector((state) =>
+    campaignIsSaved(selectCurrentCampaignInProgress(state)),
   );
   const savedVersion = useEditorAppSelector(selectCurrentCampaignVersion);
 
@@ -62,7 +62,7 @@ export const SaveAndLoadButtons = () => {
           />
         }
       >
-        {haveNamedCampaign && campaignHasUnsavedChanges ?
+        {haveSavedCampaign && campaignHasUnsavedChanges ?
           [
             <MenuButtonMenu key="revert">
               <CommandMenuItem

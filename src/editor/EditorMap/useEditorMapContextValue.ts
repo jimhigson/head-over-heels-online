@@ -2,7 +2,6 @@ import { createSelector } from "@reduxjs/toolkit";
 import nanoEqual from "nano-equal";
 import { useMemo } from "preact/hooks";
 
-import { originalUserId } from "../../gameInfo";
 import { type MapContextValue, noCellPlayables } from "../../map/MapContext";
 import type {
   PostfixRoomDecoratorComponent,
@@ -108,8 +107,7 @@ export const useEditorMapContextValue = ({
   postfixDecorators,
 }: EditorMapContextOptions): MapContextValue<EditorRoomId> => {
   const isOriginalCampaign = useEditorAppSelector(
-    (state) =>
-      state.levelEditor.campaignInProgress.locator.userId === originalUserId,
+    (state) => state.levelEditor.campaignInProgress.locator.type === "bundled",
   );
 
   return useMemo(

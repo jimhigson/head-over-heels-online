@@ -1,7 +1,5 @@
-import type { SetOptional } from "type-fest";
-
 import type { Tables } from "../_generated/db";
-import type { CampaignLocator } from "../model/modelTypes";
+import type { DbCampaignLocator } from "../model/modelTypes";
 import { emptyObject } from "../utils/empty";
 import type { CampaignDbClient, RpcError } from "./CampaignDbClient";
 
@@ -10,17 +8,24 @@ import type { CampaignDbClient, RpcError } from "./CampaignDbClient";
  */
 export type CampaignDbRowDao = Omit<Tables<"campaigns">, "created_at" | "id">;
 
-export type CampaignGetLocator = SetOptional<
-  CampaignLocator,
+export type LoadCampaignFromDbArgs = {
   /**
-   * userId is optional - will use the current user if not given
+   * @see CampaignLocator.campaignName
    */
-  | "userId"
+  campaignName: string;
   /**
-   * version is optional - will get the latest if not given
+   * will use the current user if not given
+   *
+   * @see CampaignLocator.userId
    */
-  | "version"
->;
+  userId?: string;
+  /**
+   * will get the latest if not given
+   *
+   * @see CampaignLocator.version
+   */
+  version?: number;
+};
 
 export type SaveFailureType = "auth" | "conflict" | "network" | "other";
 
@@ -124,13 +129,13 @@ export const saveFailureFromThrown = (thrown: unknown): SaveFailure =>
 export const loadCampaignFromDb = async (
   /** client for the rpc call */
   db: CampaignDbClient,
-  options: CampaignGetLocator,
+  locator: LoadCampaignFromDbArgs,
 ): Promise<CampaignDbRowDao> => {
   const res = await db.rpc("get_latest_campaign", {
-    p_campaign_name: options.campaignName,
-    p_user_id: options.userId,
+    p_campaign_name: locator.campaignName,
+    p_user_id: locator.userId,
     // the db doesn't recognise -1 - needs undefined
-    p_version: options.version === -1 ? undefined : options.version,
+    p_version: locator.version === -1 ? undefined : locator.version,
   });
 
   if (res.error) {
@@ -149,7 +154,7 @@ export const loadCampaignFromDb = async (
 export const getLatestCampaignVersionNumber = async (
   /** client for the rpc call */
   db: CampaignDbClient,
-  locator: Pick<CampaignLocator, "campaignName" | "userId">,
+  locator: Pick<DbCampaignLocator, "campaignName" | "userId">,
 ): Promise<number> => {
   const res = await db.rpc("get_latest_campaign_version", {
     p_campaign_name: locator.campaignName,

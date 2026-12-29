@@ -14,11 +14,16 @@ import { pick } from "../../../utils/pick";
 import { clearAllData } from "../clearAllData";
 
 /**
+ * a campaign whose games can be saved - playtests are never saved
+ */
+export type SavableCampaignLocator = Exclude<CampaignLocator, { type: "data" }>;
+
+/**
  * Compose a stable string key from a CampaignLocator. Saves are keyed by
  * (userId, campaignName); version is intentionally excluded so a new version
  * of a campaign keeps its existing saves.
  */
-export const gameStateLocatorKey = (campaignLocator: CampaignLocator) =>
+export const gameStateLocatorKey = (campaignLocator: SavableCampaignLocator) =>
   canonicalize(pick(campaignLocator, "userId", "campaignName"));
 
 export type SavedGamesSliceState = {
@@ -27,7 +32,7 @@ export type SavedGamesSliceState = {
    * Locator of the most-recently-saved campaign. The app auto-restores from
    * this on reload (the locator must exist as a key in `saves`).
    */
-  lastSavedCampaignLocator?: CampaignLocator;
+  lastSavedCampaignLocator?: SavableCampaignLocator;
 };
 
 const initialSavedGamesSliceState: SavedGamesSliceState = {
@@ -75,7 +80,10 @@ export const savedGamesSlice = createSlice({
       state,
       {
         payload: { save, campaignLocator },
-      }: PayloadAction<{ save: SavedGame; campaignLocator: CampaignLocator }>,
+      }: PayloadAction<{
+        save: SavedGame;
+        campaignLocator: SavableCampaignLocator;
+      }>,
     ) {
       const key = gameStateLocatorKey(campaignLocator);
       state.saves[key] = save;
@@ -87,7 +95,7 @@ export const savedGamesSlice = createSlice({
      */
     savedGameRemoved(
       state,
-      { payload: campaignLocator }: PayloadAction<CampaignLocator>,
+      { payload: campaignLocator }: PayloadAction<SavableCampaignLocator>,
     ) {
       const key = gameStateLocatorKey(campaignLocator);
       delete state.saves[key];
@@ -106,8 +114,10 @@ export const savedGamesSlice = createSlice({
     selectSaveForCampaign(
       state: SavedGamesSliceState,
       campaignLocator: CampaignLocator,
-    ) {
-      return state.saves[gameStateLocatorKey(campaignLocator)];
+    ): SavedGame | undefined {
+      return campaignLocator.type === "data" ?
+          undefined
+        : state.saves[gameStateLocatorKey(campaignLocator)];
     },
   },
 });
