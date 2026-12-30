@@ -7,10 +7,10 @@ import {
 import {
   campaignMigrationConfirmedThunk,
   confirmOverwritePressed,
+  failedSaveRetriedThunk,
   latestVersionLoadedInsteadOfSaving,
   openCampaignSubmitted,
   saveAsSubmitted,
-  savePressed,
 } from "../slice/saveAndLoadCampaignThunks";
 import { ConfirmSaveOverDialog } from "../toolbar/saving/ConfirmSaveOverDialog";
 import { IoErrorDialog } from "./IoErrorDialog";
@@ -70,11 +70,11 @@ export const SaveAndLoadDialogs = () => {
       {(dialog?.type === "saveFailed" || dialog?.type === "loadFailed") && (
         <IoErrorDialog
           ioError={dialog}
-          onForceSave={() => dispatch(savePressed({ force: true }))}
+          onForceSave={() => dispatch(failedSaveRetriedThunk({ force: true }))}
           onRetry={() =>
             dispatch(
               dialog.type === "saveFailed" ?
-                savePressed()
+                failedSaveRetriedThunk()
               : openCampaignSubmitted(dialog.failure.campaignLocator),
             )
           }

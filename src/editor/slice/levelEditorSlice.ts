@@ -426,8 +426,6 @@ export const {
   setAutoCoalesce,
   setPlaytestOptions,
   pinRoomTab,
-  setCampaignLocator,
-  setCampaignPublished,
   setClickableAnnotationHovered,
   cmdKEntryChosen,
   setHoveredItemInRoom,

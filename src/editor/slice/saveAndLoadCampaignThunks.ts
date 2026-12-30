@@ -29,11 +29,15 @@ import {
   oldVersionChosen,
   overwriteConfirmationShown,
   saveAsDialogShown,
+  type SaveAsRequest,
   saveDialogClosed,
   saveFailed,
+  saveFinished,
   saveFlashExpired,
   saveFlashShown,
+  saveStarted,
   selectEditorSaveDialog,
+  selectIsSaving,
   showOkAfterSaveDuration,
 } from "./editorSaveSlice";
 import {
@@ -41,8 +45,6 @@ import {
   commitPendingNudge,
   saveSuccessful,
   selectCurrentCampaignInProgress,
-  setCampaignLocator,
-  setCampaignPublished,
 } from "./levelEditorSlice";
 
 /**
@@ -73,17 +75,85 @@ const checkFormatToSave = ({ formatVersion }: EditorCampaign): void => {
 };
 
 /**
+ * save the campaign's rooms to the db, under the given user and name. The open
+ * campaign only takes that user and name once it has been saved
+ */
+const saveRoomsAsCampaignThunk =
+  ({
+    campaign: { rooms, locator: locatorBeforeSaving },
+    userId,
+    campaignName,
+    published,
+    baseVersion,
+    force,
+  }: {
+    /**
+     * the open campaign, as it was when the user asked to save it
+     */
+    campaign: EditorCampaign;
+    userId: string;
+    campaignName: string;
+    published: boolean;
+    /**
+     * the version it was made from: the save is refused if the db has a newer
+     * one. Not checked if null
+     */
+    baseVersion: null | number;
+    /**
+     * save even if the db has a newer version
+     */
+    force: boolean;
+  }): EditorThunk<Promise<SaveResult>> =>
+  async (dispatch, getState) => {
+    let compressedCampaignRoomsData: string;
+    try {
+      const columnarEncode = await importColumnarEncode();
+      compressedCampaignRoomsData = await compressObject(columnarEncode(rooms));
+    } catch (e) {
+      console.error("could not compress the campaign", e);
+      return saveFailedResult;
+    }
+
+    const saveResult = await postCampaignsByLocator(
+      {
+        type: "db",
+        userId,
+        campaignName,
+        // saves as the version after the latest - the db stored proc gives back
+        // the actual version it saved under:
+        version: latestCampaignVersion,
+      },
+      { data: compressedCampaignRoomsData, published, baseVersion, force },
+    );
+    if (
+      saveResult.status === "fulfilled" &&
+      // another campaign could have been opened during the save:
+      selectCurrentCampaignInProgress(getState()).locator ===
+        locatorBeforeSaving
+    ) {
+      const { version } = saveResult.value.campaignDbRowDao;
+      dispatch(
+        saveSuccessful({
+          campaignLocator: { type: "db", userId, campaignName, version },
+          published,
+          savedRooms: rooms,
+        }),
+      );
+    }
+    return saveResult;
+  };
+
+/**
  * Save the current campaign to the db with force-with-lease semantics, bumping the
  * in-memory version on success. Returns a SaveResult so the caller can surface a
  * conflict / auth / network failure; pass `force` to override a stale-version
  * conflict (overwriting newer work).
  */
-export const saveCampaign =
+const saveOpenCampaignThunk =
   ({ force = false }: { force?: boolean } = {}): EditorThunk<
     Promise<SaveResult>
   > =>
   async (dispatch, getState) => {
-    checkFormatToSave(selectCurrentCampaignInProgress(getState()));
     // nudges still being previewed are saved too:
     dispatch(commitPendingNudge());
     const campaign = selectCurrentCampaignInProgress(getState());
@@ -103,65 +173,21 @@ export const saveCampaign =
       return notSignedInResult;
     }
     const { id: userId } = maybeUser;
-    const { locator } = campaign;
+    const { locator, meta } = campaign;
     // saving someone else's campaign, or a bundled one, forks it under your own
     // user: a new campaign with no prior version, so there's nothing to lease against
     const isFork = locator.type === "bundled" || userId !== locator.userId;
-    if (isFork) {
-      dispatch(
-        setCampaignLocator({
-          type: "db",
-          userId,
-          campaignName: locator.campaignName,
-          version:
-            locator.type === "bundled" ?
-              latestCampaignVersion
-            : locator.version,
-        }),
-      );
-    }
-    const baseVersion = isFork || locator.version <= 0 ? null : locator.version;
 
-    let compressedCampaignRoomsData: string;
-    try {
-      const columnarEncode = await importColumnarEncode();
-      compressedCampaignRoomsData = await compressObject(
-        columnarEncode(campaign.rooms),
-      );
-    } catch (e) {
-      console.error("could not compress the campaign", e);
-      return saveFailedResult;
-    }
-
-    const saveResult = await postCampaignsByLocator(
-      {
-        type: "db",
+    return dispatch(
+      saveRoomsAsCampaignThunk({
+        campaign,
         userId,
         campaignName: locator.campaignName,
-        // saves as the version after the latest - the db stored proc gives back
-        // the actual version it saved under:
-        version: latestCampaignVersion,
-      },
-      {
-        data: compressedCampaignRoomsData,
-        published: campaign.meta?.published ?? false,
-        baseVersion,
+        published: meta?.published ?? false,
+        baseVersion: isFork || locator.version <= 0 ? null : locator.version,
         force,
-      },
+      }),
     );
-    if (saveResult.status === "fulfilled") {
-      dispatch(
-        saveSuccessful({
-          campaignLocator: {
-            type: "db",
-            userId,
-            campaignName: campaign.locator.campaignName,
-            version: saveResult.value.campaignDbRowDao.version,
-          },
-        }),
-      );
-    }
-    return saveResult;
   };
 
 export type SaveAsResult =
@@ -173,40 +199,53 @@ export type SaveAsResult =
  * current user's account. Fetches the db's latest version for the target name
  * first: a never-saved name saves as v1; an existing name needs the user to
  * confirm stacking a new version on top of it (`needsConfirmation` result -
- * re-dispatch with `overwriteConfirmed` once they have). No slice state is
- * mutated until the save is actually going ahead.
+ * re-dispatch with `overwriteConfirmed` once they have). The open campaign keeps
+ * its own name, user and version unless the save succeeds.
  */
-export const saveCampaignAs =
-  ({
-    campaignName,
-    publish,
-    overwriteConfirmed = false,
-  }: {
-    campaignName: string;
-    publish: boolean;
-    /** the user has confirmed stacking a new version on an existing campaign */
-    overwriteConfirmed?: boolean;
-  }): EditorThunk<Promise<SaveAsResult>> =>
+const saveOpenCampaignAsThunk =
+  (
+    { campaignName, publish, overwriteConfirmed = false }: SaveAsRequest,
+    {
+      force = false,
+    }: {
+      /**
+       * save even if the db has a newer version
+       */
+      force?: boolean;
+    } = {},
+  ): EditorThunk<Promise<SaveAsResult>> =>
   async (dispatch, getState) => {
-    checkFormatToSave(selectCurrentCampaignInProgress(getState()));
+    // nudges still being previewed are saved too:
+    dispatch(commitPendingNudge());
+    // another campaign could be opened while waiting for the request below:
+    const campaign = selectCurrentCampaignInProgress(getState());
+
     const maybeUser = selectLoggedInUser(getState());
     if (maybeUser === undefined) {
       return { needsConfirmation: false, saveResult: notSignedInResult };
     }
     const { id: userId } = maybeUser;
 
-    const { locator } = selectCurrentCampaignInProgress(getState());
+    const { locator } = campaign;
     if (
-      locator.type !== "unsaved" &&
+      locator.type === "db" &&
       userId === locator.userId &&
       campaignName === locator.campaignName
     ) {
       // saving over ourselves is just a plain save - keep the existing version
       // lease so a genuine remote conflict still surfaces
-      dispatch(setCampaignPublished(publish));
       return {
         needsConfirmation: false,
-        saveResult: await dispatch(saveCampaign({ force: false })),
+        saveResult: await dispatch(
+          saveRoomsAsCampaignThunk({
+            campaign,
+            userId,
+            campaignName,
+            published: publish,
+            baseVersion: locator.version <= 0 ? null : locator.version,
+            force,
+          }),
+        ),
       };
     }
 
@@ -228,23 +267,78 @@ export const saveCampaignAs =
     }
 
     const { value: latest } = latestResult;
-    if (latest > 0 && !overwriteConfirmed) {
+    if (latest > 0 && !overwriteConfirmed && !force) {
       return { needsConfirmation: true, latest };
     }
 
-    dispatch(setCampaignPublished(publish));
-    // version 0 for a never-saved name (no lease - the db assigns v1); otherwise the
-    // fetched latest becomes the force-with-lease base, so a save racing in
-    // between the check and the save is still caught as a conflict
-    dispatch(
-      setCampaignLocator({ type: "db", userId, campaignName, version: latest }),
-    );
-
     return {
       needsConfirmation: false,
-      saveResult: await dispatch(saveCampaign({ force: false })),
+      saveResult: await dispatch(
+        saveRoomsAsCampaignThunk({
+          campaign,
+          userId,
+          campaignName,
+          published: publish,
+          // no lease for a never-saved name - the db assigns v1. Otherwise, a save
+          // racing in between the check and this save is still caught as a conflict
+          baseVersion: latest === 0 ? null : latest,
+          force,
+        }),
+      ),
     };
   };
+
+const alreadySavingResult: SaveResult = {
+  status: "rejected",
+  reason: { type: "other", message: "The campaign is already being saved" },
+};
+
+/**
+ * runs a save, unless another is still running. A save is made from the version
+ * the one before it wrote, which isn't known until that one finishes
+ */
+const saveUnlessAlreadySavingThunk =
+  <Result>(
+    saveThunk: EditorThunk<Promise<Result>>,
+    /**
+     * the result to give if another save is running
+     */
+    resultIfAlreadySaving: NoInfer<Result>,
+  ): EditorThunk<Promise<Result>> =>
+  async (dispatch, getState) => {
+    checkFormatToSave(selectCurrentCampaignInProgress(getState()));
+    if (selectIsSaving(getState())) {
+      return resultIfAlreadySaving;
+    }
+    dispatch(saveStarted());
+    try {
+      return await dispatch(saveThunk);
+    } finally {
+      dispatch(saveFinished());
+    }
+  };
+
+/**
+ * saves the open campaign under its own name, one save at a time
+ */
+export const saveCampaign = (
+  ...saveArgs: Parameters<typeof saveOpenCampaignThunk>
+): EditorThunk<Promise<SaveResult>> =>
+  saveUnlessAlreadySavingThunk(
+    saveOpenCampaignThunk(...saveArgs),
+    alreadySavingResult,
+  );
+
+/**
+ * saves the open campaign under a name the user chose, one save at a time
+ */
+export const saveCampaignAs = (
+  ...saveAsArgs: Parameters<typeof saveOpenCampaignAsThunk>
+): EditorThunk<Promise<SaveAsResult>> =>
+  saveUnlessAlreadySavingThunk(saveOpenCampaignAsThunk(...saveAsArgs), {
+    needsConfirmation: false,
+    saveResult: alreadySavingResult,
+  });
 
 /**
  * surface a save's outcome in the editorSave slice: a passing save closes any
@@ -252,21 +346,27 @@ export const saveCampaignAs =
  * the IoErrorDialog
  */
 export const saveOutcomeShown =
-  (saveResult: SaveResult): EditorThunk =>
+  (
+    saveResult: SaveResult,
+    /**
+     * what was asked for, if this was a save-as
+     */
+    saveAsRequest?: SaveAsRequest,
+  ): EditorThunk =>
   (dispatch) => {
     if (saveResult.status === "fulfilled") {
       dispatch(saveDialogClosed());
       dispatch(saveFlashShown());
       setTimeout(() => dispatch(saveFlashExpired()), showOkAfterSaveDuration);
     } else {
-      dispatch(saveFailed(saveResult.reason));
+      dispatch(saveFailed({ failure: saveResult.reason, saveAsRequest }));
     }
   };
 
 /**
  * the toolbar save button: an unnamed campaign starts the save-as journey;
  * otherwise saves, showing the outcome. `force` overrides a stale-version
- * conflict (from the IoErrorDialog's force-save/retry buttons)
+ * conflict
  */
 export const savePressed =
   ({ force = false }: { force?: boolean } = {}): EditorThunk<Promise<void>> =>
@@ -283,30 +383,30 @@ export const savePressed =
  * which may pause on the ConfirmSaveOverDialog before anything is written
  */
 export const saveAsSubmitted =
-  ({
-    campaignName,
-    publish,
-    overwriteConfirmed = false,
-  }: {
-    campaignName: string;
-    publish: boolean;
-    overwriteConfirmed?: boolean;
-  }): EditorThunk<Promise<void>> =>
+  (
+    saveAsRequest: SaveAsRequest,
+    {
+      force = false,
+    }: {
+      /**
+       * save even if the db has a newer version
+       */
+      force?: boolean;
+    } = {},
+  ): EditorThunk<Promise<void>> =>
   async (dispatch) => {
     dispatch(saveDialogClosed());
-    const result = await dispatch(
-      saveCampaignAs({ campaignName, publish, overwriteConfirmed }),
-    );
+    const result = await dispatch(saveCampaignAs(saveAsRequest, { force }));
     if (result.needsConfirmation) {
       dispatch(
         overwriteConfirmationShown({
-          campaignName,
-          publish,
+          campaignName: saveAsRequest.campaignName,
+          publish: saveAsRequest.publish,
           latest: result.latest,
         }),
       );
     } else {
-      dispatch(saveOutcomeShown(result.saveResult));
+      dispatch(saveOutcomeShown(result.saveResult, saveAsRequest));
     }
   };
 
@@ -326,13 +426,55 @@ export const confirmOverwritePressed =
   };
 
 /**
+ * the IoErrorDialog's retry and force-save buttons: ask again for the save that
+ * failed, under the same name
+ */
+export const failedSaveRetriedThunk =
+  ({ force = false }: { force?: boolean } = {}): EditorThunk<Promise<void>> =>
+  async (dispatch, getState) => {
+    const dialog = selectEditorSaveDialog(getState());
+    if (dialog?.type !== "saveFailed") {
+      throw new Error("can only retry a save while its failure is showing");
+    }
+    const { saveAsRequest } = dialog;
+    // closed while saving, so its buttons can't be pressed again:
+    dispatch(saveDialogClosed());
+    await dispatch(
+      saveAsRequest === undefined ?
+        savePressed({ force })
+      : saveAsSubmitted(saveAsRequest, { force }),
+    );
+  };
+
+/**
  * the IoErrorDialog's "load latest" button: discard local changes and load
  * the newest version from the db
  */
 export const latestVersionLoadedInsteadOfSaving =
   (): EditorThunk<Promise<void>> => async (dispatch, getState) => {
     const campaign = selectCurrentCampaignInProgress(getState());
+    const dialog = selectEditorSaveDialog(getState());
     dispatch(saveDialogClosed());
+
+    if (dialog?.type === "saveFailed" && dialog.saveAsRequest !== undefined) {
+      const { saveAsRequest } = dialog;
+      // a save-as is always to the user's own campaigns:
+      const maybeUser = selectLoggedInUser(getState());
+      if (maybeUser === undefined) {
+        dispatch(saveOutcomeShown(notSignedInResult, saveAsRequest));
+        return;
+      }
+      await dispatch(
+        loadCampaignIntoEditor({
+          type: "db",
+          userId: maybeUser.id,
+          campaignName: saveAsRequest.campaignName,
+          version: latestCampaignVersion,
+        }),
+      );
+      return;
+    }
+
     if (campaign.locator.type === "db") {
       await dispatch(
         loadCampaignIntoEditor({

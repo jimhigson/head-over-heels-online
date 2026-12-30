@@ -33,6 +33,7 @@ import {
 } from "../editorTypes";
 import { openPlaytest, playtestUrl } from "../playtestUrl";
 import { dropItemsOnRoomThunk } from "../slice/dropItemsOnRoomThunk";
+import type { SaveAsRequest } from "../slice/editorSaveSlice";
 import { insertRoomInDirectionThunk } from "../slice/insertRoomInDirectionThunk";
 import {
   addRoom,
@@ -585,22 +586,25 @@ const editorWebMcpTools: WebMCP.ModelContextTool[] = [
         editorStore.dispatch(saveOutcomeShown(saveResult));
         return saveResultAsJson(saveResult);
       }
+      const saveAsRequest: SaveAsRequest = {
+        campaignName,
+        publish:
+          typeof publish === "boolean" ? publish : (
+            (campaign.meta?.published ?? false)
+          ),
+        overwriteConfirmed: overwriteConfirmed === true,
+      };
       const saveAsResult = await editorStore.dispatch(
-        saveCampaignAs({
-          campaignName,
-          publish:
-            typeof publish === "boolean" ? publish : (
-              (campaign.meta?.published ?? false)
-            ),
-          overwriteConfirmed: overwriteConfirmed === true,
-        }),
+        saveCampaignAs(saveAsRequest),
       );
       if (saveAsResult.needsConfirmation) {
         return jsonResult({
           needsConfirmation: `${campaignName} already exists (latest version ${saveAsResult.latest}) - confirm with the user before overwriting`,
         });
       }
-      editorStore.dispatch(saveOutcomeShown(saveAsResult.saveResult));
+      editorStore.dispatch(
+        saveOutcomeShown(saveAsResult.saveResult, saveAsRequest),
+      );
       return saveResultAsJson(saveAsResult.saveResult);
     },
   },

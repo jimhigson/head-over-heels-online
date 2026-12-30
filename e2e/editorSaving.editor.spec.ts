@@ -470,3 +470,84 @@ test("saving someone else's campaign saves a copy of the same name under your ow
     alices: 2,
   });
 });
+
+test("a save of someone else's campaign that can't reach the server can be retried", async ({
+  page,
+}) => {
+  const tester = await createLocalSupabaseDbUser("tester");
+  const alice = await createLocalSupabaseDbUser("alice");
+  await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
+    locator: {
+      type: "db",
+      userId: alice.id,
+      campaignName: "alices-campaign",
+      version: 2,
+    },
+    rooms: { skiHeadsMeetingRoom },
+  });
+  await signInToLocalSupabaseDb(page, tester);
+  let supabaseDbReachable = false;
+  await answerSupabaseRpc(page, "save_campaign_version", (route) =>
+    (supabaseDbReachable ? answerFromEarlierRoutes : answerUnreachable)(route),
+  );
+  await page.goto(
+    `./?${new URLSearchParams({ campaignType: "db", campaignName: "alices-campaign", campaignAuthorUserId: alice.id })}`,
+  );
+  const toolbar = page.getByRole("group", { name: "toolbar" });
+  const alicesCampaign = `Campaign: ‘alices-campaign’ v2 by ${alice.username}`;
+  await expect(toolbar).toContainText(alicesCampaign);
+  await toolbar.getByRole("button", { name: "Add room", exact: true }).click();
+  await toolbar.getByRole("button", { name: "Save", exact: true }).click();
+  const retryButton = page
+    .getByRole("dialog", { name: "Save failed" })
+    .getByRole("button", { name: "Retry the save" });
+  await expect(retryButton).toBeVisible();
+
+  supabaseDbReachable = true;
+  await retryButton.click();
+
+  await expect(toolbar).toContainText("Your campaign: ‘alices-campaign’ v1");
+});
+
+test("a save as a new name that can't reach the server is retried as that name", async ({
+  page,
+}) => {
+  const tester = await createLocalSupabaseDbUser("tester");
+  await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
+    locator: {
+      type: "db",
+      userId: tester.id,
+      campaignName: "my-campaign",
+      version: 3,
+    },
+    rooms: { skiHeadsMeetingRoom },
+  });
+  await signInToLocalSupabaseDb(page, tester);
+  let supabaseDbReachable = false;
+  await answerSupabaseRpc(page, "save_campaign_version", (route) =>
+    (supabaseDbReachable ? answerFromEarlierRoutes : answerUnreachable)(route),
+  );
+  await page.goto(
+    `./?${new URLSearchParams({ campaignType: "db", campaignName: "my-campaign", campaignAuthorUserId: tester.id })}`,
+  );
+  const toolbar = page.getByRole("group", { name: "toolbar" });
+  await expect(toolbar).toContainText("Your campaign: ‘my-campaign’ v3");
+  await page.getByRole("menuitem", { name: "Campaign" }).click();
+  await page.locator('[role="option"][data-value="Save as…"]').click();
+  const saveAsDialog = page.getByRole("dialog", { name: "Save campaign as" });
+  await saveAsDialog
+    .getByRole("textbox", { name: "Campaign name" })
+    .fill("brand-new");
+  await saveAsDialog.getByRole("button", { name: "Save campaign" }).click();
+  const retryButton = page
+    .getByRole("dialog", { name: "Save failed" })
+    .getByRole("button", { name: "Retry the save" });
+  await expect(retryButton).toBeVisible();
+
+  supabaseDbReachable = true;
+  await retryButton.click();
+
+  await expect(toolbar).toContainText("Your campaign: ‘brand-new’ v1");
+});

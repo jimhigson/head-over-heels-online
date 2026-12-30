@@ -11,6 +11,29 @@ import type {
 
 export const showOkAfterSaveDuration = 2_000;
 
+/**
+ * a save under a name and published setting that the user chose
+ */
+export type SaveAsRequest = {
+  campaignName: string;
+  publish: boolean;
+  /**
+   * the user has confirmed stacking a new version on an existing campaign
+   */
+  overwriteConfirmed?: boolean;
+};
+
+/**
+ * a save that failed
+ */
+export type FailedSave = {
+  failure: SaveFailure;
+  /**
+   * what was asked for, so it can be tried again. Undefined for a plain save
+   */
+  saveAsRequest?: SaveAsRequest;
+};
+
 /** a save-as targeting a name the user has already saved, awaiting their say-so */
 export type PendingOverwrite = {
   campaignName: string;
@@ -31,7 +54,7 @@ export type LoadFailure = {
 /** a failed save or load, shown to the user in the same dialog */
 export type IoError =
   | { failure: LoadFailure; type: "loadFailed" }
-  | { failure: SaveFailure; type: "saveFailed" };
+  | ({ type: "saveFailed" } & FailedSave);
 
 export type EditorSaveDialog =
   | {
@@ -56,12 +79,17 @@ export type EditorSaveState = {
    * They know there are newer ones, so aren't warned about them
    */
   chosenVersion: DbCampaignLocator | undefined;
+  /**
+   * true from when a save is asked for until its outcome is known
+   */
+  isSaving: boolean;
 };
 
 export const initialEditorSaveState: EditorSaveState = {
   dialog: null,
   justSaved: 0,
   chosenVersion: undefined,
+  isSaving: false,
 };
 
 export const editorSaveSlice = createSlice({
@@ -80,8 +108,8 @@ export const editorSaveSlice = createSlice({
     ) {
       state.dialog = { type: "confirmOverwrite", ...payload };
     },
-    saveFailed(state, { payload: failure }: PayloadAction<SaveFailure>) {
-      state.dialog = { type: "saveFailed", failure };
+    saveFailed(state, { payload: failedSave }: PayloadAction<FailedSave>) {
+      state.dialog = { type: "saveFailed", ...failedSave };
     },
     migrationConfirmationShown(
       state,
@@ -101,6 +129,12 @@ export const editorSaveSlice = createSlice({
     saveDialogClosed(state) {
       state.dialog = null;
     },
+    saveStarted(state) {
+      state.isSaving = true;
+    },
+    saveFinished(state) {
+      state.isSaving = false;
+    },
     saveFlashShown(state) {
       state.justSaved++;
     },
@@ -113,6 +147,7 @@ export const editorSaveSlice = createSlice({
   },
   selectors: {
     selectEditorSaveDialog: (state) => state.dialog,
+    selectIsSaving: (state) => state.isSaving,
     selectJustSaved: (state) => state.justSaved > 0,
     /**
      * whether the user chose this version from the campaign's old versions
@@ -141,12 +176,15 @@ export const {
   saveAsDialogShown,
   saveDialogClosed,
   saveFailed,
+  saveFinished,
   saveFlashExpired,
   saveFlashShown,
+  saveStarted,
 } = editorSaveSlice.actions;
 
 export const {
   selectEditorSaveDialog,
   selectIsChosenVersion,
+  selectIsSaving,
   selectJustSaved,
 } = editorSaveSlice.selectors;

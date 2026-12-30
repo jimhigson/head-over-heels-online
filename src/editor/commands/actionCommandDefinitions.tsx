@@ -12,6 +12,7 @@ import { stepOpenRoomZoomThunk } from "../RoomEditingArea/viewport/stepOpenRoomZ
 import {
   openCampaignDialogShown,
   saveAsDialogShown,
+  selectIsSaving,
 } from "../slice/editorSaveSlice";
 import {
   addRoom,
@@ -309,7 +310,9 @@ Put your campaign on cassette tape, or even floppy disk! - to be shared or worke
 (really, saves to a cloud database)
 `,
     selectIsAvailable: (state) =>
-      selectIsLoggedIn(state) && selectCampaignHasUnsavedChanges(state),
+      selectIsLoggedIn(state) &&
+      selectCampaignHasUnsavedChanges(state) &&
+      !selectIsSaving(state),
     action: () => savePressed(),
   },
   saveCampaignAs: {
@@ -317,7 +320,8 @@ Put your campaign on cassette tape, or even floppy disk! - to be shared or worke
     label: "Save as…",
     // save's icon, its arrow recoloured to tell them apart:
     menuIcon: <SaveIcon arrowClass="text-midRed" />,
-    selectIsAvailable: selectIsLoggedIn,
+    selectIsAvailable: (state) =>
+      selectIsLoggedIn(state) && !selectIsSaving(state),
     action: () => saveAsDialogShown(),
   },
   copyShareLink: {
