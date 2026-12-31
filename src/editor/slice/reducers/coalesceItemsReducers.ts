@@ -3,6 +3,7 @@ import type { PayloadAction, SliceCaseReducers } from "@reduxjs/toolkit";
 import { consolidateItemsMap } from "../../../consolidateItems/consolidateItems";
 import { keys } from "../../../utils/entries";
 import type { EditorRoomJsonItems } from "../../editorTypes";
+import { editCursorRoomWithUndoInPlace } from "../inPlaceMutators/editRoomWithUndoInPlace";
 import { setSelectionOnCursorRoomInPlace } from "../inPlaceMutators/setSelectionOnCursorRoomInPlace";
 import {
   selectCurrentCommittedRoomJsonFromLevelEditorState,
@@ -11,7 +12,6 @@ import {
 import type { LevelEditorState } from "../levelEditorSlice";
 import { clearContextMenuInPlace } from "./contextMenuReducers";
 import type { UndoItemEntry } from "./undoDescription";
-import { pushUndoToCursorRoomInPlace } from "./undoReducers";
 
 export const coalesceItemsReducers = {
   /**
@@ -47,18 +47,19 @@ export const coalesceItemsReducers = {
         { jsonItemId, whichEditorGhost: undefined },
         roomJson.items[jsonItemId],
       ]);
-    pushUndoToCursorRoomInPlace(
+    editCursorRoomWithUndoInPlace(
       state,
       { kind: "itemAction", verb: "Coalesce", items },
       timestamp,
+      () => {
+        for (const id of selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState(
+          state,
+        )) {
+          delete roomJson.items[id];
+        }
+        Object.assign(roomJson.items, coalesced);
+      },
     );
-
-    for (const id of selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState(
-      state,
-    )) {
-      delete roomJson.items[id];
-    }
-    Object.assign(roomJson.items, coalesced);
 
     setSelectionOnCursorRoomInPlace(
       state,

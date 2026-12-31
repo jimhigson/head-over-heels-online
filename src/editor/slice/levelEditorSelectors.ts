@@ -24,6 +24,8 @@ import {
   selectFrontOpenRoomFromLevelEditorState,
   selectOpenRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState,
 } from "./PaneLayout";
+import type { HistoryDirection, UndoEntry } from "./reducers/undoReducers";
+import { roomWithPatch } from "./roomWithPatch";
 import type { SelectionEntry } from "./SelectionEntry";
 
 /** whether the campaign being edited differs from as last saved (or loaded) */
@@ -194,76 +196,91 @@ const selectPendingEditsToRoom = (
 ): PreviewedRoomItemEdits | undefined =>
   state.levelEditor.pendingEdits?.edits[roomId];
 
-/** the room the undo history is being scrubbed to, while hovering it */
-const selectHoveredUndoRoom = (
-  state: EditorRootState,
-): EditorRoomJson | undefined => {
-  const { hoveredUndoIndex, history } = state.levelEditor;
-  const roomId = selectCursorRoomIdFromLevelEditorState(state.levelEditor);
-  if (hoveredUndoIndex === 0) {
-    return undefined;
-  }
-  const roomHistory = history[roomId];
-  if (roomHistory === undefined) {
-    throw new Error(
-      `hoveredUndoIndex ${hoveredUndoIndex} but no history for room ${roomId}`,
-    );
-  }
-  if (hoveredUndoIndex > 0) {
-    const entry = roomHistory.undo[hoveredUndoIndex - 1];
-    if (entry === undefined) {
-      throw new Error(
-        `hoveredUndoIndex ${hoveredUndoIndex} out of bounds for undo stack of length ${roomHistory.undo.length}`,
-      );
-    }
-    return entry.room;
-  }
-  const entry = roomHistory.redo[-hoveredUndoIndex - 1];
-  if (entry === undefined) {
-    throw new Error(
-      `hoveredUndoIndex ${hoveredUndoIndex} out of bounds for redo stack of length ${roomHistory.redo.length}`,
-    );
-  }
-  return entry.room;
-};
+const hoveredHistoryDirection = ({
+  hoveredUndoIndex,
+}: LevelEditorState): HistoryDirection =>
+  hoveredUndoIndex > 0 ? "undo" : "redo";
 
 /**
- * another room, as hovering the cursor room's undo (or redo) history would
- * leave it: stepped with each hovered step whose link is that room's next
- * step, as undoing (or redoing) to there would. Undefined if none is
+ * a room's history in the direction being hovered, empty if it has none
  */
-const selectLinkedHoveredUndoRoom = (
+const selectHoveredUndoStack = (
+  { levelEditor: levelEditorState }: EditorRootState,
+  roomId: EditorRoomId,
+): UndoEntry[] =>
+  levelEditorState.history[roomId]?.[
+    hoveredHistoryDirection(levelEditorState)
+  ] ?? emptyArray;
+
+/**
+ * how many steps of a room's history undoing (or redoing) to the hovered entry
+ * would take. The history hovered is the cursor room's, and other rooms take
+ * each step whose link is their own next step
+ */
+const selectHoveredUndoStepCount = (
   state: EditorRootState,
   roomId: EditorRoomId,
-): EditorRoomJson | undefined => {
-  const { hoveredUndoIndex, history } = state.levelEditor;
+): number => {
+  const { hoveredUndoIndex } = state.levelEditor;
   if (hoveredUndoIndex === 0) {
-    return undefined;
+    return 0;
   }
-  const direction = hoveredUndoIndex > 0 ? "undo" : "redo";
-  const cursorStack =
-    history[selectCursorRoomIdFromLevelEditorState(state.levelEditor)]?.[
-      direction
-    ] ?? emptyArray;
-  const roomStack = history[roomId]?.[direction] ?? emptyArray;
-
-  let roomNextIndex = roomStack.length - 1;
-  let previewedRoom: EditorRoomJson | undefined = undefined;
+  const cursorRoomId = selectCursorRoomIdFromLevelEditorState(
+    state.levelEditor,
+  );
+  const cursorStack = selectHoveredUndoStack(state, cursorRoomId);
   // the hovered entry is the oldest stepped through:
+  const hoveredEntryIndex = Math.abs(hoveredUndoIndex) - 1;
+  if (hoveredEntryIndex >= cursorStack.length) {
+    throw new Error(
+      `hoveredUndoIndex ${hoveredUndoIndex} out of bounds for ${hoveredHistoryDirection(state.levelEditor)} stack of length ${cursorStack.length} for room ${cursorRoomId}`,
+    );
+  }
+  if (roomId === cursorRoomId) {
+    return cursorStack.length - hoveredEntryIndex;
+  }
+
+  const roomStack = selectHoveredUndoStack(state, roomId);
+  let stepCount = 0;
   for (
     let cursorIndex = cursorStack.length - 1;
-    cursorIndex >= Math.abs(hoveredUndoIndex) - 1;
+    cursorIndex >= hoveredEntryIndex;
     cursorIndex--
   ) {
     const { link } = cursorStack[cursorIndex];
-    const roomEntry = roomStack.at(roomNextIndex);
-    if (link !== undefined && roomEntry?.link?.id === link.id) {
-      previewedRoom = roomEntry.room;
-      roomNextIndex--;
+    const roomNextEntry = roomStack.at(-1 - stepCount);
+    if (link !== undefined && roomNextEntry?.link?.id === link.id) {
+      stepCount++;
     }
   }
-  return previewedRoom;
+  return stepCount;
 };
+
+/**
+ * a room as undoing (or redoing) to the hovered entry of the cursor room's
+ * history would leave it. Undefined if that wouldn't step it
+ */
+const selectHoveredUndoRoom = createSelector(
+  [
+    (state: EditorRootState, roomId: EditorRoomId) =>
+      selectRoomFromLevelEditorState(state.levelEditor, roomId),
+    selectHoveredUndoStack,
+    selectHoveredUndoStepCount,
+  ],
+  (roomJson, undoStack, stepCount): EditorRoomJson | undefined => {
+    if (roomJson === undefined || stepCount === 0) {
+      return undefined;
+    }
+    let steppedRoomJson = roomJson;
+    for (let step = 1; step <= stepCount; step++) {
+      steppedRoomJson = roomWithPatch(
+        steppedRoomJson,
+        undoStack[undoStack.length - step].patch,
+      );
+    }
+    return steppedRoomJson;
+  },
+);
 
 /**
  * a room json with temporary previews on top of it: the undo history being
@@ -301,7 +318,11 @@ export const selectCurrentEditingRoomJsonWithPreviews = createSelector(
         state,
         selectCursorRoomIdFromLevelEditorState(state.levelEditor),
       ),
-    selectHoveredUndoRoom,
+    (state: EditorRootState) =>
+      selectHoveredUndoRoom(
+        state,
+        selectCursorRoomIdFromLevelEditorState(state.levelEditor),
+      ),
   ],
   roomJsonWithPreviews,
 );
@@ -318,10 +339,7 @@ export const selectRoomJsonWithPreviews = createSelector(
       state.levelEditor.campaignInProgress.rooms[roomId] as
         EditorRoomJson | undefined,
     selectPendingEditsToRoom,
-    (state: EditorRootState, roomId: EditorRoomId) =>
-      roomId === selectCursorRoomIdFromLevelEditorState(state.levelEditor) ?
-        selectHoveredUndoRoom(state)
-      : selectLinkedHoveredUndoRoom(state, roomId),
+    selectHoveredUndoRoom,
   ],
   (roomJson, pendingEdits, hoveredUndoRoom): EditorRoomJson | undefined =>
     roomJson === undefined ? undefined : (

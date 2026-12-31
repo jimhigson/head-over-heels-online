@@ -8,7 +8,10 @@ import type {
   EditorRoomJsonItems,
 } from "../../editorTypes";
 import { isDoorToolItems } from "../../RoomEditingArea/interactivity/isDoorToolItems";
-import type { ItemToolItem } from "../../RoomEditingArea/interactivity/Tool";
+import type {
+  ItemToolItem,
+  ItemToolItems,
+} from "../../RoomEditingArea/interactivity/Tool";
 import { addDoorInPlace } from "../inPlaceMutators/addDoorInPlace";
 import {
   addItemInPlace,
@@ -16,12 +19,12 @@ import {
 } from "../inPlaceMutators/addItemInPlace";
 import { commitPendingNudgeInPlace } from "../inPlaceMutators/commitPendingNudgeInPlace";
 import { consolidateCurrentRoomInPlace } from "../inPlaceMutators/consolidateCurrentRoomInPlace";
+import { editRoomWithUndoInPlace } from "../inPlaceMutators/editRoomWithUndoInPlace";
 import { setSelectionOnCursorRoomInPlace } from "../inPlaceMutators/setSelectionOnCursorRoomInPlace";
 import { selectCursorRoomIdFromLevelEditorState } from "../levelEditorSelectors";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { isAboveToaster } from "./isAboveToaster";
 import type { UndoItemEntry } from "./undoDescription";
-import { snapshotRoomForUndo } from "./undoReducers";
 
 const isCybermanItem = (
   toolItem: ItemToolItem,
@@ -50,55 +53,26 @@ export type ApplyToolToRoomJsonPayload = {
 };
 
 /**
- * put down the item tool's items in a room - or, if previewing, stage them
- * as the pending edits
+ * add the item tool's items to a room - or, if previewing, to the pending
+ * edits. Returns the items added
  */
-export const applyItemToolInPlace = (
+const addToolItemsInPlace = (
   state: LevelEditorState,
-  payload: ApplyToolToRoomJsonPayload,
-): void => {
-  const { roomId, blockPosition, pointedAtItemJson, preview, timestamp } =
-    payload;
-  commitPendingNudgeInPlace(state);
-
-  const { tool } = state;
-
-  if (tool.type !== "item") {
-    throw new Error(
-      "applying item tool reducer while the current tool is not an item tool",
-    );
-  }
-
-  const isCursorRoom = roomId === selectCursorRoomIdFromLevelEditorState(state);
-  if (import.meta.env.DEV && !preview && !isCursorRoom) {
-    throw new Error(
-      `item tool applied in room ${roomId}, which isn't the cursor room`,
-    );
-  }
-
-  const roomSnapshot = !preview ? snapshotRoomForUndo(state) : undefined;
-
-  if (!preview) {
-    state.pendingEdits = undefined;
-  } else {
-    state.pendingEdits = {
-      edits: {},
-      description: { kind: "editRoomJson" },
-      timestamp,
-      madeBy: { type: "itemTool", placement: payload },
-    };
-  }
-  if (isCursorRoom) {
-    setSelectionOnCursorRoomInPlace(state, []);
-  }
-
+  toolItems: ItemToolItems,
+  {
+    roomId,
+    blockPosition,
+    pointedAtItemJson,
+    preview,
+  }: ApplyToolToRoomJsonPayload,
+): UndoItemEntry[] => {
   const addedEntries: (readonly [EditorRoomItemId, EditorJsonItemUnion])[] = [];
 
-  if (isDoorToolItems(tool.items)) {
+  if (isDoorToolItems(toolItems)) {
     if (pointedAtItemJson.type !== "wall") {
       throw new Error("doors can only be added on walls");
     }
-    const [doorItem] = tool.items;
+    const [doorItem] = toolItems;
 
     addedEntries.push(
       addDoorInPlace(
@@ -113,7 +87,7 @@ export const applyItemToolInPlace = (
   } else {
     const roomItems = state.campaignInProgress.rooms[roomId]
       .items as EditorRoomJsonItems;
-    for (const toolItem of tool.items) {
+    for (const toolItem of toolItems) {
       const { position: toolItemPosition = originXyz } = toolItem;
       const itemPosition = addXyz(blockPosition, toolItemPosition);
 
@@ -154,45 +128,75 @@ export const applyItemToolInPlace = (
     }
   }
 
-  const description = {
-    kind: "itemAction" as const,
-    verb: "Add",
-    items: addedEntries.map(
-      ([addedId, addedItem]) =>
-        [
-          { jsonItemId: addedId, whichEditorGhost: undefined },
-          addedItem,
-        ] as UndoItemEntry,
-    ),
-  };
+  return addedEntries.map(([addedId, addedItem]) => [
+    { jsonItemId: addedId, whichEditorGhost: undefined },
+    addedItem,
+  ]);
+};
 
-  if (!preview) {
-    state.history[roomId] ??= { undo: [], redo: [] };
-    const { undo, redo } = state.history[roomId];
-    redo.length = 0;
-    undo.push({
-      room: roomSnapshot!,
-      description,
-      timestamp,
-      link: undefined,
-    });
-  } else {
+/**
+ * put down the item tool's items in a room - or, if previewing, stage them
+ * as the pending edits
+ */
+export const applyItemToolInPlace = (
+  state: LevelEditorState,
+  payload: ApplyToolToRoomJsonPayload,
+): void => {
+  const { roomId, preview, timestamp } = payload;
+  commitPendingNudgeInPlace(state);
+
+  const { tool } = state;
+
+  if (tool.type !== "item") {
+    throw new Error(
+      "applying item tool reducer while the current tool is not an item tool",
+    );
+  }
+
+  const isCursorRoom = roomId === selectCursorRoomIdFromLevelEditorState(state);
+  if (import.meta.env.DEV && !preview && !isCursorRoom) {
+    throw new Error(
+      `item tool applied in room ${roomId}, which isn't the cursor room`,
+    );
+  }
+
+  if (isCursorRoom) {
+    setSelectionOnCursorRoomInPlace(state, []);
+  }
+
+  if (preview) {
     state.pendingEdits = {
-      edits: state.pendingEdits!.edits,
-      description,
+      edits: {},
+      description: { kind: "editRoomJson" },
       timestamp,
       madeBy: { type: "itemTool", placement: payload },
     };
+    state.pendingEdits.description = {
+      kind: "itemAction",
+      verb: "Add",
+      items: addToolItemsInPlace(state, tool.items, payload),
+    };
+    return;
   }
 
-  if (!preview) {
-    if (state.autoCoalesce) {
-      consolidateCurrentRoomInPlace(state);
-    } else {
-      // consolidate just the walls in the room - these are always done:
-      consolidateCurrentRoomInPlace(state, (item) => item.type === "wall");
-    }
-  }
+  state.pendingEdits = undefined;
+  // only known once the items are added, and have their ids:
+  const addedItems: UndoItemEntry[] = [];
+  editRoomWithUndoInPlace(
+    state,
+    roomId,
+    { kind: "itemAction", verb: "Add", items: addedItems },
+    timestamp,
+    () => {
+      addedItems.push(...addToolItemsInPlace(state, tool.items, payload));
+      if (state.autoCoalesce) {
+        consolidateCurrentRoomInPlace(state);
+      } else {
+        // consolidate just the walls in the room - these are always done:
+        consolidateCurrentRoomInPlace(state, (item) => item.type === "wall");
+      }
+    },
+  );
 };
 
 export const applyItemToolReducers = {

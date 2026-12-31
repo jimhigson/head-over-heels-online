@@ -18,6 +18,7 @@ import type { EditorRoomId, EditorRoomJson } from "../../editorTypes";
 import { selectCursorRoomFromLevelEditorState } from "../levelEditorSelectors";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { changeCurrentRoomInPlace } from "./changeCurrentRoomInPlace";
+import { editRoomsInPlace } from "./editRoomsInPlace";
 import {
   type CellDoorsAcross,
   doorsAcrossCell,
@@ -218,18 +219,20 @@ export const insertRoomsBesideSelectionInPlace = (
   }
 
   // every source's doors are found before any of them is split:
-  const newRooms = sources.map(({ room, node, doorsAcross }) => {
-    const { roomId: newRoomId } = spliceNewRoomIntoCellInPlace(
-      state,
-      node.roomId,
-      room,
-      node.subRoomId,
-      direction,
-      doorsAcross,
-      roomSize,
-    );
-    return { node, newRoomId };
-  });
+  const newRooms = editRoomsInPlace(state, () =>
+    sources.map(({ room, node, doorsAcross }) => {
+      const { roomId: newRoomId } = spliceNewRoomIntoCellInPlace(
+        state,
+        node.roomId,
+        room,
+        node.subRoomId,
+        direction,
+        doorsAcross,
+        roomSize,
+      );
+      return { node, newRoomId };
+    }),
+  );
 
   const { newRoomId: cursorNewRoomId } =
     newRooms.find(({ node }) => node.roomId === cursorRoom.roomId) ??

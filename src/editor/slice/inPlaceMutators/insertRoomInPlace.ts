@@ -35,6 +35,7 @@ import type { LevelEditorState } from "../levelEditorSlice";
 import { type AddedRoom, addNewRoomInPlace } from "./addNewRoomInPlace";
 import { changeCurrentRoomInPlace } from "./changeCurrentRoomInPlace";
 import { cutHoleInWallsForDoorsInPlace } from "./cutHoleInWallsForDoorsInPlace";
+import { editRoomsInPlace } from "./editRoomsInPlace";
 
 const getSubRoomFloorBounds = (
   room: EditorRoomJson,
@@ -145,7 +146,9 @@ export type CellDoorsAcross = ReturnType<typeof doorsAcrossCell>;
 
 /**
  * add a new room beside a cell, in `direction`: spliced into the doors that
- * cross that side if there are any, otherwise joined to the cell by a new door
+ * cross that side if there are any, otherwise joined to the cell by a new door.
+ * Call this only in an `editRoomsInPlace` callback, to keep undo working in the
+ * rooms it changes
  */
 export const spliceNewRoomIntoCellInPlace = (
   state: LevelEditorState,
@@ -407,23 +410,25 @@ export const insertRoomInPlace = (
         },
         position: centrePosition,
       };
-      currentRoom.items[outDoorId] = outDoor;
+      editRoomsInPlace(state, () => {
+        currentRoom.items[outDoorId] = outDoor;
 
-      cutHoleInWallsForDoorsInPlace(
-        state,
-        currentRoomId,
-        direction,
-        centrePosition,
-        false,
-      );
+        cutHoleInWallsForDoorsInPlace(
+          state,
+          currentRoomId,
+          direction,
+          centrePosition,
+          false,
+        );
 
-      addReturnDoorInPlace({
-        rooms: state.campaignInProgress.rooms,
-        fromRoomId: currentRoomId,
-        fromRoomJson: currentRoom,
-        toRoomId: existingRoomAtTarget.roomId,
-        toRoomJson: existingRoomAtTarget.room,
-        outgoingDoorEntry: [outDoorId, outDoor],
+        addReturnDoorInPlace({
+          rooms: state.campaignInProgress.rooms,
+          fromRoomId: currentRoomId,
+          fromRoomJson: currentRoom,
+          toRoomId: existingRoomAtTarget.roomId,
+          toRoomJson: existingRoomAtTarget.room,
+          outgoingDoorEntry: [outDoorId, outDoor],
+        });
       });
 
       changeCurrentRoomInPlace(
@@ -434,17 +439,19 @@ export const insertRoomInPlace = (
     }
   }
 
-  const { roomId: newRoomId } = spliceNewRoomIntoCellInPlace(
-    state,
-    currentRoomId,
-    currentRoom,
-    subRoomId,
-    direction,
-    {
-      outDoors: currentRoomDoorsInDirection,
-      inboundDoors: inboundDoorsFromOppositeDirection,
-    },
-    roomSize,
+  const { roomId: newRoomId } = editRoomsInPlace(state, () =>
+    spliceNewRoomIntoCellInPlace(
+      state,
+      currentRoomId,
+      currentRoom,
+      subRoomId,
+      direction,
+      {
+        outDoors: currentRoomDoorsInDirection,
+        inboundDoors: inboundDoorsFromOppositeDirection,
+      },
+      roomSize,
+    ),
   );
 
   changeCurrentRoomInPlace(state, newRoomId);

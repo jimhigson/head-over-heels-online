@@ -6,7 +6,11 @@ import {
   roomVerticalLinkHolders,
 } from "../../../model/RoomJson";
 import type { EditorRoomId, EditorRoomItemId } from "../../editorTypes";
-import { type LevelEditorState, removeRoom } from "../levelEditorSlice";
+import {
+  changeRoomColour,
+  type LevelEditorState,
+  removeRoom,
+} from "../levelEditorSlice";
 import { existingLayoutNode } from "../PaneLayout";
 import {
   editorStateWithOneRoomWithNoItems,
@@ -14,7 +18,6 @@ import {
   testOpenRoomId,
   testRoomId,
 } from "./__test__/storeStates";
-import type { UndoDescription } from "./undoDescription";
 
 const roomA = "roomA" as EditorRoomId;
 const roomB = "roomB" as EditorRoomId;
@@ -56,29 +59,21 @@ test("removeRoom filters the deleted room from editingRoomIdHistory", () => {
 
 test("removeRoom deletes the deleted room's undo/redo history", () => {
   const state0: LevelEditorState = structuredClone(
-    produce(editorStateWithOneRoomWithNoItems, (draft) => {
-      addRooms(draft);
-      draft.history[roomA] = {
-        undo: [
-          {
-            room: {
-              planet: "blacktooth",
-              color: { hue: "cyan", shade: "basic" },
-              items: {},
-            },
-            description: { kind: "clearRoom" } satisfies UndoDescription,
-            link: undefined,
-            timestamp: 0,
-          },
-        ],
-        redo: [],
-      };
-    }),
+    produce(editorStateWithOneRoomWithNoItems, addRooms),
   );
 
-  const state1 = reduceLevelEditorActions(state0, removeRoom());
+  const state1WithHistory = reduceLevelEditorActions(
+    state0,
+    changeRoomColour({ colour: { hue: "magenta" }, timestamp: 0 }),
+  );
+  expect(state1WithHistory.history[roomA].undo).toHaveLength(1);
 
-  expect(state1.history[roomA]).toBeUndefined();
+  const state2RoomRemoved = reduceLevelEditorActions(
+    state1WithHistory,
+    removeRoom(),
+  );
+
+  expect(state2RoomRemoved.history[roomA]).toBeUndefined();
 });
 
 test("removeRoom deletes doors referencing deleted room", () => {

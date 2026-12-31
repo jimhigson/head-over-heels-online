@@ -31,6 +31,7 @@ import {
   targetOptionsInControls,
 } from "../../targetsTool/targetOptionsInControls";
 import { commitPendingNudgeInPlace } from "../inPlaceMutators/commitPendingNudgeInPlace";
+import { editRoomWithUndoInPlace } from "../inPlaceMutators/editRoomWithUndoInPlace";
 import { setToolInPlace } from "../inPlaceMutators/setToolInPlace";
 import {
   selectCurrentCommittedRoomJsonFromLevelEditorState,
@@ -38,7 +39,6 @@ import {
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState,
 } from "../levelEditorSelectors";
 import type { LevelEditorState } from "../levelEditorSlice";
-import { pushUndoForRoomInPlace } from "./undoReducers";
 
 /**
  * the controllers' items, in their room
@@ -58,16 +58,23 @@ const controllerItemsInRoom = (
       >,
   );
 
-const pushTargetsUndoInPlace = (
+/**
+ * edit the controllers' targets, as one undo step in their room
+ */
+const editTargetsWithUndoInPlace = (
   state: LevelEditorState,
   { roomId, controllerItemIds }: TargetingControllers,
   verb: string,
   timestamp: number,
+  /**
+   * makes the edit
+   */
+  edit: () => void,
 ) => {
   const roomJson = current(
     state.campaignInProgress.rooms[roomId] as EditorRoomJson,
   );
-  pushUndoForRoomInPlace(
+  editRoomWithUndoInPlace(
     state,
     roomId,
     {
@@ -79,6 +86,7 @@ const pushTargetsUndoInPlace = (
       ]),
     },
     timestamp,
+    edit,
   );
 };
 
@@ -147,15 +155,17 @@ export const targetsToolReducers = {
         jsonItemId,
         roomJson,
       );
-      pushTargetsUndoInPlace(
+      editTargetsWithUndoInPlace(
         state,
         controllers,
         controls.includes(jsonItemId) ? "Target" : "Untarget",
         timestamp,
+        () => {
+          for (const joystick of controllerItems) {
+            joystick.config.controls = [...controls];
+          }
+        },
       );
-      for (const joystick of controllerItems) {
-        joystick.config.controls = [...controls];
-      }
       return;
     }
     // the controllers are all joysticks, or all modifiers
@@ -187,24 +197,26 @@ export const targetsToolReducers = {
         )
       );
 
-    pushTargetsUndoInPlace(
+    editTargetsWithUndoInPlace(
       state,
       controllers,
       isTargeted ? "Untarget" : "Target",
       timestamp,
+      () => {
+        // each keeps what it does to its other targets:
+        for (const modifier of modifiers) {
+          modifier.config.controls = structuredClone(
+            controlsWithTargetOptions(
+              current(modifier.config.controls),
+              target,
+              options,
+              roomJson,
+              controllers.controllerItemIds,
+            ),
+          );
+        }
+      },
     );
-    // each keeps what it does to its other targets:
-    for (const modifier of modifiers) {
-      modifier.config.controls = structuredClone(
-        controlsWithTargetOptions(
-          current(modifier.config.controls),
-          target,
-          options,
-          roomJson,
-          controllers.controllerItemIds,
-        ),
-      );
-    }
   },
 
   /**
@@ -242,19 +254,26 @@ export const targetsToolReducers = {
     ) {
       return;
     }
-    pushTargetsUndoInPlace(state, controllers, "Target options", timestamp);
-    // each keeps what it does to its other targets:
-    for (const modifier of controllerItems) {
-      modifier.config.controls = structuredClone(
-        controlsWithTargetOptions(
-          current(modifier.config.controls),
-          { jsonItemId, type: targetJsonItem.type },
-          options,
-          roomJson,
-          controllers.controllerItemIds,
-        ),
-      );
-    }
+    editTargetsWithUndoInPlace(
+      state,
+      controllers,
+      "Target options",
+      timestamp,
+      () => {
+        // each keeps what it does to its other targets:
+        for (const modifier of controllerItems) {
+          modifier.config.controls = structuredClone(
+            controlsWithTargetOptions(
+              current(modifier.config.controls),
+              { jsonItemId, type: targetJsonItem.type },
+              options,
+              roomJson,
+              controllers.controllerItemIds,
+            ),
+          );
+        }
+      },
+    );
   },
 } satisfies SliceCaseReducers<LevelEditorState>;
 

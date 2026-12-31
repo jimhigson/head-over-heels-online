@@ -721,6 +721,10 @@ const computeGridPositionLookup = (
   return lookup;
 };
 
+/**
+ * merge the selected rooms into the cursor room. Call this only in an
+ * `editRoomsInPlace` callback, to keep undo working in the rooms it changes
+ */
 export const coalesceRoomsInPlace = (state: LevelEditorState): void => {
   const gridPositionLookup = computeGridPositionLookup(state);
 

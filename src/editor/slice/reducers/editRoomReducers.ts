@@ -53,8 +53,11 @@ import type {
 import { addNewRoomInPlace } from "../inPlaceMutators/addNewRoomInPlace";
 import { changeCurrentRoomInPlace } from "../inPlaceMutators/changeCurrentRoomInPlace";
 import { changeRoomIdInPlace } from "../inPlaceMutators/changeRoomIdInPlace";
+import { commitPendingNudgeInPlace } from "../inPlaceMutators/commitPendingNudgeInPlace";
 import { consolidateCurrentRoomInPlace } from "../inPlaceMutators/consolidateCurrentRoomInPlace";
 import { deleteItemInPlace } from "../inPlaceMutators/deleteItemInPlace";
+import { editRoomsInPlace } from "../inPlaceMutators/editRoomsInPlace";
+import { editCursorRoomWithUndoInPlace } from "../inPlaceMutators/editRoomWithUndoInPlace";
 import { setSelectionOnCursorRoomInPlace } from "../inPlaceMutators/setSelectionOnCursorRoomInPlace";
 import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import {
@@ -72,10 +75,6 @@ import {
   type UndoDescription,
   type UndoItemEntry,
 } from "./undoDescription";
-import {
-  pushUndoForRoomInPlace,
-  pushUndoToCursorRoomInPlace,
-} from "./undoReducers";
 
 export type SetRoomAboveOrBelowPayload =
   | {
@@ -102,10 +101,11 @@ const changeFloorTypeInPlace = (
     .filter((item) => item.type === "floor")
     .filter((item) => item.position.z === 0)
     .forEach((floor) => {
+      const { times } = floor.config;
       floor.config = {
-        ...floor.config,
         floorType,
-        ...{ scenery: floorType === "standable" ? roomJson.planet : undefined },
+        ...(floorType === "standable" && { scenery: roomJson.planet }),
+        ...(times !== undefined && { times }),
       } as JsonItemConfig<"floor", EditorRoomId, EditorRoomItemId>;
     });
 };
@@ -381,6 +381,132 @@ const ensureRoomBelowInPlace = (
   );
 };
 
+/**
+ * keep links between rooms symmetrical after the cursor room's json is edited:
+ * the rooms it links to are changed to link back to it, and a room it no
+ * longer has a non-contiguous relationship with no longer has one with it
+ */
+const linkOtherRoomsBackInPlace = (
+  state: LevelEditorState,
+  cursorRoomId: EditorRoomId,
+  prevRoomJson: EditorRoomJson,
+  newRoomJson: EditorRoomJson,
+) => {
+  const { rooms } = state.campaignInProgress;
+
+  iterateRoomJsonItemsWithIds(newRoomJson.items, "door")
+    // was already a door in in the room before this edit:
+    .filter(([id, _doorItem]) => prevRoomJson.items[id]?.type === "door")
+    // points to a room that exists:
+    .filter(
+      (
+        entry,
+      ): entry is [
+        EditorRoomItemId,
+        // predicate discriminates to door not being to out of the game (not "$$final")
+        OverridePropertiesDeep<
+          EditorJsonItem<"door">,
+          { config: { toRoom: EditorRoomId } }
+        >,
+      ] => {
+        const [, doorItem] = entry;
+        return (
+          doorItem.config.toRoom !== exitGameRoomId &&
+          rooms[doorItem.config.toRoom] !== undefined
+        );
+      },
+    )
+    .forEach(([doorItemId, doorItem]) => {
+      const otherRoom = rooms[doorItem.config.toRoom] as EditorRoomJson;
+      const otherRoomDoorDirection = oppositeDirection(
+        doorItem.config.direction,
+      );
+
+      // in the other room, check if there is exactly one opposite-direction door:
+      const matchingDoors = iterateRoomJsonItemsWithIds(otherRoom.items, "door")
+        .filter(
+          ([, otherRoomDoor]) =>
+            otherRoomDoor.config.direction === otherRoomDoorDirection,
+        )
+        .toArray();
+
+      // need to find exactly 1 for mutating existing doors to find an unambiguous target to modify:
+      switch (matchingDoors.length) {
+        case 0:
+          // No matching doors found; add one
+          addReturnDoorInPlace({
+            rooms: state.campaignInProgress.rooms,
+            outgoingDoorEntry: [doorItemId, doorItem],
+            fromRoomId: cursorRoomId,
+            fromRoomJson: newRoomJson,
+            toRoomId: doorItem.config.toRoom,
+            toRoomJson: otherRoom,
+          });
+          break;
+        case 1: {
+          // Exactly one matching door found; update it to point back to us:
+          const [[, doorToChange]] = matchingDoors;
+          doorToChange.config.toRoom = cursorRoomId;
+          // only keep a toItemId when the link back is ambiguous (more than one
+          // door leads here). When it's the only one, the toItemId is redundant,
+          // so drop it rather than fight the verifier that would strip it.
+          if (
+            doorLinkNeedsToItemId(
+              rooms,
+              doorItem.config.toRoom,
+              cursorRoomId,
+              doorToChange.config.direction,
+            )
+          ) {
+            doorToChange.config.toItemId = doorItemId;
+          } else {
+            delete doorToChange.config.toItemId;
+          }
+          break;
+        }
+        default:
+          // More than one matching door found; ambiguous, do nothing
+          break;
+      }
+    });
+
+  const prevOutboundNCR = roomNonContiguousRelationship(prevRoomJson);
+  const nextOutboundNCR = roomNonContiguousRelationship(newRoomJson);
+  if (nextOutboundNCR !== undefined) {
+    const outboundRoom = rooms[nextOutboundNCR.with.room];
+    if (outboundRoom === undefined) {
+      throw new Error(
+        `room ${cursorRoomId} has a non-contiguous link to non-existing room ${nextOutboundNCR.with.room}`,
+      );
+    }
+    // add a link back from the new NCR room:
+    writeRoomNonContiguousRelationship(outboundRoom, {
+      with: { room: cursorRoomId },
+      gridOffset: scaleXyz(nextOutboundNCR.gridOffset, -1),
+    });
+  }
+
+  if (
+    prevOutboundNCR?.with.room !== undefined &&
+    nextOutboundNCR?.with.room !== prevOutboundNCR.with.room
+  ) {
+    // we were linking to a room, but are not linking to that room anymore -
+    // break the inbound link:
+    const prevNcrRoom = rooms[prevOutboundNCR.with.room];
+    if (prevNcrRoom === undefined) {
+      throw new Error(
+        `room ${cursorRoomId} has a non-contiguous link to non-existing room ${prevOutboundNCR.with.room}`,
+      );
+    }
+    if (
+      roomNonContiguousRelationship(prevNcrRoom)?.with.room ===
+      selectCursorRoomIdFromLevelEditorState(state)
+    ) {
+      writeRoomNonContiguousRelationship(prevNcrRoom, undefined);
+    }
+  }
+};
+
 export const editRoomReducers = {
   /**
    * give a room another id, following it everywhere it is referred to - as
@@ -397,13 +523,13 @@ export const editRoomReducers = {
     }>,
   ) {
     const state = _state as LevelEditorState;
-    pushUndoForRoomInPlace(
-      state,
-      fromRoomId,
-      { kind: "renameRoom", fromRoomId, toRoomId },
+    commitPendingNudgeInPlace(state);
+    changeRoomIdInPlace(state, fromRoomId, toRoomId, {
+      roomIds: [fromRoomId],
+      description: { kind: "renameRoom", fromRoomId, toRoomId },
       timestamp,
-    );
-    changeRoomIdInPlace(state, fromRoomId, toRoomId);
+      link: undefined,
+    });
   },
 
   changeRoomColour(
@@ -420,13 +546,19 @@ export const editRoomReducers = {
     // the wrapped type. Since the normal type isn't readonly, this wrapping isn't needed anyway
     const state = _state as LevelEditorState;
 
-    pushUndoToCursorRoomInPlace(state, { kind: "changeColour" }, timestamp);
-    for (const roomId of state.selectedRoomIds) {
-      const target = state.campaignInProgress.rooms[roomId]?.color;
-      if (target) {
-        Object.assign(target, colour);
-      }
-    }
+    editCursorRoomWithUndoInPlace(
+      state,
+      { kind: "changeColour" },
+      timestamp,
+      () => {
+        for (const roomId of state.selectedRoomIds) {
+          const target = state.campaignInProgress.rooms[roomId]?.color;
+          if (target) {
+            Object.assign(target, colour);
+          }
+        }
+      },
+    );
   },
   changeRoomScenery(
     _state,
@@ -439,17 +571,19 @@ export const editRoomReducers = {
     // the wrapped type. Since the normal type isn't readonly, this wrapping isn't needed anyway
     const state = _state as LevelEditorState;
 
-    pushUndoToCursorRoomInPlace(
+    editCursorRoomWithUndoInPlace(
       state,
       { kind: "changeScenery", sceneryName },
       timestamp,
+      () => {
+        for (const roomId of state.selectedRoomIds) {
+          const roomJson = state.campaignInProgress.rooms[roomId];
+          if (roomJson) {
+            changeRoomSceneryInPlace(roomJson, sceneryName);
+          }
+        }
+      },
     );
-    for (const roomId of state.selectedRoomIds) {
-      const roomJson = state.campaignInProgress.rooms[roomId];
-      if (roomJson) {
-        changeRoomSceneryInPlace(roomJson, sceneryName);
-      }
-    }
   },
 
   /**
@@ -476,14 +610,15 @@ export const editRoomReducers = {
     const state = _state as LevelEditorState;
     const { rooms } = state.campaignInProgress;
     const cursorRoomId = selectCursorRoomIdFromLevelEditorState(state);
-    const prevRoomJson = rooms[cursorRoomId];
+    const prevRoomJson = rooms[cursorRoomId] as EditorRoomJson;
 
     const description =
-      descriptionOverride ??
-      describeRoomJsonEdit(prevRoomJson as EditorRoomJson, newRoomJson);
+      descriptionOverride ?? describeRoomJsonEdit(prevRoomJson, newRoomJson);
 
-    pushUndoToCursorRoomInPlace(state, description, timestamp);
-    rooms[cursorRoomId] = newRoomJson;
+    editCursorRoomWithUndoInPlace(state, description, timestamp, () => {
+      rooms[cursorRoomId] = newRoomJson;
+      linkOtherRoomsBackInPlace(state, cursorRoomId, prevRoomJson, newRoomJson);
+    });
 
     // selected items may no longer exist in the room after reloading - remove these selections:
     const selectionThatStillExists =
@@ -504,121 +639,6 @@ export const editRoomReducers = {
     updateForInvalidToolSelectionInPlace(state);
 
     clearContextMenuInPlace(state);
-
-    iterateRoomJsonItemsWithIds(newRoomJson.items, "door")
-      // was already a door in in the room before this edit:
-      .filter(([id, _doorItem]) => prevRoomJson.items[id]?.type === "door")
-      // points to a room that exists:
-      .filter(
-        (
-          entry,
-        ): entry is [
-          EditorRoomItemId,
-          // predicate discriminates to door not being to out of the game (not "$$final")
-          OverridePropertiesDeep<
-            EditorJsonItem<"door">,
-            { config: { toRoom: EditorRoomId } }
-          >,
-        ] => {
-          const [, doorItem] = entry;
-          return (
-            doorItem.config.toRoom !== exitGameRoomId &&
-            rooms[doorItem.config.toRoom] !== undefined
-          );
-        },
-      )
-      .forEach(([doorItemId, doorItem]) => {
-        const otherRoom = rooms[doorItem.config.toRoom] as EditorRoomJson;
-        const otherRoomDoorDirection = oppositeDirection(
-          doorItem.config.direction,
-        );
-
-        // in the other room, check if there is exactly one opposite-direction door:
-        const matchingDoors = iterateRoomJsonItemsWithIds(
-          otherRoom.items,
-          "door",
-        )
-          .filter(
-            ([, otherRoomDoor]) =>
-              otherRoomDoor.config.direction === otherRoomDoorDirection,
-          )
-          .toArray();
-
-        // need to find exactly 1 for mutating existing doors to find an unambiguous target to modify:
-        switch (matchingDoors.length) {
-          case 0:
-            // No matching doors found; add one
-            addReturnDoorInPlace({
-              rooms: state.campaignInProgress.rooms,
-              outgoingDoorEntry: [doorItemId, doorItem],
-              fromRoomId: cursorRoomId,
-              fromRoomJson: newRoomJson,
-              toRoomId: doorItem.config.toRoom,
-              toRoomJson: otherRoom,
-            });
-            break;
-          case 1: {
-            // Exactly one matching door found; update it to point back to us:
-            const [[, doorToChange]] = matchingDoors;
-            doorToChange.config.toRoom = cursorRoomId;
-            // only keep a toItemId when the link back is ambiguous (more than one
-            // door leads here). When it's the only one, the toItemId is redundant,
-            // so drop it rather than fight the verifier that would strip it.
-            if (
-              doorLinkNeedsToItemId(
-                rooms,
-                doorItem.config.toRoom,
-                cursorRoomId,
-                doorToChange.config.direction,
-              )
-            ) {
-              doorToChange.config.toItemId = doorItemId;
-            } else {
-              delete doorToChange.config.toItemId;
-            }
-            break;
-          }
-          default:
-            // More than one matching door found; ambiguous, do nothing
-            break;
-        }
-      });
-
-    const prevOutboundNCR = roomNonContiguousRelationship(prevRoomJson);
-    const nextOutboundNCR = roomNonContiguousRelationship(newRoomJson);
-    if (nextOutboundNCR !== undefined) {
-      const outboundRoom = rooms[nextOutboundNCR.with.room];
-      if (outboundRoom === undefined) {
-        throw new Error(
-          `room ${cursorRoomId} has a non-contiguous link to non-existing room ${nextOutboundNCR.with.room}`,
-        );
-      }
-      // add a link back from the new NCR room:
-      writeRoomNonContiguousRelationship(outboundRoom, {
-        with: { room: cursorRoomId },
-        gridOffset: scaleXyz(nextOutboundNCR.gridOffset, -1),
-      });
-    }
-
-    if (
-      prevOutboundNCR?.with.room !== undefined &&
-      nextOutboundNCR?.with.room !== prevOutboundNCR.with.room
-    ) {
-      // we were linking to a room, but are not linking to that room anymore -
-      // break the inbound link:
-      const prevNcrRoom = rooms[prevOutboundNCR.with.room];
-      if (prevNcrRoom === undefined) {
-        throw new Error(
-          `room ${cursorRoomId} has a non-contiguous link to non-existing room ${prevOutboundNCR.with.room}`,
-        );
-      }
-      if (
-        roomNonContiguousRelationship(prevNcrRoom)?.with.room ===
-        selectCursorRoomIdFromLevelEditorState(state)
-      ) {
-        writeRoomNonContiguousRelationship(prevNcrRoom, undefined);
-      }
-    }
   },
 
   deleteSelected(
@@ -639,25 +659,26 @@ export const editRoomReducers = {
         { jsonItemId, whichEditorGhost: undefined },
         roomJson.items[jsonItemId],
       ]);
-    pushUndoToCursorRoomInPlace(
+    editCursorRoomWithUndoInPlace(
       state,
       { kind: "itemAction", verb: "Delete", items },
       timestamp,
+      () => {
+        for (const id of selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState(
+          state,
+        )) {
+          deleteItemInPlace(roomJson, id);
+        }
+
+        setSelectionOnCursorRoomInPlace(state, []);
+        updateForInvalidToolSelectionInPlace(state);
+        clearContextMenuInPlace(state);
+
+        if (state.autoCoalesce) {
+          consolidateCurrentRoomInPlace(state);
+        }
+      },
     );
-
-    for (const id of selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState(
-      state,
-    )) {
-      deleteItemInPlace(roomJson, id);
-    }
-
-    setSelectionOnCursorRoomInPlace(state, []);
-    updateForInvalidToolSelectionInPlace(state);
-    clearContextMenuInPlace(state);
-
-    if (state.autoCoalesce) {
-      consolidateCurrentRoomInPlace(state);
-    }
   },
   /**
    * cut a hole in the centre of the selected floor, splitting it into the
@@ -683,7 +704,7 @@ export const editRoomReducers = {
       return;
     }
 
-    pushUndoToCursorRoomInPlace(
+    editCursorRoomWithUndoInPlace(
       state,
       {
         kind: "itemAction",
@@ -691,30 +712,31 @@ export const editRoomReducers = {
         items: [[{ jsonItemId: floorId, whichEditorGhost: undefined }, floor]],
       },
       timestamp,
+      () => {
+        const { hole, surrounding } = floorsAroundHole(floor);
+        delete roomJson.items[floorId];
+        for (const surroundingFloor of surrounding) {
+          roomJson.items[nextItemIdInItems(roomJson.items, floorId)] =
+            surroundingFloor;
+        }
+        const holeId = nextItemIdInItems(roomJson.items, floorId);
+        roomJson.items[holeId] = hole;
+
+        // a hole across several sub-rooms needs each one to lead below:
+        for (const subRoomId of subRoomsIntersectingJsonItem(hole, roomJson)) {
+          ensureRoomBelowInPlace(
+            state,
+            selectCursorRoomIdFromLevelEditorState(state),
+            roomJson,
+            subRoomId,
+          );
+        }
+
+        setSelectionOnCursorRoomInPlace(state, [
+          { jsonItemId: holeId, whichEditorGhost: undefined },
+        ]);
+      },
     );
-
-    const { hole, surrounding } = floorsAroundHole(floor);
-    delete roomJson.items[floorId];
-    for (const surroundingFloor of surrounding) {
-      roomJson.items[nextItemIdInItems(roomJson.items, floorId)] =
-        surroundingFloor;
-    }
-    const holeId = nextItemIdInItems(roomJson.items, floorId);
-    roomJson.items[holeId] = hole;
-
-    // a hole across several sub-rooms needs each one to lead below:
-    for (const subRoomId of subRoomsIntersectingJsonItem(hole, roomJson)) {
-      ensureRoomBelowInPlace(
-        state,
-        selectCursorRoomIdFromLevelEditorState(state),
-        roomJson,
-        subRoomId,
-      );
-    }
-
-    setSelectionOnCursorRoomInPlace(state, [
-      { jsonItemId: holeId, whichEditorGhost: undefined },
-    ]);
     clearContextMenuInPlace(state);
   },
   clearRoom(
@@ -728,25 +750,30 @@ export const editRoomReducers = {
 
     const roomJson = selectCurrentCommittedRoomJsonFromLevelEditorState(state);
 
-    pushUndoToCursorRoomInPlace(state, { kind: "clearRoom" }, timestamp);
-
-    for (const k of keysIter(roomJson.items)) {
-      const item = roomJson.items[k];
-      if (
-        item.type !== "floor" &&
-        item.type !== "wall" &&
-        item.type !== "door"
-      ) {
-        // remove all items except the floor and walls
-        delete roomJson.items[k];
-        setSelectionOnCursorRoomInPlace(
-          state,
-          selectCursorRoomSelectionFromLevelEditorState(state).filter(
-            ({ jsonItemId }) => jsonItemId !== k,
-          ),
-        );
-      }
-    }
+    editCursorRoomWithUndoInPlace(
+      state,
+      { kind: "clearRoom" },
+      timestamp,
+      () => {
+        for (const k of keysIter(roomJson.items)) {
+          const item = roomJson.items[k];
+          if (
+            item.type !== "floor" &&
+            item.type !== "wall" &&
+            item.type !== "door"
+          ) {
+            // remove all items except the floor and walls
+            delete roomJson.items[k];
+            setSelectionOnCursorRoomInPlace(
+              state,
+              selectCursorRoomSelectionFromLevelEditorState(state).filter(
+                ({ jsonItemId }) => jsonItemId !== k,
+              ),
+            );
+          }
+        }
+      },
+    );
 
     updateForInvalidToolSelectionInPlace(state);
     clearContextMenuInPlace(state);
@@ -819,72 +846,74 @@ export const editRoomReducers = {
         (linkedSubRoomId ?? primarySubRoomId(newlyLinkedToRoom))
       );
 
-    // forward link: current room (at its cursor sub-room) -> the linked room
-    writeVerticalLink(
-      currentRoomJson,
-      currentSubRoomId,
-      direction,
-      newLinkedToRoomId === undefined ? undefined : (
-        verticalLinkTarget(newLinkedToRoomId, targetSubRoomId)
-      ),
-    );
-
-    if (newLinkedToRoomId !== undefined && newlyLinkedToRoom !== undefined) {
-      // reverse link: linked room -> current room's cursor sub-room
+    editRoomsInPlace(state, () => {
+      // forward link: current room (at its cursor sub-room) -> the linked room
       writeVerticalLink(
-        newlyLinkedToRoom,
-        targetSubRoomId!,
-        reverseDirection,
-        verticalLinkTarget(
-          selectCursorRoomIdFromLevelEditorState(state),
-          currentSubRoomId,
+        currentRoomJson,
+        currentSubRoomId,
+        direction,
+        newLinkedToRoomId === undefined ? undefined : (
+          verticalLinkTarget(newLinkedToRoomId, targetSubRoomId)
         ),
       );
 
-      if (
-        createdNewRoom &&
-        previouslyLinkedRoomId !== undefined &&
-        previouslyLinkedRoom
-      ) {
-        // splice the new room in between the current and previously-linked rooms
+      if (newLinkedToRoomId !== undefined && newlyLinkedToRoom !== undefined) {
+        // reverse link: linked room -> current room's cursor sub-room
         writeVerticalLink(
           newlyLinkedToRoom,
-          primarySubRoomId(newlyLinkedToRoom),
-          direction,
-          { room: previouslyLinkedRoomId },
-        );
-        writeVerticalLink(
-          previouslyLinkedRoom,
-          primarySubRoomId(previouslyLinkedRoom),
+          targetSubRoomId!,
           reverseDirection,
-          { room: newLinkedToRoomId },
+          verticalLinkTarget(
+            selectCursorRoomIdFromLevelEditorState(state),
+            currentSubRoomId,
+          ),
+        );
+
+        if (
+          createdNewRoom &&
+          previouslyLinkedRoomId !== undefined &&
+          previouslyLinkedRoom
+        ) {
+          // splice the new room in between the current and previously-linked rooms
+          writeVerticalLink(
+            newlyLinkedToRoom,
+            primarySubRoomId(newlyLinkedToRoom),
+            direction,
+            { room: previouslyLinkedRoomId },
+          );
+          writeVerticalLink(
+            previouslyLinkedRoom,
+            primarySubRoomId(previouslyLinkedRoom),
+            reverseDirection,
+            { room: newLinkedToRoomId },
+          );
+        }
+      }
+
+      if (!payload.createNew && previouslyLinkedRoom) {
+        const back = roomVerticalLink(previouslyLinkedRoom, reverseDirection);
+        if (back?.room === selectCursorRoomIdFromLevelEditorState(state)) {
+          writeVerticalLink(
+            previouslyLinkedRoom,
+            primarySubRoomId(previouslyLinkedRoom),
+            reverseDirection,
+            undefined,
+          );
+        }
+      }
+
+      if (newlyLinkedToRoom) {
+        changeFloorTypeInPlace(
+          direction === "down" ? currentRoomJson : newlyLinkedToRoom,
+          "none",
+        );
+      } else {
+        changeFloorTypeInPlace(
+          direction === "down" ? currentRoomJson : previouslyLinkedRoom!,
+          "standable",
         );
       }
-    }
-
-    if (!payload.createNew && previouslyLinkedRoom) {
-      const back = roomVerticalLink(previouslyLinkedRoom, reverseDirection);
-      if (back?.room === selectCursorRoomIdFromLevelEditorState(state)) {
-        writeVerticalLink(
-          previouslyLinkedRoom,
-          primarySubRoomId(previouslyLinkedRoom),
-          reverseDirection,
-          undefined,
-        );
-      }
-    }
-
-    if (newlyLinkedToRoom) {
-      changeFloorTypeInPlace(
-        direction === "down" ? currentRoomJson : newlyLinkedToRoom,
-        "none",
-      );
-    } else {
-      changeFloorTypeInPlace(
-        direction === "down" ? currentRoomJson : previouslyLinkedRoom!,
-        "standable",
-      );
-    }
+    });
 
     if (payload.createNew && newLinkedToRoomId) {
       changeCurrentRoomInPlace(state, newLinkedToRoomId);

@@ -66,6 +66,13 @@ The reducer owns the menu-stack shape; the caller describes the event,
 not the resulting menu list. Devtools then show the actual transition
 (`gameMenus/gameEndedMenusOpened`) instead of a generic blat.
 
+### Changing rooms in levelEditorSlice
+
+Reducers change the campaign's rooms only in a callback given to
+`editRoomWithUndoInPlace`, `editCursorRoomWithUndoInPlace` or
+`editRoomsInPlace`. Any other change breaks the room's undo history - see
+*Undo history* in `CLAUDE.md`.
+
 ## Persist
 
 Per-slice persistors, with their own keys.
