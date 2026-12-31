@@ -2,10 +2,8 @@ import { itemBehaviourKey } from "../model/itemInPlay/ItemInPlay";
 import type { Campaign } from "../model/modelTypes";
 import { roomItemsIterable } from "../model/roomItemsInPlayIterators";
 import type { RoomState } from "../model/RoomState";
-import {
-  loadSoundsById,
-  selectIsSoundLoaded,
-} from "../store/slices/sounds/soundsApiSlice";
+import { loadSoundsById } from "../store/slices/sounds/soundsApi";
+import { selectIsSoundLoaded } from "../store/slices/sounds/soundsApiSlice";
 import { store } from "../store/store";
 import { dataOrThrow } from "../utils/redux/api/dataOrThrow";
 
@@ -25,7 +23,7 @@ export const ensureRoomSoundsLoaded = <RoomId extends string>(
     for (const soundId of behaviour.soundsRequired(item)) {
       if (!selectIsSoundLoaded(store.getState(), soundId)) {
         pending.push(
-          loadSoundsById(store, { soundId }).then((soundResult) =>
+          loadSoundsById({ soundId }).then((soundResult) =>
             dataOrThrow(soundResult, `could not load sound ${soundId}`),
           ),
         );
@@ -33,7 +31,7 @@ export const ensureRoomSoundsLoaded = <RoomId extends string>(
     }
     for (const soundId of behaviour.soundsToPreload(item, campaign)) {
       // not waited on - whatever plays it loads it again if not ready by then
-      loadSoundsById(store, { soundId }, { background: true });
+      loadSoundsById({ soundId }, { background: true });
     }
   }
 

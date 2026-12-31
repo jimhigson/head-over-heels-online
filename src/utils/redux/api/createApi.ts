@@ -101,7 +101,6 @@ type EndpointLoaders<
   Name extends string,
 > = {
   [E in EndpointName<Endpoints> as `load${Capitalize<Name>}${Capitalize<E>}`]: (
-    store: ApiDispatcher<Endpoints, Name>,
     ...params: undefined extends Endpoints[E]["args"] ?
       [args?: Endpoints[E]["args"], requestOptions?: RequestOptions]
     : [args: Endpoints[E]["args"], requestOptions?: RequestOptions]
@@ -120,7 +119,6 @@ type EndpointForgetters<
   [
     E in EndpointName<Endpoints> as `forget${Capitalize<Name>}${Capitalize<E>}`
   ]: (
-    store: ApiDispatcher<Endpoints, Name>,
     ...params: undefined extends Endpoints[E]["args"] ?
       [args?: Endpoints[E]["args"]]
     : [args: Endpoints[E]["args"]]
@@ -158,7 +156,6 @@ type EndpointPosters<
   [
     E in PostableEndpointName<Endpoints> as `post${Capitalize<Name>}${Capitalize<E>}`
   ]: (
-    store: ApiDispatcher<Endpoints, Name>,
     args: Endpoints[E]["args"],
     body: PostBody<Endpoints, E>,
   ) => Promise<ApiResult<PostResult<Endpoints, E>, PostError<Endpoints, E>>>;
@@ -166,9 +163,9 @@ type EndpointPosters<
 
 /**
  * everything needed to load from, and save to, a set of endpoints, keeping
- * what they answer in a store: a slice to add to the store, a hook, a
- * selector and functions to load and forget it for each endpoint, and a function
- * to post to each that can be posted to
+ * what they answer in a store: a slice to add to the store, a hook and a
+ * selector for each endpoint, and `bindToStore`, for functions to use outside
+ * components
  */
 export const createApi = <
   Definitions extends AnyEndpointDefinitions,
@@ -224,40 +221,50 @@ export const createApi = <
       state: StateWithApiFor<Endpoints, Name>,
       args: Endpoints[typeof endpoint]["args"],
     ) => selectApiData(state, { endpoint, args });
-    generated[`load${capitalisedName}`] = (
-      { dispatch }: ApiDispatcher<Endpoints, Name>,
-      args: Endpoints[typeof endpoint]["args"],
-      requestOptions?: RequestOptions,
-    ) => dispatch(makeRequestThunk(endpoint, args, requestOptions));
-    generated[`forget${capitalisedName}`] = (
-      { dispatch }: ApiDispatcher<Endpoints, Name>,
-      args: Endpoints[typeof endpoint]["args"],
-    ) => dispatch(forgetThunk(endpoint, args));
-    if (endpoints[endpoint].post !== undefined) {
-      generated[`post${capitalisedName}`] = (
-        { dispatch }: ApiDispatcher<Endpoints, Name>,
-        args: Endpoints[typeof endpoint]["args"],
-        body: PostBody<Endpoints, typeof endpoint>,
-      ) =>
-        dispatch(
-          makePostThunk(
-            endpoint as PostableEndpointName<Endpoints>,
-            args,
-            body,
-          ),
-        );
-    }
   }
+
+  /**
+   * functions to load and forget what each endpoint answers, and to post to each
+   * that can be posted to, which all use this store. The store has to have the
+   * api's slice
+   */
+  const bindToStore = ({ dispatch }: ApiDispatcher<Endpoints, Name>) => {
+    const bound: Record<string, unknown> = {};
+    for (const endpoint of keys(endpoints) as Array<EndpointName<Endpoints>>) {
+      const capitalisedName = `${capitalise(name)}${capitalise(endpoint)}`;
+      bound[`load${capitalisedName}`] = (
+        args: Endpoints[typeof endpoint]["args"],
+        requestOptions?: RequestOptions,
+      ) => dispatch(makeRequestThunk(endpoint, args, requestOptions));
+      bound[`forget${capitalisedName}`] = (
+        args: Endpoints[typeof endpoint]["args"],
+      ) => dispatch(forgetThunk(endpoint, args));
+      if (endpoints[endpoint].post !== undefined) {
+        bound[`post${capitalisedName}`] = (
+          args: Endpoints[typeof endpoint]["args"],
+          body: PostBody<Endpoints, typeof endpoint>,
+        ) =>
+          dispatch(
+            makePostThunk(
+              endpoint as PostableEndpointName<Endpoints>,
+              args,
+              body,
+            ),
+          );
+      }
+    }
+    return bound as EndpointForgetters<Endpoints, Name> &
+      EndpointLoaders<Endpoints, Name> &
+      EndpointPosters<Endpoints, Name>;
+  };
 
   return {
     slice,
     endpoints: endpoints as EndpointDefinitionsFor<Endpoints>,
     selectApiData,
     selectRequestStatus,
-    ...(generated as EndpointForgetters<Endpoints, Name> &
-      EndpointHooks<Endpoints, Name> &
-      EndpointLoaders<Endpoints, Name> &
-      EndpointPosters<Endpoints, Name> &
+    bindToStore,
+    ...(generated as EndpointHooks<Endpoints, Name> &
       EndpointSelectors<Endpoints, Name>),
   };
 };

@@ -34,4 +34,4 @@ export const fontsApi = createApi({
   },
 });
 
-export const { loadFontsUi, selectFontsUi, useFontsUiRequest } = fontsApi;
+export const { selectFontsUi, useFontsUiRequest } = fontsApi;

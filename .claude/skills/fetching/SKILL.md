@@ -9,7 +9,7 @@ Everything loaded from or saved to an api lives in a slice made by `createApi`,
 as `{ cache, requests }`:
 
 * `src/utils/redux/api/` - a small generic framework. `createApi` makes a slice
-  from a set of endpoint definitions, with a hook, a selector and a `load` function for each endpoint.
+  from a set of endpoint definitions, with a hook and a selector for each endpoint, and `bindToStore` for functions to use outside components.
   It imports nothing from the app: the slice's name is passed in
 * `src/store/slices/campaigns/`, `auth/`, `github/`, `sounds/` and `fonts/` - our use of it, a slice per
   source of data:
@@ -163,7 +163,6 @@ const { data: authProviders = [] } = useAuthProvidersRequest();
 
 ```ts
 const result = await loadCampaignsDirectory(
-  store,
   { publishedOnly: true },
   { forceNewRequest: true },
 );
@@ -174,8 +173,11 @@ if (result.status === "rejected") {
 }
 ```
 
-The first param is the store, or anything with its `dispatch`: inside a thunk, or
-a component's effect, pass `{ dispatch }`.
+`createApi` can't make these itself, since the store imports the api's slice. It
+gives `bindToStore(store)`, which returns every `loadX`, `postX` and `forgetX` of the
+api, all using that store. Each api calls it in a file beside its slice, named
+without the `Slice` (eg `campaignsApi.ts`), and callers import from there. Never
+import that file from anything the store imports. Tests bind to a store of their own.
 
 Returns an `ApiResult` (`{ status: "fulfilled", value }` or
 `{ status: "rejected", reason }`, like `Promise.allSettled` gives) and **never
@@ -189,7 +191,7 @@ without the data uses `dataOrThrow`:
 
 ```ts
 const fontFace = dataOrThrow(
-  await loadFontsUi(store, { variant }),
+  await loadFontsUi({ variant }),
   "could not load the ui font",
 );
 ```
@@ -199,7 +201,7 @@ const fontFace = dataOrThrow(
 An endpoint with a `post(args, body)` also has a function to post to it:
 
 ```ts
-const result = await postCampaignsByLocator(store, campaignLocator, body);
+const result = await postCampaignsByLocator(campaignLocator, body);
 ```
 
 It posts every time it is called, keeps the request's status (so it counts
@@ -213,7 +215,7 @@ save gives a `SaveFailure`, saying if it was a conflict, not logged in, or the n
 
 ## Forgetting: `forgetX`
 
-`forgetRoomPreviewsImage({ dispatch }, args)` removes what is kept for some args and
+`forgetRoomPreviewsImage(args)` removes what is kept for some args and
 the status of its requests, so it is loaded again when next asked for - straight away,
 if a component is showing it. If it is being loaded at the time, what that gives isn't
 kept. To forget everything an api has in the store, add `clearAllReducer` to its

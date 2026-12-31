@@ -13,7 +13,7 @@ import { loadCampaignFromApi } from "../../store/slices/campaigns/campaignApiHel
 import {
   loadCampaignsLatestVersionNumber,
   postCampaignsByLocator,
-} from "../../store/slices/campaigns/campaignsApiSlice";
+} from "../../store/slices/campaigns/campaignsApi";
 import type { EditorThunk } from "../../store/store";
 import { compressObject } from "../../utils/compressObject";
 import {
@@ -134,7 +134,6 @@ export const saveCampaign =
     }
 
     const saveResult = await postCampaignsByLocator(
-      { dispatch },
       {
         type: "db",
         userId,
@@ -212,7 +211,6 @@ export const saveCampaignAs =
     }
 
     const latestResult = await loadCampaignsLatestVersionNumber(
-      { dispatch },
       { campaignName, userId },
       { forceNewRequest: true },
     );

@@ -15,7 +15,7 @@ import type { CampaignInStore } from "../../store/slices/campaigns/CampaignInSto
 import {
   loadCampaignsLatestVersionNumber,
   postCampaignsByLocator,
-} from "../../store/slices/campaigns/campaignsApiSlice";
+} from "../../store/slices/campaigns/campaignsApi";
 import type {
   EditorAppStore,
   EditorRootState,
@@ -50,14 +50,10 @@ vi.mock("../../store/slices/campaigns/campaignApiHelpers", () => ({
   loadCampaignFromApi: vi.fn(),
 }));
 
-vi.mock(
-  import("../../store/slices/campaigns/campaignsApiSlice"),
-  async (importOriginal) => ({
-    ...(await importOriginal()),
-    postCampaignsByLocator: vi.fn(),
-    loadCampaignsLatestVersionNumber: vi.fn(),
-  }),
-);
+vi.mock("../../store/slices/campaigns/campaignsApi", () => ({
+  postCampaignsByLocator: vi.fn(),
+  loadCampaignsLatestVersionNumber: vi.fn(),
+}));
 
 const mockLoadLatestVersionNumber = vi.mocked(loadCampaignsLatestVersionNumber);
 const mockPostCampaign = vi.mocked(postCampaignsByLocator);
@@ -149,7 +145,6 @@ test("save-as a never-saved name saves without a lease (the original false-confl
     saveResult: { status: "fulfilled", value: savedCampaign },
   });
   expect(mockPostCampaign).toHaveBeenCalledWith(
-    expect.anything(),
     {
       type: "db",
       campaignName: "aFreshName",
@@ -220,7 +215,6 @@ test("confirmed save-as onto an existing name leases against the fetched latest"
   });
   expect(mockPostCampaign).toHaveBeenCalledWith(
     expect.anything(),
-    expect.anything(),
     expect.objectContaining({ baseVersion: 18, force: false }),
   );
 });
@@ -256,7 +250,6 @@ test("save-as with the name unchanged is a plain save keeping the existing lease
   });
   expect(mockLoadLatestVersionNumber).not.toHaveBeenCalled();
   expect(mockPostCampaign).toHaveBeenCalledWith(
-    expect.anything(),
     expect.anything(),
     expect.objectContaining({ baseVersion: 7, force: false }),
   );

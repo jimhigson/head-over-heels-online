@@ -6,7 +6,7 @@ import { originalCampaignLocator } from "../../../gameInfo";
 import type { Campaign } from "../../../model/modelTypes";
 import { compressObject } from "../../../utils/compressObject";
 import type { CampaignInStore } from "./CampaignInStore";
-import { campaignsApi, loadCampaignsByLocator } from "./campaignsApiSlice";
+import { campaignsApi } from "./campaignsApiSlice";
 import { stableCampaignPromise } from "./stableCampaignPromise";
 
 const locator = { userId: "user", campaignName: "name", version: 3 };
@@ -50,8 +50,9 @@ test("a campaign from the db keeps the format it was saved in", async () => {
 
 test("a campaign from its own locator is never migrated", async () => {
   const store = configureStore({ reducer: combineSlices(campaignsApi.slice) });
+  const { loadCampaignsByLocator } = campaignsApi.bindToStore(store);
 
-  const loadResult = await loadCampaignsByLocator(store, {
+  const loadResult = await loadCampaignsByLocator({
     type: "data",
     ...locator,
     formatVersion: 1,

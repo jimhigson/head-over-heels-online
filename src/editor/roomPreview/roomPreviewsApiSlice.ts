@@ -61,7 +61,6 @@ export const roomPreviewsApi = createApi({
   },
 });
 
-export const { forgetRoomPreviewsImage, useRoomPreviewsImageRequest } =
-  roomPreviewsApi;
+export const { useRoomPreviewsImageRequest } = roomPreviewsApi;
 
 export type StateWithRoomPreviews = WithSlice<typeof roomPreviewsApi.slice>;

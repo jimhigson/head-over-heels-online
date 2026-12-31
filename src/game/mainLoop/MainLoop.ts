@@ -17,10 +17,8 @@ import {
   errorCaught,
   selectHasError,
 } from "../../store/slices/errors/errorsSlice";
-import {
-  loadFontsUi,
-  selectFontsUi,
-} from "../../store/slices/fonts/fontsApiSlice";
+import { loadFontsUi } from "../../store/slices/fonts/fontsApi";
+import { selectFontsUi } from "../../store/slices/fonts/fontsApiSlice";
 import type { PlanetsLiberated } from "../../store/slices/gameInPlay/gameInPlaySlice";
 import {
   selectInputDirectionMode,
@@ -466,7 +464,7 @@ export class MainLoop<RoomId extends string> {
       // variant for this tick's baked upscale factor must be registered first
       this.#holdRenderingFor(
         "hudFont",
-        loadFontsUi(store, { variant: tickHudFontVariant }).then((fontResult) =>
+        loadFontsUi({ variant: tickHudFontVariant }).then((fontResult) =>
           dataOrThrow(fontResult, "could not load the hud's font"),
         ),
       );
