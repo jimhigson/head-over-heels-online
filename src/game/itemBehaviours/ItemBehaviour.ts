@@ -19,9 +19,9 @@ import type { GameState } from "../gameState/GameState";
 import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
 import type { MechanicResult } from "../physics/MechanicResult";
 import {
-  collisionOrders,
+  collisionOrderPlainSolid,
   defaultItemMass,
-  tickOrders,
+  tickOrderDefault,
 } from "../physics/mechanicsConstants";
 import type { ShadowCastSpriteOptions } from "../render/ShadowCastSpriteOptions";
 import type { DrawOrderComparable } from "../render/sortZ/DrawOrderComparable";
@@ -118,7 +118,7 @@ export class ItemBehaviour {
 
   constructor({
     snagsHelpfulMovement = false,
-    collisionOrder = collisionOrders.plainSolid,
+    collisionOrder = collisionOrderPlainSolid,
     collisionDoesNotStopAutowalk = false,
     fixedZIndex,
     isExemptFromNearCornerOffset = false,
@@ -190,7 +190,7 @@ export class ItemBehaviour {
    * the order items are ticked in - lower is sooner. Eg, nothing can move a
    * lift, so lifts go first to push everything else before it moves
    */
-  readonly tickOrder: number = tickOrders.default;
+  readonly tickOrder: number = tickOrderDefault;
 
   /**
    * whether a playable touching this item keeps autowalking. Touching nearly

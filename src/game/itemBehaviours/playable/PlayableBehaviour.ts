@@ -28,10 +28,10 @@ import { puttingDown } from "../../physics/mechanics/puttingDown";
 import { teleporting } from "../../physics/mechanics/teleporting";
 import { walking } from "../../physics/mechanics/walking";
 import {
-  collisionOrders,
+  collisionOrderPlayable,
   defaultItemMass,
   terminalVelocityPixPerMs,
-  tickOrders,
+  tickOrderPlayable,
 } from "../../physics/mechanicsConstants";
 import { fadeInOrOutDuration } from "../../render/animationTimings";
 import { shadowPlayable } from "../../render/shadows/shadowCastTextures";
@@ -85,9 +85,9 @@ export class PlayableBehaviour extends FreeItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.playable;
+  override readonly collisionOrder = collisionOrderPlayable;
 
-  override readonly tickOrder = tickOrders.playable;
+  override readonly tickOrder = tickOrderPlayable;
 
   override isPlayable<RoomId extends string, RoomItemId extends string>(
     _item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,

@@ -1,5 +1,5 @@
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
-import { collisionOrders } from "../physics/mechanicsConstants";
+import { collisionOrderMoveable } from "../physics/mechanicsConstants";
 import {
   shadowFullBlock,
   shadowSmallRound,
@@ -10,7 +10,7 @@ import { SlidingItemBehaviour } from "./SlidingItemBehaviour";
  * pucks and books
  */
 export class SlidingBlockBehaviour extends SlidingItemBehaviour {
-  override readonly collisionOrder = collisionOrders.moveable;
+  override readonly collisionOrder = collisionOrderMoveable;
 
   override shadowCastTexture<RoomId extends string, RoomItemId extends string>(
     slidingBlock: ItemTypeUnion<"slidingBlock", RoomId, RoomItemId>,

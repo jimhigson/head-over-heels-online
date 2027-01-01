@@ -1,4 +1,4 @@
-import { collisionOrders } from "../physics/mechanicsConstants";
+import { collisionOrderDeadlyFromAbove } from "../physics/mechanicsConstants";
 import { shadowFullBlock } from "../render/shadows/shadowCastTextures";
 import { ItemBehaviour } from "./ItemBehaviour";
 
@@ -10,7 +10,7 @@ export class SpikesBehaviour extends ItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.deadlyFromAbove;
+  override readonly collisionOrder = collisionOrderDeadlyFromAbove;
 
   /**
    * deadly only from above

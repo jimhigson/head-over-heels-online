@@ -1,5 +1,5 @@
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
-import { tickOrders } from "../physics/mechanicsConstants";
+import { tickOrderPlainSolid } from "../physics/mechanicsConstants";
 import { shadowFullBlock } from "../render/shadows/shadowCastTextures";
 import { ItemBehaviour } from "./ItemBehaviour";
 
@@ -17,7 +17,7 @@ export class FloorBehaviour extends ItemBehaviour {
     });
   }
 
-  override readonly tickOrder = tickOrders.plainSolid;
+  override readonly tickOrder = tickOrderPlainSolid;
 
   override isNonSolid<RoomId extends string, RoomItemId extends string>(
     floor: ItemTypeUnion<"floor", RoomId, RoomItemId>,

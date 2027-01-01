@@ -53,76 +53,76 @@ export const terminalVelocityPixPerMs = {
 export const maxLiftAcc = fallG * 0.1;
 export const maxLiftSpeed = terminalVelocityPixPerMs.fall * 0.85;
 
-/**
- * the collision orders items' behaviours take - lower is collided with sooner
- */
-export const collisionOrders = {
-  /**
-   * least impactful to touch
-   */
-  leastImpactful: 5,
-  /**
-   * the game plays better when switches are easier to touch than the blocks
-   * they control (eg, pen3)
-   */
-  toggledOnTouch: 10,
-  /**
-   * putting doorframe earlier than wall would make doorways easier to walk into
-   * (since hitting both a doorframe and wall simultaneously would preferentially
-   * collide with the doorframe) - but it also means that when sliding down walls,
-   * it is possible to stand on top of the doorframe
-   */
-  doorFrame: 15,
-  /**
-   * balls can be more impactful, but by putting them before block,
-   * it is easier to knock balls off of towers in rooms like egyptus8,
-   * which is fun!
-   */
-  knockable: 18,
-  /**
-   * plain solid items with no impact on touching them, eg blocks, floors and lamps
-   */
-  plainSolid: 20,
-  /**
-   * moved by pushing, carrying or their own power
-   */
-  moveable: 30,
-  /**
-   * conveyors and joysticks, and charles, who joysticks steer
-   */
-  movementControl: 40,
-  playable: 50,
-  collectable: 80,
-  projectile: 90,
-  /**
-   * slightly preferential to deadly blocks
-   * since they are safe to touch from the sides
-   * (in original game they are the same - deadly from any direction)
-   */
-  deadlyFromAbove: 98,
-  /**
-   * deadly items are the most impactful to touch
-   */
-  deadly: 100,
-  /**
-   * things that are not actually possible to touch
-   */
-  untouchable: 200,
-} as const;
+// the collision orders items' behaviours take - lower is collided with sooner:
 
 /**
- * the tick orders items' behaviours take - lower is ticked sooner
+ * least impactful to touch
  */
-export const tickOrders = {
-  /** ticked first of all - can push anything without slowing down: */
-  lift: -4,
-  playable: -3,
-  monster: -2,
-  /** everything without a tick order of its own: */
-  default: 0,
-  /** plain solid items, eg blocks, walls and floors - ticked last of all: */
-  plainSolid: 1,
-} as const;
+export const collisionOrderLeastImpactful = 5;
+/**
+ * the game plays better when switches are easier to touch than the blocks
+ * they control (eg, pen3)
+ */
+export const collisionOrderToggledOnTouch = 10;
+/**
+ * putting doorframe earlier than wall would make doorways easier to walk into
+ * (since hitting both a doorframe and wall simultaneously would preferentially
+ * collide with the doorframe) - but it also means that when sliding down walls,
+ * it is possible to stand on top of the doorframe
+ */
+export const collisionOrderDoorFrame = 15;
+/**
+ * balls can be more impactful, but by putting them before block,
+ * it is easier to knock balls off of towers in rooms like egyptus8,
+ * which is fun!
+ */
+export const collisionOrderKnockable = 18;
+/**
+ * plain solid items with no impact on touching them, eg blocks, floors and lamps
+ */
+export const collisionOrderPlainSolid = 20;
+/**
+ * moved by pushing, carrying or their own power
+ */
+export const collisionOrderMoveable = 30;
+/**
+ * conveyors and joysticks, and charles, who joysticks steer
+ */
+export const collisionOrderMovementControl = 40;
+export const collisionOrderPlayable = 50;
+export const collisionOrderCollectable = 80;
+export const collisionOrderProjectile = 90;
+/**
+ * slightly preferential to deadly blocks
+ * since they are safe to touch from the sides
+ * (in original game they are the same - deadly from any direction)
+ */
+export const collisionOrderDeadlyFromAbove = 98;
+/**
+ * deadly items are the most impactful to touch
+ */
+export const collisionOrderDeadly = 100;
+/**
+ * things that are not actually possible to touch
+ */
+export const collisionOrderUntouchable = 200;
+
+// the tick orders items' behaviours take - lower is ticked sooner:
+
+/**
+ * ticked first of all - can push anything without slowing down
+ */
+export const tickOrderLift = -4;
+export const tickOrderPlayable = -3;
+export const tickOrderMonster = -2;
+/**
+ * everything without a tick order of its own
+ */
+export const tickOrderDefault = 0;
+/**
+ * plain solid items, eg blocks, walls and floors - ticked last of all
+ */
+export const tickOrderPlainSolid = 1;
 
 /** relative masses, for pushing and for recoil when jumping */
 export const defaultItemMass = 1;

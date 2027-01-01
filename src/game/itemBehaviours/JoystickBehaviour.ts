@@ -12,7 +12,7 @@ import {
 import { assignLatentMovement } from "../gameState/mutators/assignLatentMovement";
 import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
 import {
-  collisionOrders,
+  collisionOrderMovementControl,
   moveSpeedPixPerMs,
 } from "../physics/mechanicsConstants";
 import { mtv } from "../physics/mtv";
@@ -31,7 +31,7 @@ export class JoystickBehaviour extends ItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.movementControl;
+  override readonly collisionOrder = collisionOrderMovementControl;
 
   override onTouch<RoomId extends string, RoomItemId extends string>(
     joystickItem: ItemInPlay<"joystick", RoomId, RoomItemId>,

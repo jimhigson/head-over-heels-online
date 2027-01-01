@@ -9,7 +9,14 @@ import { getTypeOrValue } from "../../model/json/getTypeOrValue";
 import type { LocomotiveItemType } from "../../model/json/itemConfigEnumerableValues";
 import { emptyObject } from "../../utils/empty";
 import { entries } from "../../utils/entries";
-import { collisionOrders } from "../physics/mechanicsConstants";
+import {
+  collisionOrderDeadly,
+  collisionOrderKnockable,
+  collisionOrderLeastImpactful,
+  collisionOrderMoveable,
+  collisionOrderMovementControl,
+  collisionOrderUntouchable,
+} from "../physics/mechanicsConstants";
 import {
   shadowFullBlock,
   shadowSmallRound,
@@ -180,20 +187,20 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
     ball: new SlidingItemBehaviour({
       shadowCastTexture: shadowSmallRound,
       castsShadowWhileStoodOn: true,
-      collisionOrder: collisionOrders.knockable,
+      collisionOrder: collisionOrderKnockable,
     }),
     barrier: new BarrierBehaviour(),
     block: new BlockBehaviour(),
     blocker: new BlockerBehaviour(),
     bubbles: new ItemBehaviour({
       isNonSolid: true,
-      collisionOrder: collisionOrders.leastImpactful,
+      collisionOrder: collisionOrderLeastImpactful,
     }),
     button: new ButtonBehaviour(),
     charles: new FreeItemBehaviour({
       shadowCastTexture: shadowSmallRound,
       mass: 3,
-      collisionOrder: collisionOrders.movementControl,
+      collisionOrder: collisionOrderMovementControl,
     }),
     conveyor: new ConveyorBehaviour(),
     deadlyBlock: new DeadlyBlockBehaviour(),
@@ -206,7 +213,7 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
       // floating text is centred, not anchored at its camera-nearest corner:
       isExemptFromNearCornerOffset: true,
       isNonSolid: true,
-      collisionOrder: collisionOrders.untouchable,
+      collisionOrder: collisionOrderUntouchable,
     }),
     floor: new FloorBehaviour(),
     hushPuppy: new ItemBehaviour({
@@ -221,21 +228,21 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
     // the dead fish:
     moveableDeadly: new FreeItemBehaviour({
       isDeadly: true,
-      collisionOrder: collisionOrders.deadly,
+      collisionOrder: collisionOrderDeadly,
     }),
     // ghosts are drawn by the editor only, so never get in anything's way:
     editorGhost: new ItemBehaviour({
       isNonSolid: true,
-      collisionOrder: collisionOrders.untouchable,
+      collisionOrder: collisionOrderUntouchable,
     }),
     outOfBounds: new OutOfBoundsBehaviour(),
     particle: new ItemBehaviour({
       isNonSolid: true,
-      collisionOrder: collisionOrders.untouchable,
+      collisionOrder: collisionOrderUntouchable,
     }),
     portableBlock: new PortableBlockBehaviour({
       isPortable: true,
-      collisionOrder: collisionOrders.moveable,
+      collisionOrder: collisionOrderMoveable,
     }),
     portableTeleporter: new PortableTeleporterBehaviour(),
     portal: new PortalBehaviour(),
@@ -243,7 +250,7 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
     // the crowns in the final room:
     sceneryCrown: new FreeItemBehaviour({
       isPortable: true,
-      collisionOrder: collisionOrders.moveable,
+      collisionOrder: collisionOrderMoveable,
     }),
     // the (non-playable) characters in the final room:
     sceneryPlayer: new SceneryPlayerBehaviour(),
@@ -253,7 +260,7 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
       isDeadly: true,
       shadowCastTexture: shadowSmallRound,
       castsShadowWhileStoodOn: true,
-      collisionOrder: collisionOrders.deadly,
+      collisionOrder: collisionOrderDeadly,
     }),
     soundEffect: new SoundEffectBehaviour(),
     spikes: new SpikesBehaviour(),
@@ -261,7 +268,7 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
     stopAutowalk: new ItemBehaviour({
       fixedZIndex: nonRenderingItemFixedZIndex,
       isNonSolid: true,
-      collisionOrder: collisionOrders.leastImpactful,
+      collisionOrder: collisionOrderLeastImpactful,
     }),
     switch: new SwitchBehaviour(),
     teleporter: new TeleporterBehaviour(),

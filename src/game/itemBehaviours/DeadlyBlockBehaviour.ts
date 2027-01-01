@@ -1,5 +1,8 @@
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
-import { collisionOrders, tickOrders } from "../physics/mechanicsConstants";
+import {
+  collisionOrderDeadly,
+  tickOrderPlainSolid,
+} from "../physics/mechanicsConstants";
 import { shadowFullBlock } from "../render/shadows/shadowCastTextures";
 import { ItemBehaviour } from "./ItemBehaviour";
 
@@ -11,9 +14,9 @@ export class DeadlyBlockBehaviour extends ItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.deadly;
+  override readonly collisionOrder = collisionOrderDeadly;
 
-  override readonly tickOrder = tickOrders.plainSolid;
+  override readonly tickOrder = tickOrderPlainSolid;
 
   override isDeadly<RoomId extends string, RoomItemId extends string>(
     deadlyBlock: ItemTypeUnion<"deadlyBlock", RoomId, RoomItemId>,

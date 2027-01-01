@@ -1,7 +1,10 @@
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
 import { isWallDirectionHiddenAtAngle } from "../../model/json/WallJsonConfig";
 import { alongAxisOfDirectionXy, type Xy } from "../../utils/vectors/vectors";
-import { collisionOrders, tickOrders } from "../physics/mechanicsConstants";
+import {
+  collisionOrderLeastImpactful,
+  tickOrderPlainSolid,
+} from "../physics/mechanicsConstants";
 import { shadowWallX, shadowWallY } from "../render/shadows/shadowCastTextures";
 import { nonRenderingItemFixedZIndex } from "../render/sortZ/fixedZIndexes";
 import { ItemBehaviour } from "./ItemBehaviour";
@@ -15,9 +18,9 @@ export class WallBehaviour extends ItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.leastImpactful;
+  override readonly collisionOrder = collisionOrderLeastImpactful;
 
-  override readonly tickOrder = tickOrders.plainSolid;
+  override readonly tickOrder = tickOrderPlainSolid;
 
   /**
    * walls on the camera-facing sides are hidden, so render nothing

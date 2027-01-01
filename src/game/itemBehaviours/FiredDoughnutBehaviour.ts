@@ -1,4 +1,4 @@
-import { collisionOrders } from "../physics/mechanicsConstants";
+import { collisionOrderProjectile } from "../physics/mechanicsConstants";
 import { shadowSmallRound } from "../render/shadows/shadowCastTextures";
 import { ItemBehaviour } from "./ItemBehaviour";
 
@@ -13,5 +13,5 @@ export class FiredDoughnutBehaviour extends ItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.projectile;
+  override readonly collisionOrder = collisionOrderProjectile;
 }

@@ -3,7 +3,7 @@ import type {
   UnionOfAllItemInPlayTypes,
 } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import {
-  collisionOrders,
+  collisionOrderMoveable,
   heavyItemMass,
   terminalVelocityPixPerMs,
 } from "../physics/mechanicsConstants";
@@ -21,7 +21,7 @@ export class PushableBlockBehaviour extends FreeItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.moveable;
+  override readonly collisionOrder = collisionOrderMoveable;
 
   override isPushableBy<RoomId extends string, RoomItemId extends string>(
     _item: FreeItem<RoomId, RoomItemId>,

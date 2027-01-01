@@ -8,7 +8,7 @@ import type { GameState } from "../../gameState/GameState";
 import type { MechanicResult } from "../../physics/MechanicResult";
 import {
   buttonStayPressedAfterReleasePeriod,
-  collisionOrders,
+  collisionOrderToggledOnTouch,
 } from "../../physics/mechanicsConstants";
 import { ItemBehaviour } from "../ItemBehaviour";
 import { applyControlsList } from "./applyControlsList";
@@ -27,7 +27,7 @@ const releasedMechanicResult: MechanicResult<"button", string, string> = {
 };
 
 export class ButtonBehaviour extends ItemBehaviour {
-  override readonly collisionOrder = collisionOrders.toggledOnTouch;
+  override readonly collisionOrder = collisionOrderToggledOnTouch;
 
   /**
    * pressed while stood on, released a while after it is stood off. Disabled

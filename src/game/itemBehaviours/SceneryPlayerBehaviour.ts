@@ -1,6 +1,6 @@
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
 import {
-  collisionOrders,
+  collisionOrderMoveable,
   terminalVelocityPixPerMs,
 } from "../physics/mechanicsConstants";
 import { FreeItemBehaviour } from "./freeItem/FreeItemBehaviour";
@@ -16,7 +16,7 @@ export class SceneryPlayerBehaviour extends FreeItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.moveable;
+  override readonly collisionOrder = collisionOrderMoveable;
 
   override terminalFallVelocity<
     RoomId extends string,

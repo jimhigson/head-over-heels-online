@@ -25,7 +25,10 @@ import { defaultBaseState } from "../../gameState/loadRoom/itemDefaultState";
 import { addItemToRoom } from "../../gameState/mutators/addItemToRoom";
 import { saveGameThunk } from "../../gameState/saving/saveGameThunk";
 import type { ItemTouchEvent } from "../../physics/handleTouch/ItemTouchEvent";
-import { blockSizePx, collisionOrders } from "../../physics/mechanicsConstants";
+import {
+  blockSizePx,
+  collisionOrderCollectable,
+} from "../../physics/mechanicsConstants";
 import { shadowSmallRound } from "../../render/shadows/shadowCastTextures";
 import { getBehaviourForItemTypeAndConfig } from "../attachBehaviourToItem";
 import { FreeItemBehaviour } from "../freeItem/FreeItemBehaviour";
@@ -65,7 +68,7 @@ export abstract class PickupBehaviour extends FreeItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.collectable;
+  override readonly collisionOrder = collisionOrderCollectable;
 
   override onTouch<RoomId extends string, RoomItemId extends string>(
     pickup: ItemInPlay<"pickup", RoomId, RoomItemId>,

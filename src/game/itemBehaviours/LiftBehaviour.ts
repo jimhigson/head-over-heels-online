@@ -16,11 +16,11 @@ import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
 import type { MechanicResult } from "../physics/MechanicResult";
 import {
   blockSizePx,
-  collisionOrders,
+  collisionOrderMoveable,
   liftMass,
   maxLiftAcc,
   maxLiftSpeed,
-  tickOrders,
+  tickOrderLift,
 } from "../physics/mechanicsConstants";
 import { mtvWriteInto } from "../physics/mtv";
 import { shadowLift } from "../render/shadows/shadowCastTextures";
@@ -84,9 +84,9 @@ export class LiftBehaviour extends ItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.moveable;
+  override readonly collisionOrder = collisionOrderMoveable;
 
-  override readonly tickOrder = tickOrders.lift;
+  override readonly tickOrder = tickOrderLift;
 
   override mass(): number {
     return liftMass;

@@ -6,7 +6,10 @@ import {
   type Xyz,
 } from "../../utils/vectors/vectors";
 import { doorTunnelLengthBlocks } from "../gameState/loadRoom/loadDoorConstants";
-import { blockSizePx, collisionOrders } from "../physics/mechanicsConstants";
+import {
+  blockSizePx,
+  collisionOrderLeastImpactful,
+} from "../physics/mechanicsConstants";
 import { isDoorPartInHiddenWall } from "../render/renderBox/makeItemRenderBoxAtCameraAngle";
 import {
   shadowDoorFloatingThresholdX,
@@ -38,7 +41,7 @@ export class DoorLegsBehaviour extends ItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.leastImpactful;
+  override readonly collisionOrder = collisionOrderLeastImpactful;
 
   // the floating threshold only shows (and casts) in a hidden wall:
   override shadowCastTexture<RoomId extends string, RoomItemId extends string>(

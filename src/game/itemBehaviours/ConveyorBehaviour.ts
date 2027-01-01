@@ -7,7 +7,7 @@ import {
   type Xyz,
 } from "../../utils/vectors/vectors";
 import {
-  collisionOrders,
+  collisionOrderMovementControl,
   conveyorSpeedPixPerMs,
   moveSpeedPixPerMs,
 } from "../physics/mechanicsConstants";
@@ -24,7 +24,7 @@ export class ConveyorBehaviour extends ItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.movementControl;
+  override readonly collisionOrder = collisionOrderMovementControl;
 
   override movingFloorVelocity<
     RoomId extends string,

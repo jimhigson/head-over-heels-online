@@ -7,7 +7,7 @@ import { store } from "../../../store/store";
 import { neverTime } from "../../../utils/neverTime";
 import type { ItemTouchEvent } from "../../physics/handleTouch/ItemTouchEvent";
 import {
-  collisionOrders,
+  collisionOrderToggledOnTouch,
   switchMinTimeBetweenToggleMs,
 } from "../../physics/mechanicsConstants";
 import { shadowSmallBlock } from "../../render/shadows/shadowCastTextures";
@@ -22,7 +22,7 @@ export class SwitchBehaviour extends ItemBehaviour {
     });
   }
 
-  override readonly collisionOrder = collisionOrders.toggledOnTouch;
+  override readonly collisionOrder = collisionOrderToggledOnTouch;
 
   override onTouch<RoomId extends string, RoomItemId extends string>(
     switchItem: ItemInPlay<"switch", RoomId, RoomItemId>,
