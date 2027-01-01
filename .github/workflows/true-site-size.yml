@@ -30,6 +30,17 @@ concurrency:
   group: true-site-size-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# every use of the action takes its settings from true-site-size.json, as
+# `pnpm true-site-size` does. Only what differs between the jobs is given here. Of
+# the settings there:
+#  - one journey covers both apps from a single `pnpm build` (game into dist,
+#    editor into dist/editor): each startAgain cold-restarts the browser, so the
+#    editor is measured from an empty cache with its own rows and total
+#  - low priority fetches are speculative preloads, not needed to get ready
+#  - chrome-args: webgl from chrome's software renderer, as the runners have no
+#    gpu, and no /dev/shm, where renderers can crash as it is small
+#  - history-length: the since-last-release chart is capped at this many commits;
+#    72 reaches back past v27.0.0 to show the whole run since it
 jobs:
   # a manual dispatch measures past commits into the true-site-size-history
   # branch that the size comment charts. Commits already recorded are skipped
@@ -39,28 +50,6 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     name: backfill ${{ inputs.backfill }}
-    env:
-      # must match the measure job's journey exactly - only commits measured
-      # under the same config are charted together
-      journey: |
-        [
-          { "startAgain": "game" },
-          { "goto": "/?track=0" },
-          { "row": "to menu", "mark": "menu-ready", "emoji": "📋" },
-          { "click": "[data-menuitem_id=\"playGame\"]" },
-          { "click": "[data-menuitem_id=\"originalGame\"]" },
-          { "click": "[data-dialog-id=\"crowns\"]", "afterMark": "first-gameplay" },
-          { "waitForGone": "[data-dialog-id=\"crowns\"]" },
-          { "row": "to game", "mark": "first-gameplay", "emoji": "🎮", "chart": "cumulative" },
-          { "keys": "M" },
-          { "row": "open map", "mark": "open map", "emoji": "🗺️" },
-          { "keys": "M" },
-          { "keys": "Y" },
-          { "row": "turn smoothing on", "mark": "smooth-ui-ready", "emoji": "✨", "markTimeoutMs": 300000, "since": "a5c0a843547c8b51b74fe9e90e423bcf1ea5c7be" },
-          { "startAgain": "editor" },
-          { "goto": "/editor/" },
-          { "row": "editor", "marks": ["editor-monaco-ready", "editor-map-ready"], "emoji": "🛠️" }
-        ]
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v5
@@ -70,50 +59,18 @@ jobs:
           cache: pnpm
       - uses: jimhigson/true-site-size@main
         with:
-          history-branch: true-site-size-history
           backfill: ${{ inputs.backfill }}
-          install-command: pnpm install --frozen-lockfile
-          clean-command: pnpm clean:ci
-          build-command: pnpm build
-          serve-dir: dist
-          compression: br
-          compression-level: 11
-          ignore-url-patterns: '["supabase\\.co"]'
-          ignore-low-priority: "true"
-          mark-timeout-ms: "60000"
           # 5h30 - inside the 6h job limit; the backfill stops cleanly before
           # starting a commit that would overrun, and a rerun continues it
           timeout-ms: "19800000"
-          journey: ${{ env.journey }}
 
   measure:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     name: size
     env:
-      # one journey covers both apps from a single `pnpm build` (game into
-      # dist, editor into dist/editor): the game visit, then a startAgain
-      # cold-restarts the browser so the editor visit is measured from an
-      # empty cache with its own rows and total
-      journey: |
-        [
-          { "startAgain": "game" },
-          { "goto": "/?track=0" },
-          { "row": "to menu", "mark": "menu-ready", "emoji": "📋" },
-          { "click": "[data-menuitem_id=\"playGame\"]" },
-          { "click": "[data-menuitem_id=\"originalGame\"]" },
-          { "click": "[data-dialog-id=\"crowns\"]", "afterMark": "first-gameplay" },
-          { "waitForGone": "[data-dialog-id=\"crowns\"]" },
-          { "row": "to game", "mark": "first-gameplay", "emoji": "🎮", "chart": "cumulative" },
-          { "keys": "M" },
-          { "row": "open map", "mark": "open map", "emoji": "🗺️" },
-          { "keys": "M" },
-          { "keys": "Y" },
-          { "row": "turn smoothing on", "mark": "smooth-ui-ready", "emoji": "✨", "markTimeoutMs": 300000, "since": "a5c0a843547c8b51b74fe9e90e423bcf1ea5c7be" },
-          { "startAgain": "editor" },
-          { "goto": "/editor/" },
-          { "row": "editor", "marks": ["editor-monaco-ready", "editor-map-ready"], "emoji": "🛠️" }
-        ]
+      # the page's console in the run log, to see why a journey misses a mark
+      TRUE_SITE_SIZE_BROWSER_CONSOLE: "1"
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v5
@@ -135,8 +92,9 @@ jobs:
             echo "Chrome/Chromium already present - nothing to install"
           else
             echo "No browser on PATH - installing Google Chrome for the size journey"
+            # the .deb for this machine's arch (Chrome is built for arm64 and amd64)
             deb="$(mktemp --suffix=.deb)"
-            curl -fsSL -o "$deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+            curl -fsSL -o "$deb" "https://dl.google.com/linux/direct/google-chrome-stable_current_$(dpkg --print-architecture).deb"
             sudo apt-get update
             sudo apt-get install -y "$deb"
             rm -f "$deb"
@@ -217,21 +175,6 @@ jobs:
       - uses: jimhigson/true-site-size@main
         if: github.event_name == 'pull_request'
         with:
-          history-branch: true-site-size-history
-          # the since-last-release chart is capped at this many commits; 72
-          # reaches back past v27.0.0 to show the whole run since it
-          history-length: "72"
-          install-command: pnpm install --frozen-lockfile
-          clean-command: pnpm clean:ci
-          build-command: pnpm build
-          serve-dir: dist
-          compression: br
-          compression-level: 11
-          ignore-url-patterns: '["supabase\\.co"]'
-          # speculative preloads (fetched with priority "low") aren't needed to get ready
-          ignore-low-priority: "true"
-          minimum-change-threshold: 50
-          mark-timeout-ms: "60000"
           # each ref now builds both apps in one go, so allow longer than the
           # action's 15-minute default before the whole-run watchdog fires. The
           # smoothing row's bake takes minutes per run in software rendering
@@ -242,25 +185,13 @@ jobs:
           # meaningless noise - it omits main and compares vs the two releases
           # alone.
           base-refs: ${{ steps.base-refs.outputs.json }}
-          journey: ${{ env.journey }}
+          # a row this PR can't measure fails the required check
+          fail-on-unmeasured: "true"
       # every push to main runs, recording main's sizes into the history; it
       # comments only when there's an open release PR to refresh
       - uses: jimhigson/true-site-size@main
         if: github.event_name == 'push'
         with:
-          history-branch: true-site-size-history
-          history-length: "72"
-          install-command: pnpm install --frozen-lockfile
-          clean-command: pnpm clean:ci
-          build-command: pnpm build
-          serve-dir: dist
-          compression: br
-          compression-level: 11
-          ignore-url-patterns: '["supabase\\.co"]'
-          # speculative preloads (fetched with priority "low") aren't needed to get ready
-          ignore-low-priority: "true"
-          minimum-change-threshold: 50
-          mark-timeout-ms: "60000"
           # each ref now builds both apps in one go, so allow longer than the
           # action's 15-minute default before the whole-run watchdog fires. The
           # smoothing row's bake takes minutes per run in software rendering
@@ -271,4 +202,4 @@ jobs:
           # on push, comment on the open release PR so its report reflects the
           # merged code
           pr-number: ${{ steps.release-pr.outputs.number }}
-          journey: ${{ env.journey }}
+          fail-on-unmeasured: "true"

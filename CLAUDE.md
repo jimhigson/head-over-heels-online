@@ -565,7 +565,9 @@ const [{ Texture }, { thing }] = await Promise.all([
 const { Texture } = await import("pixi.js");
 const { thing } = await import("./thing");
 ```
-* measure before and after with `scripts/act-true-site-size.sh`, which runs the real `true-site-size` workflow locally under `act` against the working tree. `pnpm build:game` also writes `build-stats.html` (rollup-plugin-visualizer); its embedded `const data = {...}` gives per-module brotli sizes and `moduleParts` says which chunk each module landed in, which is how to tell what moved
+* measure a change with `pnpm true-site-size`, which builds the working tree, uncommitted edits included, and compares it with where the branch left `origin/main` (`--base HEAD` for only the uncommitted edits, `--help` for the rest). It needs only chrome, and replaces `dist`
+* that is for speed. For sizes as close as possible to CI's, run `scripts/act-true-site-size.sh`, which runs the real workflow under `act`, in docker. All three take their settings from `true-site-size.json`
+* `pnpm build:game` also writes `build-stats.html` (rollup-plugin-visualizer); its embedded `const data = {...}` gives per-module brotli sizes and `moduleParts` says which chunk each module landed in, which is how to tell what moved
 
 ## Running
 

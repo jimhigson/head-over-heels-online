@@ -5,13 +5,14 @@
 # worktree, not just the main clone. Prints just the rendered size-report
 # comment; the full act log path is printed at the end.
 #
+# This is the closest to what CI will say, but slow. `pnpm true-site-size` is
+# much quicker, and needs no docker, so use that while working on a change.
+#
 # Usage:
 #   scripts/act-true-site-size.sh            # measures the game target
 #   scripts/act-true-site-size.sh editor     # measures the editor target
 #
 # Why the extra flags vs a plain `act`:
-#  --container-architecture linux/amd64  most action images are amd64; needed on
-#                                        Apple Silicon
 #  -P ubuntu-latest=...act-latest        a runner image act can pull (the Chrome
 #                                        install step in the workflow adds the
 #                                        browser the journey needs)
@@ -21,6 +22,9 @@
 #                                        markdown to that path, so we can render it
 #                                        here (it's a container path under a dir we
 #                                        bind-mount below, so it lands on the host)
+#  --env TRUE_SITE_SIZE_BROWSER_CONSOLE  passed through: set it when running this
+#                                        script to log the page's console, to debug
+#                                        a journey that doesn't reach its marks
 #  --container-options -v <gitdir>:...   a worktree's `.git` is a *file* pointing
 #                                        at the shared gitdir; without mounting that
 #                                        dir into the container, git inside it fails
@@ -60,10 +64,10 @@ echo "running act for target ${target} (full log: $log) - this may take a while.
 
 if ! act pull_request \
   -W .github/workflows/true-site-size.yml \
-  --container-architecture linux/amd64 \
   -P ubuntu-latest=catthehacker/ubuntu:act-latest \
   -s GITHUB_TOKEN="$(gh auth token)" \
   --env "TRUE_SITE_SIZE_OUTPUT_FILE=${comment}" \
+  --env "TRUE_SITE_SIZE_BROWSER_CONSOLE=${TRUE_SITE_SIZE_BROWSER_CONSOLE:-}" \
   --matrix "target:${target}" \
   --container-options "-v ${gitdir}:${gitdir} -v ${outdir}:${outdir}" \
   -e "$event" \

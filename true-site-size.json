@@ -1,0 +1,48 @@
+{
+  "install-command": "pnpm install --frozen-lockfile",
+  "clean-command": "pnpm clean:ci",
+  "build-command": "pnpm build",
+  "serve-dir": "dist",
+  "compression": "br",
+  "compression-level": 11,
+  "ignore-url-patterns": ["supabase\\.co"],
+  "ignore-low-priority": true,
+  "chrome-args": ["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"],
+  "mark-timeout-ms": 60000,
+  "minimum-change-threshold": 50,
+  "history-branch": "true-site-size-history",
+  "history-length": 72,
+  "journey": [
+    { "startAgain": "game" },
+    { "goto": "/?track=0" },
+    { "row": "to menu", "mark": "menu-ready", "emoji": "📋" },
+    { "click": "[data-menuitem_id=\"playGame\"]" },
+    { "click": "[data-menuitem_id=\"originalGame\"]" },
+    { "click": "[data-dialog-id=\"crowns\"]", "afterMark": "first-gameplay" },
+    { "waitForGone": "[data-dialog-id=\"crowns\"]" },
+    {
+      "row": "to game",
+      "mark": "first-gameplay",
+      "emoji": "🎮",
+      "chart": "cumulative"
+    },
+    { "keys": "M" },
+    { "row": "open map", "mark": "open map", "emoji": "🗺️" },
+    { "keys": "M" },
+    { "keys": "Y" },
+    {
+      "row": "turn smoothing on",
+      "mark": "smooth-ui-ready",
+      "emoji": "✨",
+      "markTimeoutMs": 300000,
+      "since": "a5c0a843547c8b51b74fe9e90e423bcf1ea5c7be"
+    },
+    { "startAgain": "editor" },
+    { "goto": "/editor/" },
+    {
+      "row": "editor",
+      "marks": ["editor-monaco-ready", "editor-map-ready"],
+      "emoji": "🛠️"
+    }
+  ]
+}
