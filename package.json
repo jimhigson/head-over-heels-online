@@ -144,7 +144,6 @@
     "knip": "^6.47.0",
     "marked": "^18.2.0",
     "marked-terminal": "^8.0.0",
-    "normalize-wheel-es": "^1.2.0",
     "opentype.js": "^2.0.0",
     "oxlint": "^1.93.0",
     "oxlint-plugin-eslint": "^1.93.0",

@@ -653,6 +653,7 @@ failing that seems unlikely, please point this out frankly rather than trying to
 * the point is tree-shaking: with one named renderer the webgpu and canvas backends drop out entirely. It also dodges a rolldown chunking bug that put shared modules (eg `Graphics`) inside never-loaded renderer chunks, forcing an eager download
 * so `autoDetectRenderer` is safe to call — it resolves to webgl at build time — but prefer `new WebGLRenderer()` at new call sites: it says what we mean without depending on the patch
 * we do NOT support multiple renderers. Don't add code that could select webgpu or canvas
+* the PixiJS Devtools extension is only supported with unpatched pixi (see *PixiJS Devtools* in `DEVELOPING.md`), so never keep anything in the patched pixi for its sake
 
 # html layout
 * the whole html part of the layout engine is for menus and dialogs. These are scaled dynamically

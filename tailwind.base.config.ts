@@ -3,7 +3,7 @@ import type { Config } from "tailwindcss";
 
 import { resolutions } from "./src/originalGame";
 import { anchorPopovers } from "./src/tailwind/plugins/anchorPopovers";
-import { fallbackColourVariables } from "./src/tailwind/plugins/fallbackColourVariables";
+import { colourVariables } from "./src/tailwind/plugins/colourVariables";
 import { hideOsCursor } from "./src/tailwind/plugins/hideOsCursor";
 import { spritesTailwindPlugin } from "./src/tailwind/plugins/spritesTailwindPlugin";
 import { coloursCssVariables } from "./src/tailwind/tailwindColours";
@@ -210,7 +210,7 @@ export const tailwindBaseConfig = {
   },
   plugins: [
     anchorPopovers,
-    fallbackColourVariables,
+    colourVariables,
     hideOsCursor,
     spritesTailwindPlugin,
     scrollbar({ preferredStrategy: "pseudoelements", nocompatible: true }),

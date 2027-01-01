@@ -66,12 +66,9 @@ const dataUrlToBlobUrl = (dataUrl: string): string => {
   }
   const [header, base64] = dataUrl.split(",");
   const type = header.slice(header.indexOf(":") + 1, header.indexOf(";"));
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  const blobUrl = URL.createObjectURL(new Blob([bytes], { type }));
+  const blobUrl = URL.createObjectURL(
+    new Blob([Uint8Array.fromBase64(base64)], { type }),
+  );
   blobUrlCache.set(dataUrl, blobUrl);
   return blobUrl;
 };

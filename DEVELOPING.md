@@ -53,6 +53,22 @@ change the design, regenerate and commit the font in the same change. `gen:font`
 is a no-op when the design is unchanged, so the font's version timestamp only
 advances on a real change.
 
+# PixiJS Devtools
+
+[PixiJS Devtools](https://github.com/pixijs/devtools) is a Chrome extension for
+looking through the game's sprites and textures. It needs parts of pixi that
+`patches/pixi.js.patch` removes, so it is only supported with unpatched pixi:
+
+1. Comment out the `pixi.js:` line under `patchedDependencies` in
+   `pnpm-workspace.yaml`
+2. Run `pnpm install`, then start the dev server as usual
+3. When finished, put the patch back. Never commit either of these files without it:
+
+```sh
+git restore pnpm-workspace.yaml pnpm-lock.yaml
+pnpm install
+```
+
 # Tauri
 
 Tauri builds to native executables for these platforms:
