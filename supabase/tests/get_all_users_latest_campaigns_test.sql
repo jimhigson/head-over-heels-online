@@ -29,18 +29,23 @@ insert into user_details (username, "userId") values
   ('carol', 'cccccccc-cccc-cccc-cccc-cccccccccccc'),
   ('dave',  'dddddddd-dddd-dddd-dddd-dddddddddddd');
 
--- save_campaign_version(name, data, created_by, published):
+-- save_campaign_version(name, data, created_by, published), signed in as the saver:
 -- alice has two campaigns:
 --   'Alice rooms': two published versions (latest published = 2)
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}', true);
 select save_campaign_version('Alice rooms', '{}', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', true);
 select save_campaign_version('Alice rooms', '{}', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', true);
 --   'Alice other rooms': v1 published, v2 unpublished (latest = 2, latest published = 1)
 select save_campaign_version('Alice other rooms', '{}', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', true);
 select save_campaign_version('Alice other rooms', '{}', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', false);
 -- bob has 'Bob rooms': a single unpublished version
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"}', true);
 select save_campaign_version('Bob rooms', '{}', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', false);
 -- dave has 'Dave rooms': a single published version
+select set_config('request.jwt.claims', '{"sub":"dddddddd-dddd-dddd-dddd-dddddddddddd"}', true);
 select save_campaign_version('Dave rooms', '{}', 'dddddddd-dddd-dddd-dddd-dddddddddddd', true);
+-- signed out again, for the reads below
+select set_config('request.jwt.claims', '', true);
 
 -- false: latest version of each campaign, unpublished included
 select is(

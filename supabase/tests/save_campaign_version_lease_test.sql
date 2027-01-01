@@ -16,6 +16,8 @@ begin;
 select plan(8);
 
 insert into auth.users (id) values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');  -- alice
+-- every save below is alice's, so sign in as alice
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}', true);
 
 -- get 'Alice rooms' to latest version 2 (these old-style calls pass no lease)
 select save_campaign_version('Alice rooms', '{}', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
