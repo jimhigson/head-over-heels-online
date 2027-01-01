@@ -67,6 +67,13 @@ class SpritesheetArtLoader {
     });
     return art;
   }
+
+  /**
+   * Drops the art held. The next load will fetch and decode again.
+   */
+  dropLoadedArt(): void {
+    this.#loadedArt = undefined;
+  }
 }
 
 /**

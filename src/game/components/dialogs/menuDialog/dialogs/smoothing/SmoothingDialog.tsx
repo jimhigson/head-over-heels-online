@@ -3,6 +3,7 @@ import { useRef } from "preact/hooks";
 import { useAppSelector } from "../../../../../../store/hooks";
 import { selectIsAskedForSmoothingReadyToUse } from "../../../../../../store/slices/smoothing/selectIsAskedForSmoothingReadyToUse";
 import {
+  maxSmoothingFailures,
   selectSmoothingInProgress,
   type SmoothingInputs,
 } from "../../../../../../store/slices/smoothing/smoothingSlice";
@@ -86,9 +87,11 @@ const useIsOverOtherMenus = (): boolean =>
   );
 
 /**
- * shown while the spritesheet is smoothed
+ * shown while the spritesheet is smoothed, and for a moment once it is done
  */
 export const SmoothingDialog = () => {
+  // undefined once the smoothing is done, while the dialog lingers
+  const smoothingInProgress = useAppSelector(selectSmoothingInProgress);
   return (
     <DialogPortal>
       {useIsOverOtherMenus() && <LoadingBorder />}
@@ -96,17 +99,21 @@ export const SmoothingDialog = () => {
         small
         class="items-center justify-center p-2 bg-pureBlack zx:bg-zxBlack toppy:bg-toppyBlack w-32"
         dialogId="smoothing"
-        ariaLabel="the sprites are being smoothed"
       >
         <div class="flex flex-row gap-1">
           <SpinnerHead />
           <SpinnerHeels />
         </div>
         <span class="text-white zx:text-zxWhite toppy:text-toppyWarm1 text-double-height">
-          Smoothing
+          {smoothingInProgress === undefined ? "Smoothed" : "Smoothing"}
         </span>
         <span class="text-highlightBeige zx:text-zxYellow toppy:text-toppyWarm3">
-          Can take a while...
+          {smoothingInProgress === undefined ?
+            "Done"
+          : smoothingInProgress.attempt === 1 ?
+            "Can take a while..."
+          : `Retrying (${smoothingInProgress.attempt} of ${maxSmoothingFailures})...`
+          }
         </span>
         <SmoothingDialogProgressBar />
       </Dialog>
