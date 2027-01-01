@@ -11,6 +11,7 @@ import type {
   Xy,
   Xyz,
 } from "../../src/utils/vectors/vectors";
+import { whilePainting } from "./advanceGameTime";
 
 /**
  * draw an editor frame without moving any clock on.
@@ -30,6 +31,26 @@ export const paintEditorFrame = (page: Page): Promise<void> =>
   });
 
 /**
+ * draw frames until an open room has been drawn as it is now. The room is not
+ * drawn on the next frame if its spritesheet is still loading, or if the room
+ * has just been reloaded. Clicks before it is drawn find nothing in the room
+ */
+export const paintUntilRoomIsDrawn = (
+  page: Page,
+  /**
+   * which open room - the active one if not given
+   */
+  openRoomId?: OpenRoomId,
+) =>
+  whilePainting(
+    page,
+    page.waitForFunction(
+      (id) => window._e2e_editor!.openRoom(id)!.isDrawn(),
+      openRoomId,
+    ),
+  );
+
+/**
  * open the editor and wait until it is ready to be pointed at: the room is
  * loaded, rendered, and fitted in the pane
  */
@@ -40,6 +61,7 @@ export const openEditor = async (page: Page): Promise<void> => {
   await page.waitForFunction(
     () => (window._e2e_editor?.openRoom()?.items().length ?? 0) > 0,
   );
+  await paintUntilRoomIsDrawn(page);
   await fitRoomInView(page);
 };
 
@@ -155,6 +177,7 @@ export const pointAtWorldPosition = async (
    */
   openRoomId?: OpenRoomId,
 ): Promise<void> => {
+  await paintUntilRoomIsDrawn(page, openRoomId);
   const clientXy = await page.evaluate(
     ({ position, id }) =>
       window._e2e_editor!.openRoom(id)!.worldToClient(position),
@@ -189,7 +212,7 @@ export const placeItemAtWorldPosition = async (
   await page.mouse.down();
   await page.mouse.up();
   // draw what the click did, so the room it left behind is the one read back
-  await paintEditorFrame(page);
+  await paintUntilRoomIsDrawn(page);
 };
 
 /**

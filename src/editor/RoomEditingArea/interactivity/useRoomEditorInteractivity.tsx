@@ -107,6 +107,7 @@ export const useRoomEditorInteractivity = (
     renderArea,
     viewport,
     pointingAtRef,
+    roomRendererRef,
     loadedRoom,
     editable,
   });

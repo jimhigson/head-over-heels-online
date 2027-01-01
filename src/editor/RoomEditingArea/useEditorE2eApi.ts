@@ -7,6 +7,7 @@ import { editorStore } from "../../store/store";
 import type { Xy, Xyz, XyzBox } from "../../utils/vectors/vectors";
 import type {
   EditorRoomItemId,
+  EditorRoomRenderer,
   EditorUnionOfAllItemInPlayTypes,
 } from "../editorTypes";
 import type { LoadedRoomCache } from "../loadedRoomCache/LoadedRoomCache";
@@ -47,6 +48,11 @@ export type EditorE2eOpenRoomApi = {
   cameraAngle(): Xy;
   /** the room's items, as picking sees them */
   items(): Array<EditorE2eItem>;
+  /**
+   * whether the room has been drawn since it was last loaded. Until it has,
+   * the pointer finds nothing in it
+   */
+  isDrawn(): boolean;
   /**
    * what the pointer resolved to as of the last pointer event in the open
    * room's pane - the same value the tools act on
@@ -101,6 +107,10 @@ export type UseEditorE2eApiParams = {
   renderArea: HTMLElement | null;
   viewport: EditorViewport;
   pointingAtRef: RefObject<MaybePointingAtSomething | undefined>;
+  /**
+   * undefined until the room is first drawn
+   */
+  roomRendererRef: RefObject<EditorRoomRenderer | undefined>;
   loadedRoom: LoadedRoomCache;
   /**
    * whether the open room is editable - only an editable one is driven by the
@@ -119,6 +129,7 @@ export const useEditorE2eApi = ({
   renderArea,
   viewport,
   pointingAtRef,
+  roomRendererRef,
   loadedRoom,
   editable,
 }: UseEditorE2eApiParams): void => {
@@ -154,6 +165,12 @@ export const useEditorE2eApi = ({
           .map(editorE2eItem)
           .toArray();
       },
+      isDrawn() {
+        return (
+          roomRendererRef.current?.renderContext.room ===
+          loadedRoom.getRoomState()
+        );
+      },
       pointingAt() {
         return pointingAtRef.current;
       },
@@ -162,5 +179,13 @@ export const useEditorE2eApi = ({
     return () => {
       e2eOpenRooms.delete(openRoomId);
     };
-  }, [openRoomId, renderArea, viewport, pointingAtRef, loadedRoom, editable]);
+  }, [
+    openRoomId,
+    renderArea,
+    viewport,
+    pointingAtRef,
+    roomRendererRef,
+    loadedRoom,
+    editable,
+  ]);
 };
