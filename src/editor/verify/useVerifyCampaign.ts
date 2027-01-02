@@ -1,12 +1,11 @@
 import { createSelector } from "@reduxjs/toolkit";
 
 import type { CampaignVerificationIssue } from "../../model/json/verification/CampaignVerification";
-import type { VerificationCampaign } from "../../model/json/verification/verificationTypes";
 import { verifyCampaign } from "../../model/json/verification/verifyCampaign";
 import { type EditorRootState, useEditorAppSelector } from "../../store/store";
 import { useDebouncedValue } from "../../utils/preact/useDebouncedValue";
 import { createShallowStableSelector } from "../../utils/redux/createShallowStableSelector";
-import type { EditorCampaign } from "../editorTypes";
+import type { EditorCampaign, EditorRoomId } from "../editorTypes";
 import { selectCurrentCampaignInProgress } from "../slice/levelEditorSlice";
 
 /**
@@ -14,7 +13,10 @@ import { selectCurrentCampaignInProgress } from "../slice/levelEditorSlice";
  * is clean. The issues are erased to `unknown` issueData - the orchestrator
  * treats them opaquely and only passes them back to their own verifier's `fix`.
  */
-export type VerificationResult = CampaignVerificationIssue<unknown>[];
+export type VerificationResult = CampaignVerificationIssue<
+  unknown,
+  EditorRoomId
+>[];
 
 /**
  * verification is fairly expensive (it walks the whole campaign), so memoise on
@@ -22,9 +24,7 @@ export type VerificationResult = CampaignVerificationIssue<unknown>[];
  */
 const verificationOfCampaign = createSelector(
   [(campaign: EditorCampaign) => campaign],
-  (campaign): VerificationResult =>
-    // the verifiers work on plain-string ids; erase the editor's branded ids
-    verifyCampaign(campaign as VerificationCampaign),
+  (campaign): VerificationResult => verifyCampaign(campaign),
 );
 
 /**

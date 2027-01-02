@@ -2,7 +2,6 @@ import { produce } from "immer";
 import { expect, test } from "vitest";
 
 import { roomJsonMatchers } from "../../model/json/__test__/roomJsonMatchers";
-import type { VerificationCampaign } from "../../model/json/verification/verificationTypes";
 import { verifyCampaign } from "../../model/json/verification/verifyCampaign";
 import { roomGridPositions } from "../../model/map/roomGridPositions";
 import { isWholeRoomSubRooms } from "../../model/RoomJson";
@@ -432,9 +431,7 @@ test("merging two rooms that each have a door to the same room leaves those link
   );
 
   const issueMessages = (state: typeof initialLevelEditorSliceState) =>
-    verifyCampaign(state.campaignInProgress as VerificationCampaign).map(
-      ({ msg }) => msg,
-    );
+    verifyCampaign(state.campaignInProgress).map(({ msg }) => msg);
   expect(issueMessages(state3AfterMerge)).toEqual(
     issueMessages(state2BeforeMerge),
   );

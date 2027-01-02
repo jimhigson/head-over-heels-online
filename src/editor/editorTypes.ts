@@ -31,8 +31,10 @@ export type SavedEditorCampaign = Campaign<
   EditorSavedCampaignLocator
 >;
 
-export type EditorCampaign =
-  Campaign<EditorRoomId, UnsavedCampaignLocator> | SavedEditorCampaign;
+export type EditorCampaign = Campaign<
+  EditorRoomId,
+  EditorSavedCampaignLocator | UnsavedCampaignLocator
+>;
 
 /**
  * a campaign loaded into the editor in an older format, so its rooms can't be

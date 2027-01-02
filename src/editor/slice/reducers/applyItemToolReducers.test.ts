@@ -2,7 +2,6 @@ import { produce } from "immer";
 import { describe, expect, test } from "vitest";
 
 import { createNewRoom } from "../../../model/inPlaceMutators/createNewRoom";
-import type { VerificationCampaign } from "../../../model/json/verification/verificationTypes";
 import { verifyCampaign } from "../../../model/json/verification/verifyCampaign";
 import type { WallJsonConfig } from "../../../model/json/WallJsonConfig";
 import type { AnyRoomJson } from "../../../model/RoomJson";
@@ -849,9 +848,7 @@ test("a door adding a room beside one sub-room of a divided room adds no verific
     },
   );
   const issueMessages = (state: LevelEditorState) =>
-    verifyCampaign(state.campaignInProgress as VerificationCampaign).map(
-      ({ msg }) => msg,
-    );
+    verifyCampaign(state.campaignInProgress).map(({ msg }) => msg);
 
   const state1 = reduceLevelEditorActions(
     state0,

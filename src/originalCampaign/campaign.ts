@@ -1,6 +1,10 @@
 /* eslint-disable */
 import { originalCampaignLocator } from "../gameInfo.ts";
-import { type Campaign, campaignFormatVersion } from "../model/modelTypes.ts";
+import {
+  type BundledCampaignLocator,
+  type Campaign,
+  campaignFormatVersion,
+} from "../model/modelTypes.ts";
 
 import { type OriginalCampaignRoomId } from "./OriginalCampaignRoomId.ts";
 
@@ -562,4 +566,7 @@ export const campaign = {
     safari36,
     safari37crown,
   },
-} as const satisfies Campaign<OriginalCampaignRoomId> as Campaign<OriginalCampaignRoomId>;
+} as const satisfies Campaign<OriginalCampaignRoomId> as Campaign<
+  OriginalCampaignRoomId,
+  BundledCampaignLocator
+>;
