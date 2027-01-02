@@ -1,6 +1,7 @@
 import { produce } from "immer";
 
 import { importColumnarEncode } from "../../columnar/encoder.import";
+import { noVersionInFormatMessage } from "../../db/campaign";
 import { importSupabaseDb } from "../../db/supabaseDb.import";
 import { isOlderCampaignFormat } from "../../model/migrations/isOlderCampaignFormat";
 import { migrateCampaignInPlace } from "../../model/migrations/migrateCampaignInPlace";
@@ -25,6 +26,7 @@ import {
 import {
   loadFailed,
   migrationConfirmationShown,
+  oldVersionChosen,
   overwriteConfirmationShown,
   saveAsDialogShown,
   saveDialogClosed,
@@ -371,6 +373,12 @@ export const openCampaignSubmitted =
   (campaignLocator: EditorSavedCampaignLocator): EditorThunk<Promise<void>> =>
   async (dispatch) => {
     dispatch(saveDialogClosed());
+    if (
+      campaignLocator.type === "db" &&
+      campaignLocator.version !== latestCampaignVersion
+    ) {
+      dispatch(oldVersionChosen(campaignLocator));
+    }
     await dispatch(loadCampaignIntoEditor(campaignLocator));
   };
 
@@ -450,7 +458,14 @@ export const loadCampaignIntoEditor =
       console.error("Failed to load:", result.reason);
       dispatch(
         loadFailed({
-          type: "other",
+          type:
+            (
+              result.reason.some(
+                ({ message }) => message === noVersionInFormatMessage,
+              )
+            ) ?
+              "noVersionInFormat"
+            : "other",
           campaignLocator,
           message: result.reason.map(({ message }) => message).join("\n"),
         }),

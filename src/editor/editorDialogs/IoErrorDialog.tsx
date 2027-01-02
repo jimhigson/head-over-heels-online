@@ -40,7 +40,9 @@ const saveBodyText = (failure: SaveFailure): string => {
 const loadBodyText = (failure: LoadFailure): string => {
   switch (failure.type) {
     case "tooNew":
-      return "This campaign’s latest version is too new for this version of the editor.";
+      return "This version of the campaign is too new for this version of the editor.";
+    case "noVersionInFormat":
+      return "This campaign has no version in this editor’s format. Use ‘old versions’ in the list of campaigns to choose which to open.";
     case "other":
       return failure.message;
     default:
@@ -70,7 +72,12 @@ export const IoErrorDialog = ({
     <DialogPortal>
       <Border class="scale-editor" scrim />
       <div class="contents no-keyboard-shortcuts">
-        <Dialog small ariaLabel={heading} class="scale-editor p-1 !h-min">
+        <Dialog
+          small
+          ariaLabel={heading}
+          // wide enough to read, however few buttons there are:
+          class="scale-editor p-1 !h-min min-w-24"
+        >
           <DialogHeader>{heading}</DialogHeader>
           <span class="text-multi-line text-lightGrey pt-1">
             {ioError.type === "saveFailed" ?

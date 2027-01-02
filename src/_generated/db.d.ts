@@ -117,6 +117,10 @@ export type Database = {
             Returns: Json;
           }
         | { Args: Record<PropertyKey, never>; Returns: Json };
+      get_campaign_versions: {
+        Args: { p_campaign_name: string; p_user_id: string };
+        Returns: Json;
+      };
       get_latest_campaign: {
         Args: {
           p_any_format?: boolean;

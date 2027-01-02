@@ -2,6 +2,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { ValueOf } from "type-fest";
 
 import type { SaveFailure } from "../../db/campaign";
+import type { DbCampaignLocator } from "../../model/modelTypes";
 import { clearAllData } from "../../store/slices/clearAllData";
 import type {
   EditorSavedCampaignLocator,
@@ -18,7 +19,7 @@ export type PendingOverwrite = {
   publish: boolean;
 };
 
-export type LoadFailureType = "other" | "tooNew";
+export type LoadFailureType = "noVersionInFormat" | "other" | "tooNew";
 
 /** why the editor could not open a campaign */
 export type LoadFailure = {
@@ -50,11 +51,17 @@ export type EditorSaveState = {
   dialog: EditorSaveDialog | null;
   /** >0 while the post-save "vN" flash is showing on the save button */
   justSaved: number;
+  /**
+   * the version the user last chose to open from a campaign's old versions.
+   * They know there are newer ones, so aren't warned about them
+   */
+  chosenVersion: DbCampaignLocator | undefined;
 };
 
 export const initialEditorSaveState: EditorSaveState = {
   dialog: null,
   justSaved: 0,
+  chosenVersion: undefined,
 };
 
 export const editorSaveSlice = createSlice({
@@ -85,6 +92,12 @@ export const editorSaveSlice = createSlice({
     loadFailed(state, { payload: failure }: PayloadAction<LoadFailure>) {
       state.dialog = { type: "loadFailed", failure };
     },
+    oldVersionChosen(
+      state,
+      { payload: chosenVersion }: PayloadAction<DbCampaignLocator>,
+    ) {
+      state.chosenVersion = chosenVersion;
+    },
     saveDialogClosed(state) {
       state.dialog = null;
     },
@@ -101,6 +114,17 @@ export const editorSaveSlice = createSlice({
   selectors: {
     selectEditorSaveDialog: (state) => state.dialog,
     selectJustSaved: (state) => state.justSaved > 0,
+    /**
+     * whether the user chose this version from the campaign's old versions
+     */
+    selectIsChosenVersion: (
+      { chosenVersion },
+      { userId, campaignName, version }: DbCampaignLocator,
+    ) =>
+      chosenVersion !== undefined &&
+      chosenVersion.userId === userId &&
+      chosenVersion.campaignName === campaignName &&
+      chosenVersion.version === version,
   },
 });
 
@@ -111,6 +135,7 @@ export type EditorSaveSliceAction = ReturnType<
 export const {
   loadFailed,
   migrationConfirmationShown,
+  oldVersionChosen,
   openCampaignDialogShown,
   overwriteConfirmationShown,
   saveAsDialogShown,
@@ -120,5 +145,8 @@ export const {
   saveFlashShown,
 } = editorSaveSlice.actions;
 
-export const { selectEditorSaveDialog, selectJustSaved } =
-  editorSaveSlice.selectors;
+export const {
+  selectEditorSaveDialog,
+  selectIsChosenVersion,
+  selectJustSaved,
+} = editorSaveSlice.selectors;

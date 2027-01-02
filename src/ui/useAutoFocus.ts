@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useLayoutEffect, useRef } from "preact/hooks";
 
 /**
  * Reproduces React's built-in `autoFocus` behaviour, which Preact lacks:
@@ -14,7 +14,9 @@ export const useAutoFocus = <T extends HTMLElement = HTMLElement>(
   enabled: boolean,
 ) => {
   const ref = useRef<T>(null);
-  useEffect(() => {
+  // a layout effect, so that no key press can come between the element
+  // appearing and it having the focus
+  useLayoutEffect(() => {
     if (enabled) {
       ref.current?.focus();
     }

@@ -12,7 +12,9 @@ import {
 } from "../../gameInfo";
 import { latestCampaignVersion } from "../../model/modelTypes";
 import { releaseDateIso8601 } from "../../originalGame";
+import type { VersionlessDbCampaignLocator } from "../../store/slices/campaigns/campaignsApiSlice";
 import { Button } from "../../ui/Button";
+import { useAutoFocus } from "../../ui/useAutoFocus";
 import { timeAgo } from "../../utils/timeAgo";
 import type { EditorSavedCampaignLocator } from "../editorTypes";
 
@@ -20,11 +22,19 @@ const CampaignItem = ({
   campaignInfoDao,
   userId,
   onSelect,
+  onShowHistory,
 }: {
   campaignInfoDao: CampaignInfoInDirectoryDao;
   userId: string;
   onSelect: (locator: EditorSavedCampaignLocator) => void;
+  /**
+   * not given for the original campaign, which comes with the game so has no
+   * saved versions
+   */
+  onShowHistory?: (locator: VersionlessDbCampaignLocator) => void;
 }) => {
+  const campaignNameLocator = { userId, campaignName: campaignInfoDao.name };
+
   return (
     <div class="mt-half flex flex-col">
       <Button
@@ -32,8 +42,7 @@ const CampaignItem = ({
         onClick={() =>
           onSelect({
             type: "db",
-            userId,
-            campaignName: campaignInfoDao.name,
+            ...campaignNameLocator,
             version: latestCampaignVersion,
           })
         }
@@ -42,6 +51,18 @@ const CampaignItem = ({
       </Button>
       <span class="text-lightGrey ml-2 text-single-line">
         {`v.${campaignInfoDao.version} updated ${timeAgo(campaignInfoDao.created_at)}`}
+        {onShowHistory !== undefined && (
+          <>
+            {" "}
+            <button
+              aria-label={`Old versions of ${campaignInfoDao.name}`}
+              class="text-pastelBlue hover:text-underline"
+              onClick={() => onShowHistory(campaignNameLocator)}
+            >
+              old versions
+            </button>
+          </>
+        )}
       </span>
     </div>
   );
@@ -50,9 +71,11 @@ const CampaignItem = ({
 const UserCampaigns = ({
   userEntry,
   onSelect,
+  onShowHistory,
 }: {
   userEntry: CampaignDirectoryDao[string];
   onSelect: (locator: EditorSavedCampaignLocator) => void;
+  onShowHistory: (locator: VersionlessDbCampaignLocator) => void;
 }) => {
   const campaignsList = Object.values(userEntry.campaigns);
 
@@ -75,6 +98,7 @@ const UserCampaigns = ({
           campaignInfoDao={campaignInfoDao}
           userId={userEntry.user.id}
           onSelect={onSelect}
+          onShowHistory={onShowHistory}
         />
       ))}
     </div>
@@ -84,15 +108,25 @@ const UserCampaigns = ({
 export const CampaignListForEditor = ({
   campaignDirectoryDao,
   onSelect,
+  onShowHistory,
 }: {
   campaignDirectoryDao: CampaignDirectoryDao;
   onSelect: (locator: EditorSavedCampaignLocator) => void;
+  /**
+   * called when the history of one of the campaigns is asked for
+   */
+  onShowHistory: (locator: VersionlessDbCampaignLocator) => void;
 }) => {
   const userEntries = Object.values(campaignDirectoryDao);
   let hasShownCommunityHeading = false;
 
   return (
-    <div class="flex flex-col gap-1 overflow-y-auto flex-grow scrollbar scrollbar-w-1 scrollbar-thumb-metallicBlue">
+    <div
+      // focused so that the keyboard can scroll it, and the dialog hears Escape
+      ref={useAutoFocus<HTMLDivElement>(true)}
+      tabIndex={-1}
+      class="flex flex-col gap-1 overflow-y-auto flex-grow scrollbar scrollbar-w-1 scrollbar-thumb-metallicBlue focus-visible:outline-none allow-select"
+    >
       {userEntries.map((userEntry) => {
         const shouldShowCommunityHeading =
           !userEntry.user.isCurrentUser && !hasShownCommunityHeading;
@@ -115,7 +149,11 @@ export const CampaignListForEditor = ({
                 </div>
               </>
             )}
-            <UserCampaigns userEntry={userEntry} onSelect={onSelect} />
+            <UserCampaigns
+              userEntry={userEntry}
+              onSelect={onSelect}
+              onShowHistory={onShowHistory}
+            />
           </Fragment>
         );
       })}
