@@ -85,7 +85,7 @@ export const walking: Mechanic<CharacterName> = <
   ) {
     result.stateDelta = {
       ...result.stateDelta,
-      walkStartFacing: playableItem.state.facing,
+      walkStartFacing: playableItem.state.direction,
     };
   }
 
@@ -125,7 +125,7 @@ const walkingImpl = <RoomId extends string, RoomItemId extends string>(
     state: {
       action,
       autoWalk,
-      facing,
+      direction,
       teleporting,
       walkDistance,
       walkStartFacing,
@@ -178,7 +178,7 @@ const walkingImpl = <RoomId extends string, RoomItemId extends string>(
       // no special-case, use player's natural speed:
     : type;
 
-  const walkVector = autoWalk ? facing : directionInput;
+  const walkVector = autoWalk ? direction : directionInput;
 
   const maxWalkSpeed = (
     effectivelyStandingOnItemId === null ?
@@ -229,7 +229,7 @@ const walkingImpl = <RoomId extends string, RoomItemId extends string>(
     if (jumpInput !== "released") {
       // standing on something and jumping - mandatory forwards motion
       const jumpDirectionXy = unitVector(
-        xyEqual(walkVector, originXy) ? facing : walkVector,
+        xyEqual(walkVector, originXy) ? direction : walkVector,
       );
       const effectivelyStandingOn = stoodOnItem(
         effectivelyStandingOnItemId,
@@ -250,7 +250,7 @@ const walkingImpl = <RoomId extends string, RoomItemId extends string>(
             maxWalkSpeed * walkJumpFraction,
           ),
         },
-        stateDelta: { facing: jumpDirectionXy },
+        stateDelta: { direction: jumpDirectionXy },
       };
     }
   }
@@ -267,7 +267,7 @@ const walkingImpl = <RoomId extends string, RoomItemId extends string>(
           walking: scaleXyz({ ...walkVector, z: 0 }, maxWalkSpeed),
         },
         stateDelta: {
-          facing: walkVector,
+          direction: walkVector,
           action: "falling",
         },
       };
@@ -293,7 +293,7 @@ const walkingImpl = <RoomId extends string, RoomItemId extends string>(
           walking: scaleXyz(walkVector, stoppedWalkingSpeed!),
         },
         stateDelta: {
-          facing: walkVector,
+          direction: walkVector,
           action: "moving",
         },
       };
@@ -312,7 +312,7 @@ const walkingImpl = <RoomId extends string, RoomItemId extends string>(
         }),
       },
       stateDelta: {
-        facing: walkVector,
+        direction: walkVector,
         action: "moving",
       },
     };
@@ -321,7 +321,7 @@ const walkingImpl = <RoomId extends string, RoomItemId extends string>(
   if (walkDistance > 0 && walkDistance < 1) {
     // stopped walking, having moved some distance but less than a pixel
     const targetDistance =
-      xyzEqual(walkStartFacing, facing) ?
+      xyzEqual(walkStartFacing, direction) ?
         // one pixel is the minimum move distance so add on the remaining to round up to a pixel:
         1
         // turning around without walking forward - we will put the player back to their
@@ -330,11 +330,11 @@ const walkingImpl = <RoomId extends string, RoomItemId extends string>(
 
     return {
       movementType: "position",
-      posDelta: scaleXyz(facing, targetDistance - walkDistance),
+      posDelta: scaleXyz(direction, targetDistance - walkDistance),
       stateDelta: {
         action: isFalling ? "falling" : "idle",
         walkDistance: 0,
-        facing,
+        direction,
       },
     };
   }

@@ -32,7 +32,7 @@ const touchEvent = (
     state: {
       disabled: false,
       durationOfTouch: Number.POSITIVE_INFINITY,
-      facing: {
+      direction: {
         x: Math.sign(walking.x),
         y: Math.sign(walking.y),
         z: 0,
@@ -77,22 +77,22 @@ test("a head-on touch turns the monster perpendicular to its walk", () => {
 
   event.movingItem[itemBehaviourKey].onTouch(event.movingItem, event, true);
 
-  const { facing } = event.movingItem.state;
-  expect(facing.x).toBe(0);
-  expect(Math.abs(facing.y)).toBe(1);
+  const { direction } = event.movingItem.state;
+  expect(direction.x).toBe(0);
+  expect(Math.abs(direction.y)).toBe(1);
 });
 
-test("a side-scrape leaves walking and facing unchanged", () => {
+test("a side-scrape leaves walking and direction unchanged", () => {
   // walking +y while overlapping the obstacle by 1px in x: the mtv separates
   // on x, perpendicular to the walk. The perpendicular turn strategy maps the
-  // walk's x component (zero) into its output, which would degenerate facing
+  // walk's x component (zero) into its output, which would degenerate direction
   // to the zero vector - the renderers cannot resolve a sprite direction from
   // that, so the touch must change nothing
   const event = touchEvent({ x: 0, y: 1 }, { x: 15, y: 8 });
 
   event.movingItem[itemBehaviourKey].onTouch(event.movingItem, event, true);
 
-  const { facing, vels } = event.movingItem.state;
-  expect(facing).toEqual({ x: 0, y: 1, z: 0 });
+  const { direction, vels } = event.movingItem.state;
+  expect(direction).toEqual({ x: 0, y: 1, z: 0 });
   expect(vels.walking).toEqual({ x: 0, y: 1, z: 0 });
 });

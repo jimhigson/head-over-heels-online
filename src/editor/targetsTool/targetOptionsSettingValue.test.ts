@@ -35,7 +35,7 @@ test("a conveyor reversed for on goes the opposite way to its config", () => {
   ).toBe("right");
 });
 
-test("a computer bot turned to face the opposite way gives no one facing for a setting, so shows its state's", () => {
+test("a computer bot turned to face the opposite way gives no one direction for a setting, so shows its state's", () => {
   const computerBot: TargetsToolTargetJsonItem = {
     type: "computerBot",
     config: { locomotion: "towards-on-shortest-axis-xy4", direction: "left" },
@@ -46,7 +46,7 @@ test("a computer bot turned to face the opposite way gives no one facing for a s
       computerBot,
       { opposite: true },
       "trueState",
-      "facing",
+      "direction",
     ),
   ).toBeUndefined();
 });

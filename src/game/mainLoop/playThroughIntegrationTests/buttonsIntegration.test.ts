@@ -88,8 +88,8 @@ test("a button turns a skiHead one way when pressed and another when released", 
             {
               expectType: "skiHead",
               itemIds: ["skiHead"],
-              trueState: { facing: "left" },
-              falseState: { facing: "away" },
+              trueState: { direction: "left" },
+              falseState: { direction: "away" },
             },
           ],
         },
@@ -113,7 +113,7 @@ test("a button turns a skiHead one way when pressed and another when released", 
   playGameThrough(gameState, {
     until: (gameState) =>
       xyzEqual(
-        itemState<"skiHead">(gameState, "skiHead").facing,
+        itemState<"skiHead">(gameState, "skiHead").direction,
         unitVectors.left,
       ),
     failAfter: 2_000,
@@ -126,7 +126,7 @@ test("a button turns a skiHead one way when pressed and another when released", 
     },
     until: (gameState) =>
       xyzEqual(
-        itemState<"skiHead">(gameState, "skiHead").facing,
+        itemState<"skiHead">(gameState, "skiHead").direction,
         unitVectors.away,
       ),
     failAfter: 3_000,

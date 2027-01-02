@@ -664,7 +664,7 @@ describedForAllFrameRates((frameRate) => {
     playGameThrough(gameState, {
       frameRate,
       until: (gameState) =>
-        itemState<"turtle">(gameState, "monster").facing.x < 0,
+        itemState<"turtle">(gameState, "monster").direction.x < 0,
       failAfter: 10_000,
     });
 
@@ -673,9 +673,9 @@ describedForAllFrameRates((frameRate) => {
       forTime: 500,
       frameCallbacks(gameState) {
         // checked every frame, so a failure reports when it turned again:
-        expect(itemState<"turtle">(gameState, "monster").facing.x).toBeLessThan(
-          0,
-        );
+        expect(
+          itemState<"turtle">(gameState, "monster").direction.x,
+        ).toBeLessThan(0);
       },
     });
   });
@@ -719,7 +719,7 @@ test.for(["clockwise", "anticlockwise"] as const)(
     });
     const hasTurned: UntilFunction = (gameState) =>
       !xyzEqual(
-        itemState<"turtle">(gameState, "turtle").facing,
+        itemState<"turtle">(gameState, "turtle").direction,
         unitVectors.away,
       );
 
@@ -732,7 +732,7 @@ test.for(["clockwise", "anticlockwise"] as const)(
 
     expect(
       nonZeroVectorClosestDirectionXy4(
-        itemState<"turtle">(gameState, "turtle").facing,
+        itemState<"turtle">(gameState, "turtle").direction,
       ),
     ).toBe(rotateDirectionXy4("away", sense));
   },
@@ -777,7 +777,7 @@ test("a turtle a switch sent round the other way still goes that way once saved 
   const gameState = setupGameForCampaign(campaign);
   const hasTurned: UntilFunction = (gameState) =>
     !xyzEqual(
-      itemState<"turtle">(gameState, "turtle").facing,
+      itemState<"turtle">(gameState, "turtle").direction,
       unitVectors.away,
     );
 
@@ -796,7 +796,7 @@ test("a turtle a switch sent round the other way still goes that way once saved 
 
   expect(
     nonZeroVectorClosestDirectionXy4(
-      itemState<"turtle">(loadedGameState, "turtle").facing,
+      itemState<"turtle">(loadedGameState, "turtle").direction,
     ),
   ).toBe(rotateDirectionXy4("away", "anticlockwise"));
 });

@@ -648,7 +648,7 @@ export function changeCharacterRoom<
         // is usually a no-op since they had to be walking that way to get through, but
         // it is possible they were pushed through and the autowalk needs to go in
         // the right direction
-        playableItem.state.facing = playableItem.state.visualFacingVector =
+        playableItem.state.direction = playableItem.state.visualFacingVector =
           scaleXyz(portalDirection, -1);
 
         if (playableItem.state.action === "idle") {

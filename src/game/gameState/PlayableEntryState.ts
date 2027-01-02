@@ -13,7 +13,7 @@ export type PlayableEntryState = DistributedPick<
   | "action"
   | "autoWalk"
   | "box"
-  | "facing"
+  | "direction"
   | "jumped"
   | "jumpStartZ"
   | "teleporting"
@@ -23,7 +23,7 @@ export type PlayableEntryState = DistributedPick<
 export const entryState = ({
   state: {
     box,
-    facing,
+    direction,
     autoWalk,
     action,
     vels,
@@ -35,7 +35,7 @@ export const entryState = ({
 }: PlayableItem): PlayableEntryState => {
   return {
     box,
-    facing,
+    direction,
     autoWalk,
     action,
     // need to capture this so a player who dies teleporting doesn't stay teleporting when they respawn,

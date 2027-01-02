@@ -134,7 +134,7 @@ export type PlayableState<RoomItemId extends string> = SetProperty<
   /**
    * z will always be zero, but is included to make easier to translate into 3-space velocities later
    */
-  facing: Xyz;
+  direction: Xyz;
   action: PlayableActionState;
 
   // Number of pixels the player will walk forward regardless of input. This
@@ -291,7 +291,7 @@ export type LocomotiveItemState<T extends LocomotiveItemType> =
      * change every frame.
      */
     timeOfLastDirectionChange: number;
-    facing: Xyz; // used for moving platforms
+    direction: Xyz; // used for moving platforms
     /**
      * if this item has ever been enabled, in the lifetime of the room. Charging cybermen will
      * have this flag as false so long as they are charging
@@ -514,7 +514,7 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
   >;
   charles: FreeItemState<RoomItemId> &
     DisabledItemState & {
-      facing: Xy;
+      direction: Xyz;
     };
 
   scroll: FreeItemState<RoomItemId>;

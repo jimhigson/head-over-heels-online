@@ -46,7 +46,7 @@ export const uncombinePlayablesFromSymbiosis = <
       ...headOverHeels.state.head,
       ...pick(
         headOverHeels.state,
-        "facing",
+        "direction",
         "walkStartFacing",
         "visualFacingVector",
         "actedOnAt",
@@ -79,7 +79,7 @@ export const uncombinePlayablesFromSymbiosis = <
       ...headOverHeels.state.heels,
       ...pick(
         headOverHeels.state,
-        "facing",
+        "direction",
         "walkStartFacing",
         "visualFacingVector",
         "actedOnAt",
@@ -136,7 +136,7 @@ export const combinePlayablesInSymbiosis = <
       jumped: false,
       teleporting: null,
       autoWalk: false,
-      facing: previouslySelectedState.facing,
+      direction: previouslySelectedState.direction,
       visualFacingVector: previouslySelectedState.visualFacingVector,
       actedOnAt:
         heels.state.actedOnAt.roomTime > head.state.actedOnAt.roomTime ?

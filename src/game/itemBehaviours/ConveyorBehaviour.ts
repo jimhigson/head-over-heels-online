@@ -95,10 +95,10 @@ export class ConveyorBehaviour extends DisappearOnStandMixin(
       // dynamics are broken if they can. HoH is like Heels.
       (stander.type === "heels" || stander.type === "headOverHeels") &&
       stander.state.action === "moving" &&
-      // heels' facing rounds to the exact opposite of the belt's direction:
+      // heels' direction rounds to the exact opposite of the belt's direction:
       roundsToCardinalXy4(
-        stander.state.facing.x,
-        stander.state.facing.y,
+        stander.state.direction.x,
+        stander.state.direction.y,
         -direction.x,
         -direction.y,
       );

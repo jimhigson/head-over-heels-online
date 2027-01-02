@@ -1,10 +1,11 @@
 import { beforeEach, expect, test } from "vitest";
 
-import { setUpBasicGame } from "../../../_testUtils/basicRoom";
+import { setUpBasicGame, type TestRoomId } from "../../../_testUtils/basicRoom";
 import { itemState } from "../../../_testUtils/characterState";
 import { describedForAllFrameRates } from "../../../_testUtils/describedForAllFrameRates";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { makeCollisionCounter } from "../../../_testUtils/makeCollisionCounter";
+import type { MockInputStateTracker } from "../../../_testUtils/MockInputStateTracker";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
 import {
   allHaveHeld,
@@ -12,12 +13,15 @@ import {
   isActedOnBy,
   isSwitchedOn,
 } from "../../../_testUtils/playThroughUntilHelpers";
+import type { JsonItemUnion } from "../../../model/json/JsonItem";
+import { keys } from "../../../utils/entries";
 import {
   type DirectionXy8,
   unitVector,
   type Xy,
   type Xyz,
 } from "../../../utils/vectors/vectors";
+import type { JoystickControllableItem } from "../../itemBehaviours/isJoystickControllable";
 import { moveSpeedPixPerMs } from "../../physics/mechanicsConstants";
 
 beforeEach(() => {
@@ -180,6 +184,177 @@ test("a joystick enabled by a switch moves a charles bot", () => {
     },
   });
 });
+
+const controllablePosition = { x: 2, y: 6, z: 0 };
+
+/**
+ * an item of each type a joystick can control, other than the players
+ */
+const joystickControllableJsonItems = {
+  bubbleRobot: {
+    type: "bubbleRobot",
+    position: controllablePosition,
+    config: { locomotion: "patrol-randomly-xy8" },
+  },
+  charles: { type: "charles", position: controllablePosition, config: {} },
+  computerBot: {
+    type: "computerBot",
+    position: controllablePosition,
+    config: {
+      locomotion: "patrol-randomly-xy4-and-reverse",
+      direction: "right",
+    },
+  },
+  cyberman: {
+    type: "cyberman",
+    position: controllablePosition,
+    config: { locomotion: "towards-on-shortest-axis-xy4", direction: "right" },
+  },
+  dalek: {
+    type: "dalek",
+    position: controllablePosition,
+    config: { locomotion: "patrol-randomly-diagonal" },
+  },
+  elephant: {
+    type: "elephant",
+    position: controllablePosition,
+    config: { locomotion: "patrol-randomly-xy4" },
+  },
+  elephantHead: {
+    type: "elephantHead",
+    position: controllablePosition,
+    config: { locomotion: "turn-to-player", direction: "right" },
+  },
+  emperor: {
+    type: "emperor",
+    position: controllablePosition,
+    config: { locomotion: "towards-analogue" },
+  },
+  emperorsGuardian: {
+    type: "emperorsGuardian",
+    position: controllablePosition,
+    config: { locomotion: "towards-analogue-unless-planet-crowns" },
+  },
+  helicopterBug: {
+    type: "helicopterBug",
+    position: controllablePosition,
+    config: { locomotion: "patrol-randomly-xy8" },
+  },
+  homingBot: {
+    type: "homingBot",
+    position: controllablePosition,
+    config: { locomotion: "towards-tripped-on-axis-xy4" },
+  },
+  monkey: {
+    type: "monkey",
+    position: controllablePosition,
+    config: { locomotion: "patrol-randomly-xy4", direction: "right" },
+  },
+  movingPlatform: {
+    type: "movingPlatform",
+    position: controllablePosition,
+    config: { locomotion: "clockwise", direction: "right" },
+  },
+  skiHead: {
+    type: "skiHead",
+    position: controllablePosition,
+    config: {
+      locomotion: "forwards",
+      direction: "right",
+      style: "greenAndPink",
+    },
+  },
+  turtle: {
+    type: "turtle",
+    position: controllablePosition,
+    config: { locomotion: "clockwise", direction: "right" },
+  },
+} as const satisfies Record<
+  Exclude<
+    JoystickControllableItem<TestRoomId, string>["type"],
+    "head" | "headOverHeels" | "heels"
+  >,
+  JsonItemUnion<TestRoomId, string>
+>;
+
+test.for(keys(joystickControllableJsonItems))(
+  "a joystick can control a %s, which keeps a real position and direction",
+  (type) => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        heels: {
+          type: "player",
+          position: { x: 0, y: 0, z: 0 },
+          config: { which: "heels" },
+        },
+        joystick: {
+          type: "joystick",
+          position: { x: 1, y: 0, z: 0 },
+          config: { controls: [type] },
+        },
+        [type]: joystickControllableJsonItems[type],
+      },
+    });
+    const setupInitialInput = (
+      mockInputStateTracker: MockInputStateTracker,
+    ) => {
+      // heels walks into the joystick, and keeps pushing it
+      mockInputStateTracker.mockDirectionPressed = "left";
+    };
+
+    playGameThrough(gameState, {
+      setupInitialInput,
+      until: isActedOnBy(type, "joystick"),
+      failAfter: 1_000,
+    });
+    playGameThrough(gameState, { setupInitialInput, forTime: 1_000 });
+
+    const { box, direction } = itemState<typeof type>(gameState, type);
+    expect(
+      [box.x, box.y, box.z, direction.x, direction.y, direction.z].filter(
+        (coordinate) => !Number.isFinite(coordinate),
+      ),
+    ).toEqual([]);
+  },
+);
+
+test.for(["head", "heels"] as const)(
+  "a joystick can control the %s pushing it, who keeps a real position and direction",
+  (characterName) => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        [characterName]: {
+          type: "player",
+          position: { x: 0, y: 0, z: 0 },
+          config: { which: characterName },
+        },
+        joystick: {
+          type: "joystick",
+          position: { x: 1, y: 0, z: 0 },
+          config: { controls: [characterName] },
+        },
+      },
+    });
+
+    playGameThrough(gameState, {
+      setupInitialInput(mockInputStateTracker) {
+        // they walk into the joystick, and keep pushing it
+        mockInputStateTracker.mockDirectionPressed = "left";
+      },
+      forTime: 1_000,
+    });
+
+    const { box, direction } = itemState<"head" | "heels">(
+      gameState,
+      characterName,
+    );
+    expect(
+      [box.x, box.y, box.z, direction.x, direction.y, direction.z].filter(
+        (coordinate) => !Number.isFinite(coordinate),
+      ),
+    ).toEqual([]);
+  },
+);
 
 test("a joystick disabled by a switch doesn't move a charles bot", () => {
   const gameState = setUpBasicGame({
@@ -533,16 +708,16 @@ describedForAllFrameRates((frameRate) => {
         failAfter: 1_000,
       });
 
-      const firstFacing = {
-        ...itemState<"charles">(gameState, "charles").facing,
+      const firstDirection = {
+        ...itemState<"charles">(gameState, "charles").direction,
       };
-      const charlesFacings: Array<Xy> = [firstFacing];
+      const charlesDirections: Array<Xyz> = [firstDirection];
       playGameThrough(gameState, {
         frameRate,
         forTime: 1_000,
         frameCallbacks(gameState) {
-          charlesFacings.push({
-            ...itemState<"charles">(gameState, "charles").facing,
+          charlesDirections.push({
+            ...itemState<"charles">(gameState, "charles").direction,
           });
         },
       });
@@ -551,16 +726,18 @@ describedForAllFrameRates((frameRate) => {
         pushDirections.map(({ x, y }) => ({
           x: expect.closeTo(x),
           y: expect.closeTo(y),
+          z: 0,
         })),
-        "charles's facing when first driven: the way either joystick is pushed",
-      ).toContainEqual(firstFacing);
+        "charles's direction when first driven: the way either joystick is pushed",
+      ).toContainEqual(firstDirection);
       expect(
-        charlesFacings,
-        "charles's facing every frame: the same joystick wins throughout",
+        charlesDirections,
+        "charles's direction every frame: the same joystick wins throughout",
       ).toEqual(
-        charlesFacings.map(() => ({
-          x: expect.closeTo(firstFacing.x),
-          y: expect.closeTo(firstFacing.y),
+        charlesDirections.map(() => ({
+          x: expect.closeTo(firstDirection.x),
+          y: expect.closeTo(firstDirection.y),
+          z: 0,
         })),
       );
     },

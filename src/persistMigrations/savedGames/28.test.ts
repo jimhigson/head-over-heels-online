@@ -261,3 +261,107 @@ test.for([
     });
   },
 );
+
+test("a saved monster facing left has left as its direction, and a timer turning it does so by direction", () => {
+  const facingLeft = { x: 1, y: 0, z: 0 };
+  const controls = [
+    {
+      expectType: "turtle",
+      itemIds: ["turtle"],
+      trueState: { facing: facingLeft },
+    },
+  ];
+  const box = { x: 0, y: 0, z: 0, xd: 0, yd: 0, zd: 0 };
+  const savedCharacterRooms = {
+    head: {
+      roomJson: {
+        id: "room",
+        planet: "egyptus",
+        color: { hue: "cyan", shade: "basic" },
+        items: {},
+      },
+      roomTime: 0,
+      progression: 0,
+      items: {
+        turtle: {
+          type: "turtle",
+          id: "turtle",
+          config: { direction: facingLeft },
+          state: { facing: facingLeft, box, vels: {} },
+        },
+        timer: {
+          type: "timer",
+          id: "timer",
+          jsonItemId: "timer",
+          config: { period: 1_000, controls: structuredClone(controls) },
+          state: { controls: structuredClone(controls), isOn: true, box },
+        },
+      },
+    },
+  } as unknown as SavedCharacterRooms<string>;
+
+  migrateSavedCharacterRoomsInPlace(savedCharacterRooms);
+
+  const { turtle, timer } = savedCharacterRooms.head!.items;
+  expect(turtle).toMatchObject({ state: { direction: facingLeft } });
+  expect(turtle!.state).not.toHaveProperty("facing");
+  const migratedControls = [{ trueState: { direction: "left" } }];
+  expect(timer).toMatchObject({
+    config: { controls: migratedControls },
+    state: { controls: migratedControls },
+  });
+});
+
+test.for([
+  {
+    name: "Heels",
+    carrier: (carrying: object) => ({ type: "heels", state: { carrying } }),
+  },
+  {
+    name: "Heels, joined with Head",
+    carrier: (carrying: object) => ({
+      type: "headOverHeels",
+      state: { head: {}, heels: { carrying } },
+    }),
+  },
+])(
+  "a monster facing left, carried by $name in a v27 save, has left as its direction",
+  ({ carrier }) => {
+    const facingLeft = { x: 1, y: 0, z: 0 };
+    const box = { x: 0, y: 0, z: 0, xd: 12, yd: 12, zd: 12 };
+    const carriedMonster = {
+      type: "monster",
+      id: "turtle",
+      config: { which: "turtle", movement: "clockwise", activated: "on" },
+      state: {
+        box,
+        facing: facingLeft,
+        activated: true,
+        everActivated: true,
+        vels: {},
+      },
+    };
+    const { type, state } = carrier(carriedMonster);
+    const savedCharacterRooms = {
+      heels: {
+        roomJson: {
+          id: "room",
+          planet: "egyptus",
+          color: { hue: "cyan", shade: "basic" },
+          items: {},
+        },
+        roomTime: 0,
+        progression: 0,
+        items: {
+          [type]: { type, id: type, config: {}, state: { box, ...state } },
+        },
+      },
+    } as unknown as SavedCharacterRooms<string>;
+
+    migrateSavedCharacterRoomsInPlace(savedCharacterRooms);
+
+    // the carried item is the same object, migrated in place:
+    expect(carriedMonster.state).toMatchObject({ direction: facingLeft });
+    expect(carriedMonster.state).not.toHaveProperty("facing");
+  },
+);

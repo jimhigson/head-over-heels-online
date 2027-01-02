@@ -48,16 +48,18 @@ test("a computer bot's shorthands disable it and turn it", () => {
     campaign,
   );
   expectTypeOf<
-    (typeof shorthands.facing)[number]
+    (typeof shorthands.direction)[number]
   >().toEqualTypeOf<DirectionXy4>();
 });
 
-test("a computer bot's facing isn't set by its states", () => {
+test("a computer bot's states can turn it to any of 4 directions", () => {
   const { states } = propertiesChangeableByTheTargettingTool(
     "computerBot",
     campaign,
   );
-  expectTypeOf(states).not.toHaveProperty("facing");
+  expectTypeOf<
+    (typeof states.direction)[number]
+  >().toEqualTypeOf<DirectionXy4>();
 });
 
 test("a conveyor's direction isn't set by its states, since its config lists no directions", () => {

@@ -127,7 +127,7 @@ export class MonsterSoundRenderer implements ItemSoundRenderer<MonsterItemType> 
     } = this;
     const {
       state: {
-        facing,
+        direction,
         disabled,
         busyLickingDoughnutsOffFace,
         vels: { walking },
@@ -136,8 +136,8 @@ export class MonsterSoundRenderer implements ItemSoundRenderer<MonsterItemType> 
 
     if (this.#turnaroundBracketed) {
       const facingIndexXy8 = nonZeroClosestDirectionIndexXy8(
-        facing.x,
-        facing.y,
+        direction.x,
+        direction.y,
       );
       this.#turnaroundBracketed.tick(facingIndexXy8);
     }

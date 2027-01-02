@@ -25,10 +25,10 @@ test("turning a computer bot to face a direction takes out its turning to face t
     targetOptionsWithShorthand(
       "computerBot",
       { opposite: true, disabled: false },
-      "facing",
+      "direction",
       "left",
     ),
-  ).toEqual<TargetOptions>({ facing: "left", disabled: false });
+  ).toEqual<TargetOptions>({ direction: "left", disabled: false });
 });
 
 test("leaving a shorthand out leaves each setting's state as it was", () => {

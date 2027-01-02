@@ -268,17 +268,7 @@ export type RoomJsonSchema = {
                         | "patrol-randomly-xy4-and-reverse"
                         | "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -289,17 +279,7 @@ export type RoomJsonSchema = {
                         | "patrol-randomly-xy4-and-reverse"
                         | "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -310,7 +290,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -369,17 +349,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -388,17 +358,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -409,7 +369,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -499,17 +459,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "turn-to-player";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -518,17 +468,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "turn-to-player";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -539,7 +479,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -854,17 +794,7 @@ export type RoomJsonSchema = {
                       locomotion?:
                         "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -874,17 +804,7 @@ export type RoomJsonSchema = {
                       locomotion?:
                         "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -895,7 +815,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -921,17 +841,7 @@ export type RoomJsonSchema = {
                             walkTowardsRadius?: number;
                           };
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -947,17 +857,7 @@ export type RoomJsonSchema = {
                             walkTowardsRadius?: number;
                           };
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -968,7 +868,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -987,17 +887,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "back-forth" | "clockwise" | "forwards";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -1006,17 +896,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "back-forth" | "clockwise" | "forwards";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -1027,7 +907,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -1157,17 +1037,7 @@ export type RoomJsonSchema = {
                         | "clockwise"
                         | "forwards";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -1180,17 +1050,7 @@ export type RoomJsonSchema = {
                         | "clockwise"
                         | "forwards";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the way round the targets go for the on setting, and the other way for
@@ -1208,7 +1068,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -3935,17 +3795,7 @@ export type RoomJsonSchema = {
                         | "patrol-randomly-xy4-and-reverse"
                         | "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -3956,17 +3806,7 @@ export type RoomJsonSchema = {
                         | "patrol-randomly-xy4-and-reverse"
                         | "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -3977,7 +3817,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -4036,17 +3876,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -4055,17 +3885,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -4076,7 +3896,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -4166,17 +3986,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "turn-to-player";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -4185,17 +3995,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "turn-to-player";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -4206,7 +4006,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -4521,17 +4321,7 @@ export type RoomJsonSchema = {
                       locomotion?:
                         "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -4541,17 +4331,7 @@ export type RoomJsonSchema = {
                       locomotion?:
                         "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -4562,7 +4342,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -4588,17 +4368,7 @@ export type RoomJsonSchema = {
                             walkTowardsRadius?: number;
                           };
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -4614,17 +4384,7 @@ export type RoomJsonSchema = {
                             walkTowardsRadius?: number;
                           };
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -4635,7 +4395,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -4654,17 +4414,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "back-forth" | "clockwise" | "forwards";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -4673,17 +4423,7 @@ export type RoomJsonSchema = {
                        */
                       locomotion?: "back-forth" | "clockwise" | "forwards";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the targets turn to face the opposite way every time their controller
@@ -4694,7 +4434,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -4824,17 +4564,7 @@ export type RoomJsonSchema = {
                         | "clockwise"
                         | "forwards";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     falseState?: {
                       /**
@@ -4847,17 +4577,7 @@ export type RoomJsonSchema = {
                         | "clockwise"
                         | "forwards";
                       disabled?: boolean;
-                      facing?:
-                        | "away"
-                        | "awayLeft"
-                        | "awayRight"
-                        | "down"
-                        | "left"
-                        | "right"
-                        | "towards"
-                        | "towardsLeft"
-                        | "towardsRight"
-                        | "up";
+                      direction?: "away" | "left" | "right" | "towards";
                     };
                     /**
                      * the way round the targets go for the on setting, and the other way for
@@ -4875,7 +4595,7 @@ export type RoomJsonSchema = {
                      * the direction the targets face for the on setting; they face the opposite
                      * direction for the off setting
                      */
-                    facing?: "away" | "left" | "right" | "towards";
+                    direction?: "away" | "left" | "right" | "towards";
                     /**
                      * the targets' disabled state for the on setting, and the opposite for the
                      * off setting:
@@ -5063,17 +4783,7 @@ export type RoomJsonSchema = {
                     | "patrol-randomly-xy4-and-reverse"
                     | "towards-on-shortest-axis-xy4";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 falseState?: {
                   /**
@@ -5084,17 +4794,7 @@ export type RoomJsonSchema = {
                     | "patrol-randomly-xy4-and-reverse"
                     | "towards-on-shortest-axis-xy4";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 /**
                  * the targets turn to face the opposite way every time their controller
@@ -5105,7 +4805,7 @@ export type RoomJsonSchema = {
                  * the direction the targets face for the on setting; they face the opposite
                  * direction for the off setting
                  */
-                facing?: "away" | "left" | "right" | "towards";
+                direction?: "away" | "left" | "right" | "towards";
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
                  * off setting:
@@ -5164,17 +4864,7 @@ export type RoomJsonSchema = {
                    */
                   locomotion?: "towards-on-shortest-axis-xy4";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 falseState?: {
                   /**
@@ -5183,17 +4873,7 @@ export type RoomJsonSchema = {
                    */
                   locomotion?: "towards-on-shortest-axis-xy4";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 /**
                  * the targets turn to face the opposite way every time their controller
@@ -5204,7 +4884,7 @@ export type RoomJsonSchema = {
                  * the direction the targets face for the on setting; they face the opposite
                  * direction for the off setting
                  */
-                facing?: "away" | "left" | "right" | "towards";
+                direction?: "away" | "left" | "right" | "towards";
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
                  * off setting:
@@ -5294,17 +4974,7 @@ export type RoomJsonSchema = {
                    */
                   locomotion?: "turn-to-player";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 falseState?: {
                   /**
@@ -5313,17 +4983,7 @@ export type RoomJsonSchema = {
                    */
                   locomotion?: "turn-to-player";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 /**
                  * the targets turn to face the opposite way every time their controller
@@ -5334,7 +4994,7 @@ export type RoomJsonSchema = {
                  * the direction the targets face for the on setting; they face the opposite
                  * direction for the off setting
                  */
-                facing?: "away" | "left" | "right" | "towards";
+                direction?: "away" | "left" | "right" | "towards";
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
                  * off setting:
@@ -5649,17 +5309,7 @@ export type RoomJsonSchema = {
                   locomotion?:
                     "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 falseState?: {
                   /**
@@ -5669,17 +5319,7 @@ export type RoomJsonSchema = {
                   locomotion?:
                     "patrol-randomly-xy4" | "towards-on-shortest-axis-xy4";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 /**
                  * the targets turn to face the opposite way every time their controller
@@ -5690,7 +5330,7 @@ export type RoomJsonSchema = {
                  * the direction the targets face for the on setting; they face the opposite
                  * direction for the off setting
                  */
-                facing?: "away" | "left" | "right" | "towards";
+                direction?: "away" | "left" | "right" | "towards";
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
                  * off setting:
@@ -5716,17 +5356,7 @@ export type RoomJsonSchema = {
                         walkTowardsRadius?: number;
                       };
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 falseState?: {
                   /**
@@ -5742,17 +5372,7 @@ export type RoomJsonSchema = {
                         walkTowardsRadius?: number;
                       };
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 /**
                  * the targets turn to face the opposite way every time their controller
@@ -5763,7 +5383,7 @@ export type RoomJsonSchema = {
                  * the direction the targets face for the on setting; they face the opposite
                  * direction for the off setting
                  */
-                facing?: "away" | "left" | "right" | "towards";
+                direction?: "away" | "left" | "right" | "towards";
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
                  * off setting:
@@ -5782,17 +5402,7 @@ export type RoomJsonSchema = {
                    */
                   locomotion?: "back-forth" | "clockwise" | "forwards";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 falseState?: {
                   /**
@@ -5801,17 +5411,7 @@ export type RoomJsonSchema = {
                    */
                   locomotion?: "back-forth" | "clockwise" | "forwards";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 /**
                  * the targets turn to face the opposite way every time their controller
@@ -5822,7 +5422,7 @@ export type RoomJsonSchema = {
                  * the direction the targets face for the on setting; they face the opposite
                  * direction for the off setting
                  */
-                facing?: "away" | "left" | "right" | "towards";
+                direction?: "away" | "left" | "right" | "towards";
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
                  * off setting:
@@ -5949,17 +5549,7 @@ export type RoomJsonSchema = {
                   locomotion?:
                     "anticlockwise" | "back-forth" | "clockwise" | "forwards";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 falseState?: {
                   /**
@@ -5969,17 +5559,7 @@ export type RoomJsonSchema = {
                   locomotion?:
                     "anticlockwise" | "back-forth" | "clockwise" | "forwards";
                   disabled?: boolean;
-                  facing?:
-                    | "away"
-                    | "awayLeft"
-                    | "awayRight"
-                    | "down"
-                    | "left"
-                    | "right"
-                    | "towards"
-                    | "towardsLeft"
-                    | "towardsRight"
-                    | "up";
+                  direction?: "away" | "left" | "right" | "towards";
                 };
                 /**
                  * the way round the targets go for the on setting, and the other way for
@@ -5997,7 +5577,7 @@ export type RoomJsonSchema = {
                  * the direction the targets face for the on setting; they face the opposite
                  * direction for the off setting
                  */
-                facing?: "away" | "left" | "right" | "towards";
+                direction?: "away" | "left" | "right" | "towards";
                 /**
                  * the targets' disabled state for the on setting, and the opposite for the
                  * off setting:

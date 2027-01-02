@@ -38,7 +38,7 @@ test("switches can turn a computer bot to face any orthogonal direction, or the 
   ).toEqual<TargetsToolChangeableProperties<"computerBot">>({
     shorthands: {
       disabled: [false, true],
-      facing: ["away", "towards", "left", "right"],
+      direction: ["away", "towards", "left", "right"],
       opposite: [true],
     },
     states: {
@@ -47,6 +47,7 @@ test("switches can turn a computer bot to face any orthogonal direction, or the 
         "patrol-randomly-xy4-and-reverse",
         "towards-on-shortest-axis-xy4",
       ],
+      direction: ["away", "towards", "left", "right"],
     },
   });
 });
@@ -60,13 +61,14 @@ test("switches can send a turtle round either way, or change its locomotion to a
   ).toEqual<TargetsToolChangeableProperties<"turtle">>({
     shorthands: {
       disabled: [false, true],
-      facing: ["away", "towards", "left", "right"],
+      direction: ["away", "towards", "left", "right"],
       opposite: [true],
       sense: ["clockwise", "anticlockwise"],
     },
     states: {
       disabled: [false, true],
       locomotion: ["back-forth", "clockwise", "anticlockwise", "forwards"],
+      direction: ["away", "towards", "left", "right"],
     },
   });
 });

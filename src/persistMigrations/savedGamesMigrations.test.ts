@@ -14,6 +14,7 @@ test("v28 migrates every save in a reincarnation chain, its pickups and its room
           characterRooms: {
             head: { id: "room2", roomJson: { items: {} }, items: {} },
           },
+          entryState: { head: { facing: { x: 1, y: 0, z: 0 } } },
         },
         gameInPlay: {
           reincarnationPoint: {
@@ -22,6 +23,7 @@ test("v28 migrates every save in a reincarnation chain, its pickups and its room
               characterRooms: {
                 head: { id: "room1", roomJson: { items: {} }, items: {} },
               },
+              entryState: {},
             },
             gameInPlay: {},
           },
@@ -43,6 +45,7 @@ test("v28 migrates every save in a reincarnation chain, its pickups and its room
               progression: 0,
             },
           },
+          entryState: { head: { direction: { x: 1, y: 0, z: 0 } } },
         },
         gameInPlay: {
           pickupsCollected: { room1: { bag: true, fish: true } },
@@ -56,6 +59,7 @@ test("v28 migrates every save in a reincarnation chain, its pickups and its room
                   progression: 0,
                 },
               },
+              entryState: {},
             },
             gameInPlay: { pickupsCollected: { room1: { fish: true } } },
           },

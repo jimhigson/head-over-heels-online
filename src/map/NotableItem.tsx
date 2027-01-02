@@ -34,14 +34,14 @@ export type NotableItemsInCell<
 
 export const PlayableItemInRoom = ({
   characterName,
-  facing,
+  direction,
   isCurrent = false,
   onlyPlayableInRoom = false,
   yAdjust = 0,
   onClick,
 }: {
   characterName: IndividualCharacterName;
-  facing: Xyz;
+  direction: Xyz;
   isCurrent?: boolean;
   onlyPlayableInRoom: boolean;
   yAdjust?: number;
@@ -54,7 +54,7 @@ export const PlayableItemInRoom = ({
       spriteClass={playableTailwindSpriteClassname({
         character: characterName,
         action: isCurrent ? "walking" : "idle",
-        facingXy8: nonZeroVectorClosestDirectionXy8(facing),
+        facingXy8: nonZeroVectorClosestDirectionXy8(direction),
       })}
       scrollTo={isCurrent}
       yAdjust={yAdjust}

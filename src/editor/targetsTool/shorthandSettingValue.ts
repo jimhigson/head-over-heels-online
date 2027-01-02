@@ -41,8 +41,8 @@ export const shorthandSettingValue = (
     case "disabled":
     case "disappearing":
       return controllerIsOn === shorthandValue;
-    case "facing":
-      // facing lists orthogonal directions:
+    case "direction":
+      // direction lists orthogonal directions:
       return controllerIsOn ? shorthandValue : (
           oppositeDirection(shorthandValue as DirectionXy4)
         );

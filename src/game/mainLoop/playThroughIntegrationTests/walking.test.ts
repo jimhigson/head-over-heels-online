@@ -26,13 +26,13 @@ describe.each(individualCharacterNames)("%s", (which) => {
     });
 
     const initialPosition = { ...currentPlayableState(gameState).box };
-    const initialFacing = { ...currentPlayableState(gameState).facing };
+    const initialDirection = { ...currentPlayableState(gameState).direction };
 
     let frameCount = 0;
 
-    // check we will be facing "towards" initially, so when we walk we are going in
-    // the direction already facing:
-    expect(initialFacing).toEqual(unitVectors.towards);
+    // check our direction is "towards" initially, so when we walk we are going in
+    // the direction we already have:
+    expect(initialDirection).toEqual(unitVectors.towards);
 
     playGameThrough(gameState, {
       setupInitialInput(mockInputStateTracker) {
@@ -56,7 +56,7 @@ describe.each(individualCharacterNames)("%s", (which) => {
     expect(finalPosition.z).toBe(initialPosition.z);
   });
 
-  test("does not move when directional input is perpendicular to facing direction", () => {
+  test("does not move when directional input is perpendicular to the current direction", () => {
     const gameState = setUpBasicGame({
       firstRoomItems: {
         [which]: {
@@ -70,12 +70,12 @@ describe.each(individualCharacterNames)("%s", (which) => {
     });
 
     const initialPosition = { ...currentPlayableState(gameState).box };
-    const initialFacing = { ...currentPlayableState(gameState).facing };
+    const initialDirection = { ...currentPlayableState(gameState).direction };
 
     let frameCount = 0;
 
-    // check we will be facing "towards" initially
-    expect(initialFacing).toEqual(unitVectors.towards);
+    // check our direction is "towards" initially
+    expect(initialDirection).toEqual(unitVectors.towards);
 
     playGameThrough(gameState, {
       setupInitialInput(mockInputStateTracker) {
@@ -93,7 +93,7 @@ describe.each(individualCharacterNames)("%s", (which) => {
 
     // should not have moved at all - only rotated
     expect(currentPlayableState(gameState).box).toMatchObject(initialPosition);
-    expect(currentPlayableState(gameState).facing).toMatchObject(
+    expect(currentPlayableState(gameState).direction).toMatchObject(
       unitVectors.right,
     );
   });
