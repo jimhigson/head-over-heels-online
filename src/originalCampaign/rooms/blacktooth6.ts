@@ -54,11 +54,9 @@ export const room = inferRoomJson({
         delay: 1_000,
         emits: {
           config: {
-            activated: "on",
             movement: "patrol-randomly-diagonal",
-            which: "dalek",
           },
-          type: "monster",
+          type: "dalek",
         },
         maximum: 6,
         period: 3_000,
@@ -86,7 +84,7 @@ export const room = inferRoomJson({
         initiallyOn: true,
         controls: [
           { expectType: "block", makesStable: false, itemIds: ["b2", "b4"] },
-          { activates: true, expectType: "monster" },
+          { disabled: false, expectType: "dalek" },
           {
             expectType: "emitter",
             trueState: { maximum: 6 },

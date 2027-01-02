@@ -4,7 +4,7 @@ import type { OverridePropertiesDeep } from "type-fest";
 import { addReturnDoorInPlace } from "../../../model/inPlaceMutators/addReturnDoorInPlace";
 import { changeRoomSceneryInPlace } from "../../../model/inPlaceMutators/changeRoomSceneryInPlace";
 import { nextItemIdInItems } from "../../../model/inPlaceMutators/nextItemId";
-import { doorLinkNeedsToDoor } from "../../../model/json/candidatePartnerDoors";
+import { doorLinkNeedsToItemId } from "../../../model/json/candidatePartnerDoors";
 import {
   exitGameRoomId,
   type FloorType,
@@ -34,7 +34,9 @@ import { keysIter } from "../../../utils/entries";
 import { unitVectors } from "../../../utils/vectors/unitVectors";
 import {
   addXy,
+  type DirectionZ,
   oppositeDirection,
+  oppositeDirectionZ,
   originXy,
   scaleXyz,
   subXy,
@@ -76,17 +78,17 @@ import {
 
 export type SetRoomAboveOrBelowPayload =
   | {
-      direction: "above" | "below";
+      direction: DirectionZ;
       /** to break the link */
       roomId: undefined;
       createNew: false;
     }
   | {
-      direction: "above" | "below";
+      direction: DirectionZ;
       createNew: true;
     }
   | {
-      direction: "above" | "below";
+      direction: DirectionZ;
       roomId: EditorRoomId;
       createNew: false;
     };
@@ -107,7 +109,6 @@ const changeFloorTypeInPlace = (
     });
 };
 
-type VerticalLinkDirection = "above" | "below";
 type VerticalLinkTarget = { room: EditorRoomId; subRoom?: string };
 
 /** the sub-room id under which an undivided room holds its links (`'*'`), or the
@@ -136,7 +137,7 @@ const verticalLinkTarget = (
 const writeVerticalLink = (
   room: EditorRoomJson,
   subRoomId: string,
-  direction: VerticalLinkDirection,
+  direction: DirectionZ,
   target: undefined | VerticalLinkTarget,
 ): void => {
   room.meta ??= {};
@@ -165,10 +166,9 @@ const roomAtVerticalNeighbour = (
   state: LevelEditorState,
   roomId: EditorRoomId,
   subRoomId: string,
-  direction: VerticalLinkDirection,
+  direction: DirectionZ,
 ): { roomId: EditorRoomId; subRoomId: string } | undefined => {
-  const neighbourVector =
-    direction === "above" ? unitVectors.up : unitVectors.down;
+  const neighbourVector = unitVectors[direction];
   const targetSpec = roomGridPositions({
     campaign: state.campaignInProgress,
     roomId,
@@ -327,7 +327,7 @@ const ensureRoomBelowInPlace = (
   room: EditorRoomJson,
   subRoomId: string,
 ) => {
-  if (roomVerticalLink(room, "below", subRoomId) !== undefined) {
+  if (roomVerticalLink(room, "down", subRoomId) !== undefined) {
     return;
   }
 
@@ -335,7 +335,7 @@ const ensureRoomBelowInPlace = (
     state,
     roomId,
     subRoomId,
-    "below",
+    "down",
   );
 
   let roomBelowId: EditorRoomId;
@@ -369,13 +369,13 @@ const ensureRoomBelowInPlace = (
   writeVerticalLink(
     room,
     subRoomId,
-    "below",
+    "down",
     verticalLinkTarget(roomBelowId, subRoomBelowId),
   );
   writeVerticalLink(
     roomBelow,
     subRoomBelowId,
-    "above",
+    "up",
     verticalLinkTarget(roomId, subRoomId),
   );
 };
@@ -558,20 +558,20 @@ export const editRoomReducers = {
             // Exactly one matching door found; update it to point back to us:
             const [[, doorToChange]] = matchingDoors;
             doorToChange.config.toRoom = cursorRoomId;
-            // only keep a toDoor when the link back is ambiguous (more than one
-            // door leads here). When it's the only one, the toDoor is redundant,
+            // only keep a toItemId when the link back is ambiguous (more than one
+            // door leads here). When it's the only one, the toItemId is redundant,
             // so drop it rather than fight the verifier that would strip it.
             if (
-              doorLinkNeedsToDoor(
+              doorLinkNeedsToItemId(
                 rooms,
                 doorItem.config.toRoom,
                 cursorRoomId,
                 doorToChange.config.direction,
               )
             ) {
-              doorToChange.config.toDoor = doorItemId;
+              doorToChange.config.toItemId = doorItemId;
             } else {
-              delete doorToChange.config.toDoor;
+              delete doorToChange.config.toItemId;
             }
             break;
           }
@@ -755,8 +755,7 @@ export const editRoomReducers = {
     const state = _state as LevelEditorState;
 
     const { direction } = payload;
-    const reverseDirection: VerticalLinkDirection =
-      direction === "above" ? "below" : "above";
+    const reverseDirection = oppositeDirectionZ(direction);
 
     const currentRoomJson =
       selectCurrentCommittedRoomJsonFromLevelEditorState(state);
@@ -872,12 +871,12 @@ export const editRoomReducers = {
 
     if (newlyLinkedToRoom) {
       changeFloorTypeInPlace(
-        direction === "below" ? currentRoomJson : newlyLinkedToRoom,
+        direction === "down" ? currentRoomJson : newlyLinkedToRoom,
         "none",
       );
     } else {
       changeFloorTypeInPlace(
-        direction === "below" ? currentRoomJson : previouslyLinkedRoom!,
+        direction === "down" ? currentRoomJson : previouslyLinkedRoom!,
         "standable",
       );
     }

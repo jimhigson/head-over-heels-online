@@ -21,13 +21,13 @@ test("flags a link naming no sub-room of a room with two sub-rooms linking back"
     ],
   });
   setWholeRoomCell(roomAbove, {
-    below: { room: "roomBelow" },
+    down: { room: "roomBelow" },
   });
   setSubRoomCell(roomBelow, "0", {
-    above: { room: "roomAbove" },
+    up: { room: "roomAbove" },
   });
   setSubRoomCell(roomBelow, "1", {
-    above: { room: "roomAbove" },
+    up: { room: "roomAbove" },
   });
 
   const issues = runCheck(
@@ -55,10 +55,10 @@ test("accepts links naming the sub-room they lead to", () => {
   });
   for (const cellId of ["0", "1"]) {
     setSubRoomCell(roomAbove, cellId, {
-      below: { room: "roomBelow", subRoom: cellId },
+      down: { room: "roomBelow", subRoom: cellId },
     });
     setSubRoomCell(roomBelow, cellId, {
-      above: { room: "roomAbove", subRoom: cellId },
+      up: { room: "roomAbove", subRoom: cellId },
     });
   }
 
@@ -74,10 +74,10 @@ test("accepts a link naming no sub-room of a room with one sub-room linking back
   const roomAbove = newRoom();
   const roomBelow = newRoom();
   setWholeRoomCell(roomAbove, {
-    below: { room: "roomBelow" },
+    down: { room: "roomBelow" },
   });
   setWholeRoomCell(roomBelow, {
-    above: { room: "roomAbove" },
+    up: { room: "roomAbove" },
   });
 
   expect(

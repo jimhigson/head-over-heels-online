@@ -104,10 +104,17 @@ const springAppearanceImpl: (
       }
     }
 
-    return {
-      output: rendering,
-      renderProps: { compressed, stoodOnUntilRoomTime },
-    };
+    // the sprite is changed in place, so only new props need a new rendering:
+    return (
+        currentlyRenderedProps !== undefined &&
+          compressed === currentlyRenderedProps.compressed &&
+          stoodOnUntilRoomTime === currentlyRenderedProps.stoodOnUntilRoomTime
+      ) ?
+        "no-update"
+      : {
+          output: rendering,
+          renderProps: { compressed, stoodOnUntilRoomTime },
+        };
   };
 
 export const springAppearance = itemAppearanceOutsideView(

@@ -112,12 +112,11 @@ test.for([
           },
         };
         room.items[monkeyId] = {
-          type: "monster",
+          type: "monkey",
           position: { x: from, y: 1, z: 0 },
           config: {
-            which: "monkey",
-            activated: "off",
-            startDirection: "towards",
+            disabled: true,
+            direction: "towards",
             movement: "patrol-randomly-xy4",
           },
         };

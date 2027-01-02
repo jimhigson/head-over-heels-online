@@ -144,7 +144,7 @@ test("a selected lift editor ghost leaves its lift out of the items selected the
       "lift" as EditorRoomItemId
     ] = {
       type: "lift",
-      config: { bottom: 0, top: 4 },
+      config: { direction: "up", bottom: 0, top: 4 },
       position: { x: 0, y: 0, z: 0 },
     };
   });
@@ -173,7 +173,7 @@ test("toggling a selected lift editor ghost deselects only the editor ghost", ()
       "lift" as EditorRoomItemId
     ] = {
       type: "lift",
-      config: { bottom: 0, top: 4 },
+      config: { direction: "up", bottom: 0, top: 4 },
       position: { x: 0, y: 0, z: 0 },
     };
   });

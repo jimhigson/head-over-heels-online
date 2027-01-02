@@ -7,7 +7,7 @@ import { noPlanetsLiberated } from "../../store/slices/gameInPlay/gameInPlaySlic
 import { unitVectors } from "../../utils/vectors/unitVectors";
 import { boxWithSize, originXyz, unitXyz } from "../../utils/vectors/vectors";
 import { emptyRoomJsonDirectionalIndex } from "../gameState/loadRoom/buildRoomJsonDirectionalIndex";
-import { defaultBaseState } from "../gameState/loadRoom/itemDefaultStates";
+import { defaultBaseState } from "../gameState/loadRoom/itemDefaultState";
 import { loadItemFromJson } from "../gameState/loadRoom/loadItemFromJson";
 import { loadPlayer } from "../gameState/loadRoom/loadPlayer";
 import { attachBehaviourToItem } from "./attachBehaviourToItem";
@@ -24,11 +24,10 @@ const player = loadPlayer(
 const [monster] = loadItemFromJson(
   "monster",
   {
-    type: "monster",
+    type: "dalek",
     config: {
-      which: "dalek",
       movement: "patrol-randomly-diagonal",
-      activated: "on",
+      disabled: false,
     },
     position: originXyz,
   },

@@ -55,13 +55,11 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy4",
-        startDirection: "towards",
-        which: "monkey",
+        direction: "towards",
       },
       position: { x: 0, y: 7, z: 1 },
-      type: "monster",
+      type: "monkey",
     },
     pr: {
       config: { style: "cube" },

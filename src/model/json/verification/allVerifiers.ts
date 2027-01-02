@@ -14,7 +14,7 @@ import { DoorOffFloorVerifier } from "./doors/DoorOffFloorVerifier";
 import { DoorRoomMissingVerifier } from "./doors/DoorRoomMissingVerifier";
 import { DoorToSameRoomVerifier } from "./doors/DoorToSameRoomVerifier";
 import { DoorTwoWayLinkVerifier } from "./doors/DoorTwoWayLinkVerifier";
-import { RedundantToDoorVerifier } from "./doors/RedundantToDoorVerifier";
+import { RedundantDoorToItemIdVerifier } from "./doors/RedundantDoorToItemIdVerifier";
 import { ItemOffFloorVerifier } from "./rooms/ItemOffFloorVerifier";
 import { MapGeometryVerifier } from "./rooms/MapGeometryVerifier";
 import { RedundantTimesVerifier } from "./rooms/RedundantTimesVerifier";
@@ -51,7 +51,7 @@ const allVerifierInstances: readonly CampaignVerifier<unknown, string>[] = [
   TeleporterRoomMissingVerifier,
   TeleporterTargetInvalidVerifier,
   TeleporterLandingUnresolvableVerifier,
-  RedundantToDoorVerifier,
+  RedundantDoorToItemIdVerifier,
   RedundantToSubRoomVerifier,
   RedundantTeleporterItemVerifier,
   ControllerTargetsVerifier,

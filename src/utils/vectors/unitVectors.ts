@@ -1,7 +1,7 @@
 import {
   addXyz,
-  type Direction8Xyz,
   directionsXy8Octants,
+  type DirectionXyz8,
   unitVectorInPlace,
   type Xyz,
 } from "./vectors";
@@ -11,7 +11,7 @@ const r = { x: -1, y: 0, z: 0 };
 const t = { x: 0, y: -1, z: 0 };
 const a = { x: 0, y: 1, z: 0 };
 
-export const unitVectors: Record<Direction8Xyz, Xyz> = {
+export const unitVectors: Record<DirectionXyz8, Xyz> = {
   away: a,
   left: l,
   right: r,

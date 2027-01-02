@@ -120,8 +120,8 @@ export const floatingTextAppearance: ItemAppearance<
 
   mainContainer.y = -itemRenderHeight;
 
-  return {
-    output: mainContainer,
-    renderProps: { fadeOrder },
-  };
+  // the container is changed in place, so only the first render is new:
+  return currentRendering === undefined ?
+      { output: mainContainer, renderProps: { fadeOrder } }
+    : "no-update";
 };

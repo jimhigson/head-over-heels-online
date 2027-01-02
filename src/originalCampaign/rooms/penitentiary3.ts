@@ -46,9 +46,9 @@ export const room = inferRoomJson({
     },
     mp: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "clockwise",
-        startDirection: "left",
+        direction: "left",
       },
       position: { x: 0, y: 1, z: 0 },
       type: "movingPlatform",
@@ -57,7 +57,7 @@ export const room = inferRoomJson({
       config: {
         initiallyOn: false,
         controls: [
-          { activates: true, expectType: "movingPlatform" },
+          { disabled: false, expectType: "movingPlatform" },
           { expectType: "switch", flip: true },
         ],
         type: "in-room",

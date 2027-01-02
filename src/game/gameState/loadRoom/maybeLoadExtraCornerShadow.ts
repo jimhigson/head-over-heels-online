@@ -17,7 +17,7 @@ import {
 import { getBehaviourForItemTypeAndConfig } from "../../itemBehaviours/attachBehaviourToItem";
 import { blockXyzToFineXyz } from "../../render/projections";
 import type { RoomDirectionalIndex } from "./buildRoomJsonDirectionalIndex";
-import { defaultBaseState } from "./itemDefaultStates";
+import { defaultBaseState } from "./itemDefaultState";
 
 const cubeSetbackBlocks = 9 / 12;
 const cubeSize: Xyz = blockXyzToFineXyz({

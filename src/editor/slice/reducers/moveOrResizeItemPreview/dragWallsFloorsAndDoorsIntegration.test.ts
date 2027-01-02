@@ -14,7 +14,7 @@ import { completeTimesXy, wallTimes } from "../../../../model/times";
 import type { SceneryName } from "../../../../sprites/planets";
 import type { EditorRootState } from "../../../../store/store";
 import { repeatedNonEmptyTuple } from "../../../../utils/repeatedNonEmptyTuple";
-import type { Xyz } from "../../../../utils/vectors/vectors";
+import type { DirectionXy4, Xyz } from "../../../../utils/vectors/vectors";
 import type {
   EditorJsonItem,
   EditorRoomId,
@@ -52,7 +52,7 @@ expect.extend({
     const edgeItems: Array<{
       id: string;
       item: EditorJsonItem<"door"> | EditorJsonItem<"wall">;
-      edge: "away" | "left" | "right" | "towards";
+      edge: DirectionXy4;
       start: number;
       end: number;
     }> = [];
@@ -66,7 +66,7 @@ expect.extend({
       }
 
       const { config } = item;
-      let edge: "away" | "left" | "right" | "towards" | null = null;
+      let edge: DirectionXy4 | null = null;
       let start = 0;
       let end = 0;
 

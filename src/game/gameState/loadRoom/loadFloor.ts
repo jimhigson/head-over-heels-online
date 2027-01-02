@@ -16,7 +16,7 @@ import { multiplyBoundingBox } from "../../collision/multiplyBoundingBox";
 import { getBehaviourForItemTypeAndConfig } from "../../itemBehaviours/attachBehaviourToItem";
 import { blockXyzToFineXyz } from "../../render/projections";
 import type { RoomDirectionalIndex } from "./buildRoomJsonDirectionalIndex";
-import { defaultBaseState } from "./itemDefaultStates";
+import { defaultBaseState } from "./itemDefaultState";
 
 // a value of 3 makes items less likely to get pushed through the floor if
 // there are collisions on-load, than if it were just 1.

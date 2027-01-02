@@ -20,7 +20,7 @@ import {
 import { getBehaviourForItemTypeAndConfig } from "../../itemBehaviours/attachBehaviourToItem";
 import { blockXyzToFineXyz } from "../../render/projections";
 import { entryTuneForPlanet } from "./entryTuneForPlanet";
-import { defaultBaseState } from "./itemDefaultStates";
+import { defaultBaseState } from "./itemDefaultState";
 
 const roomEntrySoundPos: Xyz = blockXyzToFineXyz({ x: -2, y: -2, z: -2 });
 const roomEntryGain = 1;

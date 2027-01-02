@@ -115,7 +115,7 @@ const rooms = store.getState().levelEditor.campaignInProgress.rooms;
 for (const [roomId, room] of Object.entries(rooms)) {
   for (const [itemId, item] of Object.entries(room.items)) {
     if (item.type === "door") {
-      console.log(roomId, itemId, item.config.direction, "→", item.config.toRoom, "toDoor:", item.config.toDoor);
+      console.log(roomId, itemId, item.config.direction, "→", item.config.toRoom, "toItemId:", item.config.toItemId);
     }
   }
 }
@@ -124,7 +124,7 @@ for (const [roomId, room] of Object.entries(rooms)) {
 Door config properties:
 - `direction`: "left" | "right" | "away" | "towards"
 - `toRoom`: destination room ID (or "$$final" for game exit)
-- `toDoor`: ID of the corresponding door in the destination room (optional)
+- `toItemId`: ID of the corresponding door in the destination room (optional)
 
 ## Resetting to a blank campaign
 
@@ -158,7 +158,7 @@ After dispatching an action, read the store state to verify. Don't rely on scree
 ```js
 const le = store.getState().levelEditor;
 const roomIds = Object.keys(le.campaignInProgress.rooms);
-// Check room count, door connections, toDoor cross-links, etc.
+// Check room count, door connections, toItemId cross-links, etc.
 ```
 
 For visual verification (button placement, rendering), take a screenshot after the state check.

@@ -1,7 +1,17 @@
+import { produce } from "immer";
 import type { UnknownRecord } from "type-fest";
 import { expect, test } from "vitest";
 
+import {
+  planets,
+  type SceneryName,
+  sceneryNames,
+  type Wall,
+  wallTiles,
+} from "../../../../sprites/planets";
 import type { RoomJson } from "../../../RoomJson";
+import { roomJsonItemsIterable } from "../../../RoomJsonItemIterators";
+import { itemConfigEnumerableValues } from "../../itemConfigEnumerableValues";
 import type { JsonItemUnion } from "../../JsonItem";
 import { addItem, campaignOf, newRoom, runCheck } from "../testUtils";
 import { SchemaComplianceVerifier } from "./SchemaComplianceVerifier";
@@ -22,38 +32,15 @@ const without = (config: UnknownRecord, key: string): UnknownRecord => {
 };
 
 const computerBotConfig = {
-  which: "computerBot",
-  activated: "off",
+  disabled: true,
   movement: "patrol-randomly-xy4-and-reverse",
-  startDirection: "away",
+  direction: "away",
 };
 
 const sceneryPlayerConfig = {
   which: "head",
-  startDirection: "away",
+  direction: "away",
 };
-
-type MissingEnumIssueOptions = {
-  msg: string;
-  instancePath: string;
-  enumValue: number | string;
-};
-
-/** the single fixable issue expected when a required enum property is missing */
-const missingEnumIssue = ({
-  msg,
-  instancePath,
-  enumValue,
-}: MissingEnumIssueOptions) => ({
-  severity: "error",
-  roomId: "roomA",
-  itemIds: ["m"],
-  msg,
-  fixable: true,
-  fixText: `Set to ‘${enumValue}’`,
-  issueData: { roomId: "roomA", instancePath, enumValue },
-  verifier: schemaComplianceVerifier,
-});
 
 test("flags a room that doesn't match the schema", () => {
   const roomA = newRoom();
@@ -76,7 +63,7 @@ test("accepts a well-formed room", () => {
 
 test("marks an enum mismatch as fixable", () => {
   const roomA = newRoom();
-  // planet is an enum, so an unknown value is recoverable to the first allowed one
+  // planet is an enum, so an unknown value is recoverable to an allowed one
   (roomA as { planet: string }).planet = "notARealPlanet";
 
   const [issue] = runCheck(schemaComplianceVerifier, campaignOf({ roomA }));
@@ -131,72 +118,60 @@ test("describes a fixable enum mismatch with its path and replacement", () => {
       itemIds: [],
       msg: "Disallowed value: *planet* = ‘*notARealPlanet*’",
       fixable: true,
-      fixText: "Set to ‘blacktooth’",
+      fixText: expect.toBeOneOf(
+        sceneryNames.map((sceneryName) => `Set to ‘${sceneryName}’`),
+      ),
       issueData: {
         roomId: "roomA",
         instancePath: "/planet",
-        enumValue: "blacktooth",
+        enumValue: expect.toBeOneOf(sceneryNames),
       },
       verifier: schemaComplianceVerifier,
     },
   ]);
 });
 
-test("a computerBot missing its movement is fixable to the first allowed movement", () => {
+test("a computerBot missing its movement is fixable to an allowed movement", () => {
   const campaign = campaignWithItem({
-    type: "monster",
+    type: "computerBot",
     config: without(computerBotConfig, "movement"),
     position: { x: 6, y: 7, z: 2 },
   } as JsonItemUnion<string, string>);
 
   const issues = runCheck(schemaComplianceVerifier, campaign);
 
-  expect(issues).toEqual([
-    missingEnumIssue({
-      msg: "Missing value: *items\\.m\\.config\\.movement*",
+  expect(issues.map((issue) => issue.issueData)).toEqual([
+    {
+      roomId: "roomA",
       instancePath: "/items/m/config/movement",
-      enumValue: "patrol-randomly-xy4-and-reverse",
-    }),
+      enumValue: expect.toBeOneOf([
+        ...itemConfigEnumerableValues.computerBot.movement,
+      ]),
+    },
   ]);
 });
 
-test("a computerBot missing its startDirection is fixable to the first allowed direction", () => {
+test("a computerBot missing its direction is fixable to an allowed direction", () => {
   const campaign = campaignWithItem({
-    type: "monster",
-    config: without(computerBotConfig, "startDirection"),
+    type: "computerBot",
+    config: without(computerBotConfig, "direction"),
     position: { x: 6, y: 7, z: 2 },
   } as JsonItemUnion<string, string>);
 
   const issues = runCheck(schemaComplianceVerifier, campaign);
 
-  expect(issues).toEqual([
-    missingEnumIssue({
-      msg: "Missing value: *items\\.m\\.config\\.startDirection*",
-      instancePath: "/items/m/config/startDirection",
-      enumValue: "towards",
-    }),
+  expect(issues.map((issue) => issue.issueData)).toEqual([
+    {
+      roomId: "roomA",
+      instancePath: "/items/m/config/direction",
+      enumValue: expect.toBeOneOf([
+        ...itemConfigEnumerableValues.computerBot.direction,
+      ]),
+    },
   ]);
 });
 
-test("a computerBot missing its activated flag is fixable to the first allowed value", () => {
-  const campaign = campaignWithItem({
-    type: "monster",
-    config: without(computerBotConfig, "activated"),
-    position: { x: 6, y: 7, z: 2 },
-  } as JsonItemUnion<string, string>);
-
-  const issues = runCheck(schemaComplianceVerifier, campaign);
-
-  expect(issues).toEqual([
-    missingEnumIssue({
-      msg: "Missing value: *items\\.m\\.config\\.activated*",
-      instancePath: "/items/m/config/activated",
-      enumValue: "on",
-    }),
-  ]);
-});
-
-test("a sceneryPlayer missing its which is fixable to the first allowed character", () => {
+test("a sceneryPlayer missing its which is fixable to an allowed character", () => {
   const campaign = campaignWithItem({
     type: "sceneryPlayer",
     config: without(sceneryPlayerConfig, "which"),
@@ -205,35 +180,39 @@ test("a sceneryPlayer missing its which is fixable to the first allowed characte
 
   const issues = runCheck(schemaComplianceVerifier, campaign);
 
-  expect(issues).toEqual([
-    missingEnumIssue({
-      msg: "Missing value: *items\\.m\\.config\\.which*",
+  expect(issues.map((issue) => issue.issueData)).toEqual([
+    {
+      roomId: "roomA",
       instancePath: "/items/m/config/which",
-      enumValue: "head",
-    }),
+      enumValue: expect.toBeOneOf([
+        ...itemConfigEnumerableValues.sceneryPlayer.which,
+      ]),
+    },
   ]);
 });
 
-test("a sceneryPlayer missing its startDirection is fixable to the first allowed direction", () => {
+test("a sceneryPlayer missing its direction is fixable to an allowed direction", () => {
   const campaign = campaignWithItem({
     type: "sceneryPlayer",
-    config: without(sceneryPlayerConfig, "startDirection"),
+    config: without(sceneryPlayerConfig, "direction"),
     position: { x: 6, y: 7, z: 2 },
   } as JsonItemUnion<string, string>);
 
   const issues = runCheck(schemaComplianceVerifier, campaign);
 
-  expect(issues).toEqual([
-    missingEnumIssue({
-      msg: "Missing value: *items\\.m\\.config\\.startDirection*",
-      instancePath: "/items/m/config/startDirection",
-      enumValue: "towards",
-    }),
+  expect(issues.map((issue) => issue.issueData)).toEqual([
+    {
+      roomId: "roomA",
+      instancePath: "/items/m/config/direction",
+      enumValue: expect.toBeOneOf([
+        ...itemConfigEnumerableValues.sceneryPlayer.direction,
+      ]),
+    },
   ]);
 });
 
 // a crown pickup is selected by its `gives` const, then its planet enum filled
-test("a crown pickup missing its planet is fixable to the first allowed planet", () => {
+test("a crown pickup missing its planet is fixable to an allowed planet", () => {
   const campaign = campaignWithItem({
     type: "pickup",
     config: without({ gives: "crown", planet: "blacktooth" }, "planet"),
@@ -242,17 +221,60 @@ test("a crown pickup missing its planet is fixable to the first allowed planet",
 
   const issues = runCheck(schemaComplianceVerifier, campaign);
 
-  expect(issues).toEqual([
-    missingEnumIssue({
-      msg: "Missing value: *items\\.m\\.config\\.planet*",
+  expect(issues.map((issue) => issue.issueData)).toEqual([
+    {
+      roomId: "roomA",
       instancePath: "/items/m/config/planet",
-      enumValue: "blacktooth",
-    }),
+      enumValue: expect.toBeOneOf([...planets]),
+    },
   ]);
 });
 
-// a numeric enum fills with its first allowed number, not a string
-test("a slidingDeadly missing its startingPhase is fixable to the first allowed value", () => {
+const campaignWithWalls = campaignOf({ roomA: newRoom() });
+
+test.for<{
+  scenery: SceneryName;
+  tile: Wall<SceneryName>;
+  expected: "fail" | "pass";
+}>([
+  { scenery: "blacktooth", tile: "plain", expected: "pass" },
+  { scenery: "blacktooth", tile: "hieroglyphics", expected: "fail" },
+  { scenery: "moonbase", tile: "window2", expected: "pass" },
+  { scenery: "moonbase", tile: "plain", expected: "fail" },
+  // shield is a blacktooth and a safari tile
+  { scenery: "safari", tile: "shield", expected: "pass" },
+  { scenery: "egyptus", tile: "shield", expected: "fail" },
+  { scenery: "jail", tile: "bars", expected: "pass" },
+  { scenery: "penitentiary", tile: "bars", expected: "fail" },
+])(
+  "a $scenery room with $tile walls: $expected, a failure suggesting a $scenery tile",
+  ({ scenery, tile, expected }) => {
+    const campaign = produce(campaignWithWalls, (draft) => {
+      const { roomA } = draft.rooms;
+      roomA.planet = scenery;
+      for (const item of roomJsonItemsIterable(roomA)) {
+        if (item.type === "wall") {
+          item.config.tiles.fill(tile);
+        }
+      }
+    });
+
+    const issues = runCheck(schemaComplianceVerifier, campaign);
+
+    if (expected === "pass") {
+      expect(issues).toHaveLength(0);
+    } else {
+      const [suggestedTile] = issues
+        .values()
+        .map((issue) => issue.issueData.enumValue)
+        .filter((enumValue) => enumValue !== undefined);
+      expect(wallTiles[scenery]).toContain(suggestedTile);
+    }
+  },
+);
+
+// a numeric enum fills with an allowed number, not a string
+test("a slidingDeadly missing its startingPhase is fixable to an allowed value", () => {
   const campaign = campaignWithItem({
     type: "slidingDeadly",
     config: without({ style: "spikyBall", startingPhase: 1 }, "startingPhase"),
@@ -261,12 +283,14 @@ test("a slidingDeadly missing its startingPhase is fixable to the first allowed 
 
   const issues = runCheck(schemaComplianceVerifier, campaign);
 
-  expect(issues).toEqual([
-    missingEnumIssue({
-      msg: "Missing value: *items\\.m\\.config\\.startingPhase*",
+  expect(issues.map((issue) => issue.issueData)).toEqual([
+    {
+      roomId: "roomA",
       instancePath: "/items/m/config/startingPhase",
-      enumValue: 1,
-    }),
+      enumValue: expect.toBeOneOf([
+        ...itemConfigEnumerableValues.slidingDeadly.startingPhase,
+      ]),
+    },
   ]);
 });
 
@@ -274,7 +298,7 @@ test("a slidingDeadly missing its startingPhase is fixable to the first allowed 
 test("a missing non-enum required property can't be auto-fixed", () => {
   const campaign = campaignWithItem({
     type: "lift",
-    config: without({ top: 5, bottom: 5 }, "top"),
+    config: without({ top: 5, bottom: 5, direction: "up" }, "top"),
     position: { x: 1, y: 1, z: 0 },
   } as JsonItemUnion<string, string>);
 

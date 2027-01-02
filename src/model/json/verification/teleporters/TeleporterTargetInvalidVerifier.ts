@@ -9,7 +9,6 @@ import {
   allTeleporters,
   type TeleporterConfig,
   teleporterLanding,
-  teleporterToItemId,
 } from "../helpers/teleporterTarget";
 import type { VerifiableCampaign } from "../VerifiableCampaign";
 
@@ -52,7 +51,9 @@ export class TeleporterTargetInvalidVerifier<
     for (const { roomId, teleporterId, teleporter } of allTeleporters(
       campaign,
     )) {
-      const toItemId = teleporterToItemId(teleporter.config);
+      const {
+        config: { toItemId },
+      } = teleporter;
       const target = teleporterLanding(
         campaign,
         roomId,
@@ -112,9 +113,8 @@ export class TeleporterTargetInvalidVerifier<
     return produce(campaign, (draft: VerifiableCampaign<RoomId>) => {
       const draftTeleporter = draft.rooms[roomId].items[teleporterId];
       if (
-        (draftTeleporter.type === "teleporter" ||
-          draftTeleporter.type === "portableTeleporter") &&
-        "toItemId" in draftTeleporter.config
+        draftTeleporter.type === "teleporter" ||
+        draftTeleporter.type === "portableTeleporter"
       ) {
         delete draftTeleporter.config.toItemId;
       }

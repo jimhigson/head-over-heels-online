@@ -469,7 +469,7 @@ describedForAllFrameRates((frameRate) => {
             l: {
               type: "lift",
               position: { x: 4, y: 2, z: 0 },
-              config: { top: 11, bottom: 0 },
+              config: { direction: "up", top: 11, bottom: 0 },
             },
           },
         });

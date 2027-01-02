@@ -1,22 +1,24 @@
 import { expect, test } from "vitest";
 
-import type { DirectionXy8 } from "../utils/vectors/vectors";
-import type { EditorJsonItemUnion } from "./editorTypes";
-import { directionForItem } from "./itemDirection";
+import type { DirectionXy4, DirectionXy8 } from "../utils/vectors/vectors";
+import type { EditorJsonItemWithChangeableDirection } from "./editorTypes";
+import { supportedDirectionsForItem } from "./itemDirection";
 
 const at0 = { x: 0, y: 0, z: 0 };
 
 test("a one-block conveyor can face every direction on the floor", () => {
   expect(
-    directionForItem({
+    supportedDirectionsForItem({
       type: "conveyor",
       config: { direction: "left" },
       position: at0,
-    })?.supported,
+    }),
   ).toEqual<readonly DirectionXy8[]>(["away", "towards", "left", "right"]);
 });
 
-test.for<[string, EditorJsonItemUnion, readonly DirectionXy8[]]>([
+test.for<
+  [DirectionXy4, EditorJsonItemWithChangeableDirection, readonly DirectionXy8[]]
+>([
   [
     "left",
     {
@@ -56,7 +58,7 @@ test.for<[string, EditorJsonItemUnion, readonly DirectionXy8[]]>([
 ])(
   "a conveyor longer than a block, going %s, can only face its own or the opposite direction, in a fixed order",
   ([, conveyor, expectedDirections]) => {
-    expect(directionForItem(conveyor)?.supported).toEqual<
+    expect(supportedDirectionsForItem(conveyor)).toEqual<
       readonly DirectionXy8[]
     >(expectedDirections);
   },

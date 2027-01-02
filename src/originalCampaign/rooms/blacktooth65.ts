@@ -25,23 +25,19 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "right",
-        which: "turtle",
+        direction: "right",
       },
       position: { x: 1, y: 4, z: 0 },
-      type: "monster",
+      type: "turtle",
     },
     m1: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "left",
-        which: "turtle",
+        direction: "left",
       },
       position: { x: 0, y: 3, z: 0 },
-      type: "monster",
+      type: "turtle",
     },
     w: {
       config: {

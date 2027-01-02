@@ -28,7 +28,6 @@ const maxAdvanceMs = 10_000;
 const summarisedStateFields = [
   "isOn",
   "pressed",
-  "activated",
   "orientation",
   "disabled",
   "standingOnItemId",
@@ -207,7 +206,7 @@ export const createGameWebMcpTools = (
   {
     name: "getRoomItems",
     description:
-      "a compact snapshot of the current room's items: id, type, position in blocks (x, y across; z up), and the state fields that show what an item is doing (isOn, pressed, activated, orientation, disabled, standingOnItemId). Optionally only some types or ids",
+      "a compact snapshot of the current room's items: id, type, position in blocks (x, y across; z up), and the state fields that show what an item is doing (isOn, pressed, orientation, disabled, standingOnItemId). Optionally only some types or ids",
     inputSchema: {
       type: "object",
       properties: {

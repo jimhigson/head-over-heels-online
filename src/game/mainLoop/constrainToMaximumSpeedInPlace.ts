@@ -1,3 +1,4 @@
+import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import { epsilon } from "../../utils/epsilon";
 import {
@@ -5,15 +6,20 @@ import {
   scaleXyInPlace,
   type Xyz,
 } from "../../utils/vectors/vectors";
-import { maybeSpeedForItem } from "../physics/mechanics/speedForItem";
-import { maximumSpeedCoefficient } from "../physics/mechanicsConstants";
+import {
+  maximumSpeedCoefficient,
+  moveSpeedPixPerMs,
+} from "../physics/mechanicsConstants";
 
 export const constrainToMaximumSpeedInPlace = (
   item: UnionOfAllItemInPlayTypes<string, string>,
   posDelta: Xyz,
   deltaMS: number,
 ) => {
-  const normalSpeed = maybeSpeedForItem(item);
+  // only some types have a speed:
+  const normalSpeed = (
+    moveSpeedPixPerMs as Partial<Record<ItemInPlayType, number | undefined>>
+  )[item.type];
   if (normalSpeed !== undefined) {
     const maxSpeed = normalSpeed * maximumSpeedCoefficient;
     const itemSpeedXy =

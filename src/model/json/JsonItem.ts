@@ -1,53 +1,13 @@
-import type { EmptyObject } from "type-fest";
-
 import type { SceneryName } from "../../sprites/planets";
 import type { Xyz } from "../../utils/vectors/vectors";
+import type { itemConfigEnumerableValues } from "./itemConfigEnumerableValues";
 import type { ItemConfigMap } from "./ItemConfigMap";
 
-export const jsonItemTypes = [
-  "ball",
-  "barrier",
-  "block",
-  "bubbles",
-  "button",
-  "charles",
-  "conveyor",
-  "deadlyBlock",
-  "door",
-  "emitter",
-  "firedDoughnut",
-  "floatingText",
-  "floor",
-  "hushPuppy",
-  "joystick",
-  // emits a beam of light along an axis when activated
-  "lamp",
-  "lift",
-  // reflects light beams; sits at 45° to the orthogonal axes
-  "mirror",
-  "monster",
-  "moveableDeadly",
-  "movingPlatform",
-  "pickup",
-  "player",
-  "portableBlock",
-  "portableTeleporter",
-  "pushableBlock",
-  /** the crowns in the final room - these are for decoration and can't be picked up */
-  "sceneryCrown",
-  "sceneryPlayer",
-  "slidingBlock",
-  "slidingDeadly",
-  "spikes",
-  "spring",
-  "switch",
-  "teleporter",
-  "wall",
-  // periodically toggles switch-style modifications on other items
-  "timer",
-] as const;
-
-export type JsonItemType = (typeof jsonItemTypes)[number];
+/**
+ * every type of item a room json can hold: one per row of
+ * `itemConfigEnumerableValues`
+ */
+export type JsonItemType = keyof typeof itemConfigEnumerableValues;
 
 /** config used in both json and in-play items */
 export type JsonItemConfig<
@@ -55,10 +15,7 @@ export type JsonItemConfig<
   RoomId extends string,
   RoomItemId extends string = string,
   ScN extends SceneryName = SceneryName,
-> =
-  T extends keyof ItemConfigMap<RoomId, RoomItemId, ScN> ?
-    ItemConfigMap<RoomId, RoomItemId, ScN>[T]
-  : EmptyObject;
+> = ItemConfigMap<RoomId, RoomItemId, ScN>[T];
 
 export type JsonItem<
   T extends JsonItemType,

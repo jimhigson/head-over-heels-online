@@ -1,6 +1,7 @@
 import type { SceneryName, Wall } from "../../sprites/planets";
 import type { WritableNonEmptyTuple } from "../../utils/types/WritableNonEmptyTuple";
-import type { DirectionXy4, Xy, Xyz } from "../../utils/vectors/vectors";
+import type { Xy, Xyz } from "../../utils/vectors/vectors";
+import type { ItemConfigFromEnumerableValues } from "./itemConfigEnumerableValues";
 
 /**
  * the json config for a wall.
@@ -11,11 +12,11 @@ import type { DirectionXy4, Xy, Xyz } from "../../utils/vectors/vectors";
  * render time, the camera angle (a wall that is on an invisible near side at the
  * original camera angle becomes visible once the camera rotates to face it)
  */
-export type WallJsonConfig<ScN extends SceneryName = SceneryName> = {
-  direction: DirectionXy4;
-  /** the tiles to show - the length of this array also determines the size of the wall */
-  tiles: WritableNonEmptyTuple<Wall<ScN>>;
-};
+export type WallJsonConfig<ScN extends SceneryName = SceneryName> =
+  ItemConfigFromEnumerableValues<"wall"> & {
+    /** the tiles to show - the length of this array also determines the size of the wall */
+    tiles: WritableNonEmptyTuple<Wall<ScN>>;
+  };
 
 /**
  * whether a wall with the given physical direction (an in-play cardinal unit

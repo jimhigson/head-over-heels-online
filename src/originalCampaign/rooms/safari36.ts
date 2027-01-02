@@ -106,6 +106,6 @@ export const room = inferRoomJson({
       type: "wall",
     },
   },
-  meta: { subRooms: { "*": { below: { room: "safari33" } } } },
+  meta: { subRooms: { "*": { down: { room: "safari33" } } } },
   planet: "safari",
 }) satisfies RoomJson<OriginalCampaignRoomId, string, "safari">;

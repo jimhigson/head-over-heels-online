@@ -40,7 +40,7 @@ const getRoomIds = (storeState: EditorRootState): string[] =>
 
 /**
  * the sub-room ids of another room, for suggesting a value that names a sub-room
- * of it (a door's `toSubRoom`, or an NCR/above/below `with.subRoom`)
+ * of it (a door's `toSubRoom`, or an NCR/up/down `with.subRoom`)
  */
 const subRoomIdsOfRoom = (
   storeState: EditorRootState,
@@ -57,7 +57,7 @@ const subRoomIdsOfRoom = (
 
 /**
  * suggest the sub-rooms of the room named by the sibling `room` property. Shared
- * by the `subRoom` of a sub-room's above / below / non-contiguous link, which
+ * by the `subRoom` of a sub-room's up / down / non-contiguous link, which
  * all sit next to a `room` in the same object.
  */
 const subRoomIdsOfSiblingRoom: SuggestionGenerator = (
@@ -132,12 +132,12 @@ export const suggestionPatterns: SuggestionPatterns = {
   ["[type=teleporter].config.toRoom"]: getRoomIds,
   ["[type=portableTeleporter].config.toRoom"]: getRoomIds,
   toRoom: getOtherRoomIds,
-  "meta.subRooms.*.above.room": getOtherRoomIds,
-  "meta.subRooms.*.below.room": getOtherRoomIds,
+  "meta.subRooms.*.up.room": getOtherRoomIds,
+  "meta.subRooms.*.down.room": getOtherRoomIds,
   "meta.subRooms.*.nonContiguousRelationship.with.room": getOtherRoomIds,
   // ...and the sub-room of whichever room each of those links points at:
-  "meta.subRooms.*.above.subRoom": subRoomIdsOfSiblingRoom,
-  "meta.subRooms.*.below.subRoom": subRoomIdsOfSiblingRoom,
+  "meta.subRooms.*.up.subRoom": subRoomIdsOfSiblingRoom,
+  "meta.subRooms.*.down.subRoom": subRoomIdsOfSiblingRoom,
   "meta.subRooms.*.nonContiguousRelationship.with.subRoom":
     subRoomIdsOfSiblingRoom,
   // joysticks:
@@ -174,10 +174,10 @@ export const suggestionPatterns: SuggestionPatterns = {
         .toArray()
     );
   },
-  ["[type=door].config.toDoor"](
+  ["[type=door].config.toItemId"](
     storeState,
     _currentRoomJson,
-    _toDoorStringNode,
+    _toItemIdStringNode,
     config,
   ) {
     const direction = getNodePropertyValue(config, "direction") as

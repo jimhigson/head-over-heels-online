@@ -13,7 +13,7 @@ import {
   blockSizePx,
   defaultRoomHeightBlocks,
 } from "../../physics/mechanicsConstants";
-import { defaultBaseState } from "./itemDefaultStates";
+import { defaultBaseState } from "./itemDefaultState";
 
 const portalThickness = blockSizePx.z;
 /* the z of the top of the portal to below */
@@ -225,7 +225,7 @@ export function* loadPortalsAboveAndBelow<
   };
 
   const linkHolders: Array<
-    [string, { above?: VerticalLink<RoomId>; below?: VerticalLink<RoomId> }]
+    [string, { up?: VerticalLink<RoomId>; down?: VerticalLink<RoomId> }]
   > =
     isWholeRoomSubRooms(subRooms) ?
       [["*", subRooms["*"]]]
@@ -236,18 +236,18 @@ export function* loadPortalsAboveAndBelow<
   );
 
   // one portal per cell, so arriving through one finds the cell it leads to:
-  for (const [subRoomId, { above, below }] of linkHolders) {
+  for (const [subRoomId, { up, down }] of linkHolders) {
     const footprint = footprintForSubRoom(subRoomId);
-    if (below !== undefined) {
+    if (down !== undefined) {
       yield belowPortal(
         subRoomId,
         // only the cell's floorless part can be fallen through:
         floorsCombinedFootprintWithin(noneFloors, footprint) ?? footprint,
-        below,
+        down,
       );
     }
-    if (above !== undefined) {
-      yield abovePortal(subRoomId, footprint, above);
+    if (up !== undefined) {
+      yield abovePortal(subRoomId, footprint, up);
     }
   }
 }

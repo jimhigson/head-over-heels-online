@@ -41,36 +41,30 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "back-forth",
-        startDirection: "right",
+        direction: "right",
         style: "starsAndStripes",
-        which: "skiHead",
       },
       position: { x: 0, y: 5, z: 0 },
-      type: "monster",
+      type: "skiHead",
     },
     m1: {
       config: {
-        activated: "on",
         movement: "back-forth",
-        startDirection: "right",
+        direction: "right",
         style: "greenAndPink",
-        which: "skiHead",
       },
       position: { x: 2, y: 4, z: 0 },
-      type: "monster",
+      type: "skiHead",
     },
     m2: {
       config: {
-        activated: "on",
         movement: "back-forth",
-        startDirection: "right",
+        direction: "right",
         style: "starsAndStripes",
-        which: "skiHead",
       },
       position: { x: 3, y: 3, z: 0 },
-      type: "monster",
+      type: "skiHead",
     },
     pi: {
       config: { gives: "jumps" },
@@ -80,7 +74,7 @@ export const room = inferRoomJson({
     sw: {
       config: {
         initiallyOn: true,
-        controls: [{ activates: true, expectType: "monster" }],
+        controls: [{ disabled: false, expectType: "skiHead" }],
         type: "in-room",
       },
       position: { x: 0, y: 7, z: 0 },

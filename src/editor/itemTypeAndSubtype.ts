@@ -21,12 +21,11 @@ type ItemTypeAndMaybeSubtype =
       "style"
     >
   | SubtypePairs<"conveyor", "direction">
-  | SubtypePairs<"monster" | "player", "which">
   | SubtypePairs<"pickup", "gives">;
 
 /**
  * an item's type, with the config value that sets it apart from others of its
- * type, eg a block's style or a monster's which; undefined for types without
+ * type, eg a block's style or what a pickup gives; undefined for types without
  * one
  */
 export const itemTypeAndMaybeSubtype = (
@@ -40,12 +39,6 @@ export const itemTypeAndMaybeSubtype = (
       return {
         itemType: item.type,
         subtype: item.config.style,
-      } as ItemTypeAndMaybeSubtype;
-    case "monster":
-    case "player":
-      return {
-        itemType: item.type,
-        subtype: item.config.which,
       } as ItemTypeAndMaybeSubtype;
     case "pickup":
       return { itemType: item.type, subtype: item.config.gives };

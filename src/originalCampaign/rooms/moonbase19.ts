@@ -30,33 +30,30 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
-        startDirection: "away",
-        which: "cyberman",
+        direction: "away",
       },
       position: { x: 3, y: 0, z: 1 },
-      type: "monster",
+      type: "cyberman",
     },
     m1: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
-        startDirection: "away",
-        which: "cyberman",
+        direction: "away",
       },
       position: { x: 4, y: 0, z: 1 },
-      type: "monster",
+      type: "cyberman",
     },
     m2: {
       config: {
-        activated: "off",
+        disabled: true,
         movement: "towards-on-shortest-axis-xy4",
-        startDirection: "away",
-        which: "cyberman",
+        direction: "away",
       },
       position: { x: 5, y: 0, z: 1 },
-      type: "monster",
+      type: "cyberman",
     },
     w: {
       config: {

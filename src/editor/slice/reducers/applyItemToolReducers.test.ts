@@ -191,23 +191,23 @@ describe("applying tools", () => {
       test.for([
         {
           style: "volcano",
-          activated: "on",
+          disabled: false,
           deadlyBlockPosition: { x: 1, y: 2, z: 0 },
         },
         {
           style: "toaster",
-          activated: "off",
+          disabled: true,
           deadlyBlockPosition: { x: 1, y: 2, z: 0 },
         },
         // toaster but alongside, not below:
         {
           style: "toaster",
-          activated: "on",
+          disabled: false,
           deadlyBlockPosition: { x: 2, y: 2, z: 0 },
         },
       ] as const)(
-        "a cyberman put down above a $style at $deadlyBlockPosition is activated: $activated",
-        ({ activated, style, deadlyBlockPosition }) => {
+        "a cyberman put down above a $style at $deadlyBlockPosition is disabled: $disabled",
+        ({ disabled, style, deadlyBlockPosition }) => {
           const deadlyBlock: EditorJsonItemUnion = {
             type: "deadlyBlock",
             config: {
@@ -227,12 +227,11 @@ describe("applying tools", () => {
             type: "item",
             items: [
               {
-                type: "monster",
+                type: "cyberman",
                 config: {
-                  which: "cyberman",
-                  activated: "on",
+                  disabled: false,
                   movement: "towards-on-shortest-axis-xy4",
-                  startDirection: "towards",
+                  direction: "towards",
                 },
               },
             ],
@@ -256,13 +255,12 @@ describe("applying tools", () => {
           expect(
             state1.campaignInProgress.rooms[testRoomId].items,
           ).toMatchObject<EditorRoomJsonItems>({
-            ["m" as EditorRoomItemId]: {
-              type: "monster",
+            ["cy" as EditorRoomItemId]: {
+              type: "cyberman",
               config: {
-                which: "cyberman",
                 movement: "towards-on-shortest-axis-xy4",
-                startDirection: "towards",
-                activated,
+                direction: "towards",
+                disabled,
               },
               position: {
                 x: 1,
@@ -297,10 +295,9 @@ describe("applying tools", () => {
         "a row of three cybermen put down above $description are all deactivated",
         ({ toasters }) => {
           const cybermanConfig = {
-            which: "cyberman",
-            activated: "on",
+            disabled: false,
             movement: "towards-on-shortest-axis-xy4",
-            startDirection: "towards",
+            direction: "towards",
           } as const;
           const state0: LevelEditorState = produce(
             {
@@ -309,16 +306,16 @@ describe("applying tools", () => {
                 type: "item",
                 items: [
                   {
-                    type: "monster",
+                    type: "cyberman",
                     config: cybermanConfig,
                   },
                   {
-                    type: "monster",
+                    type: "cyberman",
                     config: cybermanConfig,
                     position: { x: 1, y: 0, z: 0 },
                   },
                   {
-                    type: "monster",
+                    type: "cyberman",
                     config: cybermanConfig,
                     position: { x: 2, y: 0, z: 0 },
                   },
@@ -346,10 +343,10 @@ describe("applying tools", () => {
 
           expect(
             roomJsonItemsIterable(state1.campaignInProgress.rooms[testRoomId])
-              .filter((item) => item.type === "monster")
-              .map((cyberman) => cyberman.config.activated)
+              .filter((item) => item.type === "cyberman")
+              .map((cyberman) => cyberman.config.disabled)
               .toArray(),
-          ).toEqual(["off", "off", "off"]);
+          ).toEqual([true, true, true]);
         },
       );
     });
@@ -715,12 +712,11 @@ describe("applying tools", () => {
           type: "item",
           items: [
             {
-              type: "monster",
+              type: "cyberman",
               config: {
-                which: "cyberman",
-                activated: "after-player-near",
+                disabled: "until-player-near",
                 movement: "towards-on-shortest-axis-xy4",
-                startDirection: "towards",
+                direction: "towards",
               },
             },
           ],
@@ -744,7 +740,7 @@ describe("applying tools", () => {
       // 3. remove the cyberman — toasters should re-consolidate
       const [cybermanId] = iterateRoomJsonItemIds(
         currentRoom(state2WithCyberman).items,
-        "monster",
+        "cyberman",
       );
 
       const state3WithoutCyberman = reduceLevelEditorActions(

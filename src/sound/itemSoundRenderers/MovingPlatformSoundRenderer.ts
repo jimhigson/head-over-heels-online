@@ -49,13 +49,13 @@ export class MovingPlatformSoundRenderer implements ItemSoundRenderer<"movingPla
     const {
       renderContext: {
         item: {
-          state: { activated },
+          state: { disabled },
         },
       },
     } = this;
 
-    this.#walkBracketedSound.tick(activated);
-    this.#activatedBracketed.tick(this.renderContext.item.state.activated);
+    this.#walkBracketedSound.tick(!disabled);
+    this.#activatedBracketed.tick(!disabled);
     this.#freeItemSoundRenderer.tick(tickContext);
   }
 

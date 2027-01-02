@@ -1,0 +1,181 @@
+import { expect, test } from "vitest";
+
+import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
+import type { SavedCharacterRooms } from "../../game/gameState/saving/SavedGameState";
+import type { Xyz } from "../../utils/vectors/vectors";
+import { migrateSavedCharacterRoomsInPlace } from "./28";
+
+test("a saved doughnut the player fired, with no direction, is given its direction of travel", () => {
+  const savedCharacterRooms = {
+    head: {
+      roomJson: {
+        id: "room",
+        planet: "egyptus",
+        color: { hue: "cyan", shade: "basic" },
+        items: {},
+      },
+      roomTime: 0,
+      progression: 0,
+      items: {
+        doughnut: {
+          type: "firedDoughnut",
+          id: "doughnut",
+          config: { times: { x: 1, y: 1, z: 1 } },
+          state: {
+            box: { x: 0, y: 0, z: 0, xd: 6, yd: 6, zd: 6 },
+            vels: { fired: { x: 0, y: -0.2, z: 0 } },
+          },
+        },
+      },
+    },
+  } as unknown as SavedCharacterRooms<string>;
+
+  migrateSavedCharacterRoomsInPlace(savedCharacterRooms);
+
+  expect(
+    (
+      savedCharacterRooms.head!.items[
+        "doughnut"
+      ] as ItemTypeUnion<"firedDoughnut">
+    ).config.direction,
+  ).toEqual<Xyz>({ x: 0, y: -1, z: 0 });
+});
+
+test("a switch saved in play by v27 has the fields in its controls renamed", () => {
+  const savedCharacterRooms = {
+    head: {
+      roomJson: {
+        id: "room",
+        planet: "egyptus",
+        color: { hue: "cyan", shade: "basic" },
+        items: {},
+      },
+      roomTime: 0,
+      progression: 0,
+      items: {
+        switch: {
+          type: "switch",
+          id: "switch",
+          config: {
+            initialSetting: "right",
+            modifies: [
+              { expectType: "lamp", targets: ["lamp"], activates: true },
+            ],
+          },
+          state: {
+            box: { x: 0, y: 0, z: 0, xd: 16, yd: 16, zd: 12 },
+            setting: "right",
+          },
+        },
+      },
+    },
+  } as unknown as SavedCharacterRooms<string>;
+
+  migrateSavedCharacterRoomsInPlace(savedCharacterRooms);
+
+  expect(
+    (savedCharacterRooms.head!.items["switch"] as ItemTypeUnion<"switch">)
+      .config,
+  ).toMatchObject({
+    controls: [{ expectType: "lamp", itemIds: ["lamp"], disabled: false }],
+  });
+});
+
+test.for([
+  { activated: true, disabled: false },
+  { activated: false, disabled: true },
+])(
+  "a timer saved with activated $activated has disabled $disabled",
+  ({ activated, disabled }) => {
+    const config = { period: 1_000, initialSetting: "left", modifies: [] };
+    const savedCharacterRooms = {
+      head: {
+        roomJson: {
+          id: "room",
+          planet: "egyptus",
+          color: { hue: "cyan", shade: "basic" },
+          items: {
+            timer: { type: "timer", position: { x: 0, y: 0, z: 0 }, config },
+          },
+        },
+        roomTime: 0,
+        progression: 0,
+        items: {
+          timer: {
+            type: "timer",
+            id: "timer",
+            jsonItemId: "timer",
+            config,
+            state: {
+              ...structuredClone(config),
+              setting: "left",
+              activated,
+              box: { x: 0, y: 0, z: 0, xd: 0, yd: 0, zd: 0 },
+            },
+          },
+        },
+      },
+    } as unknown as SavedCharacterRooms<string>;
+
+    migrateSavedCharacterRoomsInPlace(savedCharacterRooms);
+
+    expect(
+      (
+        savedCharacterRooms.head!.items.timer as ItemTypeUnion<
+          "timer",
+          string,
+          string
+        >
+      ).state.disabled,
+    ).toBe(disabled);
+  },
+);
+
+test.for([
+  {
+    name: "Heels",
+    carrier: (carrying: object) => ({ type: "heels", state: { carrying } }),
+  },
+  {
+    name: "Heels, joined with Head",
+    carrier: (carrying: object) => ({
+      type: "headOverHeels",
+      state: { head: {}, heels: { carrying } },
+    }),
+  },
+])(
+  "a switched-off monster carried by $name in a v27 save is still switched off",
+  ({ carrier }) => {
+    const box = { x: 0, y: 0, z: 0, xd: 12, yd: 12, zd: 12 };
+    const carriedMonster = {
+      type: "monster",
+      id: "turtle",
+      config: { which: "turtle", movement: "clockwise", activated: "off" },
+      state: { box, activated: false, everActivated: false, vels: {} },
+    };
+    const { type, state } = carrier(carriedMonster);
+    const savedCharacterRooms = {
+      heels: {
+        roomJson: {
+          id: "room",
+          planet: "egyptus",
+          color: { hue: "cyan", shade: "basic" },
+          items: {},
+        },
+        roomTime: 0,
+        progression: 0,
+        items: {
+          [type]: { type, id: type, config: {}, state: { box, ...state } },
+        },
+      },
+    } as unknown as SavedCharacterRooms<string>;
+
+    migrateSavedCharacterRoomsInPlace(savedCharacterRooms);
+
+    // the carried item is the same object, migrated in place:
+    expect(carriedMonster).toMatchObject({
+      type: "turtle",
+      state: { disabled: true, everEnabled: false },
+    });
+  },
+);

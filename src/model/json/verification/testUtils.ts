@@ -39,14 +39,14 @@ export const addDoor = (
   direction: DirectionXy4,
   config: {
     toRoom: ExitGameRoomId | string;
-    toDoor?: string;
+    toItemId?: string;
     toSubRoom?: string;
   },
   position: Xyz = { x: 0, y: 3, z: 0 },
 ): string =>
   addDoorToRoom<string, string>(room, position, direction, {
     toRoom: config.toRoom,
-    ...(config.toDoor !== undefined ? { toDoor: config.toDoor } : {}),
+    ...(config.toItemId !== undefined ? { toItemId: config.toItemId } : {}),
     ...(config.toSubRoom !== undefined ?
       { meta: { toSubRoom: config.toSubRoom } }
     : {}),

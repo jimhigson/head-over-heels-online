@@ -5,7 +5,7 @@ import type { UnionOfAllItemInPlayTypes } from "../../../../model/itemInPlay/Ite
 import { epsilon } from "../../../../utils/epsilon";
 import type { Xy, Xyz } from "../../../../utils/vectors/vectors";
 import type { CollideableItem } from "../../../collision/aabbCollision";
-import { defaultBaseState } from "../../../gameState/loadRoom/itemDefaultStates";
+import { defaultBaseState } from "../../../gameState/loadRoom/itemDefaultState";
 import { ItemBehaviour } from "../../../itemBehaviours/ItemBehaviour";
 import { wholeShadowCastersCoverReceiver } from "./wholeShadowCastersCoverReceiver";
 

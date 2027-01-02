@@ -108,7 +108,7 @@ export type RenderBoxableItem = {
 
 /**
  * the itemRenderExtents table key for an item: dotted kind ids following the
- * TextureId convention (`block.tower`, `monster.monkey`); the plain type for
+ * TextureId convention (`block.tower`, `pickup.crown`); the plain type for
  * kinds with a single rendering. The casts are sound because each config's
  * discriminator is drawn from the same union the key type is constructed from
  */
@@ -122,7 +122,6 @@ const itemRenderExtentKey = (
     case "deadlyBlock":
     case "moveableDeadly":
       return `${type}.${(config as { style: string }).style}` as ItemRenderExtentKey;
-    case "monster":
     case "sceneryPlayer":
       return `${type}.${(config as { which: string }).which}` as ItemRenderExtentKey;
     case "pickup":

@@ -35,21 +35,17 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy8",
-        which: "bubbleRobot",
       },
       position: { x: 3, y: 5, z: 0 },
-      type: "monster",
+      type: "bubbleRobot",
     },
     m1: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-xy8",
-        which: "bubbleRobot",
       },
       position: { x: 5, y: 5, z: 0 },
-      type: "monster",
+      type: "bubbleRobot",
     },
     w: {
       config: { direction: "right", tiles: ["loop", "loop"] },

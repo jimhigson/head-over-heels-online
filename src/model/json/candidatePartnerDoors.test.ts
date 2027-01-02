@@ -2,24 +2,24 @@ import { expect, test } from "vitest";
 
 import {
   candidatePartnerDoors,
-  doorLinkNeedsToDoor,
+  doorLinkNeedsToItemId,
 } from "./candidatePartnerDoors";
 import { addDoor, campaignOf, newRoom } from "./verification/testUtils";
 
 const roomB = "b";
 const roomA = "a";
 
-test("no door comes back, so a toDoor is not needed", () => {
+test("no door comes back, so a toItemId is not needed", () => {
   const a = newRoom();
   const b = newRoom();
   addDoor(a, "left", { toRoom: roomB });
 
   const { rooms } = campaignOf({ a, b });
 
-  expect(doorLinkNeedsToDoor(rooms, roomA, roomB, "left")).toBe(false);
+  expect(doorLinkNeedsToItemId(rooms, roomA, roomB, "left")).toBe(false);
 });
 
-test("exactly one door comes back, so a toDoor is redundant (not needed)", () => {
+test("exactly one door comes back, so a toItemId is redundant (not needed)", () => {
   const a = newRoom();
   const b = newRoom();
   addDoor(a, "left", { toRoom: roomB });
@@ -28,10 +28,10 @@ test("exactly one door comes back, so a toDoor is redundant (not needed)", () =>
   const { rooms } = campaignOf({ a, b });
 
   expect(candidatePartnerDoors(rooms, roomA, roomB, "left")).toHaveLength(1);
-  expect(doorLinkNeedsToDoor(rooms, roomA, roomB, "left")).toBe(false);
+  expect(doorLinkNeedsToItemId(rooms, roomA, roomB, "left")).toBe(false);
 });
 
-test("more than one door comes back, so a toDoor is needed to disambiguate", () => {
+test("more than one door comes back, so a toItemId is needed to disambiguate", () => {
   const a = newRoom();
   const b = newRoom();
   addDoor(a, "left", { toRoom: roomB });
@@ -41,7 +41,7 @@ test("more than one door comes back, so a toDoor is needed to disambiguate", () 
   const { rooms } = campaignOf({ a, b });
 
   expect(candidatePartnerDoors(rooms, roomA, roomB, "left")).toHaveLength(2);
-  expect(doorLinkNeedsToDoor(rooms, roomA, roomB, "left")).toBe(true);
+  expect(doorLinkNeedsToItemId(rooms, roomA, roomB, "left")).toBe(true);
 });
 
 test("a door in the wrong direction is not a candidate partner", () => {

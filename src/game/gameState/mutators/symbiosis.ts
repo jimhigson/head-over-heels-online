@@ -17,7 +17,7 @@ import { blockSizePx } from "../../physics/mechanicsConstants";
 import {
   defaultBaseState,
   defaultFreeItemState,
-} from "../loadRoom/itemDefaultStates";
+} from "../loadRoom/itemDefaultState";
 import {
   defaultCommonPlayableState,
   defaultPlayableRootAttributes,

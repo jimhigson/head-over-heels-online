@@ -1866,7 +1866,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "config": {
         "controls": [
           {
-            "activates": false,
+            "disabled": true,
             "expectType": "lamp",
           },
         ],
@@ -1934,7 +1934,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 50,
           "xd": 12,
@@ -1949,6 +1948,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 13550.000000000271,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "facing": {
@@ -2004,7 +2004,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 4050.000000000029,
         },
-        "activated": true,
         "box": {
           "x": 42,
           "xd": 12,
@@ -2017,6 +2016,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "facing": {
@@ -2968,7 +2968,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "y": 1,
           "z": 1,
         },
-        "toDoor": undefined,
+        "toItemId": undefined,
         "toRoom": "room_0",
       },
       "id": "door@5,0,2/portal",
@@ -3091,12 +3091,10 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "config": {
         "emits": {
           "config": {
-            "activated": "on",
+            "direction": "away",
             "movement": "towards-on-shortest-axis-xy4",
-            "startDirection": "away",
-            "which": "cyberman",
           },
-          "type": "monster",
+          "type": "cyberman",
         },
         "maximum": 5,
         "period": 1000,
@@ -3131,12 +3129,10 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "disappearing": null,
         "emits": {
           "config": {
-            "activated": "on",
+            "direction": "away",
             "movement": "towards-on-shortest-axis-xy4",
-            "startDirection": "away",
-            "which": "cyberman",
           },
-          "type": "monster",
+          "type": "cyberman",
         },
         "expires": null,
         "lastEmittedAtRoomTime": 5016.666666666663,
@@ -3150,19 +3146,17 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "emitter@17,0,7-0-1000": {
       "config": {
-        "activated": "on",
-        "movement": "towards-on-shortest-axis-xy4",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "movement": "towards-on-shortest-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "cyberman",
       },
       "id": "emitter@17,0,7-0-1000",
       "jsonItemId": "emitter@17,0,7-0-1000",
@@ -3178,7 +3172,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 245.88115584301045,
           "xd": 12,
@@ -3195,8 +3188,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 28966.666666665315,
         },
         "createdByEmitter": "emitter@17,0,7",
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -3231,23 +3225,21 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "cyberman",
     },
     "emitter@17,0,7-1-2008": {
       "config": {
-        "activated": "on",
-        "movement": "towards-on-shortest-axis-xy4",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "movement": "towards-on-shortest-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "cyberman",
       },
       "id": "emitter@17,0,7-1-2008",
       "jsonItemId": "emitter@17,0,7-1-2008",
@@ -3265,7 +3257,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 242.8144895999999,
           "xd": 12,
@@ -3282,8 +3273,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 21591.666666666388,
         },
         "createdByEmitter": "emitter@17,0,7",
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -3318,23 +3310,21 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "cyberman",
     },
     "emitter@17,0,7-2-3008": {
       "config": {
-        "activated": "on",
-        "movement": "towards-on-shortest-axis-xy4",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "movement": "towards-on-shortest-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "cyberman",
       },
       "id": "emitter@17,0,7-2-3008",
       "jsonItemId": "emitter@17,0,7-2-3008",
@@ -3352,7 +3342,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 242.65601372981422,
           "xd": 12,
@@ -3369,8 +3358,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 28966.666666665315,
         },
         "createdByEmitter": "emitter@17,0,7",
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -3405,23 +3395,21 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "cyberman",
     },
     "emitter@17,0,7-3-4008": {
       "config": {
-        "activated": "on",
-        "movement": "towards-on-shortest-axis-xy4",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "movement": "towards-on-shortest-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "cyberman",
       },
       "id": "emitter@17,0,7-3-4008",
       "jsonItemId": "emitter@17,0,7-3-4008",
@@ -3439,7 +3427,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 244.6590559999999,
           "xd": 12,
@@ -3456,8 +3443,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 28766.666666665344,
         },
         "createdByEmitter": "emitter@17,0,7",
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -3492,23 +3480,21 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "cyberman",
     },
     "emitter@17,0,7-4-5016": {
       "config": {
-        "activated": "on",
-        "movement": "towards-on-shortest-axis-xy4",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "movement": "towards-on-shortest-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "cyberman",
       },
       "id": "emitter@17,0,7-4-5016",
       "jsonItemId": "emitter@17,0,7-4-5016",
@@ -3526,7 +3512,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 245.79000000000002,
           "xd": 12,
@@ -3543,8 +3528,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 19325.00000000005,
         },
         "createdByEmitter": "emitter@17,0,7",
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -3579,7 +3565,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "cyberman",
     },
     "floor@0,0,0": {
       "config": {
@@ -3877,7 +3863,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "la": {
       "config": {
-        "activated": true,
         "direction": {
           "x": 0,
           "y": -1,
@@ -3905,7 +3890,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 27483.333333332197,
         },
-        "activated": true,
         "box": {
           "x": 272,
           "xd": 16,
@@ -3915,6 +3899,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "zd": 12,
         },
         "controllerTurnedOn": false,
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "firstBeam": "lb",
@@ -3925,7 +3910,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "la1": {
       "config": {
-        "activated": true,
         "direction": {
           "x": 0,
           "y": -1,
@@ -3953,7 +3937,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 17158.3333333337,
         },
-        "activated": true,
         "box": {
           "x": 256,
           "xd": 16,
@@ -3963,6 +3946,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "zd": 24,
         },
         "controllerTurnedOn": false,
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "firstBeam": "lb1",
@@ -3973,7 +3957,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "la2": {
       "config": {
-        "activated": true,
         "direction": {
           "x": -1,
           "y": 0,
@@ -3999,7 +3982,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "activated": true,
         "box": {
           "x": 272,
           "xd": 16,
@@ -4009,6 +3991,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "zd": 12,
         },
         "controllerTurnedOn": false,
+        "disabled": false,
         "disappearing": null,
         "expires": null,
         "firstBeam": "lb3",
@@ -4215,6 +4198,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     "lift@0,4,3": {
       "config": {
         "bottom": 0,
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": 1,
+        },
         "times": {
           "x": 1,
           "y": 1,
@@ -4245,7 +4233,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "z": 0.00978759113592281,
           "zd": 12,
         },
-        "direction": "down",
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": -1,
+        },
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -4264,6 +4256,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     "lift@1,4,2": {
       "config": {
         "bottom": 0,
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": 1,
+        },
         "times": {
           "x": 1,
           "y": 1,
@@ -4294,7 +4291,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "z": 131.53954064885596,
           "zd": 12,
         },
-        "direction": "up",
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": 1,
+        },
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {
@@ -4315,6 +4316,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     "lift@13,6,1": {
       "config": {
         "bottom": 1,
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": 1,
+        },
         "times": {
           "x": 1,
           "y": 1,
@@ -4345,7 +4351,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "z": 23.28242728459841,
           "zd": 12,
         },
-        "direction": "up",
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": 1,
+        },
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -4364,6 +4374,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     "lift@2,4,1": {
       "config": {
         "bottom": 0,
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": 1,
+        },
         "times": {
           "x": 1,
           "y": 1,
@@ -4394,7 +4409,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "z": 3.1544335941009027,
           "zd": 12,
         },
-        "direction": "down",
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": -1,
+        },
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -4413,6 +4432,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     "lift@3,4,0": {
       "config": {
         "bottom": 0,
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": 1,
+        },
         "times": {
           "x": 1,
           "y": 1,
@@ -4443,7 +4467,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "z": 16.86572152040556,
           "zd": 12,
         },
-        "direction": "down",
+        "direction": {
+          "x": 0,
+          "y": 0,
+          "z": -1,
+        },
         "disappearing": null,
         "expires": null,
         "stoodOnBy": {},
@@ -4461,14 +4489,12 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "m": {
       "config": {
-        "activated": "on",
         "movement": "towards-tripped-on-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "homingBot",
       },
       "id": "m",
       "jsonItemId": "m",
@@ -4484,7 +4510,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 10208.333333333361,
         },
-        "activated": false,
         "box": {
           "x": 96,
           "xd": 12,
@@ -4501,8 +4526,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 10200.000000000027,
         },
         "controllerTurnedOn": false,
+        "disabled": true,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -4537,18 +4563,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "homingBot",
     },
     "m1": {
       "config": {
-        "activated": "on",
         "movement": "towards-tripped-on-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "homingBot",
       },
       "id": "m1",
       "jsonItemId": "m1",
@@ -4564,7 +4588,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 15591.666666667086,
         },
-        "activated": false,
         "box": {
           "x": 112,
           "xd": 12,
@@ -4581,8 +4604,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 15591.666666667086,
         },
         "controllerTurnedOn": false,
+        "disabled": true,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -4617,23 +4641,22 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "homingBot",
     },
     "m10": {
       "config": {
-        "activated": "after-player-near",
-        "movement": "towards-on-shortest-axis-xy4",
-        "startDirection": {
+        "direction": {
           "x": 1,
           "y": 0,
           "z": 0,
         },
+        "disabled": "until-player-near",
+        "movement": "towards-on-shortest-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "cyberman",
       },
       "id": "m10",
       "jsonItemId": "m10",
@@ -4649,7 +4672,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "activated": false,
         "box": {
           "x": 2,
           "xd": 12,
@@ -4663,8 +4685,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
+        "disabled": true,
         "disappearing": null,
-        "everActivated": false,
+        "everEnabled": false,
         "expires": null,
         "facing": {
           "x": 1,
@@ -4699,23 +4722,21 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "cyberman",
     },
     "m11": {
       "config": {
-        "activated": "on",
-        "movement": "patrol-randomly-xy4",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "movement": "patrol-randomly-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "monkey",
       },
       "id": "m11",
       "jsonItemId": "m11",
@@ -4731,7 +4752,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 251.5,
           "xd": 12,
@@ -4747,8 +4767,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 27341.66666666555,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -4783,18 +4804,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "monkey",
     },
     "m12": {
       "config": {
-        "activated": "on",
         "movement": "towards-tripped-on-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "homingBot",
       },
       "id": "m12",
       "jsonItemId": "m12",
@@ -4810,7 +4829,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 9166.666666666619,
         },
-        "activated": true,
         "box": {
           "x": 100,
           "xd": 12,
@@ -4824,8 +4842,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -4860,24 +4879,22 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "homingBot",
     },
     "m13": {
       "config": {
-        "activated": "on",
-        "movement": "back-forth",
-        "startDirection": {
+        "direction": {
           "x": -1,
           "y": 0,
           "z": 0,
         },
+        "movement": "back-forth",
         "style": "greenAndPink",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "skiHead",
       },
       "id": "m13",
       "jsonItemId": "m13",
@@ -4895,7 +4912,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 183,
           "xd": 12,
@@ -4912,8 +4928,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 27283.333333332226,
         },
         "controllerTurnedOn": false,
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": -1,
@@ -4948,18 +4965,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "skiHead",
     },
     "m2": {
       "config": {
-        "activated": "on",
         "movement": "towards-tripped-on-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "homingBot",
       },
       "id": "m2",
       "jsonItemId": "m2",
@@ -4975,7 +4990,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 17366.666666667003,
         },
-        "activated": false,
         "box": {
           "x": 48,
           "xd": 12,
@@ -4992,8 +5006,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 17366.666666667003,
         },
         "controllerTurnedOn": false,
+        "disabled": true,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -5028,18 +5043,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "homingBot",
     },
     "m3": {
       "config": {
-        "activated": "on",
         "movement": "towards-tripped-on-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "homingBot",
       },
       "id": "m3",
       "jsonItemId": "m3",
@@ -5055,7 +5068,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 22016.666666666326,
         },
-        "activated": false,
         "box": {
           "x": 105,
           "xd": 12,
@@ -5072,8 +5084,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 19924.999999999964,
         },
         "controllerTurnedOn": false,
+        "disabled": true,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -5108,18 +5121,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "homingBot",
     },
     "m4": {
       "config": {
-        "activated": "on",
         "movement": "towards-tripped-on-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "homingBot",
       },
       "id": "m4",
       "jsonItemId": "m4",
@@ -5135,7 +5146,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 12175.000000000171,
         },
-        "activated": true,
         "box": {
           "x": 276,
           "xd": 12,
@@ -5151,8 +5161,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 12175.000000000171,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -5187,23 +5198,21 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "homingBot",
     },
     "m5": {
       "config": {
-        "activated": "on",
-        "movement": "turn-to-player",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "movement": "turn-to-player",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "elephantHead",
       },
       "id": "m5",
       "jsonItemId": "m5",
@@ -5219,7 +5228,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "activated": true,
         "box": {
           "x": 66,
           "xd": 12,
@@ -5233,8 +5241,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 1,
@@ -5269,23 +5278,21 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "elephantHead",
     },
     "m6": {
       "config": {
-        "activated": "on",
-        "movement": "turn-to-player",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "movement": "turn-to-player",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "elephantHead",
       },
       "id": "m6",
       "jsonItemId": "m6",
@@ -5303,7 +5310,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29858.33333333185,
         },
-        "activated": true,
         "box": {
           "x": 219,
           "xd": 12,
@@ -5317,8 +5323,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -5353,18 +5360,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "elephantHead",
     },
     "m7": {
       "config": {
-        "activated": "on",
         "movement": "patrol-randomly-diagonal",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "dalek",
       },
       "id": "m7",
       "jsonItemId": "m7",
@@ -5380,7 +5385,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 201.47967829493106,
           "xd": 12,
@@ -5397,8 +5401,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29908.333333331844,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": -0.7071067811865475,
@@ -5433,23 +5438,22 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "dalek",
     },
     "m8": {
       "config": {
-        "activated": "off",
-        "movement": "towards-on-shortest-axis-xy4",
-        "startDirection": {
+        "direction": {
           "x": -1,
           "y": 0,
           "z": 0,
         },
+        "disabled": true,
+        "movement": "towards-on-shortest-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "cyberman",
       },
       "id": "m8",
       "jsonItemId": "m8",
@@ -5465,7 +5469,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "activated": false,
         "box": {
           "x": 2,
           "xd": 12,
@@ -5479,8 +5482,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
+        "disabled": true,
         "disappearing": null,
-        "everActivated": false,
+        "everEnabled": false,
         "expires": null,
         "facing": {
           "x": -1,
@@ -5515,23 +5519,22 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "cyberman",
     },
     "m9": {
       "config": {
-        "activated": "after-player-near",
-        "movement": "towards-on-shortest-axis-xy4",
-        "startDirection": {
+        "direction": {
           "x": -1,
           "y": 0,
           "z": 0,
         },
+        "disabled": "until-player-near",
+        "movement": "towards-on-shortest-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "cyberman",
       },
       "id": "m9",
       "jsonItemId": "m9",
@@ -5547,7 +5550,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "activated": false,
         "box": {
           "x": 18,
           "xd": 12,
@@ -5561,8 +5563,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
+        "disabled": true,
         "disappearing": null,
-        "everActivated": false,
+        "everEnabled": false,
         "expires": null,
         "facing": {
           "x": -1,
@@ -5597,24 +5600,22 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "cyberman",
     },
     "monster@0,4,1": {
       "config": {
-        "activated": "on",
-        "movement": "back-forth",
-        "startDirection": {
+        "direction": {
           "x": 1,
           "y": 0,
           "z": 0,
         },
+        "movement": "back-forth",
         "style": "starsAndStripes",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "skiHead",
       },
       "id": "monster@0,4,1",
       "jsonItemId": "monster@0,4,1",
@@ -5630,7 +5631,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 66.5,
           "xd": 12,
@@ -5646,8 +5646,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29374.99999999859,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 1,
@@ -5682,24 +5683,22 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "skiHead",
     },
     "monster@1,7,0": {
       "config": {
-        "activated": "on",
-        "movement": "back-forth",
-        "startDirection": {
+        "direction": {
           "x": -1,
           "y": 0,
           "z": 0,
         },
+        "movement": "back-forth",
         "style": "starsAndStripes",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "skiHead",
       },
       "id": "monster@1,7,0",
       "jsonItemId": "monster@1,7,0",
@@ -5717,7 +5716,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 31.25,
           "xd": 12,
@@ -5733,8 +5731,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29999.999999998498,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": -1,
@@ -5769,24 +5768,22 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "skiHead",
     },
     "monster@1,8,0": {
       "config": {
-        "activated": "on",
-        "movement": "back-forth",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "movement": "back-forth",
         "style": "starsAndStripes",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "skiHead",
       },
       "id": "monster@1,8,0",
       "jsonItemId": "monster@1,8,0",
@@ -5802,7 +5799,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 36,
           "xd": 12,
@@ -5818,8 +5814,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29999.999999998498,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": -0,
@@ -5854,24 +5851,22 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "skiHead",
     },
     "monster@2,8,0": {
       "config": {
-        "activated": "on",
-        "movement": "back-forth",
-        "startDirection": {
+        "direction": {
           "x": -1,
           "y": 0,
           "z": 0,
         },
+        "movement": "back-forth",
         "style": "greenAndPink",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "skiHead",
       },
       "id": "monster@2,8,0",
       "jsonItemId": "monster@2,8,0",
@@ -5887,7 +5882,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 18.25,
           "xd": 12,
@@ -5903,8 +5897,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29674.999999998545,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": -1,
@@ -5939,24 +5934,22 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "skiHead",
     },
     "monster@4,0,0": {
       "config": {
-        "activated": "on",
-        "movement": "back-forth",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "movement": "back-forth",
         "style": "greenAndPink",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "skiHead",
       },
       "id": "monster@4,0,0",
       "jsonItemId": "monster@4,0,0",
@@ -5972,7 +5965,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 66,
           "xd": 12,
@@ -5988,8 +5980,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29866.666666665184,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -6024,24 +6017,22 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "skiHead",
     },
     "monster@4,2,0": {
       "config": {
-        "activated": "on",
-        "movement": "back-forth",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "movement": "back-forth",
         "style": "greenAndPink",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "skiHead",
       },
       "id": "monster@4,2,0",
       "jsonItemId": "monster@4,2,0",
@@ -6057,7 +6048,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 66,
           "xd": 12,
@@ -6073,8 +6063,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29833.333333331855,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -6109,23 +6100,21 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "skiHead",
     },
     "monster@4,8,5": {
       "config": {
-        "activated": "on",
-        "movement": "towards-on-shortest-axis-xy4",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": 1,
           "z": 0,
         },
+        "movement": "towards-on-shortest-axis-xy4",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "cyberman",
       },
       "id": "monster@4,8,5",
       "jsonItemId": "monster@4,8,5",
@@ -6141,7 +6130,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 84,
           "xd": 12,
@@ -6157,8 +6145,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 19208.3333333334,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -6193,17 +6182,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "cyberman",
     },
     "mp": {
       "config": {
-        "activated": "on",
-        "movement": "clockwise",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "movement": "clockwise",
         "times": {
           "x": 1,
           "y": 1,
@@ -6224,7 +6212,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 272,
           "xd": 16,
@@ -6239,8 +6226,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 29974.9999999985,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 1,
@@ -6279,13 +6267,12 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "mp1": {
       "config": {
-        "activated": "on",
-        "movement": "towards-analogue",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "movement": "towards-analogue",
         "times": {
           "x": 1,
           "y": 1,
@@ -6306,7 +6293,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
-        "activated": true,
         "box": {
           "x": 198,
           "xd": 16,
@@ -6319,8 +6305,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": -9007199254740991,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 0,
@@ -9224,8 +9211,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "config": {
         "controls": [
           {
-            "activates": true,
-            "expectType": "monster",
+            "disabled": false,
+            "expectType": "homingBot",
             "itemIds": [
               "m",
               "m1",
@@ -9324,11 +9311,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "config": {
         "controls": [
           {
-            "expectType": "monster",
+            "expectType": "skiHead",
+            "facing": "left",
             "itemIds": [
               "m13",
             ],
-            "switchedDirection": "left",
           },
         ],
         "initiallyOn": true,
@@ -9376,11 +9363,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "config": {
         "controls": [
           {
-            "expectType": "monster",
+            "expectType": "skiHead",
+            "facing": "right",
             "itemIds": [
               "m13",
             ],
-            "switchedDirection": "right",
           },
         ],
         "initiallyOn": true,
@@ -9428,16 +9415,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "config": {
         "controls": [
           {
-            "expectType": "monster",
+            "expectType": "turtle",
             "falseState": {
-              "activated": true,
-              "everActivated": true,
+              "disabled": false,
+              "everEnabled": true,
             },
             "itemIds": [
               "t1",
             ],
             "trueState": {
-              "activated": false,
+              "disabled": true,
             },
           },
         ],
@@ -9485,19 +9472,17 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
     },
     "t1": {
       "config": {
-        "activated": "on",
-        "movement": "clockwise",
-        "startDirection": {
+        "direction": {
           "x": 0,
           "y": -1,
           "z": 0,
         },
+        "movement": "clockwise",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "turtle",
       },
       "id": "t1",
       "jsonItemId": "t1",
@@ -9513,7 +9498,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 26274.99999999904,
         },
-        "activated": false,
         "box": {
           "x": 276,
           "xd": 12,
@@ -9530,8 +9514,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "roomTime": 26266.666666665707,
         },
         "controllerTurnedOn": true,
+        "disabled": true,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": -0,
@@ -9566,23 +9551,21 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "turtle",
     },
     "t2": {
       "config": {
-        "activated": "on",
-        "movement": "clockwise",
-        "startDirection": {
+        "direction": {
           "x": 1,
           "y": 0,
           "z": 0,
         },
+        "movement": "clockwise",
         "times": {
           "x": 1,
           "y": 1,
           "z": 1,
         },
-        "which": "turtle",
       },
       "id": "t2",
       "jsonItemId": "t2",
@@ -9598,7 +9581,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           "by": {},
           "roomTime": 30016.66666666516,
         },
-        "activated": true,
         "box": {
           "x": 226.194,
           "xd": 12,
@@ -9614,8 +9596,9 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
           "roomTime": 24841.666666665915,
         },
+        "disabled": false,
         "disappearing": null,
-        "everActivated": true,
+        "everEnabled": true,
         "expires": null,
         "facing": {
           "x": 1,
@@ -9650,7 +9633,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
           },
         },
       },
-      "type": "monster",
+      "type": "turtle",
     },
     "teleporter@1,0,0": {
       "config": {
@@ -10642,7 +10625,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "config": {
           "controls": [
             {
-              "activates": false,
+              "disabled": true,
               "expectType": "lamp",
             },
           ],
@@ -10901,12 +10884,10 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "config": {
           "emits": {
             "config": {
-              "activated": "on",
+              "direction": "away",
               "movement": "towards-on-shortest-axis-xy4",
-              "startDirection": "away",
-              "which": "cyberman",
             },
-            "type": "monster",
+            "type": "cyberman",
           },
           "maximum": 5,
           "period": 1000,
@@ -10973,7 +10954,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "la": {
         "config": {
-          "activated": true,
           "direction": "towards",
         },
         "position": {
@@ -10985,7 +10965,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "la1": {
         "config": {
-          "activated": true,
           "direction": "towards",
           "times": {
             "z": 2,
@@ -11000,7 +10979,6 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "la2": {
         "config": {
-          "activated": true,
           "direction": "right",
         },
         "position": {
@@ -11013,6 +10991,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "lift@0,4,3": {
         "config": {
           "bottom": 0,
+          "direction": "up",
           "top": 11,
         },
         "position": {
@@ -11025,6 +11004,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "lift@1,4,2": {
         "config": {
           "bottom": 0,
+          "direction": "up",
           "top": 11,
         },
         "position": {
@@ -11037,6 +11017,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "lift@13,6,1": {
         "config": {
           "bottom": 1,
+          "direction": "up",
           "top": 2,
         },
         "position": {
@@ -11049,6 +11030,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "lift@2,4,1": {
         "config": {
           "bottom": 0,
+          "direction": "up",
           "top": 11,
         },
         "position": {
@@ -11061,6 +11043,7 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       "lift@3,4,0": {
         "config": {
           "bottom": 0,
+          "direction": "up",
           "top": 11,
         },
         "position": {
@@ -11072,303 +11055,263 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "m": {
         "config": {
-          "activated": "on",
           "movement": "towards-tripped-on-axis-xy4",
-          "which": "homingBot",
         },
         "position": {
           "x": 17,
           "y": 0,
           "z": 15,
         },
-        "type": "monster",
+        "type": "homingBot",
       },
       "m1": {
         "config": {
-          "activated": "on",
           "movement": "towards-tripped-on-axis-xy4",
-          "which": "homingBot",
         },
         "position": {
           "x": 0,
           "y": 9,
           "z": 12,
         },
-        "type": "monster",
+        "type": "homingBot",
       },
       "m10": {
         "config": {
-          "activated": "after-player-near",
+          "direction": "left",
+          "disabled": "until-player-near",
           "movement": "towards-on-shortest-axis-xy4",
-          "startDirection": "left",
-          "which": "cyberman",
         },
         "position": {
           "x": 0,
           "y": 11,
           "z": 1,
         },
-        "type": "monster",
+        "type": "cyberman",
       },
       "m11": {
         "config": {
-          "activated": "on",
+          "direction": "towards",
           "movement": "patrol-randomly-xy4",
-          "startDirection": "towards",
-          "which": "monkey",
         },
         "position": {
           "x": 12.375,
           "y": 7.125,
           "z": 12,
         },
-        "type": "monster",
+        "type": "monkey",
       },
       "m12": {
         "config": {
-          "activated": "on",
           "movement": "towards-tripped-on-axis-xy4",
-          "which": "homingBot",
         },
         "position": {
           "x": 1,
           "y": 2,
           "z": 11,
         },
-        "type": "monster",
+        "type": "homingBot",
       },
       "m13": {
         "config": {
-          "activated": "on",
+          "direction": "right",
           "movement": "back-forth",
-          "startDirection": "right",
           "style": "greenAndPink",
-          "which": "skiHead",
         },
         "position": {
           "x": 10.25,
           "y": 13.125,
           "z": 19,
         },
-        "type": "monster",
+        "type": "skiHead",
       },
       "m2": {
         "config": {
-          "activated": "on",
           "movement": "towards-tripped-on-axis-xy4",
-          "which": "homingBot",
         },
         "position": {
           "x": 17,
           "y": 10,
           "z": 15,
         },
-        "type": "monster",
+        "type": "homingBot",
       },
       "m3": {
         "config": {
-          "activated": "on",
           "movement": "towards-tripped-on-axis-xy4",
-          "which": "homingBot",
         },
         "position": {
           "x": 17,
           "y": 13,
           "z": 18,
         },
-        "type": "monster",
+        "type": "homingBot",
       },
       "m4": {
         "config": {
-          "activated": "on",
           "movement": "towards-tripped-on-axis-xy4",
-          "which": "homingBot",
         },
         "position": {
           "x": 10,
           "y": 7,
           "z": 6,
         },
-        "type": "monster",
+        "type": "homingBot",
       },
       "m5": {
         "config": {
-          "activated": "on",
+          "direction": "towards",
           "movement": "turn-to-player",
-          "startDirection": "towards",
-          "which": "elephantHead",
         },
         "position": {
           "x": 4,
           "y": 9,
           "z": 12,
         },
-        "type": "monster",
+        "type": "elephantHead",
       },
       "m6": {
         "config": {
-          "activated": "on",
+          "direction": "towards",
           "movement": "turn-to-player",
-          "startDirection": "towards",
-          "which": "elephantHead",
         },
         "position": {
           "x": 13,
           "y": 1,
           "z": 3,
         },
-        "type": "monster",
+        "type": "elephantHead",
       },
       "m7": {
         "config": {
-          "activated": "on",
           "movement": "patrol-randomly-diagonal",
-          "which": "dalek",
         },
         "position": {
           "x": 6,
           "y": 6,
           "z": 3,
         },
-        "type": "monster",
+        "type": "dalek",
       },
       "m8": {
         "config": {
-          "activated": "off",
+          "direction": "right",
+          "disabled": true,
           "movement": "towards-on-shortest-axis-xy4",
-          "startDirection": "right",
-          "which": "cyberman",
         },
         "position": {
           "x": 0,
           "y": 13,
           "z": 1,
         },
-        "type": "monster",
+        "type": "cyberman",
       },
       "m9": {
         "config": {
-          "activated": "after-player-near",
+          "direction": "right",
+          "disabled": "until-player-near",
           "movement": "towards-on-shortest-axis-xy4",
-          "startDirection": "right",
-          "which": "cyberman",
         },
         "position": {
           "x": 1,
           "y": 13,
           "z": 1,
         },
-        "type": "monster",
+        "type": "cyberman",
       },
       "monster@0,4,1": {
         "config": {
-          "activated": "on",
+          "direction": "left",
           "movement": "back-forth",
-          "startDirection": "left",
           "style": "starsAndStripes",
-          "which": "skiHead",
         },
         "position": {
           "x": 0,
           "y": 4,
           "z": 1,
         },
-        "type": "monster",
+        "type": "skiHead",
       },
       "monster@1,7,0": {
         "config": {
-          "activated": "on",
+          "direction": "right",
           "movement": "back-forth",
-          "startDirection": "right",
           "style": "starsAndStripes",
-          "which": "skiHead",
         },
         "position": {
           "x": 1,
           "y": 7,
           "z": 0,
         },
-        "type": "monster",
+        "type": "skiHead",
       },
       "monster@1,8,0": {
         "config": {
-          "activated": "on",
+          "direction": "away",
           "movement": "back-forth",
-          "startDirection": "away",
           "style": "starsAndStripes",
-          "which": "skiHead",
         },
         "position": {
           "x": 1,
           "y": 8,
           "z": 0,
         },
-        "type": "monster",
+        "type": "skiHead",
       },
       "monster@2,8,0": {
         "config": {
-          "activated": "on",
+          "direction": "right",
           "movement": "back-forth",
-          "startDirection": "right",
           "style": "greenAndPink",
-          "which": "skiHead",
         },
         "position": {
           "x": 2,
           "y": 8,
           "z": 0,
         },
-        "type": "monster",
+        "type": "skiHead",
       },
       "monster@4,0,0": {
         "config": {
-          "activated": "on",
+          "direction": "away",
           "movement": "back-forth",
-          "startDirection": "away",
           "style": "greenAndPink",
-          "which": "skiHead",
         },
         "position": {
           "x": 4,
           "y": 0,
           "z": 0,
         },
-        "type": "monster",
+        "type": "skiHead",
       },
       "monster@4,2,0": {
         "config": {
-          "activated": "on",
+          "direction": "away",
           "movement": "back-forth",
-          "startDirection": "away",
           "style": "greenAndPink",
-          "which": "skiHead",
         },
         "position": {
           "x": 4,
           "y": 2,
           "z": 0,
         },
-        "type": "monster",
+        "type": "skiHead",
       },
       "monster@4,8,5": {
         "config": {
-          "activated": "on",
+          "direction": "away",
           "movement": "towards-on-shortest-axis-xy4",
-          "startDirection": "away",
-          "which": "cyberman",
         },
         "position": {
           "x": 4,
           "y": 8,
           "z": 5,
         },
-        "type": "monster",
+        "type": "cyberman",
       },
       "mp": {
         "config": {
-          "activated": "on",
+          "direction": "towards",
           "movement": "clockwise",
-          "startDirection": "towards",
         },
         "position": {
           "x": 16,
@@ -11379,9 +11322,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "mp1": {
         "config": {
-          "activated": "on",
+          "direction": "towards",
           "movement": "towards-analogue",
-          "startDirection": "towards",
         },
         "position": {
           "x": 12.375,
@@ -11862,8 +11804,8 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "config": {
           "controls": [
             {
-              "activates": true,
-              "expectType": "monster",
+              "disabled": false,
+              "expectType": "homingBot",
               "itemIds": [
                 "m",
                 "m1",
@@ -11902,11 +11844,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "config": {
           "controls": [
             {
-              "expectType": "monster",
+              "expectType": "skiHead",
+              "facing": "left",
               "itemIds": [
                 "m13",
               ],
-              "switchedDirection": "left",
             },
           ],
           "initiallyOn": true,
@@ -11922,11 +11864,11 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "config": {
           "controls": [
             {
-              "expectType": "monster",
+              "expectType": "skiHead",
+              "facing": "right",
               "itemIds": [
                 "m13",
               ],
-              "switchedDirection": "right",
             },
           ],
           "initiallyOn": true,
@@ -11942,16 +11884,16 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
         "config": {
           "controls": [
             {
-              "expectType": "monster",
+              "expectType": "turtle",
               "falseState": {
-                "activated": true,
-                "everActivated": true,
+                "disabled": false,
+                "everEnabled": true,
               },
               "itemIds": [
                 "t1",
               ],
               "trueState": {
-                "activated": false,
+                "disabled": true,
               },
             },
           ],
@@ -11967,31 +11909,27 @@ exports[`playing through a complex, deterministic room ("laboratory") should alw
       },
       "t1": {
         "config": {
-          "activated": "on",
+          "direction": "towards",
           "movement": "clockwise",
-          "startDirection": "towards",
-          "which": "turtle",
         },
         "position": {
           "x": 16,
           "y": 13,
           "z": 1,
         },
-        "type": "monster",
+        "type": "turtle",
       },
       "t2": {
         "config": {
-          "activated": "on",
+          "direction": "left",
           "movement": "clockwise",
-          "startDirection": "left",
-          "which": "turtle",
         },
         "position": {
           "x": 12,
           "y": 12,
           "z": 0,
         },
-        "type": "monster",
+        "type": "turtle",
       },
       "teleporter@1,0,0": {
         "config": {

@@ -1,9 +1,7 @@
 import { useState } from "preact/hooks";
 
-import {
-  type ItemInPlayType,
-  itemInPlayTypes,
-} from "../../model/itemInPlay/ItemInPlay";
+import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
+import { itemInPlayTypes } from "../../model/itemInPlay/itemInPlayTypes";
 import { roomItemsIterable } from "../../model/roomItemsInPlayIterators";
 import type { RoomStateItems } from "../../model/RoomState";
 import { useAppDispatch } from "../../store/hooks";
@@ -14,6 +12,7 @@ import {
 } from "../../store/slices/gameMenus/gameMenusSelectors";
 import {
   setShowBoundingBoxType,
+  setShowBoundingBoxTypes,
   toggleUserSetting,
 } from "../../store/slices/userSettings/userSettingsSlice";
 import { Button } from "../../ui/Button";
@@ -156,7 +155,9 @@ export const ShowBoundingBoxSelect = ({
                   values={allItemsStates}
                   onChange={(newValue) => {
                     dispatch(
-                      setShowBoundingBoxType({ value: newValue !== "none" }),
+                      setShowBoundingBoxTypes(
+                        newValue === "none" ? [] : [...itemInPlayTypes],
+                      ),
                     );
                   }}
                   label="items"

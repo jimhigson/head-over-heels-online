@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
 
 import { addDoor, campaignOf, newRoom, runCheck } from "../testUtils";
-import { RedundantToDoorVerifier } from "./RedundantToDoorVerifier";
+import { RedundantDoorToItemIdVerifier } from "./RedundantDoorToItemIdVerifier";
 
-const redundantToDoorVerifier = new RedundantToDoorVerifier();
+const redundantDoorToItemIdVerifier = new RedundantDoorToItemIdVerifier();
 
-test("flags a toDoor the link would resolve to anyway", () => {
+test("flags a toItemId the link would resolve to anyway", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   const back = addDoor(roomB, "right", {
@@ -13,11 +13,11 @@ test("flags a toDoor the link would resolve to anyway", () => {
   });
   const doorId = addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: back,
+    toItemId: back,
   });
 
   const [issue] = runCheck(
-    redundantToDoorVerifier,
+    redundantDoorToItemIdVerifier,
     campaignOf({ roomA, roomB }),
   );
 
@@ -27,7 +27,7 @@ test("flags a toDoor the link would resolve to anyway", () => {
   });
 });
 
-test("the fix removes the redundant toDoor, clearing the issue", () => {
+test("the fix removes the redundant toItemId, clearing the issue", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   const back = addDoor(roomB, "right", {
@@ -35,17 +35,17 @@ test("the fix removes the redundant toDoor, clearing the issue", () => {
   });
   addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: back,
+    toItemId: back,
   });
   const campaign = campaignOf({ roomA, roomB });
 
-  const [issue] = runCheck(redundantToDoorVerifier, campaign);
+  const [issue] = runCheck(redundantDoorToItemIdVerifier, campaign);
   const fixed = issue.verifier.fix(campaign, issue.issueData);
 
-  expect(runCheck(redundantToDoorVerifier, fixed)).toEqual([]);
+  expect(runCheck(redundantDoorToItemIdVerifier, fixed)).toEqual([]);
 });
 
-test("accepts a toDoor that is needed (two doors back)", () => {
+test("accepts a toItemId that is needed (two doors back)", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   addDoor(roomB, "right", { toRoom: "roomA" });
@@ -54,10 +54,10 @@ test("accepts a toDoor that is needed (two doors back)", () => {
   });
   addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: back2,
+    toItemId: back2,
   });
 
   expect(
-    runCheck(redundantToDoorVerifier, campaignOf({ roomA, roomB })),
+    runCheck(redundantDoorToItemIdVerifier, campaignOf({ roomA, roomB })),
   ).toEqual([]);
 });

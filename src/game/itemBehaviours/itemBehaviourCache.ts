@@ -5,10 +5,18 @@
  */
 
 import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
-import type { MonsterWhich } from "../../model/json/MonsterJsonConfig";
-import { typeOrString } from "../../model/json/typeOrString";
+import { getTypeOrValue } from "../../model/json/getTypeOrValue";
+import type { LocomotiveItemType } from "../../model/json/itemConfigEnumerableValues";
 import { emptyObject } from "../../utils/empty";
 import { entries } from "../../utils/entries";
+import {
+  collisionOrderDeadly,
+  collisionOrderKnockable,
+  collisionOrderLeastImpactful,
+  collisionOrderMoveable,
+  collisionOrderMovementControl,
+  collisionOrderUntouchable,
+} from "../physics/mechanicsConstants";
 import {
   shadowFullBlock,
   shadowSmallRound,
@@ -41,18 +49,20 @@ import { LampBehaviour } from "./LampBehaviour";
 import { LiftBehaviour } from "./LiftBehaviour";
 import { LightBeamBehaviour } from "./LightBeamBehaviour";
 import {
-  type Activation,
   activationMixinFor,
+  type Disabled,
 } from "./locomotion/activationMixinFor";
 import {
   type Locomotion,
   locomotionMixins,
 } from "./locomotion/locomotionMixins";
+import type { LocomotiveBehaviour } from "./locomotion/LocomotiveBehaviour";
 import { MirrorBehaviour } from "./MirrorBehaviour";
 import { ButtonBehaviour } from "./modifiers/ButtonBehaviour";
 import { SwitchBehaviour } from "./modifiers/SwitchBehaviour";
 import { TimerBehaviour } from "./modifiers/TimerBehaviour";
 import { CybermanBehaviour } from "./monsters/CybermanBehaviour";
+import { EmperorsGuardianBehaviour } from "./monsters/EmperorsGuardianBehaviour";
 import { MonsterBehaviour } from "./monsters/MonsterBehaviour";
 import { MovingPlatformBehaviour } from "./MovingPlatformBehaviour";
 import { OutOfBoundsBehaviour } from "./OutOfBoundsBehaviour";
@@ -84,14 +94,13 @@ import { WallBehaviour } from "./WallBehaviour";
 /**
  * item types whose behaviour depends on their config, not just their type
  */
-type MultiBehaviourItemType = "monster" | "movingPlatform" | "pickup";
+type MultiBehaviourItemType = "pickup" | LocomotiveItemType;
 
 /**
  * identifies one behaviour: an item type, plus whatever config chooses between its behaviours
  */
 type ItemBehaviourCacheKey =
-  | `monster/${MonsterWhich}/${Locomotion}/${Activation}`
-  | `movingPlatform/${Locomotion}/${Activation}`
+  | `${LocomotiveItemType}/${Locomotion}/${Disabled}`
   | `pickup/${PickupGives}`
   | Exclude<ItemInPlayType, MultiBehaviourItemType>;
 
@@ -105,10 +114,11 @@ const monsterCastingShadowWhileStoodOnOptions = {
 // monsters small enough for Heels to carry:
 const portableMonsterOptions = { isPortable: true };
 
-// the class and options each monster's behaviour is made from, by which monster it is:
-const monsterBehaviourRecipes: {
-  [W in MonsterWhich]: [
-    typeof MonsterBehaviour,
+// the class and options each locomotive item's behaviour is made from, by its
+// type. Its mixins come from its config:
+const locomotiveBehaviourRecipes: {
+  [T in LocomotiveItemType]: [
+    typeof LocomotiveBehaviour,
     ItemBehaviourConstructorOptions,
   ];
 } = {
@@ -119,7 +129,10 @@ const monsterBehaviourRecipes: {
   elephant: [MonsterBehaviour, emptyObject],
   elephantHead: [MonsterBehaviour, portableMonsterOptions],
   emperor: [MonsterBehaviour, monsterCastingShadowWhileStoodOnOptions],
-  emperorsGuardian: [MonsterBehaviour, monsterCastingShadowWhileStoodOnOptions],
+  emperorsGuardian: [
+    EmperorsGuardianBehaviour,
+    monsterCastingShadowWhileStoodOnOptions,
+  ],
   helicopterBug: [
     MonsterBehaviour,
     { ...monsterCastingShadowWhileStoodOnOptions, ...portableMonsterOptions },
@@ -131,6 +144,22 @@ const monsterBehaviourRecipes: {
     MonsterBehaviour,
     { ...monsterCastingShadowWhileStoodOnOptions, ...portableMonsterOptions },
   ],
+  movingPlatform: [MovingPlatformBehaviour, emptyObject],
+};
+
+/**
+ * the type and config of an item whose behaviour is made from a recipe and mixins
+ */
+type LocomotiveTypeAndConfigArgs = Extract<
+  ItemTypeAndConfigArgs,
+  [LocomotiveItemType, unknown]
+>;
+
+const isLocomotiveTypeAndConfig = (
+  typeAndConfig: ItemTypeAndConfigArgs,
+): typeAndConfig is LocomotiveTypeAndConfigArgs => {
+  const [type] = typeAndConfig;
+  return type in locomotiveBehaviourRecipes;
 };
 
 // the behaviour (Type Object) of every pickup, by what it gives:
@@ -158,15 +187,20 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
     ball: new SlidingItemBehaviour({
       shadowCastTexture: shadowSmallRound,
       castsShadowWhileStoodOn: true,
+      collisionOrder: collisionOrderKnockable,
     }),
     barrier: new BarrierBehaviour(),
     block: new BlockBehaviour(),
     blocker: new BlockerBehaviour(),
-    bubbles: new ItemBehaviour({ isNonSolid: true }),
+    bubbles: new ItemBehaviour({
+      isNonSolid: true,
+      collisionOrder: collisionOrderLeastImpactful,
+    }),
     button: new ButtonBehaviour(),
     charles: new FreeItemBehaviour({
       shadowCastTexture: shadowSmallRound,
       mass: 3,
+      collisionOrder: collisionOrderMovementControl,
     }),
     conveyor: new ConveyorBehaviour(),
     deadlyBlock: new DeadlyBlockBehaviour(),
@@ -179,6 +213,7 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
       // floating text is centred, not anchored at its camera-nearest corner:
       isExemptFromNearCornerOffset: true,
       isNonSolid: true,
+      collisionOrder: collisionOrderUntouchable,
     }),
     floor: new FloorBehaviour(),
     hushPuppy: new ItemBehaviour({
@@ -193,17 +228,30 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
     // the dead fish:
     moveableDeadly: new FreeItemBehaviour({
       isDeadly: true,
+      collisionOrder: collisionOrderDeadly,
     }),
     // ghosts are drawn by the editor only, so never get in anything's way:
-    editorGhost: new ItemBehaviour({ isNonSolid: true }),
+    editorGhost: new ItemBehaviour({
+      isNonSolid: true,
+      collisionOrder: collisionOrderUntouchable,
+    }),
     outOfBounds: new OutOfBoundsBehaviour(),
-    particle: new ItemBehaviour({ isNonSolid: true }),
-    portableBlock: new PortableBlockBehaviour({ isPortable: true }),
+    particle: new ItemBehaviour({
+      isNonSolid: true,
+      collisionOrder: collisionOrderUntouchable,
+    }),
+    portableBlock: new PortableBlockBehaviour({
+      isPortable: true,
+      collisionOrder: collisionOrderMoveable,
+    }),
     portableTeleporter: new PortableTeleporterBehaviour(),
     portal: new PortalBehaviour(),
     pushableBlock: new PushableBlockBehaviour(),
     // the crowns in the final room:
-    sceneryCrown: new FreeItemBehaviour({ isPortable: true }),
+    sceneryCrown: new FreeItemBehaviour({
+      isPortable: true,
+      collisionOrder: collisionOrderMoveable,
+    }),
     // the (non-playable) characters in the final room:
     sceneryPlayer: new SceneryPlayerBehaviour(),
     slidingBlock: new SlidingBlockBehaviour(),
@@ -212,6 +260,7 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
       isDeadly: true,
       shadowCastTexture: shadowSmallRound,
       castsShadowWhileStoodOn: true,
+      collisionOrder: collisionOrderDeadly,
     }),
     soundEffect: new SoundEffectBehaviour(),
     spikes: new SpikesBehaviour(),
@@ -219,6 +268,7 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
     stopAutowalk: new ItemBehaviour({
       fixedZIndex: nonRenderingItemFixedZIndex,
       isNonSolid: true,
+      collisionOrder: collisionOrderLeastImpactful,
     }),
     switch: new SwitchBehaviour(),
     teleporter: new TeleporterBehaviour(),
@@ -236,34 +286,25 @@ for (const [gives, pickupBehaviour] of entries(pickupBehaviours)) {
  * get or make the correct ItemBehaviour for a given item
  */
 const itemBehaviourCache = (
-  ...[type, config]: ItemTypeAndConfigArgs
+  ...typeAndConfig: ItemTypeAndConfigArgs
 ): ItemBehaviour => {
-  if (type === "monster") {
-    const { which } = config;
-    const movement = typeOrString(config.movement);
-    const activated = typeOrString(config.activated);
+  if (isLocomotiveTypeAndConfig(typeAndConfig)) {
+    const [type, config] = typeAndConfig;
+    const movement = getTypeOrValue(config.movement);
+    // absent is false, so both share a behaviour:
+    const disabled = getTypeOrValue(config.disabled ?? false);
     return behaviours.getOrInsertComputed(
-      `monster/${which}/${movement}/${activated}`,
+      `${type}/${movement}/${disabled}`,
       () => {
-        const [MonsterClass, options] = monsterBehaviourRecipes[which];
-        return new (activationMixinFor(activated)(
-          locomotionMixins[movement](MonsterClass),
+        const [LocomotiveClass, options] = locomotiveBehaviourRecipes[type];
+        return new (activationMixinFor(disabled)(
+          locomotionMixins[movement](LocomotiveClass),
         ))(options);
       },
     );
   }
-  if (type === "movingPlatform") {
-    const movement = typeOrString(config.movement);
-    const { activated } = config;
-    return behaviours.getOrInsertComputed(
-      `movingPlatform/${movement}/${activated}`,
-      () =>
-        new (activationMixinFor(activated)(
-          locomotionMixins[movement](MovingPlatformBehaviour),
-        ))(),
-    );
-  }
 
+  const [type, config] = typeAndConfig;
   const maybeBehaviour = behaviours.get(
     type === "pickup" ? `pickup/${config.gives}` : type,
   );

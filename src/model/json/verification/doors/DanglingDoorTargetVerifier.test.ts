@@ -5,12 +5,12 @@ import { DanglingDoorTargetVerifier } from "./DanglingDoorTargetVerifier";
 
 const danglingDoorTargetVerifier = new DanglingDoorTargetVerifier();
 
-test("flags a door whose toDoor names a door that does not exist in the destination", () => {
+test("flags a door whose toItemId names a door that does not exist in the destination", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   const doorId = addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   addDoor(roomB, "right", { toRoom: "roomA" });
 
@@ -24,7 +24,7 @@ test("flags a door whose toDoor names a door that does not exist in the destinat
   ]);
 });
 
-test("flags a toDoor that names an existing door which doesn't link back", () => {
+test("flags a toItemId that names an existing door which doesn't link back", () => {
   // mirrors sequel_23 room_6/door_2 -> timers: the named door (d2) really exists
   // in the destination, but it faces the wrong way and leads elsewhere, so the
   // game still can't resolve the partner even though the id is real
@@ -38,7 +38,7 @@ test("flags a toDoor that names an existing door which doesn't link back", () =>
   });
   const doorId = addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: wrongDoorId,
+    toItemId: wrongDoorId,
   });
 
   const issues = runCheck(
@@ -51,7 +51,7 @@ test("flags a toDoor that names an existing door which doesn't link back", () =>
   ]);
 });
 
-test("accepts a door whose toDoor resolves to a real door", () => {
+test("accepts a door whose toItemId resolves to a real door", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   const backDoorId = addDoor(roomB, "right", {
@@ -59,7 +59,7 @@ test("accepts a door whose toDoor resolves to a real door", () => {
   });
   addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: backDoorId,
+    toItemId: backDoorId,
   });
 
   const issues = runCheck(
@@ -75,7 +75,7 @@ test("offers an auto-fix when exactly one door comes back", () => {
   const roomB = newRoom();
   addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   addDoor(roomB, "right", { toRoom: "roomA" });
 
@@ -100,11 +100,11 @@ test("offers an auto-fix when several doors come back but only one is unmatched"
   // unmatched partner for the broken door
   addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: back1,
+    toItemId: back1,
   });
   const danglingId = addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   const campaign = campaignOf({ roomA, roomB });
 
@@ -128,11 +128,11 @@ test("the fix points a broken link at the only unmatched door, clearing the issu
   });
   addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: back1,
+    toItemId: back1,
   });
   const danglingId = addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   const campaign = campaignOf({ roomA, roomB });
 
@@ -140,7 +140,7 @@ test("the fix points a broken link at the only unmatched door, clearing the issu
   const fixed = issue.verifier.fix(campaign, issue.issueData);
 
   const fixedDoor = fixed.rooms.roomA.items[danglingId];
-  expect(fixedDoor.type === "door" && fixedDoor.config.toDoor).toBe(back2);
+  expect(fixedDoor.type === "door" && fixedDoor.config.toItemId).toBe(back2);
   expect(runCheck(danglingDoorTargetVerifier, fixed)).toEqual([]);
 });
 
@@ -152,12 +152,12 @@ test("offers an auto-fix when the destination links back to the broken door", ()
   const roomB = newRoom();
   const danglingId = addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   addDoor(roomB, "right", { toRoom: "roomA" });
   const backLinker = addDoor(roomB, "right", {
     toRoom: "roomA",
-    toDoor: danglingId,
+    toItemId: danglingId,
   });
   const campaign = campaignOf({ roomA, roomB });
 
@@ -174,12 +174,12 @@ test("the mutual-link fix points the broken door back, clearing the issue", () =
   const roomB = newRoom();
   const danglingId = addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   addDoor(roomB, "right", { toRoom: "roomA" });
   const backLinker = addDoor(roomB, "right", {
     toRoom: "roomA",
-    toDoor: danglingId,
+    toItemId: danglingId,
   });
   const campaign = campaignOf({ roomA, roomB });
 
@@ -187,7 +187,9 @@ test("the mutual-link fix points the broken door back, clearing the issue", () =
   const fixed = issue.verifier.fix(campaign, issue.issueData);
 
   const fixedDoor = fixed.rooms.roomA.items[danglingId];
-  expect(fixedDoor.type === "door" && fixedDoor.config.toDoor).toBe(backLinker);
+  expect(fixedDoor.type === "door" && fixedDoor.config.toItemId).toBe(
+    backLinker,
+  );
   expect(runCheck(danglingDoorTargetVerifier, fixed)).toEqual([]);
 });
 
@@ -196,7 +198,7 @@ test("does not offer an auto-fix when several doors come back (ambiguous)", () =
   const roomB = newRoom();
   addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   addDoor(roomB, "right", { toRoom: "roomA" });
   addDoor(roomB, "right", { toRoom: "roomA" });
@@ -209,12 +211,12 @@ test("does not offer an auto-fix when several doors come back (ambiguous)", () =
   expect(issue.fixable).toBe(false);
 });
 
-test("the fix drops the broken toDoor, clearing the issue", () => {
+test("the fix drops the broken toItemId, clearing the issue", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   addDoor(roomB, "right", { toRoom: "roomA" });
   const campaign = campaignOf({ roomA, roomB });
@@ -230,7 +232,7 @@ test("issue and fix messages for an unambiguous broken link", () => {
   const roomB = newRoom();
   const doorId = addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   addDoor(roomB, "right", { toRoom: "roomA" });
 
@@ -259,7 +261,7 @@ test("issue message names the ambiguity and offers no fix when several doors com
   const roomB = newRoom();
   const doorId = addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   addDoor(roomB, "right", { toRoom: "roomA" });
   addDoor(roomB, "right", { toRoom: "roomA" });
@@ -289,7 +291,7 @@ test("calling fix on an unfixable (ambiguous) issue throws", () => {
   const roomB = newRoom();
   addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   addDoor(roomB, "right", { toRoom: "roomA" });
   addDoor(roomB, "right", { toRoom: "roomA" });

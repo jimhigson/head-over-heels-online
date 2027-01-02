@@ -5,6 +5,7 @@ import {
 import { deleteItemFromRoom } from "../gameState/mutators/deleteItemFromRoom";
 import { playableResetAfterOutOfBounds } from "../gameState/mutators/playableLosesLife";
 import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
+import { collisionOrderUntouchable } from "../physics/mechanicsConstants";
 import { nonRenderingItemFixedZIndex } from "../render/sortZ/fixedZIndexes";
 import { ItemBehaviour } from "./ItemBehaviour";
 
@@ -19,6 +20,9 @@ export class OutOfBoundsBehaviour extends ItemBehaviour {
       isNonSolid: true,
     });
   }
+
+  // well, ideally....
+  override readonly collisionOrder = collisionOrderUntouchable;
 
   /**
    * the moving item is always the one that fell out of the room

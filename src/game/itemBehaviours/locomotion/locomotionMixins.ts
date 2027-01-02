@@ -1,5 +1,7 @@
 import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
-import type { TypeOrString } from "../../../model/json/typeOrString";
+import type { TypeOrValue } from "../../../model/json/getTypeOrValue";
+import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValues";
+import type { JsonMovement } from "../../../model/json/utilityJsonConfigTypes";
 import { characterNames } from "../../../model/modelTypes";
 import type { RoomState } from "../../../model/RoomState";
 import { selectHasAllPlanetCrowns } from "../../../store/slices/gameMenus/gameMenusSelectors";
@@ -36,7 +38,6 @@ import {
   type MechanicResult,
   unitMechanicalResult,
 } from "../../physics/MechanicResult";
-import { speedForItem } from "../../physics/mechanics/speedForItem";
 import {
   blockSizePx,
   defaultWalkTowardsRadiusBlocks,
@@ -47,7 +48,6 @@ import { findClosestPlayable } from "./findClosestPlayable";
 import {
   type LocomotiveBehaviourClass,
   type LocomotiveItem,
-  type LocomotiveItemType,
   type LocomotiveMixin,
   notWalking,
 } from "./LocomotiveBehaviour";
@@ -62,9 +62,7 @@ const rushTripThreshold = blockSizePx.x / 2;
 /**
  * the item's locomotion, as named by its config's `movement`
  */
-export type Locomotion = TypeOrString<
-  LocomotiveItem<string, string>["config"]["movement"]
->;
+export type Locomotion = TypeOrValue<JsonMovement>;
 
 const walkTowardAnalogueIfInSquare = <
   RoomId extends string,
@@ -95,9 +93,8 @@ const walkTowardAnalogueIfInSquare = <
   const rampWidth = blockSizePx.x * 0.5;
 
   const walkTowardsRadius =
-    typeof movement === "string" ?
-      defaultWalkTowardsRadiusBlocks
-    : movement.walkTowardsRadius;
+    (typeof movement === "string" ? undefined : movement.walkTowardsRadius) ??
+    defaultWalkTowardsRadiusBlocks;
 
   // walks while the player's centre is inside an axis-aligned square around
   // the mover's centre, reaching out walkTowardsRadius blocks:
@@ -123,7 +120,7 @@ const walkTowardAnalogueIfInSquare = <
 
   const vectorXyToClosestPlayer = subXy(closestPlayable.state.box, moverBox);
 
-  const monsterSpeed = speedForItem(locomotiveItem);
+  const monsterSpeed = moveSpeedPixPerMs[locomotiveItem.type];
   // we allow movement here in arbitrary directions, not in the xy8 directions.
   // in the original game, the monster would move at their normal speed in axis-aligned directions, and sqrt(2) times that
   // in diagonal directions [ie, moving in vector (0,2) or (2,2) pixels in (x,y)]. Instead, I always move the average of these
@@ -212,7 +209,10 @@ const randomlyChangeDirection = <
   return {
     movementType: "vel",
     vels: {
-      walking: scaleXyz(newDirectionUnitVector, speedForItem(locomotiveItem)),
+      walking: scaleXyz(
+        newDirectionUnitVector,
+        moveSpeedPixPerMs[locomotiveItem.type],
+      ),
     },
     stateDelta: {
       facing: unitVectors[newDirectionName],
@@ -405,7 +405,7 @@ const WalksAlongShortestAxisTowardsPlayerMixin = <
           axisOfShortestDistance
         : perpendicularAxisXy(axisOfShortestDistance);
 
-      const speed = speedForItem(locomotiveItem);
+      const speed = moveSpeedPixPerMs[locomotiveItem.type];
 
       const walkVelocity = {
         ...originXyz,
@@ -465,7 +465,7 @@ const KeepsWalkingInSameDirectionMixin = <B extends LocomotiveBehaviourClass>(
             vels: {
               walking:
                 // ie, we might have fallen and landed and not be walking:
-                scaleXyz(facing, speedForItem(locomotiveItem)),
+                scaleXyz(facing, moveSpeedPixPerMs[locomotiveItem.type]),
             },
           }
         : unitMechanicalResult;
@@ -586,13 +586,13 @@ const TurnsOnTouchMixin =
           state: {
             box,
             vels: { walking },
-            activated,
+            disabled,
             facing,
           },
           hash: itemHash,
         } = locomotiveItem;
 
-        if (!activated) {
+        if (disabled) {
           return;
         }
 

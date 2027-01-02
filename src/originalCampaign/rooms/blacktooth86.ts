@@ -25,12 +25,10 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "towards-analogue-unless-planet-crowns",
-        which: "emperorsGuardian",
       },
       position: { x: 1.5, y: 3.5, z: 0 },
-      type: "monster",
+      type: "emperorsGuardian",
     },
     w: {
       config: {

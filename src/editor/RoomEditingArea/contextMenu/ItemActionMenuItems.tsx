@@ -3,6 +3,7 @@ import { BlockStyleMenuItems } from "./BlockStyleMenuItems";
 import { ChangeBlocksDeadlinessMenuItem } from "./ChangeBlocksDeadlinessMenuItem";
 import { CoalesceMenuItem } from "./CoalesceMenuItem";
 import { DeleteMenuItem } from "./DeleteMenuItem";
+import { DirectionMenuItems } from "./DirectionMenuItems";
 import { DisappearingMenuItems } from "./DisappearingMenuItems";
 import { DoorGameEndMenuItem } from "./DoorGameEndMenuItem";
 import { DuplicateMenuItem } from "./DuplicateMenuItem";
@@ -10,10 +11,9 @@ import { ExplodeMenuItem } from "./ExplodeMenuItem";
 import { FloorMenuItems } from "./FloorMenuItems";
 import { MakeHoleMenuItem } from "./MakeHoleMenuItem";
 import { MirrorOrientationMenuItems } from "./MirrorOrientationMenuItems";
-import { MonsterMovementMenuItems } from "./MonsterMovementMenuItems";
+import { MovementMenuItems } from "./MovementMenuItems";
 import { SelectAllOfTypeMenuItems } from "./SelectAllOfTypeMenuItems";
 import { SnapToGridMenuItems } from "./SnapToGridMenuItems";
-import { StartDirectionMenuItems } from "./StartDirectionMenuItems";
 import { TeleporterDestinationMenuItem } from "./TeleporterDestinationMenuItem";
 
 /**
@@ -32,10 +32,10 @@ export const ItemActionMenuItems = () => (
     <BlockStyleMenuItems />
     <ActivationMenuItems />
     <DisappearingMenuItems />
-    <MonsterMovementMenuItems />
+    <MovementMenuItems />
     <TeleporterDestinationMenuItem />
     <DoorGameEndMenuItem />
-    <StartDirectionMenuItems />
+    <DirectionMenuItems />
     <MirrorOrientationMenuItems />
     <SnapToGridMenuItems />
     <SelectAllOfTypeMenuItems />

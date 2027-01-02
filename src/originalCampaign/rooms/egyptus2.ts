@@ -50,21 +50,17 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-diagonal",
-        which: "dalek",
       },
       position: { x: 2, y: 3, z: 0 },
-      type: "monster",
+      type: "dalek",
     },
     m1: {
       config: {
-        activated: "on",
         movement: "patrol-randomly-diagonal",
-        which: "dalek",
       },
       position: { x: 2, y: 4, z: 0 },
-      type: "monster",
+      type: "dalek",
     },
     sg: { config: {}, position: { x: 6, y: 3.5, z: 4 }, type: "spring" },
     w: {

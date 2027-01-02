@@ -1,5 +1,6 @@
 import type { Sprite } from "pixi.js";
 
+import type { UnionOfAllItemInPlayTypes } from "../../../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type {
   CharacterName,
   IndividualCharacterName,
@@ -24,11 +25,36 @@ type RenderPropsXy4 = {
   resolvedFacingIndexXy4: DirectionIndexXy4;
 };
 
+type MaskIdOfTexture<TextureId, DirectionIndex extends DirectionIndexXy8> =
+  TextureId extends `shadowMask.${infer MaskId}.d${DirectionIndex}` ? MaskId
+  : never;
+
+/**
+ * the shadow masks with textures for facing away and right, flipped for the
+ * other two xy4 directions
+ */
+type DirectionalShadowMaskId = MaskIdOfTexture<
+  BaseTextureIdWithPrefix<"shadowMask">,
+  typeof directionIndexXy8.away
+> &
+  MaskIdOfTexture<
+    BaseTextureIdWithPrefix<"shadowMask">,
+    typeof directionIndexXy8.right
+  >;
+
+/**
+ * the types of item whose state has the direction they face
+ */
+type FacingItemType = Extract<
+  UnionOfAllItemInPlayTypes,
+  { state: { facing: unknown } }
+>["type"];
+
 export const directionalShadowMaskAppearanceXy4 =
-  <ShadowMaskBaseShadowId extends "charles" | "skiHead" | "turtle">(
-    shadowMaskBaseShadowId: ShadowMaskBaseShadowId,
+  (
+    shadowMaskBaseShadowId: DirectionalShadowMaskId,
     heightBlocks: number = 1,
-  ): ItemAppearance<"charles" | "monster", RenderPropsXy4, Sprite> =>
+  ): ItemAppearance<FacingItemType, RenderPropsXy4, Sprite> =>
   ({
     renderContext: {
       general: { spritesheets, cameraAngle },

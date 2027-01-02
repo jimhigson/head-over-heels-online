@@ -12,12 +12,12 @@ export const teleporterIsActive = <
   RoomItemId extends string,
 >(
   {
-    config: { activatedIfPlanetLiberated },
+    config: { disabledUntilPlanetLiberated },
   }: ItemTypeUnion<"portableTeleporter" | "teleporter", RoomId, RoomItemId>,
   /**
    * which planets have been liberated so far
    */
   planetsLiberated: PlanetsLiberated,
 ): boolean =>
-  activatedIfPlanetLiberated === undefined ||
-  planetsLiberated[activatedIfPlanetLiberated];
+  disabledUntilPlanetLiberated === undefined ||
+  planetsLiberated[disabledUntilPlanetLiberated];

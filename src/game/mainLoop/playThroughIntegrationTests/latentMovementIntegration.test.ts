@@ -278,24 +278,22 @@ describedForAllFrameRates((frameRate) => {
         },
         // pushes the bottom cube:
         lowerMonster: {
-          type: "monster",
+          type: "turtle",
           position: { x: 1.5, y: 3.5, z: 0 },
           config: {
-            which: "turtle",
-            activated: "on",
+            disabled: false,
             movement: "forwards",
-            startDirection: "left",
+            direction: "left",
           },
         },
         // rides on the lower monster, pushing the top cube:
         upperMonster: {
-          type: "monster",
+          type: "turtle",
           position: { x: 1.5, y: 3.5, z: 1 },
           config: {
-            which: "turtle",
-            activated: "on",
+            disabled: false,
             movement: "forwards",
-            startDirection: "left",
+            direction: "left",
           },
         },
         bottom: {
@@ -418,9 +416,9 @@ describedForAllFrameRates((frameRate) => {
           type: "movingPlatform",
           position: { x: 2, y: 3, z: 0 },
           config: {
-            activated: "on",
+            disabled: false,
             movement: "back-forth",
-            startDirection: "left",
+            direction: "left",
           },
         },
         heels: {

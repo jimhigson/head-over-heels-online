@@ -37,10 +37,8 @@ export const TeleporterDestinationMenuItem = () => {
       return null;
     }
     const {
-      config: { toRoom },
+      config: { toRoom, toItemId },
     } = item;
-    const toItemId =
-      "toItemId" in item.config ? item.config.toItemId : undefined;
     destinationKeys.add(`${toRoom}/${toItemId}`);
     // only preselect a destination that is a real room (and item):
     sharedDestination =

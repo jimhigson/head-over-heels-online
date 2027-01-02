@@ -87,8 +87,8 @@ export const room = inferRoomJson({
   meta: {
     subRooms: {
       "*": {
-        above: { room: "penitentiary29" },
-        below: { room: "penitentiary32" },
+        up: { room: "penitentiary29" },
+        down: { room: "penitentiary32" },
       },
     },
   },

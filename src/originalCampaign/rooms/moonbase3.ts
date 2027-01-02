@@ -46,9 +46,8 @@ export const room = inferRoomJson({
     j3: { config: {}, position: { x: 3, y: 1, z: 1 }, type: "joystick" },
     mp: {
       config: {
-        activated: "on",
         movement: "clockwise",
-        startDirection: "towards",
+        direction: "towards",
       },
       position: { x: 0, y: 7, z: 0 },
       type: "movingPlatform",

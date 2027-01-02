@@ -245,9 +245,7 @@ const summonGuardian = (page: Page) =>
 const roomHasGuardian = (page: Page): Promise<boolean> =>
   page.evaluate(() =>
     Object.values(window._e2e_gamePageGameAi?.currentRoom?.items ?? {}).some(
-      (item) =>
-        item.type === "monster" &&
-        (item.config as { which?: string }).which === "emperorsGuardian",
+      (item) => item.type === "emperorsGuardian",
     ),
   );
 

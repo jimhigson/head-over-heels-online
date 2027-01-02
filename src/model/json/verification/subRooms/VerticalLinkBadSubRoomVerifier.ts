@@ -1,3 +1,4 @@
+import type { DirectionZ } from "../../../../utils/vectors/vectors";
 import { subRoomById } from "../../../RoomJson";
 import {
   type CampaignVerificationIssue,
@@ -5,16 +6,13 @@ import {
   notAutoFixable,
 } from "../CampaignVerification";
 import { valueMd } from "../helpers/messageMarkdown";
-import {
-  type VerticalDirection,
-  verticalLinks,
-} from "../helpers/verticalLinks";
+import { verticalLinks } from "../helpers/verticalLinks";
 import type { VerifiableCampaign } from "../VerifiableCampaign";
 
 type VerticalLinkBadSubRoom<RoomId extends string> = {
   roomId: RoomId;
   cellId: string;
-  direction: VerticalDirection;
+  direction: DirectionZ;
   targetRoom: RoomId;
   badSubRoom: string;
 };

@@ -24,7 +24,7 @@ import {
   type Xyz,
 } from "../../utils/vectors/vectors";
 import { fastStepsRemaining } from "../gameState/gameStateSelectors/selectPickupAbilities";
-import { defaultBaseState } from "../gameState/loadRoom/itemDefaultStates";
+import { defaultBaseState } from "../gameState/loadRoom/itemDefaultState";
 import { addItemToRoom } from "../gameState/mutators/addItemToRoom";
 import { getBehaviourForItemTypeAndConfig } from "../itemBehaviours/attachBehaviourToItem";
 import { blockSizePx } from "../physics/mechanicsConstants";

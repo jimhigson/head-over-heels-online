@@ -249,12 +249,12 @@ test("coalescing rooms below a room that has a room above does not break map geo
     insertRoom({ direction: "away" }),
     insertRoom({ direction: "away" }),
     // drop down a floor, creating a room below at z=-1 (cursor follows it)
-    setRoomAboveOrBelow({ direction: "below", createNew: true }),
+    setRoomAboveOrBelow({ direction: "down", createNew: true }),
     // two more rooms towards the viewer, all on the z=-1 floor
     insertRoom({ direction: "towards" }),
     insertRoom({ direction: "towards" }),
     // add a room above the last z=-1 room, back up at z=0
-    setRoomAboveOrBelow({ direction: "above", createNew: true }),
+    setRoomAboveOrBelow({ direction: "up", createNew: true }),
     // select the three rooms at z=-1 and coalesce them into one big room
     changeToRoom({ roomId: "room_3" as never, subRoomId: "*" }),
     toggleRoomInSelection({ roomId: "room_4" as never, subRoomId: "*" }),
@@ -291,7 +291,7 @@ test("coalescing rooms below a room that has a room above does not break map geo
       subRooms === undefined ? undefined
       : isWholeRoomSubRooms(subRooms) ? subRooms["*"]
       : subRooms[spec.subRoomId];
-    const verticalLinks = (holder?.above ? 1 : 0) + (holder?.below ? 1 : 0);
+    const verticalLinks = (holder?.up ? 1 : 0) + (holder?.down ? 1 : 0);
     const horizontalLinks = (
       ["left", "right", "away", "towards"] as const
     ).filter(
@@ -314,7 +314,7 @@ test("merging two rooms below a room that is above one of them does not break ma
     // one room going away from the start room
     insertRoom({ direction: "away" }),
     // a room above it, back up at z=0 + 1
-    setRoomAboveOrBelow({ direction: "above", createNew: true }),
+    setRoomAboveOrBelow({ direction: "up", createNew: true }),
     // select the two ground-floor rooms and coalesce them into one big room
     changeToRoom({ roomId: "room_0" as never, subRoomId: "*" }),
     toggleRoomInSelection({ roomId: "room_1" as never, subRoomId: "*" }),
@@ -368,7 +368,7 @@ test("coalescing rooms leaves the links of doors in unrelated rooms alone", () =
           config: {
             direction: "right",
             toRoom: "elsewhere" as EditorRoomId,
-            toDoor: sharedItemId,
+            toItemId: sharedItemId,
           },
         },
       },
@@ -384,7 +384,7 @@ test("coalescing rooms leaves the links of doors in unrelated rooms alone", () =
 
   const unrelatedDoor =
     state2.campaignInProgress.rooms[unrelatedRoomId].items[unrelatedDoorId];
-  expect(unrelatedDoor?.type === "door" && unrelatedDoor.config.toDoor).toBe(
+  expect(unrelatedDoor?.type === "door" && unrelatedDoor.config.toItemId).toBe(
     sharedItemId,
   );
 });

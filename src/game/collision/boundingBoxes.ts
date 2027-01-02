@@ -43,6 +43,12 @@ export const boundingBoxForItem = (
     case "switch":
     case "ball":
     case "bubbles":
+    case "dalek":
+    case "homingBot":
+    case "turtle":
+    case "helicopterBug":
+    case "emperor":
+    case "elephantHead":
       return smallItemAabb;
 
     case "moveableDeadly":
@@ -61,7 +67,16 @@ export const boundingBoxForItem = (
       return buttonAabb;
 
     case "charles":
+    case "cyberman":
+    case "elephant":
+    case "bubbleRobot":
+    case "emperorsGuardian":
+    case "monkey":
+    case "computerBot":
       return doubleHeightCharacterAabb;
+
+    case "skiHead":
+      return skiHeadAabb;
 
     case "pushableBlock":
     case "movingPlatform":
@@ -85,26 +100,6 @@ export const boundingBoxForItem = (
           return towerAabb;
       }
     }
-    case "monster":
-      switch (item.config.which) {
-        case "skiHead":
-          return skiHeadAabb;
-        case "cyberman":
-        case "elephant":
-        case "bubbleRobot":
-        case "emperorsGuardian":
-        case "monkey":
-        case "computerBot":
-          return doubleHeightCharacterAabb;
-        case "dalek":
-        case "homingBot":
-        case "turtle":
-        case "helicopterBug":
-        case "emperor":
-        case "elephantHead":
-          return smallItemAabb;
-      }
-
     case "barrier":
       return item.config.axis === "y" ? barrierYAabb : barrierXAabb;
 

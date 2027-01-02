@@ -26,7 +26,7 @@ export const room = inferRoomJson({
     },
     t: {
       config: {
-        activatedIfPlanetLiberated: "bookworld",
+        disabledUntilPlanetLiberated: "bookworld",
         times: { y: 2 },
         toRoom: "bookworld1",
       },
@@ -104,7 +104,7 @@ export const room = inferRoomJson({
   },
   meta: {
     subRooms: {
-      "*": { above: { room: "bookworld38" }, below: { room: "bookworld40" } },
+      "*": { up: { room: "bookworld38" }, down: { room: "bookworld40" } },
     },
   },
   planet: "bookworld",

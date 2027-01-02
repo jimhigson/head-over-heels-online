@@ -1,3 +1,4 @@
+import { itemBehaviourKey } from "../../model/itemInPlay/ItemInPlay";
 import type { UnionOfAllItemInPlayTypes } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import { ItemBehaviour } from "./ItemBehaviour";
 
@@ -18,14 +19,16 @@ export class LightBeamBehaviour extends ItemBehaviour {
   }
 
   /**
-   * light beams are solid only to monsters - monsters will not walk into
-   * light. Everything else (players included) passes straight through,
-   * blocking the beam with their body as they do
+   * light beams are solid only to items blocked by light. Everything else
+   * (players included) passes straight through, blocking the beam with their
+   * body as they do
    */
   override isNonSolid<RoomId extends string, RoomItemId extends string>(
     _lightBeam: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
     toucher?: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
   ): boolean {
-    return toucher === undefined || toucher.type !== "monster";
+    return (
+      toucher === undefined || !toucher[itemBehaviourKey].isBlockedByLightBeam
+    );
   }
 }

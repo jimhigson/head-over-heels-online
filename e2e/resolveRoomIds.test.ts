@@ -35,12 +35,11 @@ const mockRooms = {
     color,
     items: {
       monster1: {
-        type: "monster",
+        type: "dalek",
         position: { x: 0, y: 0, z: 0 },
         config: {
-          which: "dalek",
           movement: "patrol-randomly-diagonal",
-          activated: "on",
+          disabled: false,
         },
       },
     },
@@ -50,23 +49,21 @@ const mockRooms = {
     color,
     items: {
       monster1: {
-        type: "monster",
+        type: "skiHead",
         position: { x: 0, y: 0, z: 0 },
         config: {
-          which: "skiHead",
-          activated: "on",
+          disabled: false,
           movement: "back-forth",
-          startDirection: "towards",
+          direction: "towards",
           style: "greenAndPink",
         },
       },
       monster2: {
-        type: "monster",
+        type: "dalek",
         position: { x: 1, y: 0, z: 0 },
         config: {
-          which: "dalek",
           movement: "patrol-randomly-diagonal",
-          activated: "on",
+          disabled: false,
         },
       },
     },
@@ -91,8 +88,8 @@ const mockRooms = {
         position: { x: 0, y: 0, z: 0 },
         config: {
           movement: "back-forth",
-          activated: "on",
-          startDirection: "towards",
+          disabled: false,
+          direction: "towards",
         },
       },
     },
@@ -102,13 +99,12 @@ const mockRooms = {
     color,
     items: {
       monster1: {
-        type: "monster",
+        type: "skiHead",
         position: { x: 0, y: 0, z: 0 },
         config: {
-          which: "skiHead",
-          activated: "on",
+          disabled: false,
           movement: "back-forth",
-          startDirection: "towards",
+          direction: "towards",
           style: "greenAndPink",
         },
       },
@@ -179,7 +175,7 @@ test("ROOMS_CONTAINING filters by item type with config property", () => {
   expect<TestRoomId[]>([
     ...resolveRoomIds(mockRooms, {
       rooms: undefined,
-      roomsContaining: "monster[which=skiHead]",
+      roomsContaining: "skiHead[style=greenAndPink]",
     }),
   ]).toEqual<TestRoomId[]>(["blacktooth10", "bookworld1"]);
 });
@@ -206,7 +202,7 @@ test("ROOMS_CONTAINING filters by mixed type and type with config", () => {
   expect<TestRoomId[]>([
     ...resolveRoomIds(mockRooms, {
       rooms: undefined,
-      roomsContaining: "movingPlatform,monster[which=skiHead]",
+      roomsContaining: "movingPlatform,skiHead[style=greenAndPink]",
     }),
   ]).toEqual<TestRoomId[]>(["blacktooth10", "moonbase2", "bookworld1"]);
 });
@@ -215,9 +211,9 @@ test("ROOMS_CONTAINING throws on invalid syntax", () => {
   expect(() => [
     ...resolveRoomIds(mockRooms, {
       rooms: undefined,
-      roomsContaining: "monster[which",
+      roomsContaining: "skiHead[style",
     }),
-  ]).toThrow("Invalid ROOMS_CONTAINING filter syntax: monster[which");
+  ]).toThrow("Invalid ROOMS_CONTAINING filter syntax: skiHead[style");
 });
 
 test("ROOMS_CONTAINING returns empty array when no rooms match", () => {
@@ -242,7 +238,7 @@ test("ROOMS and ROOMS_CONTAINING together return union of both", () => {
   expect<TestRoomId[]>([
     ...resolveRoomIds(mockRooms, {
       rooms: "moonbase1",
-      roomsContaining: "monster[which=skiHead]",
+      roomsContaining: "skiHead[style=greenAndPink]",
     }),
   ]).toEqual<TestRoomId[]>(["blacktooth10", "moonbase1", "bookworld1"]);
 });

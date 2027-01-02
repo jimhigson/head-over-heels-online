@@ -24,12 +24,11 @@ import { multiplySelectedItemsThunk } from "./multiplySelectedItemsThunk";
 
 const monkeyId = "monkey" as EditorRoomItemId;
 const monkey: EditorJsonItemUnion = {
-  type: "monster",
+  type: "monkey",
   position: { x: 1, y: 1, z: 0 },
   config: {
-    which: "monkey",
-    activated: "off",
-    startDirection: "towards",
+    disabled: true,
+    direction: "towards",
     movement: "patrol-randomly-xy4",
   },
 };
@@ -79,10 +78,10 @@ const multiplyPresses = (
   commitPendingNudge(),
 ];
 
-const monsterPositions = (state: LevelEditorState): Xyz[] =>
+const monkeyPositions = (state: LevelEditorState): Xyz[] =>
   iterateRoomJsonItemsWithIds(
     state.campaignInProgress.rooms[testRoomId].items,
-    "monster",
+    "monkey",
   )
     .map(([, { position }]) => position)
     .toArray()
@@ -102,7 +101,7 @@ test("multiplying a monster three times along x then three along y makes a 4×4 
     ]),
   );
 
-  expect<Xyz[]>(monsterPositions(state1)).toEqual<Xyz[]>(
+  expect<Xyz[]>(monkeyPositions(state1)).toEqual<Xyz[]>(
     [1, 2, 3, 4].flatMap((x) => [1, 2, 3, 4].map((y) => ({ x, y, z: 0 }))),
   );
 });
@@ -140,7 +139,7 @@ test("each of several scattered selected items gets its own copy", () => {
     ...multiplyPresses([unitVectors.away]),
   );
 
-  expect<Xyz[]>(monsterPositions(state1)).toEqual<Xyz[]>([
+  expect<Xyz[]>(monkeyPositions(state1)).toEqual<Xyz[]>([
     { x: 1, y: 1, z: 0 },
     { x: 1, y: 2, z: 0 },
     { x: 5, y: 4, z: 0 },
@@ -172,7 +171,7 @@ test("a copy that would collide is left out, while the others are still made", (
     ...multiplyPresses([unitVectors.away]),
   );
 
-  expect<Xyz[]>(monsterPositions(state1)).toEqual<Xyz[]>([
+  expect<Xyz[]>(monkeyPositions(state1)).toEqual<Xyz[]>([
     { x: 1, y: 1, z: 0 },
     { x: 1, y: 2, z: 0 },
     { x: 5, y: 4, z: 0 },
@@ -186,7 +185,7 @@ test("a copy that would be off the floor is left out", () => {
     ...multiplyPresses([unitVectors.right, unitVectors.right]),
   );
 
-  expect<Xyz[]>(monsterPositions(state1)).toEqual<Xyz[]>([
+  expect<Xyz[]>(monkeyPositions(state1)).toEqual<Xyz[]>([
     { x: 0, y: 1, z: 0 },
     { x: 1, y: 1, z: 0 },
   ]);
@@ -200,7 +199,7 @@ test("shrinking a line of copies removes its trailing item", () => {
     ...multiplyPresses([unitVectors.left], "removeOrShrink"),
   );
 
-  expect<Xyz[]>(monsterPositions(state1)).toEqual<Xyz[]>([
+  expect<Xyz[]>(monkeyPositions(state1)).toEqual<Xyz[]>([
     { x: 2, y: 1, z: 0 },
     { x: 3, y: 1, z: 0 },
   ]);
@@ -213,9 +212,7 @@ test("shrinking never removes the last item of a line", () => {
     ...multiplyPresses([unitVectors.left], "removeOrShrink"),
   );
 
-  expect<Xyz[]>(monsterPositions(state1)).toEqual<Xyz[]>([
-    { x: 1, y: 1, z: 0 },
-  ]);
+  expect<Xyz[]>(monkeyPositions(state1)).toEqual<Xyz[]>([{ x: 1, y: 1, z: 0 }]);
 });
 
 test("multiplying a block and a monster together grows the block and copies the monster, as one undoable edit", () => {
@@ -244,7 +241,7 @@ test("multiplying a block and a monster together grows the block and copies the 
   const room = state1.campaignInProgress.rooms[testRoomId];
   expect({
     blockConfig: room.items[blockId]?.config,
-    monsterCount: monsterPositions(state1).length,
+    monsterCount: monkeyPositions(state1).length,
     undoEntries: state1.history[testRoomId]?.undo.length,
   }).toEqual({
     blockConfig: { style: "organic", times: { x: 2 } },

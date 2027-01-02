@@ -49,6 +49,7 @@ import {
   contextMenuReducers,
   contextMenuSelectors,
 } from "./reducers/contextMenuReducers";
+import { directionReducers } from "./reducers/directionReducers";
 import { disappearingReducers } from "./reducers/disappearingReducers";
 import { doorGameEndReducers } from "./reducers/doorGameEndReducers";
 import {
@@ -66,8 +67,8 @@ import { itemActivationReducers } from "./reducers/itemActivationReducers";
 import { type ItemGrab, itemGrabReducers } from "./reducers/itemGrabReducers";
 import { itemPreviewReducers } from "./reducers/itemPreviewReducers";
 import { mirrorOrientationReducers } from "./reducers/mirrorOrientationReducers";
-import { monsterMovementReducers } from "./reducers/monsterMovementReducers";
 import { moveItemsToRoomReducers } from "./reducers/moveItemsToRoomReducers";
+import { movementReducers } from "./reducers/movementReducers";
 import { multiplyItemsReducers } from "./reducers/multiplyItemsReducers";
 import { nudgeReducers } from "./reducers/nudgeReducers";
 import {
@@ -99,7 +100,6 @@ import {
 } from "./reducers/selectionsReducers";
 import { setToolReducers, setToolSelectors } from "./reducers/setToolReducers";
 import { snapToGridReducers } from "./reducers/snapToGridReducers";
-import { startDirectionReducers } from "./reducers/startDirectionReducers";
 import { teleporterDestinationReducers } from "./reducers/teleporterDestinationReducers";
 import type { UndoDescription } from "./reducers/undoDescription";
 import {
@@ -291,13 +291,13 @@ export const levelEditorSlice = createSlice({
     ...blockDeadlinessAndStyleReducers,
     ...floorReducers,
     ...itemGrabReducers,
-    ...monsterMovementReducers,
+    ...movementReducers,
     ...moveItemsToRoomReducers,
     ...multiplyItemsReducers,
     ...nudgeReducers,
     ...teleporterDestinationReducers,
     ...doorGameEndReducers,
-    ...startDirectionReducers,
+    ...directionReducers,
     ...mirrorOrientationReducers,
     ...snapToGridReducers,
     ...rotateItemReducers,
@@ -443,8 +443,8 @@ export const {
   setSelectedItemsInRoom,
   setSelectedItemsMirrorOrientation,
   snapSelectedItemsToGrid,
-  setSelectedItemsStartDirection,
-  setSelectedMonstersMovement,
+  setSelectedItemsDirection,
+  setSelectedItemsMovement,
   setSelectedDoorsToGameEnd,
   setSelectedTeleportersDestination,
   setTool,

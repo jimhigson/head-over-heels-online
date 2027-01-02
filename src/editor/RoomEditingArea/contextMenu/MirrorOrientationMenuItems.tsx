@@ -3,12 +3,12 @@ import {
   mirrorOrientations,
 } from "../../../model/MirrorOrientation";
 import { useEditorAppSelector } from "../../../store/store";
-import { CommandContextMenuItem } from "../../commands/CommandContextMenuItem";
 import {
   selectCurrentCommittedRoomJson,
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
   setSelectedItemsMirrorOrientation,
 } from "../../slice/levelEditorSlice";
+import { SwitchMenuItem } from "./SwitchMenuItem";
 
 // the mirror's pane projected to the screen: the awayLeft pane is edge-on (a
 // vertical sliver), the awayRight pane is face-on (a horizontal rectangle):
@@ -52,21 +52,19 @@ export const MirrorOrientationMenuItems = () => {
     : undefined;
 
   return (
-    <CommandContextMenuItem
-      command={{
-        type: "setting",
-        label: "Orientation",
-        values: mirrorOrientations,
-        valueLabels: mirrorOrientations.map(
-          (orientation) => orientationGlyph[orientation],
-        ),
-        value: shownOrientation,
-        action: (orientation) =>
-          setSelectedItemsMirrorOrientation({
-            orientation,
-            timestamp: Date.now(),
-          }),
-      }}
+    <SwitchMenuItem
+      label="Orientation"
+      values={mirrorOrientations}
+      valueLabels={mirrorOrientations.map(
+        (orientation) => orientationGlyph[orientation],
+      )}
+      value={shownOrientation}
+      action={(orientation) =>
+        setSelectedItemsMirrorOrientation({
+          orientation,
+          timestamp: Date.now(),
+        })
+      }
     />
   );
 };

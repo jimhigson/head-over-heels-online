@@ -5,7 +5,6 @@ import {
 import type { JsonItemType } from "../../../model/json/JsonItem";
 import { blockStyles } from "../../../model/json/utilityJsonConfigTypes";
 import { canBlockBeTower } from "../../canBlockBeTower";
-import { CommandContextMenuItem } from "../../commands/CommandContextMenuItem";
 import type { EditorCommandDispatchable } from "../../commands/EditorCommand";
 import {
   type ItemSubtype,
@@ -14,6 +13,7 @@ import {
 } from "../../itemTypeAndSubtype";
 import { setSelectedItemsSubtype } from "../../slice/levelEditorSlice";
 import type { RestylableItemType } from "../../slice/reducers/blockDeadlinessAndStyleReducers";
+import { SwitchMenuItem } from "./SwitchMenuItem";
 import { useSelectedJsonItems } from "./useSelectedJsonItems";
 
 type Restyling<T extends RestylableItemType> = {
@@ -80,18 +80,16 @@ const StyleSettingMenuItem = <T extends RestylableItemType>({
 }: StyleSettingMenuItemProps<T>) => {
   const restyling: Restyling<T> = restylingOfItemType[itemType];
   return (
-    <CommandContextMenuItem
-      command={{
-        type: "setting",
-        label: "Style",
-        values: styles,
-        // undefined (shown as mixed) unless every selected item has the same style:
-        value:
-          currentStyles.size === 1 ?
-            styles.find((style) => currentStyles.has(style))
-          : undefined,
-        action: restyling.restyle,
-      }}
+    <SwitchMenuItem
+      label="Style"
+      values={styles}
+      // undefined (shown as mixed) unless every selected item has the same style:
+      value={
+        currentStyles.size === 1 ?
+          styles.find((style) => currentStyles.has(style))
+        : undefined
+      }
+      action={restyling.restyle}
     />
   );
 };

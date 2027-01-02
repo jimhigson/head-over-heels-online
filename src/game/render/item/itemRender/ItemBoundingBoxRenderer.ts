@@ -10,81 +10,144 @@ import { projectWorldXyzToScreenXy } from "../../projections";
 import { TextContainer } from "../../text/TextContainer";
 import type { ItemChainPixiRenderer } from "./ItemPixiRenderer";
 
-const bbColors: Record<ItemInPlayType, string> = {
-  // players
-  head: "#0091FF",
-  heels: "#F200FF",
-  headOverHeels: "#FFB800",
+const bbColorForType = (type: ItemInPlayType): string => {
+  switch (type) {
+    // players
+    case "head":
+      return "#0091FF";
+    case "heels":
+      return "#F200FF";
+    case "headOverHeels":
+      return "#FFB800";
 
-  // structural / static geometry
-  wall: "#9B9B9B",
-  floor: "#EFB06D",
-  block: "#FFFFFF",
-  doorFrame: "#FF8000",
-  doorLegs: "#004ECC",
+    // structural / static geometry
+    case "wall":
+      return "#9B9B9B";
+    case "floor":
+      return "#EFB06D";
+    case "block":
+      return "#FFFFFF";
+    case "doorFrame":
+      return "#FF8000";
+    case "doorLegs":
+      return "#004ECC";
 
-  // deadly / hazardous
-  deadlyBlock: "#FF2040",
-  moveableDeadly: "#D01030",
-  slidingDeadly: "#FF4060",
-  spikes: "#E00050",
+    // deadly / hazardous
+    case "deadlyBlock":
+      return "#FF2040";
+    case "moveableDeadly":
+      return "#D01030";
+    case "slidingDeadly":
+      return "#FF4060";
+    case "spikes":
+      return "#E00050";
 
-  // enemies
-  monster: "#FF6020",
-  charles: "#FF4500",
-  hushPuppy: "#E05820",
+    // enemies
+    case "bubbleRobot":
+    case "computerBot":
+    case "cyberman":
+    case "dalek":
+    case "elephant":
+    case "elephantHead":
+    case "emperor":
+    case "emperorsGuardian":
+    case "helicopterBug":
+    case "homingBot":
+    case "monkey":
+    case "skiHead":
+    case "turtle":
+      return "#FF6020";
+    case "charles":
+      return "#FF4500";
+    case "hushPuppy":
+      return "#E05820";
 
-  // moveable / interactive blocks
-  portableBlock: "#CDA040",
-  pushableBlock: "#A08030",
-  slidingBlock: "#D4A850",
+    // moveable / interactive blocks
+    case "portableBlock":
+      return "#CDA040";
+    case "pushableBlock":
+      return "#A08030";
+    case "slidingBlock":
+      return "#D4A850";
 
-  // transport / movement
-  portal: "#FF00FF",
-  teleporter: "#CAEFFE",
-  portableTeleporter: "#AA66FF",
-  lift: "#4488FF",
-  conveyor: "#2266DD",
-  spring: "#00BBFF",
+    // transport / movement
+    case "portal":
+      return "#FF00FF";
+    case "teleporter":
+      return "#CAEFFE";
+    case "portableTeleporter":
+      return "#AA66FF";
+    case "lift":
+      return "#4488FF";
+    case "conveyor":
+      return "#2266DD";
+    case "spring":
+      return "#00BBFF";
 
-  // pickups & rewards
-  pickup: "#00C4FF",
-  sceneryCrown: "#FFD700",
+    // pickups & rewards
+    case "pickup":
+      return "#00C4FF";
+    case "sceneryCrown":
+      return "#FFD700";
 
-  // switches & triggers
-  switch: "#CCDD00",
-  button: "#AACC00",
-  joystick: "#DDEE22",
-  timer: "#EEDD00",
+    // switches & triggers
+    case "switch":
+      return "#CCDD00";
+    case "button":
+      return "#AACC00";
+    case "joystick":
+      return "#DDEE22";
+    case "timer":
+      return "#EEDD00";
 
-  // lamps, mirrors and light:
-  lamp: "#FFF080",
-  mirror: "#C0E8FF",
-  lightBeam: "#FFFFC0",
+    // lamps, mirrors and light:
+    case "lamp":
+      return "#FFF080";
+    case "mirror":
+      return "#C0E8FF";
+    case "lightBeam":
+      return "#FFFFC0";
 
-  // emitters & projectiles
-  emitter: "#00FFFF",
-  firedDoughnut: "#00DDAA",
-  bubbles: "#88EEFF",
+    // emitters & projectiles
+    case "emitter":
+      return "#00FFFF";
+    case "firedDoughnut":
+      return "#00DDAA";
+    case "bubbles":
+      return "#88EEFF";
 
-  // platforms
-  movingPlatform: "#20B0A0",
+    // platforms
+    case "movingPlatform":
+      return "#20B0A0";
 
-  // barriers & blockers
-  barrier: "#A0A0C0",
-  blocker: "#973BFF",
-  outOfBounds: "#606060",
-  stopAutowalk: "#FF8080",
+    // barriers & blockers
+    case "barrier":
+      return "#A0A0C0";
+    case "blocker":
+      return "#973BFF";
+    case "outOfBounds":
+      return "#606060";
+    case "stopAutowalk":
+      return "#FF8080";
 
-  // visual effects / non-physical
-  particle: "#DD88FF",
-  editorGhost: "#CCCCCC",
-  floatingText: "#8000FF",
-  soundEffect: "#B060D0",
-  sceneryPlayer: "#FFB060",
+    // visual effects / non-physical
+    case "particle":
+      return "#DD88FF";
+    case "editorGhost":
+      return "#CCCCCC";
+    case "floatingText":
+      return "#8000FF";
+    case "soundEffect":
+      return "#B060D0";
+    case "sceneryPlayer":
+      return "#FFB060";
 
-  // misc
-  ball: "#FF9944",
+    // misc
+    case "ball":
+      return "#FF9944";
+    default:
+      return type satisfies never;
+  }
 };
 
 /** which single face of the box to faintly shade in, if any */
@@ -229,7 +292,7 @@ export class ItemBoundingBoxRenderer<
     const { item } = this.renderContext;
     const { cameraAngle } = this.renderContext.general;
     const cameraQuarterAngle = nearestQuarterAngle(cameraAngle);
-    const color = bbColors[item.type];
+    const color = bbColorForType(item.type);
 
     // the box draws every corner at its true projected position (project(worldCorner)
     // via the inherited container transform), so boxes stay consistent with each

@@ -78,7 +78,7 @@ test("resolveDoorPartner: unambiguous single opposite-direction door back", () =
   });
 });
 
-test("resolveDoorPartner: ambiguous when two doors come back and no toDoor", () => {
+test("resolveDoorPartner: ambiguous when two doors come back and no toItemId", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   const aDoor = addDoor(roomA, "left", {
@@ -96,7 +96,7 @@ test("resolveDoorPartner: ambiguous when two doors come back and no toDoor", () 
   expect(result).toEqual({ kind: "ambiguous", count: 2 });
 });
 
-test("resolveDoorPartner: toDoor picks the named partner", () => {
+test("resolveDoorPartner: toItemId picks the named partner", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   addDoor(roomB, "right", { toRoom: "roomA" });
@@ -105,7 +105,7 @@ test("resolveDoorPartner: toDoor picks the named partner", () => {
   });
   const aDoor = addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: backDoorId,
+    toItemId: backDoorId,
   });
   const campaign = campaignOf({ roomA, roomB });
 
@@ -120,13 +120,13 @@ test("resolveDoorPartner: toDoor picks the named partner", () => {
   });
 });
 
-test("resolveDoorPartner: toDoor naming a non-existent door is 'none'", () => {
+test("resolveDoorPartner: toItemId naming a non-existent door is 'none'", () => {
   const roomA = newRoom();
   const roomB = newRoom();
   addDoor(roomB, "right", { toRoom: "roomA" });
   const aDoor = addDoor(roomA, "left", {
     toRoom: "roomB",
-    toDoor: "nope",
+    toItemId: "nope",
   });
   const campaign = campaignOf({ roomA, roomB });
 

@@ -16,10 +16,10 @@ const dividedRoom = (): ReturnType<typeof newRoom> =>
 test("flags two sub-rooms that link above to the same place", () => {
   const roomA = dividedRoom();
   setSubRoomCell(roomA, "0", {
-    above: { room: "roomC" },
+    up: { room: "roomC" },
   });
   setSubRoomCell(roomA, "1", {
-    above: { room: "roomC" },
+    up: { room: "roomC" },
   });
 
   const [issue] = runCheck(
@@ -36,10 +36,10 @@ test("flags two sub-rooms that link above to the same place", () => {
 test("accepts sub-rooms with distinct vertical targets", () => {
   const roomA = dividedRoom();
   setSubRoomCell(roomA, "0", {
-    above: { room: "roomB" },
+    up: { room: "roomB" },
   });
   setSubRoomCell(roomA, "1", {
-    above: { room: "roomC" },
+    up: { room: "roomC" },
   });
 
   expect(
