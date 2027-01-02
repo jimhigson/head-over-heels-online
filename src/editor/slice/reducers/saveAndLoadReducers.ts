@@ -93,24 +93,34 @@ export const saveAndLoadReducers = {
   },
 
   /**
-   * After a successful save, the db has assigned a new version number. It becomes
-   * the authoritative version for both the synced remote baseline and the working
-   * copy, so that the persisted version reflects our own saves (and the next save's
-   * force-with-lease check, and the rehydrate check, compare against the truth).
+   * After a successful save, the open campaign becomes the one that was saved:
+   * under the user and name it was saved as, at the version the db gave it. The
+   * next save, and the check for newer versions, compare against that version.
+   * Edits made during the save weren't in it, so they are still unsaved.
    */
   saveSuccessful(
     _state,
     {
-      payload: { campaignLocator },
-    }: PayloadAction<{ campaignLocator: DbCampaignLocator }>,
+      payload: { campaignLocator, published, savedRooms },
+    }: PayloadAction<{
+      campaignLocator: DbCampaignLocator;
+      published: boolean;
+      /**
+       * the rooms as they were sent to the db
+       */
+      savedRooms: EditorCampaign["rooms"];
+    }>,
   ) {
     // cast avoids the immer WritableDraft<> ts-perf issue - see campaignLoaded above
     const state = _state as LevelEditorState;
 
     // the db assigned this version; it is now authoritative for the working copy
     state.campaignInProgress.locator = campaignLocator;
-    // the synced baseline now matches the saved working copy exactly; current()
-    // detaches a snapshot so later edits to campaignInProgress don't mutate it
-    state.remoteCampaign = current(state.campaignInProgress);
+    state.campaignInProgress.meta = { published };
+    // current() detaches a snapshot, so later edits to campaignInProgress don't mutate it
+    state.remoteCampaign = {
+      ...current(state.campaignInProgress),
+      rooms: savedRooms,
+    };
   },
 } satisfies SliceCaseReducers<LevelEditorState>;

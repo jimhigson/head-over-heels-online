@@ -1,10 +1,7 @@
 import type { PayloadAction, SliceCaseReducers } from "@reduxjs/toolkit";
 
 import { pick } from "../../../utils/pick";
-import type {
-  EditorCampaign,
-  EditorSavedCampaignLocator,
-} from "../../editorTypes";
+import type { EditorCampaign } from "../../editorTypes";
 import { initialLevelEditorSliceState } from "../initialLevelEditorSliceState";
 import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import type { LevelEditorState } from "../levelEditorSlice";
@@ -55,31 +52,5 @@ export const campaignManagementReducers = {
       ),
     );
     updateForInvalidToolSelectionInPlace(state);
-  },
-  setCampaignLocator(
-    state,
-    { payload: campaignLocator }: PayloadAction<EditorSavedCampaignLocator>,
-  ) {
-    // DO REMOVE CAST - for some reason, a severe typescript performance issue was narrowed
-    // down specifically to the WritableDraft<> type here - immer was making ts slow when we
-    // assigned to the wrapped type. Since the normal type isn't readonly, this wrapping isn't needed
-    // anyway
-    const levelEditorState = state as LevelEditorState;
-    levelEditorState.campaignInProgress.locator = campaignLocator;
-  },
-  setCampaignPublished(state, { payload: published }: PayloadAction<boolean>) {
-    // DO REMOVE CAST - for some reason, a severe typescript performance issue was narrowed
-    // down specifically to the WritableDraft<> type here - immer was making ts slow when we
-    // assigned to the wrapped type. Since the normal type isn't readonly, this wrapping isn't needed
-    // anyway
-    const levelEditorState = state as LevelEditorState;
-
-    if (levelEditorState.campaignInProgress.meta === undefined) {
-      levelEditorState.campaignInProgress.meta = {
-        published: false,
-      };
-    } else {
-      levelEditorState.campaignInProgress.meta.published = published;
-    }
   },
 } satisfies SliceCaseReducers<LevelEditorState>;

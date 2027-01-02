@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { produce } from "immer";
 import { beforeEach, expect, test, vi } from "vitest";
 
+import { columnarEncode } from "../../columnar/encoder";
 import type { SaveFailure } from "../../db/campaign";
 import {
   type Campaign,
@@ -21,12 +22,15 @@ import type {
   EditorRootState,
   EditorThunk,
 } from "../../store/store";
+import { compressObject } from "../../utils/compressObject";
 import {
   editorSaveSlice,
+  initialEditorSaveState,
   migrationConfirmationShown,
   selectEditorSaveDialog,
 } from "./editorSaveSlice";
 import {
+  campaignLoaded,
   changeRoomColour,
   levelEditorSlice,
   type LevelEditorSliceAction,
@@ -39,8 +43,11 @@ import {
 } from "./reducers/__test__/storeStates";
 import {
   campaignMigrationConfirmedThunk,
+  failedSaveRetriedThunk,
+  latestVersionLoadedInsteadOfSaving,
   revertPressed,
   type SaveAsResult,
+  saveAsSubmitted,
   saveCampaign,
   saveCampaignAs,
   type SaveResult,
@@ -55,6 +62,7 @@ vi.mock("../../store/slices/campaigns/campaignsApi", () => ({
   loadCampaignsLatestVersionNumber: vi.fn(),
 }));
 
+const mockLoadCampaignFromApi = vi.mocked(loadCampaignFromApi);
 const mockLoadLatestVersionNumber = vi.mocked(loadCampaignsLatestVersionNumber);
 const mockPostCampaign = vi.mocked(postCampaignsByLocator);
 
@@ -81,8 +89,14 @@ const runThunk = async <T>(
   auth: EditorRootState["auth"] = authStateLoggedIn,
 ) => {
   let sliceState = initialState;
+  let editorSaveState = initialEditorSaveState;
   const dispatched: Array<LevelEditorSliceAction> = [];
-  const getState = () => ({ auth, levelEditor: sliceState }) as EditorRootState;
+  const getState = () =>
+    ({
+      auth,
+      levelEditor: sliceState,
+      editorSave: editorSaveState,
+    }) as EditorRootState;
   const dispatch = (actionOrThunk: unknown): unknown => {
     if (typeof actionOrThunk === "function") {
       return actionOrThunk(dispatch, getState);
@@ -90,6 +104,7 @@ const runThunk = async <T>(
     const action = actionOrThunk as LevelEditorSliceAction;
     dispatched.push(action);
     sliceState = levelEditorSlice.reducer(sliceState, action);
+    editorSaveState = editorSaveSlice.reducer(editorSaveState, action);
     return action;
   };
   const result = await thunk(dispatch, getState);
@@ -109,6 +124,7 @@ const state0AtVersion7 = produce(editorStateWithOneRoomWithNoItems, (draft) => {
 beforeEach(() => {
   mockPostCampaign.mockReset();
   mockLoadLatestVersionNumber.mockReset();
+  mockLoadCampaignFromApi.mockReset();
 });
 
 test("save-as a never-saved name saves without a lease (the original false-conflict bug)", async () => {
@@ -161,7 +177,7 @@ test("save-as onto an existing name asks for confirmation without mutating state
     value: 18,
   });
 
-  const { result, dispatched } = await runThunk(
+  const { result, finalState } = await runThunk(
     state0AtVersion7,
     (dispatch, getState) =>
       saveCampaignAs({ campaignName: "existingName", publish: false })(
@@ -172,7 +188,7 @@ test("save-as onto an existing name asks for confirmation without mutating state
   );
 
   expect(result).toEqual({ needsConfirmation: true, latest: 18 });
-  expect(dispatched).toEqual([]);
+  expect(finalState()).toBe(state0AtVersion7);
   expect(mockPostCampaign).not.toHaveBeenCalled();
 });
 
@@ -369,6 +385,325 @@ test("reverting a campaign that was migrated on opening migrates it again withou
   );
   expect(state.levelEditor.remoteCampaign).toEqual(campaignInFormat1);
 });
+
+test("a failed save of someone else’s campaign leaves it as theirs", async () => {
+  const authStateOfAnotherUser = authApi.slice.reducer(
+    undefined,
+    authApi.slice.actions.dataLoaded({
+      endpoint: "currentUser",
+      args: undefined,
+      data: { id: "anotherUserId" } as User,
+    }),
+  );
+  mockPostCampaign.mockResolvedValue({
+    status: "rejected",
+    reason: { type: "network", message: "unreachable" },
+  });
+
+  const { finalState } = await runThunk(
+    state0AtVersion7,
+    (dispatch, getState) =>
+      saveCampaign()(
+        dispatch as Parameters<ReturnType<typeof saveCampaign>>[0],
+        getState,
+        undefined,
+      ),
+    authStateOfAnotherUser,
+  );
+
+  expect(finalState().campaignInProgress.locator).toEqual(
+    state0AtVersion7.campaignInProgress.locator,
+  );
+});
+
+test("a failed save-as leaves the campaign as it was", async () => {
+  mockLoadLatestVersionNumber.mockResolvedValue({
+    status: "fulfilled",
+    value: 0,
+  });
+  mockPostCampaign.mockResolvedValue({
+    status: "rejected",
+    reason: { type: "network", message: "unreachable" },
+  });
+
+  const { finalState } = await runThunk(
+    state0AtVersion7,
+    (dispatch, getState) =>
+      saveCampaignAs({ campaignName: "aFreshName", publish: true })(
+        dispatch as Parameters<ReturnType<typeof saveCampaignAs>>[0],
+        getState,
+        undefined,
+      ),
+  );
+
+  expect(finalState().campaignInProgress).toEqual(
+    state0AtVersion7.campaignInProgress,
+  );
+});
+
+test("force-saving after a save-as conflicts saves under the new name", async () => {
+  mockLoadLatestVersionNumber.mockResolvedValue({
+    status: "fulfilled",
+    value: 0,
+  });
+  mockPostCampaign.mockResolvedValue({
+    status: "rejected",
+    reason: { type: "conflict", latest: 1, message: "stale_base_version" },
+  });
+
+  await runThunk(state0AtVersion7, async (dispatch) => {
+    await dispatch(
+      saveAsSubmitted({ campaignName: "aFreshName", publish: false }),
+    );
+    // the name has been saved by now:
+    mockLoadLatestVersionNumber.mockResolvedValue({
+      status: "fulfilled",
+      value: 1,
+    });
+    mockPostCampaign.mockClear();
+    await dispatch(failedSaveRetriedThunk({ force: true }));
+  });
+
+  expect(mockPostCampaign).toHaveBeenCalledExactlyOnceWith(
+    {
+      type: "db",
+      campaignName: "aFreshName",
+      userId: "testUserId",
+      version: latestCampaignVersion,
+    },
+    expect.objectContaining({ force: true }),
+  );
+});
+
+test("loading the latest after a save-as conflicts loads the campaign of the new name", async () => {
+  mockLoadLatestVersionNumber.mockResolvedValue({
+    status: "fulfilled",
+    value: 0,
+  });
+  mockPostCampaign.mockResolvedValue({
+    status: "rejected",
+    reason: { type: "conflict", latest: 1, message: "stale_base_version" },
+  });
+  mockLoadCampaignFromApi.mockResolvedValue({ status: "rejected", reason: [] });
+
+  await runThunk(state0AtVersion7, async (dispatch) => {
+    await dispatch(
+      saveAsSubmitted({ campaignName: "aFreshName", publish: false }),
+    );
+    await dispatch(latestVersionLoadedInsteadOfSaving());
+  });
+
+  expect(mockLoadCampaignFromApi).toHaveBeenCalledExactlyOnceWith(
+    {
+      type: "db",
+      campaignName: "aFreshName",
+      userId: "testUserId",
+      version: latestCampaignVersion,
+    },
+    { forceNewRequest: true },
+  );
+});
+
+test.for<{
+  name: string;
+  saveAgain: () => EditorThunk<Promise<SaveAsResult | SaveResult>>;
+}>([
+  { name: "a save", saveAgain: () => saveCampaign({ force: true }) },
+  {
+    name: "a save-as",
+    saveAgain: () =>
+      saveCampaignAs({ campaignName: "aFreshName", publish: false }),
+  },
+])(
+  "$name asked for during another save writes nothing, and the first is recorded",
+  async ({ saveAgain }) => {
+    mockLoadLatestVersionNumber.mockResolvedValue({
+      status: "fulfilled",
+      value: 0,
+    });
+    let versionInDb = 7;
+    mockPostCampaign.mockImplementation(async ({ campaignName }) => {
+      versionInDb++;
+      return {
+        status: "fulfilled",
+        value: {
+          type: "campaignDbRowDao",
+          campaignDbRowDao: {
+            created_by: "testUserId",
+            data: "compressed",
+            format_version: campaignFormatVersion,
+            name: campaignName,
+            published: false,
+            version: versionInDb,
+          },
+        },
+      };
+    });
+
+    const { finalState } = await runThunk(state0AtVersion7, (dispatch) =>
+      Promise.all([
+        dispatch(saveCampaign({ force: true })),
+        dispatch(saveAgain()),
+      ]),
+    );
+
+    expect(mockPostCampaign).toHaveBeenCalledOnce();
+    expect(finalState().campaignInProgress.locator).toEqual({
+      type: "db",
+      userId: "testUserId",
+      campaignName: "testCampaign",
+      version: 8,
+    });
+  },
+);
+
+test("the campaign can be saved again once a save has failed", async () => {
+  mockPostCampaign.mockResolvedValue({
+    status: "rejected",
+    reason: { type: "network", message: "unreachable" },
+  });
+
+  await runThunk(state0AtVersion7, async (dispatch) => {
+    await dispatch(saveCampaign());
+    await dispatch(saveCampaign());
+  });
+
+  expect(mockPostCampaign).toHaveBeenCalledTimes(2);
+});
+
+test("a campaign opened during a save keeps its own locator", async () => {
+  const { campaignInProgress: campaignOpenedDuringSave } = produce(
+    state0AtVersion7,
+    (draft) => {
+      draft.campaignInProgress.locator = {
+        type: "db",
+        userId: "testUserId",
+        campaignName: "openedDuringTheSave",
+        version: 7,
+      };
+    },
+  );
+
+  const { finalState } = await runThunk(state0AtVersion7, async (dispatch) => {
+    mockPostCampaign.mockImplementation(async () => {
+      dispatch(
+        campaignLoaded({
+          campaign: campaignOpenedDuringSave,
+          remoteCampaign: campaignOpenedDuringSave,
+        }),
+      );
+      return {
+        status: "fulfilled",
+        value: {
+          type: "campaignDbRowDao",
+          campaignDbRowDao: {
+            created_by: "testUserId",
+            data: "compressed",
+            format_version: campaignFormatVersion,
+            name: "testCampaign",
+            published: false,
+            version: 8,
+          },
+        },
+      };
+    });
+    await dispatch(saveCampaign());
+  });
+
+  expect(finalState().campaignInProgress.locator).toEqual(
+    campaignOpenedDuringSave.locator,
+  );
+});
+
+test.for([
+  { name: "is unsaved if edited during the save", editDuringSave: true },
+  { name: "has nothing unsaved if left alone", editDuringSave: false },
+])("after saving, the campaign $name", async ({ editDuringSave }) => {
+  const { finalState } = await runThunk(state0AtVersion7, async (dispatch) => {
+    mockPostCampaign.mockImplementation(async () => {
+      if (editDuringSave) {
+        dispatch(
+          changeRoomColour({ colour: { shade: "dimmed" }, timestamp: 0 }),
+        );
+      }
+      return {
+        status: "fulfilled",
+        value: {
+          type: "campaignDbRowDao",
+          campaignDbRowDao: {
+            created_by: "testUserId",
+            data: "compressed",
+            format_version: campaignFormatVersion,
+            name: "testCampaign",
+            published: false,
+            version: 8,
+          },
+        },
+      };
+    });
+    await dispatch(saveCampaign());
+  });
+
+  expect(selectCampaignHasUnsavedChanges({ levelEditor: finalState() })).toBe(
+    editDuringSave,
+  );
+});
+
+test.for<{
+  name: string;
+  save: () => EditorThunk<Promise<SaveAsResult | SaveResult>>;
+}>([
+  { name: "saving", save: () => saveCampaign() },
+  {
+    name: "saving as another name",
+    save: () => saveCampaignAs({ campaignName: "aFreshName", publish: false }),
+  },
+])(
+  "$name saves the campaign that was open when it was asked for",
+  async ({ save }) => {
+    const { campaignInProgress: campaignOpenedDuringSave } = produce(
+      state0AtVersion7,
+      ({ campaignInProgress }) => {
+        campaignInProgress.locator = {
+          type: "db",
+          userId: "testUserId",
+          campaignName: "openedDuringTheSave",
+          version: 3,
+        };
+        campaignInProgress.rooms[testRoomId].color = {
+          hue: "magenta",
+          shade: "dimmed",
+        };
+      },
+    );
+    mockLoadLatestVersionNumber.mockResolvedValue({
+      status: "fulfilled",
+      value: 0,
+    });
+    mockPostCampaign.mockResolvedValue({
+      status: "rejected",
+      reason: { type: "network", message: "unreachable" },
+    });
+
+    await runThunk(state0AtVersion7, async (dispatch) => {
+      const saving = dispatch(save());
+      dispatch(
+        campaignLoaded({
+          campaign: campaignOpenedDuringSave,
+          remoteCampaign: campaignOpenedDuringSave,
+        }),
+      );
+      await saving;
+    });
+
+    const [[, { data: savedRooms }]] = mockPostCampaign.mock.calls;
+    expect(savedRooms).toEqual(
+      await compressObject(
+        columnarEncode(state0AtVersion7.campaignInProgress.rooms),
+      ),
+    );
+  },
+);
 
 test.for<{
   name: string;
