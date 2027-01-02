@@ -33,7 +33,8 @@ export const MigrateCampaignDialog = ({
         <Dialog
           small
           ariaLabel="Campaign is in an older format"
-          class="scale-editor p-1 !h-min"
+          // wide enough to read:
+          class="scale-editor p-1 !h-min min-w-24"
         >
           <DialogHeader>Older format</DialogHeader>
           <span class="text-multi-line text-lightGrey pt-1">
