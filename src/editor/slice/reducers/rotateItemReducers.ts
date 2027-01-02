@@ -9,7 +9,7 @@ import {
 import { selectCurrentCommittedRoomJsonFromLevelEditorState } from "../levelEditorSelectors";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { applyItemToolInPlace } from "./applyItemToolReducers";
-import { clearContextMenuXyInPlace } from "./contextMenuReducers";
+import { clearContextMenuInPlace } from "./contextMenuReducers";
 import { mutateSelectedItemsInPlace } from "./mutateSelectedItemsInPlace";
 
 export const rotateItemReducers = {
@@ -26,7 +26,7 @@ export const rotateItemReducers = {
         rotatePlacedItemInPlace(item, sense);
       }
     });
-    clearContextMenuXyInPlace(state);
+    clearContextMenuInPlace(state);
   },
 
   /**

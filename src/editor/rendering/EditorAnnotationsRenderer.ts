@@ -25,6 +25,7 @@ import { valuesIter } from "../../utils/entries";
 import {
   type DirectionXyz4Glyph,
   directionXyz4Glyphs,
+  rotationSenseGlyphs,
 } from "../../utils/vectors/directionGlyphs";
 import { rotateXy } from "../../utils/vectors/rotateXy";
 import {
@@ -32,67 +33,154 @@ import {
   nonZeroVectorClosestDirectionXy4,
   type Xy,
 } from "../../utils/vectors/vectors";
-import type { EditorItemInPlayUnion, EditorRoomId } from "../editorTypes";
+import { type EditorColour, editorColours } from "../editorColours";
+import type {
+  EditorItemInPlayUnion,
+  EditorRoomId,
+  EditorRoomItemId,
+  EditorRoomJson,
+  EditorUnionOfAllItemInPlayTypes,
+} from "../editorTypes";
 import { editorUiScale } from "../editorUiScale";
+import type { TargetsTool, Tool } from "../RoomEditingArea/interactivity/Tool";
 import type { EditorViewport } from "../RoomEditingArea/viewport/EditorViewport";
 import {
   selectOpenRoomSelection,
+  selectTargetsToolTargetedIds,
   selectTool,
   setClickableAnnotationHovered,
 } from "../slice/levelEditorSlice";
 import type { OpenRoomId } from "../slice/OpenRoom";
 import { maybeLayoutNode } from "../slice/PaneLayout";
+import type { SelectionEntry } from "../slice/SelectionEntry";
+import { isTargetableByTargetsTool } from "../targetsTool/isTargetableByTargetsTool";
 
-const selectionColour = blockstackPixiPalettes.basic.pastelBlue;
-const monsterWakesColour = blockstackPixiPalettes.basic.lightBeige;
-const selectedFilter = new RevertColouriseFilter(selectionColour);
+const editorPixiColour = (meaning: EditorColour): Color =>
+  blockstackPixiPalettes.basic[editorColours[meaning]];
+
+const monsterWakesColour = editorPixiColour("monsterWakes");
 
 /**
- * outline filters owned by the editor, whose width tracks the viewport zoom so
- * outlines are always one *game* pixel thick - unlike the shared prebaked
- * {@link blackOutlineFilter}, whose width follows the game's global upscale
+ * while choosing targets, items in the targets tool's room are coloured by
+ * what they are to its controllers
  */
-type EditorOutlineFilters = {
-  pointerHover: OutlineFilter;
-  monsterWakes: OutlineFilter;
-  eyeDropperHover: OutlineFilter;
-  controlHighlight: OutlineFilter;
+type TargetsToolFilters = {
+  untargetable: RevertColouriseFilter;
+  targetable: RevertColouriseFilter;
+  targeted: RevertColouriseFilter;
+  controller: RevertColouriseFilter;
 };
 
-const makeEditorOutlineFilters = (
-  viewport: EditorViewport,
-): EditorOutlineFilters => {
+/**
+ * the filters every tool has - its own version of any of them, or else the
+ * shared one
+ */
+type AnyToolFilters = {
+  selected: RevertColouriseFilter;
+  hovered: OutlineFilter;
+  controlHighlight: OutlineFilter;
+  monsterWakes: OutlineFilter;
+};
+
+/**
+ * the filters the annotations use, by the tool that uses them - "*" for the
+ * shared ones. The outlines among them are owned by the editor,
+ * their width tracking the viewport zoom so outlines are always one *game*
+ * pixel thick - unlike the shared prebaked {@link blackOutlineFilter}, whose
+ * width follows the game's global upscale
+ */
+type EditorFilters = {
+  [ToolType in Tool["type"]]?: Partial<AnyToolFilters>;
+} & {
+  "*": AnyToolFilters;
+  targets: TargetsToolFilters;
+};
+
+/**
+ * the tool's own version of one of the filters every tool has, or the shared
+ * one if it has none
+ */
+const filterForTool = <Name extends keyof AnyToolFilters>(
+  editorFilters: EditorFilters,
+  toolType: Tool["type"],
+  name: Name,
+): AnyToolFilters[Name] => {
+  const toolFilters: Partial<AnyToolFilters> | undefined =
+    editorFilters[toolType];
+  return toolFilters?.[name] ?? editorFilters["*"][name];
+};
+
+const targetsToolFilter = (
+  item: EditorUnionOfAllItemInPlayTypes,
+  /**
+   * which of its item's editor ghosts this is, if it is one - ghosts can't be
+   * targeted
+   */
+  whichEditorGhost: SelectionEntry["whichEditorGhost"],
+  tool: TargetsTool,
+  /**
+   * the targets tool's room
+   */
+  roomJson: EditorRoomJson,
+  targetedIds: readonly EditorRoomItemId[],
+  targetsToolFilters: TargetsToolFilters,
+): RevertColouriseFilter => {
+  const { jsonItemId } = item;
+  if (jsonItemId === undefined || whichEditorGhost !== undefined) {
+    return targetsToolFilters.untargetable;
+  }
+  if (tool.controllerItemIds.includes(jsonItemId)) {
+    return targetsToolFilters.controller;
+  }
+  if (!isTargetableByTargetsTool(item, tool, roomJson)) {
+    return targetsToolFilters.untargetable;
+  }
+  return targetedIds.includes(jsonItemId) ?
+      targetsToolFilters.targeted
+    : targetsToolFilters.targetable;
+};
+
+const outlineFilter = (meaning: EditorColour) =>
+  new OutlineFilter({ color: editorPixiColour(meaning), width: 1 });
+
+const recolourFilter = (meaning: EditorColour) =>
+  new RevertColouriseFilter(editorPixiColour(meaning));
+
+const makeEditorFilters = (viewport: EditorViewport): EditorFilters => {
+  const filters = {
+    "*": {
+      selected: recolourFilter("selected"),
+      hovered: outlineFilter("hovered"),
+      controlHighlight: outlineFilter("controller"),
+      monsterWakes: outlineFilter("monsterWakes"),
+    },
+    eyeDropper: {
+      hovered: outlineFilter("eyeDropperHovered"),
+    },
+    targets: {
+      untargetable: recolourFilter("untargetable"),
+      targetable: recolourFilter("targetable"),
+      targeted: recolourFilter("targeted"),
+      controller: recolourFilter("controller"),
+    },
+  } satisfies EditorFilters;
+
   // the outline is always exactly one game pixel, aligned to the sprite's own
   // pixel grid: the filter's *resolution* tracks the inverse of the zoom, so it
   // rasterises the item at one texel per game pixel, dilates by one texel, and
-  // nearest-upscales back to the screen blocky:
-  const filters: EditorOutlineFilters = {
-    pointerHover: new OutlineFilter({
-      color: blockstackPixiPalettes.basic.highlightBeige,
-      width: 1,
-    }),
-    monsterWakes: new OutlineFilter({
-      color: monsterWakesColour,
-      width: 1,
-    }),
-    eyeDropperHover: new OutlineFilter({
-      color: blockstackPixiPalettes.basic.midRed,
-      width: 1,
-    }),
-    controlHighlight: new OutlineFilter({
-      color: blockstackPixiPalettes.basic.white,
-      width: 1,
-    }),
-  };
-
-  // the subscription lives as long as the viewport (which lives as long as
+  // nearest-upscales back to the screen blocky.
+  // The subscription lives as long as the viewport (which lives as long as
   // the pixi app):
   const trackZoom = () => {
     const { zoom } = viewport;
-    for (const filter of valuesIter(filters)) {
-      filter.resolution = 1 / zoom;
-      // width is in screen pixels, so one game pixel is `zoom` of them:
-      filter.width = zoom;
+    for (const toolFilters of valuesIter(filters)) {
+      for (const filter of valuesIter(toolFilters)) {
+        if (filter instanceof OutlineFilter) {
+          filter.resolution = 1 / zoom;
+          // width is in screen pixels, so one game pixel is `zoom` of them:
+          filter.width = zoom;
+        }
+      }
     }
   };
   viewport.onChange(trackZoom);
@@ -100,10 +188,11 @@ const makeEditorOutlineFilters = (
 
   return filters;
 };
-const textAnnotationNormalColour = blockstackPixiPalettes.basic.white;
-const textAnnotationErrorColour = blockstackPixiPalettes.basic.midRed;
-const textClickableAnnotationHoverColour =
-  blockstackPixiPalettes.basic.pastelBlue;
+const textAnnotationNormalColour = editorPixiColour("annotationText");
+const textAnnotationErrorColour = editorPixiColour("annotationTextError");
+const textClickableAnnotationHoverColour = editorPixiColour(
+  "clickableAnnotationHovered",
+);
 
 /**
  * the isometric arrow glyph pointing along a cardinal direction vector, as it
@@ -152,26 +241,8 @@ const locomotionAnnotationText = (
       );
 
     case "clockwise":
-      return (
-        x > 0 ?
-          "↖↗↘↙" // left
-        : x < 0 ?
-          "↘↙↖↗" // right
-        : y > 0 ?
-          "↗↘↙↖" // away
-        : "↙↖↗↘" // towards
-      );
-
     case "anticlockwise":
-      return (
-        x > 0 ?
-          "↖↙↘↗" // left
-        : x < 0 ?
-          "↘↗↖↙" // right
-        : y > 0 ?
-          "↗↖↙↘" // away
-        : "↙↘↗↖" // towards
-      );
+      return rotationSenseGlyphs[locomotion];
 
     case "towards-analogue":
       return "➡.⬅";
@@ -200,7 +271,7 @@ class EditorAnnotationsRenderer<
   #openRoomId: OpenRoomId;
   #editable: boolean;
   #onFollowLink: (roomId: EditorRoomId) => void;
-  #outlineFilters: EditorOutlineFilters;
+  #filters: EditorFilters;
   /** text annotations, counter-scaled so they read at a constant size under zoom */
   #annotations: TextContainer[] = [];
 
@@ -220,7 +291,7 @@ class EditorAnnotationsRenderer<
      * a link annotation (eg a door's room) was clicked
      */
     onFollowLink: (roomId: EditorRoomId) => void,
-    editorOutlineFilters: EditorOutlineFilters,
+    editorFilters: EditorFilters,
   ) {
     this.renderContext = renderContext;
     this.#childRenderer = childRenderer;
@@ -228,7 +299,7 @@ class EditorAnnotationsRenderer<
     this.#openRoomId = openRoomId;
     this.#editable = editable;
     this.#onFollowLink = onFollowLink;
-    this.#outlineFilters = editorOutlineFilters;
+    this.#filters = editorFilters;
     this.output.addChild(childRenderer.output);
 
     this.#initAnnotations();
@@ -561,7 +632,8 @@ class EditorAnnotationsRenderer<
       openRoom;
     const selection = selectOpenRoomSelection(state, this.#openRoomId);
     // a non-editable open room only ever points:
-    const toolType = this.#editable ? selectTool(state).type : "pointer";
+    const tool = selectTool(state);
+    const toolType = this.#editable ? tool.type : "pointer";
 
     const isHovered =
       jsonItemId !== undefined &&
@@ -599,12 +671,32 @@ class EditorAnnotationsRenderer<
       );
     };
 
-    const {
-      pointerHover: pointerHoverFilter,
-      eyeDropperHover: eyeDropperHoverFilter,
-      controlHighlight: controlHighlightFilter,
-      monsterWakes: monsterWakesFilter,
-    } = this.#outlineFilters;
+    if (
+      this.#editable &&
+      tool.type === "targets" &&
+      tool.roomId === openRoom.roomId
+    ) {
+      // ghosts of no item (eg the crosshair) mark points, not items to target:
+      if (item.type === "editorGhost" && jsonItemId === undefined) {
+        this.output.filters = noFilters;
+        return;
+      }
+      const colourFilter = targetsToolFilter(
+        item,
+        whichEditorGhost,
+        tool,
+        state.levelEditor.campaignInProgress.rooms[
+          tool.roomId
+        ] as EditorRoomJson,
+        selectTargetsToolTargetedIds(state),
+        this.#filters.targets,
+      );
+      this.output.filters =
+        isHovered ?
+          [colourFilter, filterForTool(this.#filters, toolType, "hovered")]
+        : colourFilter;
+      return;
+    }
 
     // clicking part of the selection with the eye dropper takes all of it
     // (but doors, which it leaves out), so all of it is outlined as the hovered item is:
@@ -623,22 +715,18 @@ class EditorAnnotationsRenderer<
     this.output.filters =
       (isHovered || isSampledWithHoveredItem) && isSelected ?
         [
-          selectedFilter,
-          toolType === "eyeDropper" ?
-            eyeDropperHoverFilter
-          : pointerHoverFilter,
+          filterForTool(this.#filters, toolType, "selected"),
+          filterForTool(this.#filters, toolType, "hovered"),
         ]
-      : isHovered ?
-        toolType === "eyeDropper" ?
-          eyeDropperHoverFilter
-        : pointerHoverFilter
-      : isSelected ? selectedFilter
-      : showControlHighlight() ? controlHighlightFilter
+      : isHovered ? filterForTool(this.#filters, toolType, "hovered")
+      : isSelected ? filterForTool(this.#filters, toolType, "selected")
+      : showControlHighlight() ?
+        filterForTool(this.#filters, toolType, "controlHighlight")
       : (
         getTypeOrValue((item.config as { wakesOn?: WakesOn }).wakesOn) ===
         "player-near"
       ) ?
-        monsterWakesFilter
+        filterForTool(this.#filters, toolType, "monsterWakes")
       : noFilters;
   }
 
@@ -666,7 +754,7 @@ export const makeEditorAnnotationsDecorateItemRenderer = (
    */
   onFollowLink: (roomId: EditorRoomId) => void,
 ): DecorateItemMaybeRenderer => {
-  const editorOutlineFilters = makeEditorOutlineFilters(viewport);
+  const editorFilters = makeEditorFilters(viewport);
   return (itemRenderContext, childRenderer) =>
     childRenderer ?
       new EditorAnnotationsRenderer(
@@ -676,7 +764,7 @@ export const makeEditorAnnotationsDecorateItemRenderer = (
         openRoomId,
         editable,
         onFollowLink,
-        editorOutlineFilters,
+        editorFilters,
       )
     : undefined;
 };

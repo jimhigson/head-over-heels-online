@@ -7,6 +7,7 @@ import {
 
 import { firstSubRoomId } from "../../../model/firstSubRoomId";
 import type { EditorRoomId, EditorRoomItemId } from "../../editorTypes";
+import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { openRoomDefaults, type OpenRoomId } from "../OpenRoom";
 import {
@@ -103,6 +104,7 @@ export const openRoomsReducers = {
       const [firstTabGroup] = tabGroupsIter(state.layout);
       state.focusedTabGroupId = firstTabGroup.id;
     }
+    updateForInvalidToolSelectionInPlace(state);
   },
 } satisfies SliceCaseReducers<LevelEditorState>;
 

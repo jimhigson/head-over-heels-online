@@ -39,6 +39,7 @@ import type {
   EditorJsonItemUnion,
   EditorRoomJson,
   EditorRoomState,
+  EditorUnionOfAllItemInPlayTypes,
 } from "../../../editorTypes";
 import {
   itemsMoveBetweenRoomsDescription,
@@ -54,7 +55,7 @@ import {
   itemGrabPreviewedInto,
   itemGrabRounded,
   type LevelEditorState,
-  openItemContextMenu,
+  openSelectedItemContextMenu,
   selectItem,
   selectOpenRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
   setHoveredItemInRoom,
@@ -95,6 +96,7 @@ import {
   slideCandidates,
 } from "../nearestCandidatesFirst";
 import { setHoveredItemIfChangedThunk } from "../setHoveredItemIfChangedThunk";
+import type { Tool } from "../Tool";
 import { PointerToolButtons } from "../toolButtons/PointerToolButtons";
 import { findItemInPlayForPicking } from "./ItemToolHandler";
 import {
@@ -819,7 +821,10 @@ export class PointerToolHandler extends ToolHandler {
           // unless it is already selected, then additionally opens the context
           // menu for the resulting selection
           dispatch(
-            openItemContextMenu({ openRoomId, scrXy: pointingAt.scrXy }),
+            openSelectedItemContextMenu({
+              openRoomId,
+              scrXy: pointingAt.scrXy,
+            }),
           );
         }
       } else if (
@@ -888,5 +893,18 @@ export class PointerToolHandler extends ToolHandler {
     return (dispatch) => {
       dispatch(setHoveredItemInRoom({ openRoomId, hoveredItem: undefined }));
     };
+  }
+
+  override isPointableItem(
+    item: EditorUnionOfAllItemInPlayTypes,
+    tool: Tool,
+    room: EditorRoomState,
+  ): boolean {
+    if (item.type === "editorGhost") {
+      // editor ghosts are not solid, but the pointer selects them, and can modify
+      // the item they belong to by dragging the ghost
+      return item.jsonItemId !== undefined;
+    }
+    return super.isPointableItem(item, tool, room);
   }
 }

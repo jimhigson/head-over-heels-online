@@ -32,6 +32,21 @@ export type MenuItemProps = {
    * or any content
    */
   icon?: TextureTailwindClass | VNode;
+  /**
+   * coloured as a heading, for the items after it
+   */
+  isHeading?: boolean;
+  /**
+   * put before the label in the item's value - what keyboard navigation and
+   * searching know it by - to tell it from items with the same label, eg a
+   * controller's id
+   */
+  valueScope?: string;
+};
+
+const headingColours = {
+  "--command-secondary": "var(--colour-lightGrey)",
+  "--command-primary": "var(--colour-white)",
 };
 
 /** one entry in a menu bar's menu */
@@ -45,9 +60,12 @@ export const MenuItem = ({
   keepsMenuOpen = false,
   class: className,
   icon,
+  isHeading = false,
+  valueScope,
 }: MenuItemProps) => (
   <CommandItem
-    value={label}
+    value={valueScope === undefined ? label : `${valueScope}.${label}`}
+    style={isHeading ? headingColours : undefined}
     onSelect={() => {
       if (!disabled) {
         onSelect();

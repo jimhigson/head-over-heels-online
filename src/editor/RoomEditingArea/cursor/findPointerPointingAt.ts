@@ -1,8 +1,6 @@
 import { blockSizePx } from "../../../game/physics/mechanicsConstants";
 import { unprojectScreenXyToWorldXyzOnFace } from "../../../game/render/projections";
-import { itemBehaviourKey } from "../../../model/itemInPlay/ItemInPlay";
 import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
-import { emptyArray } from "../../../utils/empty";
 import { orthoPlaneForNormal } from "../../../utils/vectors/orthoPlane";
 import type { Xy, Xyz } from "../../../utils/vectors/vectors";
 import type {
@@ -12,9 +10,8 @@ import type {
   EditorUnionOfAllItemInPlayTypes,
 } from "../../editorTypes";
 import type { GridResolution } from "../../slice/levelEditorSlice";
-import { snapGridResolution } from "../../snapGridResolution";
-import { isDoorToolItems } from "../interactivity/isDoorToolItems";
 import type { Tool } from "../interactivity/Tool";
+import type { ToolHandler } from "../interactivity/toolHandlers/ToolHandler";
 import { frontItemFromPointerIntersections } from "./frontItemFromPointerIntersections";
 import { pointerIntersectionCorner } from "./pointerIntersectionCorner";
 import { pointerIntersectionEdge } from "./pointerIntersectionEdge";
@@ -79,7 +76,9 @@ const worldPositionOnFaceForScreenPosition = (
   // this vector
   plane: Xyz,
   gameEngineXy: Xy,
-  tool: Tool,
+  /**
+   * the grid to snap to - the tool's, which may be coarser than the editor's
+   */
   gridResolution: GridResolution,
   cameraAngle: Xy,
 ): Xyz => {
@@ -101,52 +100,20 @@ const worldPositionOnFaceForScreenPosition = (
   const rounded = roundXyzProjection(
     cursorWorldPosition,
     plane,
-    // the tool's item may need placing on a coarser grid:
-    snapGridResolution(
-      gridResolution,
-      tool.type === "item" ?
-        tool.items.map((toolItem) => toolItem.type)
-      : emptyArray,
-    ),
+    gridResolution,
   );
 
   return rounded;
 };
-/** get what is considered a pointable item for the given tool. Ie, what
- * can be pointed at and interacted with by the tool */
-const isPointableItemForTool =
-  (tool: Tool, previewOnlyJsonItemIds: ReadonlySet<EditorRoomItemId>) =>
-  (item: EditorUnionOfAllItemInPlayTypes) => {
-    if (
-      item.jsonItemId !== undefined &&
-      previewOnlyJsonItemIds.has(item.jsonItemId)
-    ) {
-      // the tool's own preview is not a surface in the room - the pointer goes
-      // through it, onto whatever it is being previewed against
-      return false;
-    }
 
-    if (item.type === "editorGhost") {
-      // editor ghosts are not solid, but the pointer selects them, and can modify
-      // the item they belong to by dragging the ghost
-      return tool.type === "pointer" && item.jsonItemId !== undefined;
-    }
-
-    const itemIsSolid = !item[itemBehaviourKey].isNonSolid(item);
-
-    if (tool.type === "item" && isDoorToolItems(tool.items)) {
-      // when placing a door, we can only place it on (so only point at) walls
-      return itemIsSolid && item.type === "wall";
-    }
-
-    // 'none' are not solid in-game, but the user still needs to be able to point at them to put items
-    // into the room, so treat like they are for the sake of pointing
-    return itemIsSolid || item.type === "floor";
-  };
 export type FindPointerPointingAtOptions = {
   scrXy: Xy;
   room: EditorRoomState;
   tool: Tool;
+  /**
+   * the handler of @see tool, which decides what it points at
+   */
+  toolHandler: ToolHandler;
   gridResolution: GridResolution;
   cameraAngle: Xy;
   /**
@@ -167,6 +134,7 @@ export const findPointerPointingAt = ({
   scrXy,
   room,
   tool,
+  toolHandler,
   gridResolution,
   cameraAngle,
   roomRenderer,
@@ -181,9 +149,14 @@ export const findPointerPointingAt = ({
     [EditorUnionOfAllItemInPlayTypes, PointerItemIntersection]
   >;
 
-  const isPointable = isPointableItemForTool(tool, previewOnlyJsonItemIds);
+  const isPointable = (item: EditorUnionOfAllItemInPlayTypes) =>
+    // the tool's own preview is not a surface in the room - the pointer goes
+    // through it, onto whatever it is being previewed against
+    (item.jsonItemId === undefined ||
+      !previewOnlyJsonItemIds.has(item.jsonItemId)) &&
+    toolHandler.isPointableItem(item, tool, room);
   const intersectionOf = (item: EditorUnionOfAllItemInPlayTypes) =>
-    pointIntersectsItemAABB(scrXy, tool, item, cameraAngle, renderBoxes);
+    pointIntersectsItemAABB(scrXy, toolHandler, item, cameraAngle, renderBoxes);
 
   // what the preview was built against is picked, not its previewed version:
   const overriddenItems = roomItemsIterable(room.itemsOverriddenByPreview)
@@ -232,12 +205,9 @@ export const findPointerPointingAt = ({
   const roomId = room.id;
 
   if (itemPointingTo) {
-    const face = pointerIntersectionFace(
-      itemPointingTo,
-      scrXy,
-      tool,
-      cameraAngle,
-    );
+    const face =
+      toolHandler.fixedPointerFace(itemPointingTo, tool) ??
+      pointerIntersectionFace(itemPointingTo, scrXy, cameraAngle);
 
     // special case - some items get an immutable empty object for their stoodOnBy
     // because they are impossible to stand on in-game. Detect this and skip them.
@@ -271,8 +241,7 @@ export const findPointerPointingAt = ({
             itemPointingTo,
             face,
             scrXy,
-            tool,
-            gridResolution,
+            toolHandler.pointerGridResolution(tool, gridResolution),
             cameraAngle,
           ),
         },
