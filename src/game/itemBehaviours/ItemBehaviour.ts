@@ -1,3 +1,5 @@
+import type { UnknownRecord } from "type-fest";
+
 import type { ExportedSoundId } from "../../_generated/sfxdex/soundIds";
 import {
   itemBehaviourKey,
@@ -10,18 +12,20 @@ import type {
   SlidingItem,
   UnionOfAllItemInPlayTypes,
 } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
-import type {
-  BaseItemState,
-  ItemState,
-} from "../../model/itemInPlay/ItemState";
+import type { BaseItemState } from "../../model/itemInPlay/ItemState";
 import type { JsonItemUnion } from "../../model/json/JsonItem";
+import type { SwitchItemModificationUnion } from "../../model/json/SwitchItemModificationUnion";
 import type { Campaign, CharacterName } from "../../model/modelTypes";
 import type { RoomState } from "../../model/RoomState";
 import type { PlanetsLiberated } from "../../store/slices/gameInPlay/gameInPlaySlice";
-import { emptyArray } from "../../utils/empty";
+import { emptyArray, emptyObject } from "../../utils/empty";
+import { entries } from "../../utils/entries";
+import { unitVectors } from "../../utils/vectors/unitVectors";
 import {
   type Aabb,
   boxWithSize,
+  type DirectionXyz8,
+  isXyz,
   type Xy,
   type Xyz,
 } from "../../utils/vectors/vectors";
@@ -439,21 +443,42 @@ export class ItemBehaviour {
   ): void {}
 
   /**
-   * a modifier (eg a switch) has just changed this item's settings, so it can
-   * react in turn - eg a switch switching its own targets
+   * a switch, button or timer that controls this item has changed setting, so
+   * change the item as its `controls` entry says.
+   *
+   * Here, this gives the state the entry has for that setting. Subclasses and
+   * mixins apply the entry's shorthands for what they add to the item
    */
-  onModified<RoomId extends string, RoomItemId extends string>(
-    _item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
+  onControlledByOtherItem<RoomId extends string, RoomItemId extends string>(
+    item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
     /**
-     * the item's state before the modifier changed it
+     * an entry that targets items of this item's type
      */
-    _previousState: ItemState<ItemInPlayType, RoomId, RoomItemId>,
-    _room: RoomState<RoomId, RoomItemId>,
+    modification: SwitchItemModificationUnion<RoomId, RoomItemId>,
     /**
-     * the chain of items already modified, to avoid infinite loops
+     * whether the controller is turning on
+     */
+    isOn: boolean,
+    room: RoomState<RoomId, RoomItemId>,
+    /**
+     * the chain of items already changed, to avoid infinite loops
      */
     _visited: Set<UnionOfAllItemInPlayTypes<RoomId, RoomItemId>>,
-  ): void {}
+  ): void {
+    item.state.switchedAtRoomTime = room.roomTime;
+    item.state.controllerTurnedOn = isOn;
+
+    const state: UnknownRecord = item.state;
+    const settingState: UnknownRecord =
+      modification[`${isOn}State`] ?? emptyObject;
+    for (const [field, settingValue] of entries(settingState)) {
+      // json names the directions of the fields the state holds as vectors:
+      state[field] =
+        isXyz(state[field]) ?
+          unitVectors[settingValue as DirectionXyz8]
+        : settingValue;
+    }
+  }
 
   /**
    * the room holding this item has just been loaded, before any ticks

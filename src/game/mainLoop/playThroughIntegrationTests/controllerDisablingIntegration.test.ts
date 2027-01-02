@@ -335,10 +335,93 @@ test.for([
 
     expect(itemState<"mirror">(gameState, "mirror")).toMatchObject({
       orientation: expectedOrientation,
-      flipDirection: rotates,
+      rotates,
     });
   },
 );
+
+test("a timer rotates a mirror the same way every time it changes setting", () => {
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      heels: {
+        type: "player",
+        position: { x: 0, y: 0, z: 0 },
+        config: { which: "heels" },
+      },
+      timer: {
+        type: "timer",
+        position: { x: 7, y: 7, z: 0 },
+        config: {
+          initiallyOn: false,
+          period: 500,
+          controls: [
+            {
+              expectType: "mirror",
+              rotates: "clockwise",
+              itemIds: ["mirror"],
+            },
+          ],
+        },
+      },
+      mirror: {
+        type: "mirror",
+        position: { x: 2, y: 5, z: 0 },
+        config: { orientation: "awayLeft" },
+      },
+    },
+  });
+
+  playGameThrough(gameState, {
+    until: (gameState) => itemState<"timer">(gameState, "timer").isOn,
+    failAfter: 2_000,
+  });
+  expect(itemState<"mirror">(gameState, "mirror")).toMatchObject({
+    orientation: "awayRight",
+    rotates: "clockwise",
+  });
+
+  playGameThrough(gameState, {
+    until: (gameState) => !itemState<"timer">(gameState, "timer").isOn,
+    failAfter: 2_000,
+  });
+  expect(itemState<"mirror">(gameState, "mirror")).toMatchObject({
+    orientation: "awayLeft",
+    rotates: "clockwise",
+  });
+});
+
+test("a controls entry that gives a mirror no rotation leaves it as it is", () => {
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      heels: {
+        type: "player",
+        position: { x: 0, y: 0, z: 0 },
+        config: { which: "heels" },
+      },
+      timer: {
+        type: "timer",
+        position: { x: 7, y: 7, z: 0 },
+        config: {
+          initiallyOn: false,
+          period: 500,
+          controls: [{ expectType: "mirror", itemIds: ["mirror"] }],
+        },
+      },
+      mirror: {
+        type: "mirror",
+        position: { x: 2, y: 5, z: 0 },
+        config: { orientation: "awayLeft" },
+      },
+    },
+  });
+
+  playGameThrough(gameState, {
+    until: (gameState) => itemState<"timer">(gameState, "timer").isOn,
+    failAfter: 2_000,
+  });
+
+  expect(itemState<"mirror">(gameState, "mirror").orientation).toBe("awayLeft");
+});
 
 test("a switch can disable itself", () => {
   const gameState = setUpBallDroppedOntoController(

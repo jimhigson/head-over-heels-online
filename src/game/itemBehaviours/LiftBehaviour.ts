@@ -28,7 +28,7 @@ import {
 } from "../physics/mechanicsConstants";
 import { mtvWriteInto } from "../physics/mtv";
 import { shadowLift } from "../render/shadows/shadowCastTextures";
-import { DisabledStateMixin } from "./DisabledStateMixin";
+import { DisabledMixin } from "./DisabledMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
 const blockHeight = blockSizePx.z;
@@ -81,7 +81,7 @@ const easedVelocity = (
     Math.min(targetSpeed, currentVelocity * direction.z + maxLiftAcc * deltaMS),
   );
 
-export class LiftBehaviour extends DisabledStateMixin(ItemBehaviour) {
+export class LiftBehaviour extends DisabledMixin(ItemBehaviour) {
   constructor() {
     super({
       shadowCastTexture: shadowLift,

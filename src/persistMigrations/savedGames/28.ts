@@ -231,6 +231,14 @@ const migrateSceneryPlayerInPlace = (
 };
 
 /**
+ * a mirror's state as saves wrote it before the way it last turned was named
+ * `rotates`
+ */
+type LegacyMirrorState = ItemState<"mirror", string, string> & {
+  flipDirection?: "anticlockwise" | "clockwise";
+};
+
+/**
  * saves from before Dec '25 omit the visual facing; it starts at the direction.
  *
  * Needed for saves from v1.13.0 (released December 2025) and earlier.
@@ -698,6 +706,15 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
           // Needed for saves from v27 (released August 2026) and earlier.
           item.state.disabled ??= false;
           break;
+        case "mirror": {
+          // Needed for saves from v27 (released August 2026) and earlier.
+          const mirrorState: LegacyMirrorState = item.state;
+          if (mirrorState.flipDirection !== undefined) {
+            mirrorState.rotates = mirrorState.flipDirection;
+            delete mirrorState.flipDirection;
+          }
+          break;
+        }
         case "heels":
           migratePlayableStateInPlace(item.state);
           migrateHeelsAbilitiesInPlace(item.state);

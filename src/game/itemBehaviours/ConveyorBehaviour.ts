@@ -1,7 +1,10 @@
 import type { Simplify } from "type-fest";
 
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
-import type { FreeItem } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
+import type {
+  FreeItem,
+  UnionOfAllItemInPlayTypes,
+} from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
 import type {
   BaseItemState,
   ItemState,
@@ -11,6 +14,8 @@ import type {
   DisappearingItemState,
 } from "../../model/itemInPlay/ItemStateMap";
 import type { JsonItemUnion } from "../../model/json/JsonItem";
+import type { SwitchItemModification } from "../../model/json/SwitchItemModificationUnion";
+import type { RoomState } from "../../model/RoomState";
 import { pick } from "../../utils/pick";
 import { unitVectors } from "../../utils/vectors/unitVectors";
 import {
@@ -29,12 +34,12 @@ import {
   shadowFullBlock,
   shadowFullBlockFlipX,
 } from "../render/shadows/shadowCastTextures";
-import { DisabledStateMixin } from "./DisabledStateMixin";
+import { DisabledMixin } from "./DisabledMixin";
 import { DisappearOnStandMixin } from "./DisappearOnStandMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
 export class ConveyorBehaviour extends DisappearOnStandMixin(
-  DisabledStateMixin(ItemBehaviour),
+  DisabledMixin(ItemBehaviour),
 ) {
   constructor() {
     super({
@@ -61,6 +66,30 @@ export class ConveyorBehaviour extends DisappearOnStandMixin(
       ...pick(jsonItem.config, "speed"),
       direction: unitVectors[jsonItem.config.direction],
     };
+  }
+
+  /**
+   * the entry's `reverses` is whether the conveyor runs opposite to its config's
+   * direction while its controller is on; it does while the controller is off
+   * otherwise
+   */
+  override onControlledByOtherItem<
+    RoomId extends string,
+    RoomItemId extends string,
+  >(
+    conveyor: ItemTypeUnion<"conveyor", RoomId, RoomItemId>,
+    modification: SwitchItemModification<"conveyor", RoomId, RoomItemId>,
+    isOn: boolean,
+    room: RoomState<RoomId, RoomItemId>,
+    visited: Set<UnionOfAllItemInPlayTypes<RoomId, RoomItemId>>,
+  ): void {
+    super.onControlledByOtherItem(conveyor, modification, isOn, room, visited);
+
+    if (modification.reverses !== undefined) {
+      const { direction } = conveyor.config;
+      conveyor.state.direction =
+        isOn === modification.reverses ? scaleXyz(direction, -1) : direction;
+    }
   }
 
   override movingFloorVelocity<

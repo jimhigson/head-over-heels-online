@@ -1,14 +1,12 @@
-import type { Constructor, Simplify } from "type-fest";
+import type { AllUnionFields, Constructor, Simplify } from "type-fest";
 
 import type { ItemTypeUnion } from "../../../_generated/types/ItemInPlayUnion";
 import {
   itemBehaviourKey,
   type ItemInPlayType,
 } from "../../../model/itemInPlay/ItemInPlay";
-import type {
-  BaseItemState,
-  ItemState,
-} from "../../../model/itemInPlay/ItemState";
+import type { UnionOfAllItemInPlayTypes } from "../../../model/itemInPlay/ItemInPlayNarrowedUnions";
+import type { BaseItemState } from "../../../model/itemInPlay/ItemState";
 import type {
   DisabledItemState,
   FreeItemState,
@@ -16,9 +14,10 @@ import type {
 } from "../../../model/itemInPlay/ItemStateMap";
 import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValuesTable";
 import type { JsonItemUnion } from "../../../model/json/JsonItem";
+import type { SwitchItemModification } from "../../../model/json/SwitchItemModificationUnion";
 import type { RoomState } from "../../../model/RoomState";
 import { unitVectors } from "../../../utils/vectors/unitVectors";
-import { type Aabb, originXyz } from "../../../utils/vectors/vectors";
+import { type Aabb, originXyz, scaleXyz } from "../../../utils/vectors/vectors";
 import type { GameState } from "../../gameState/GameState";
 import { defaultFreeItemStateVels } from "../../gameState/loadRoom/itemDefaultState";
 import type { ItemTouchEvent } from "../../physics/handleTouch/ItemTouchEvent";
@@ -27,7 +26,7 @@ import {
   unitMechanicalResult,
 } from "../../physics/MechanicResult";
 import { getBehaviourForLocomotiveItem } from "../attachBehaviourToItem";
-import { DisabledStateMixin } from "../DisabledStateMixin";
+import { DisabledMixin } from "../DisabledMixin";
 import { FreeItemBehaviour } from "../freeItem/FreeItemBehaviour";
 
 /**
@@ -61,7 +60,7 @@ export type LocomotiveMixin = <B extends LocomotiveBehaviourClass>(
  * locomotion) and what enables them are given by mixins, chosen by their
  * state's `locomotion` and their config's `disabled`
  */
-export class LocomotiveBehaviour extends DisabledStateMixin(FreeItemBehaviour) {
+export class LocomotiveBehaviour extends DisabledMixin(FreeItemBehaviour) {
   override initialState<RoomId extends string, RoomItemId extends string>(
     jsonItem: JsonItemUnion<RoomId, RoomItemId, LocomotiveItemType>,
     aabb: Aabb,
@@ -157,17 +156,61 @@ export class LocomotiveBehaviour extends DisabledStateMixin(FreeItemBehaviour) {
   }
 
   /**
-   * a controller changing the item's locomotion changes its behaviour to the
-   * one with that locomotion's mixin
+   * the entry's `direction` is the way the item faces while its controller is
+   * on; it faces the opposite way while the controller is off. `opposite` turns
+   * the item round every time the controller changes setting
    */
-  override onModified<RoomId extends string, RoomItemId extends string>(
+  override onControlledByOtherItem<
+    RoomId extends string,
+    RoomItemId extends string,
+  >(
     locomotiveItem: LocomotiveItem<RoomId, RoomItemId>,
-    previousState: ItemState<LocomotiveItemType, RoomId, RoomItemId>,
+    modification: SwitchItemModification<
+      LocomotiveItemType,
+      RoomId,
+      RoomItemId
+    >,
+    isOn: boolean,
+    room: RoomState<RoomId, RoomItemId>,
+    visited: Set<UnionOfAllItemInPlayTypes<RoomId, RoomItemId>>,
   ): void {
-    if (locomotiveItem.state.locomotion !== previousState.locomotion) {
-      locomotiveItem[itemBehaviourKey] =
-        getBehaviourForLocomotiveItem(locomotiveItem);
+    super.onControlledByOtherItem(
+      locomotiveItem,
+      modification,
+      isOn,
+      room,
+      visited,
+    );
+
+    const { state } = locomotiveItem;
+    // only some locomotive types can be turned by a controller:
+    const { direction, opposite }: AllUnionFields<typeof modification> =
+      modification;
+    if (direction !== undefined) {
+      state.direction =
+        isOn ? unitVectors[direction] : scaleXyz(unitVectors[direction], -1);
     }
+    if (opposite !== undefined) {
+      state.direction = scaleXyz(state.direction, -1);
+    }
+
+    if (!state.disabled) {
+      state.everEnabled = true;
+    }
+
+    this.matchBehaviourToLocomotion(locomotiveItem);
+  }
+
+  /**
+   * give the item the behaviour with the mixin of the locomotion its state now
+   * has
+   */
+  protected matchBehaviourToLocomotion<
+    RoomId extends string,
+    RoomItemId extends string,
+  >(locomotiveItem: LocomotiveItem<RoomId, RoomItemId>): void {
+    locomotiveItem[itemBehaviourKey] =
+      getBehaviourForLocomotiveItem(locomotiveItem);
   }
 
   /**

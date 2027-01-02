@@ -13,13 +13,13 @@ import { unitVectors } from "../../utils/vectors/unitVectors";
 import type { Aabb } from "../../utils/vectors/vectors";
 import { collisionOrderMovementControl } from "../physics/mechanicsConstants";
 import { shadowSmallRound } from "../render/shadows/shadowCastTextures";
-import { DisabledStateMixin } from "./DisabledStateMixin";
+import { DisabledMixin } from "./DisabledMixin";
 import { FreeItemBehaviour } from "./freeItem/FreeItemBehaviour";
 
 /**
  * the bots moved about by joysticks
  */
-export class CharlesBehaviour extends DisabledStateMixin(FreeItemBehaviour) {
+export class CharlesBehaviour extends DisabledMixin(FreeItemBehaviour) {
   constructor() {
     super({
       shadowCastTexture: shadowSmallRound,

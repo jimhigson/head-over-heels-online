@@ -1,5 +1,5 @@
 import { playableTailwindSpriteClassname } from "../game/components/tailwindSprites/playableTailwindSpriteClassname";
-import { resolveMirrorPaneNumber } from "../game/render/itemAppearances/mirror/resolveMirrorPaneNumber";
+import { resolveMirrorPaneNumber } from "../game/render/itemAppearances/mirror/mirrorAppearance";
 import type { JsonItemUnion } from "../model/json/JsonItem";
 import { twClass } from "../utils/twClass.tsx" with { type: "macro" };
 import { cameraAngleBase } from "../utils/vectors/cameraAngleVectors";
