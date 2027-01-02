@@ -263,7 +263,7 @@
                         "additionalProperties": false,
                         "properties": {
                           "controls": {
-                            "$ref": "#/definitions/controls_62921b"
+                            "$ref": "#/definitions/controls_e0de22"
                           },
                           "disabled": {
                             "description": "disabled buttons can't be pressed until a controller enables them",
@@ -581,6 +581,9 @@
                       "delay": {
                         "description": "how long to delay until the first emitting? after this time the first emit will happen, then all others will continue at the period interval. undefined is treated the same as 0",
                         "type": "number"
+                      },
+                      "disabled": {
+                        "$ref": "#/definitions/disabled_b6eae5"
                       },
                       "emits": {
                         "anyOf": [
@@ -1212,7 +1215,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "config": {
-                    "$ref": "#/definitions/falseState_934b86"
+                    "$ref": "#/definitions/falseState_5a9a8d"
                   },
                   "position": {
                     "$ref": "#/definitions/position_89ff45"
@@ -1281,6 +1284,9 @@
                       },
                       "direction": {
                         "$ref": "#/definitions/direction_7defd8"
+                      },
+                      "disabled": {
+                        "$ref": "#/definitions/disabled_4fb2be"
                       },
                       "top": {
                         "type": "number"
@@ -1618,7 +1624,7 @@
                         "additionalProperties": false,
                         "properties": {
                           "controls": {
-                            "$ref": "#/definitions/controls_62921b"
+                            "$ref": "#/definitions/controls_e0de22"
                           },
                           "disabled": {
                             "description": "disabled switches can't be toggled until a controller enables them",
@@ -1698,7 +1704,7 @@
                     "additionalProperties": false,
                     "properties": {
                       "controls": {
-                        "$ref": "#/definitions/controls_62921b"
+                        "$ref": "#/definitions/controls_e0de22"
                       },
                       "delay": {
                         "type": "number"
@@ -2443,6 +2449,55 @@
       },
       "type": "object"
     },
+    "controls_219cfa": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/controls_block_1afc36"
+        },
+        {
+          "$ref": "#/definitions/controls_block_aba1db"
+        },
+        {
+          "$ref": "#/definitions/controls_2cf8e2"
+        },
+        {
+          "$ref": "#/definitions/controls_charles_244e75"
+        },
+        {
+          "$ref": "#/definitions/controls_conveyor_0cf4a9"
+        },
+        {
+          "$ref": "#/definitions/controls_deadlyBlock_1c2738"
+        },
+        {
+          "$ref": "#/definitions/controls_emitter_b00ebd"
+        },
+        {
+          "$ref": "#/definitions/controls_joystick_819761"
+        },
+        {
+          "$ref": "#/definitions/controls_lamp_5137d2"
+        },
+        {
+          "$ref": "#/definitions/controls_lift_5abe0a"
+        },
+        {
+          "$ref": "#/definitions/controls_mirror_88b89f"
+        },
+        {
+          "$ref": "#/definitions/controls_switch_fc8540"
+        },
+        {
+          "$ref": "#/definitions/controls_teleporter_e00b8d"
+        },
+        {
+          "$ref": "#/definitions/controls_f0d61b"
+        },
+        {
+          "$ref": "#/definitions/controls_fde67f"
+        }
+      ]
+    },
     "controls_2cf8e2": {
       "additionalProperties": false,
       "properties": {
@@ -2467,12 +2522,6 @@
       },
       "required": ["expectType"],
       "type": "object"
-    },
-    "controls_62921b": {
-      "items": {
-        "$ref": "#/definitions/controls_e67151"
-      },
-      "type": "array"
     },
     "controls_block_1afc36": {
       "additionalProperties": false,
@@ -2599,64 +2648,24 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_e67151": {
-      "anyOf": [
-        {
-          "$ref": "#/definitions/controls_block_1afc36"
-        },
-        {
-          "$ref": "#/definitions/controls_block_aba1db"
-        },
-        {
-          "$ref": "#/definitions/controls_2cf8e2"
-        },
-        {
-          "$ref": "#/definitions/controls_charles_244e75"
-        },
-        {
-          "$ref": "#/definitions/controls_conveyor_0cf4a9"
-        },
-        {
-          "$ref": "#/definitions/controls_deadlyBlock_1c2738"
-        },
-        {
-          "$ref": "#/definitions/controls_emitter_3495e5"
-        },
-        {
-          "$ref": "#/definitions/controls_joystick_fff611"
-        },
-        {
-          "$ref": "#/definitions/controls_lamp_5137d2"
-        },
-        {
-          "$ref": "#/definitions/controls_lift_905b4d"
-        },
-        {
-          "$ref": "#/definitions/controls_mirror_88b89f"
-        },
-        {
-          "$ref": "#/definitions/controls_switch_fc8540"
-        },
-        {
-          "$ref": "#/definitions/controls_teleporter_e00b8d"
-        },
-        {
-          "$ref": "#/definitions/controls_f0d61b"
-        },
-        {
-          "$ref": "#/definitions/controls_fde67f"
-        }
-      ]
+    "controls_e0de22": {
+      "items": {
+        "$ref": "#/definitions/controls_219cfa"
+      },
+      "type": "array"
     },
-    "controls_emitter_3495e5": {
+    "controls_emitter_b00ebd": {
       "additionalProperties": false,
       "properties": {
+        "disabled": {
+          "$ref": "#/definitions/disabled_66ca38"
+        },
         "expectType": {
           "const": "emitter",
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_01aadb"
+          "$ref": "#/definitions/falseState_841433"
         },
         "itemIds": {
           "items": {
@@ -2665,10 +2674,10 @@
           "type": "array"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_01aadb"
+          "$ref": "#/definitions/falseState_841433"
         }
       },
-      "required": ["expectType", "trueState", "falseState"],
+      "required": ["expectType"],
       "type": "object"
     },
     "controls_f0d61b": {
@@ -2731,15 +2740,18 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_joystick_fff611": {
+    "controls_joystick_819761": {
       "additionalProperties": false,
       "properties": {
+        "disabled": {
+          "$ref": "#/definitions/disabled_6e4372"
+        },
         "expectType": {
           "const": "joystick",
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_934b86"
+          "$ref": "#/definitions/falseState_5a9a8d"
         },
         "itemIds": {
           "items": {
@@ -2748,10 +2760,10 @@
           "type": "array"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_934b86"
+          "$ref": "#/definitions/falseState_5a9a8d"
         }
       },
-      "required": ["expectType", "trueState", "falseState"],
+      "required": ["expectType"],
       "type": "object"
     },
     "controls_lamp_5137d2": {
@@ -2780,15 +2792,18 @@
       "required": ["expectType"],
       "type": "object"
     },
-    "controls_lift_905b4d": {
+    "controls_lift_5abe0a": {
       "additionalProperties": false,
       "properties": {
+        "disabled": {
+          "$ref": "#/definitions/disabled_f945dd"
+        },
         "expectType": {
           "const": "lift",
           "type": "string"
         },
         "falseState": {
-          "$ref": "#/definitions/falseState_2c4913"
+          "$ref": "#/definitions/falseState_8bf297"
         },
         "itemIds": {
           "items": {
@@ -2797,10 +2812,10 @@
           "type": "array"
         },
         "trueState": {
-          "$ref": "#/definitions/falseState_2c4913"
+          "$ref": "#/definitions/falseState_8bf297"
         }
       },
-      "required": ["expectType", "trueState", "falseState"],
+      "required": ["expectType"],
       "type": "object"
     },
     "controls_mirror_88b89f": {
@@ -3071,8 +3086,23 @@
       "enum": [false, true],
       "type": "boolean"
     },
+    "disabled_4fb2be": {
+      "description": "disabled lifts don't move until a controller enables them",
+      "enum": [false, true],
+      "type": "boolean"
+    },
     "disabled_655d55": {
       "description": "shorthand for the controllers disabled in the on setting and enabled in the off setting, or the reverse:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
+      "enum": [false, true],
+      "type": "boolean"
+    },
+    "disabled_66ca38": {
+      "description": "shorthand for emitters disabled in the on setting and enabled in the off setting, or the reverse:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
+      "enum": [false, true],
+      "type": "boolean"
+    },
+    "disabled_6e4372": {
+      "description": "shorthand for joysticks disabled in the on setting and enabled in the off setting, or the reverse:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
       "enum": [false, true],
       "type": "boolean"
     },
@@ -3083,6 +3113,11 @@
     },
     "disabled_9b52e8": {
       "description": "if true, the lamp is not shining (emitting its light beam)",
+      "enum": [false, true],
+      "type": "boolean"
+    },
+    "disabled_b6eae5": {
+      "description": "disabled emitters don't emit until a controller enables them",
       "enum": [false, true],
       "type": "boolean"
     },
@@ -3098,6 +3133,16 @@
     },
     "disabled_ce38ea": {
       "description": "shorthand for deadly blocks disabled in the on setting and enabled in the off setting, or the reverse:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
+      "enum": [false, true],
+      "type": "boolean"
+    },
+    "disabled_ce9113": {
+      "description": "disabled joysticks don't control anything until a controller enables them",
+      "enum": [false, true],
+      "type": "boolean"
+    },
+    "disabled_f945dd": {
+      "description": "shorthand for lifts disabled in the on setting and enabled in the off setting, or the reverse:   true: {trueState: {disabled: true}, falseState: {disabled: false}},   false: {trueState: {disabled: false}, falseState: {disabled: true}},",
       "enum": [false, true],
       "type": "boolean"
     },
@@ -3814,39 +3859,6 @@
       "enum": ["away", "left", "right", "towards"],
       "type": "string"
     },
-    "falseState_01aadb": {
-      "additionalProperties": false,
-      "properties": {
-        "delay": {
-          "description": "how long to delay until the first emitting? after this time the first emit will happen, then all others will continue at the period interval. undefined is treated the same as 0",
-          "type": "number"
-        },
-        "emits": {
-          "$ref": "#/definitions/emits_64adae"
-        },
-        "lastEmittedAtRoomTime": {
-          "type": "number"
-        },
-        "maximum": {
-          "$ref": "#/definitions/maximum_b7473b"
-        },
-        "maximumAtOnce": {
-          "description": "How many items emitted from this emitter can be in the room at once? If undefined, no limit. If already this many items in the room, the items will have to be removed from the room before more can be emitted (for example, collecting an emitted pickup)",
-          "type": "number"
-        },
-        "period": {
-          "description": "how long between emissions?",
-          "type": "number"
-        },
-        "playerInsideAtRoomTime": {
-          "type": "number"
-        },
-        "quantityEmitted": {
-          "type": "number"
-        }
-      },
-      "type": "object"
-    },
     "falseState_0fc033": {
       "additionalProperties": false,
       "properties": {
@@ -3861,21 +3873,6 @@
         },
         "expires": {
           "$ref": "#/definitions/expires_0ab20d"
-        }
-      },
-      "type": "object"
-    },
-    "falseState_2c4913": {
-      "additionalProperties": false,
-      "properties": {
-        "bottom": {
-          "type": "number"
-        },
-        "direction": {
-          "$ref": "#/definitions/direction_7defd8"
-        },
-        "top": {
-          "type": "number"
         }
       },
       "type": "object"
@@ -3898,6 +3895,18 @@
       "properties": {
         "disappearing": {
           "type": "null"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_5a9a8d": {
+      "additionalProperties": false,
+      "properties": {
+        "controls": {
+          "$ref": "#/definitions/controls_fba182"
+        },
+        "disabled": {
+          "$ref": "#/definitions/disabled_ce9113"
         }
       },
       "type": "object"
@@ -3927,11 +3936,56 @@
       },
       "type": "object"
     },
-    "falseState_934b86": {
+    "falseState_841433": {
       "additionalProperties": false,
       "properties": {
-        "controls": {
-          "$ref": "#/definitions/controls_fba182"
+        "delay": {
+          "description": "how long to delay until the first emitting? after this time the first emit will happen, then all others will continue at the period interval. undefined is treated the same as 0",
+          "type": "number"
+        },
+        "disabled": {
+          "$ref": "#/definitions/disabled_b6eae5"
+        },
+        "emits": {
+          "$ref": "#/definitions/emits_64adae"
+        },
+        "lastEmittedAtRoomTime": {
+          "type": "number"
+        },
+        "maximum": {
+          "$ref": "#/definitions/maximum_b7473b"
+        },
+        "maximumAtOnce": {
+          "description": "How many items emitted from this emitter can be in the room at once? If undefined, no limit. If already this many items in the room, the items will have to be removed from the room before more can be emitted (for example, collecting an emitted pickup)",
+          "type": "number"
+        },
+        "period": {
+          "description": "how long between emissions?",
+          "type": "number"
+        },
+        "playerInsideAtRoomTime": {
+          "type": "number"
+        },
+        "quantityEmitted": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "falseState_8bf297": {
+      "additionalProperties": false,
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "direction": {
+          "$ref": "#/definitions/direction_7defd8"
+        },
+        "disabled": {
+          "$ref": "#/definitions/disabled_4fb2be"
+        },
+        "top": {
+          "type": "number"
         }
       },
       "type": "object"

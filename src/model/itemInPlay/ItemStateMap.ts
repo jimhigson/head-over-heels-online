@@ -3,6 +3,7 @@ import type {
   Merge,
   OverrideProperties,
   SetProperty,
+  SetRequired,
   Simplify,
 } from "type-fest";
 
@@ -316,15 +317,19 @@ export type LiftState<
     vels: {
       lift: Xyz;
     };
-  } & OverrideProperties<
-    ItemConfigMap<RoomId, RoomItemId, SceneryName>["lift"],
-    {
-      /**
-       * the way the lift is going, as a unit vector straight up or down
-       * (not a DirectionZ string like in the config)
-       */
-      direction: Xyz;
-    }
+  } & SetRequired<
+    OverrideProperties<
+      ItemConfigMap<RoomId, RoomItemId, SceneryName>["lift"],
+      {
+        /**
+         * the way the lift is going, as a unit vector straight up or down
+         * (not a DirectionZ string like in the config)
+         */
+        direction: Xyz;
+      }
+    >,
+    // optional in the config, but always set in the state:
+    "disabled"
   >
 >;
 
@@ -343,10 +348,14 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
       lastEmittedAtRoomTime: number;
       quantityEmitted: number;
       playerInsideAtRoomTime?: number;
-    } & Omit<
-      // copying the config into the state means that these settings are mutable at play-time. eg, by switches
-      ItemConfigMap<RoomId, RoomItemId, SceneryName>["emitter"],
-      "offset" | "sound" | "times" | "whenPlayerInside"
+    } & SetRequired<
+      Omit<
+        // copying the config into the state means that these settings are mutable at play-time. eg, by switches
+        ItemConfigMap<RoomId, RoomItemId, SceneryName>["emitter"],
+        "offset" | "sound" | "times" | "whenPlayerInside"
+      >,
+      // optional in the config, but always set in the state:
+      "disabled"
     >
   >;
 
@@ -354,7 +363,11 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     // the direction the joystick was pushed most recently, as a cardinal unit
     // vector:
     lastPushDirection: undefined | Xyz;
-  } & ItemConfigMap<RoomId, RoomItemId, SceneryName>["joystick"]; // copying the config into the state means that these settings are mutable at run-time. eg, changing what the joystick controls using switches
+  } & SetRequired<
+    ItemConfigMap<RoomId, RoomItemId, SceneryName>["joystick"], // copying the config into the state means that these settings are mutable at run-time. eg, changing what the joystick controls using switches
+    // optional in the config, but always set in the state:
+    "disabled"
+  >;
   teleporter: Omit<
     ItemConfigMap<RoomId, RoomItemId, SceneryName>["teleporter"],
     "times"
@@ -363,7 +376,7 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
     Omit<ItemConfigMap<RoomId, RoomItemId, SceneryName>["teleporter"], "times">; // copying the config into the state means that these settings are mutable at run-time. eg, by switches
 
   deadlyBlock: {
-    disabled?: boolean;
+    disabled: boolean;
   };
   pushableBlock: FreeItemState<RoomItemId>;
   movingPlatform: FreeItemState<RoomItemId> & ItemWithMovementState;
@@ -427,13 +440,17 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
 
   stopAutowalk: EmptyObject;
   conveyor: Simplify<
-    Omit<
-      ItemInPlayConfig<"conveyor", RoomId, RoomItemId>,
-      /** omit disappearing since it gets this now from @see BaseItemState.disappearing with a slightly different type */
-      | "disappearing"
-      // switches can't change times, so they stay in the config:
-      | "times"
-    > // copying the config into the state means that these settings are mutable at run-time. eg, by switches
+    SetRequired<
+      Omit<
+        ItemInPlayConfig<"conveyor", RoomId, RoomItemId>,
+        /** omit disappearing since it gets this now from @see BaseItemState.disappearing with a slightly different type */
+        | "disappearing"
+        // switches can't change times, so they stay in the config:
+        | "times"
+      >, // copying the config into the state means that these settings are mutable at run-time. eg, by switches
+      // optional in the config, but always set in the state:
+      "disabled"
+    >
   >;
   switch: {
     /**
@@ -464,7 +481,7 @@ export type ItemStateMap<RoomId extends string, RoomItemId extends string> = {
   >;
   charles: FreeItemState<RoomItemId> & {
     facing: Xy;
-    disabled?: boolean;
+    disabled: boolean;
   };
 
   scroll: FreeItemState<RoomItemId>;

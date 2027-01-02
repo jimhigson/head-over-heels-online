@@ -1,8 +1,8 @@
 import { type AnimatedSprite, Container, type Renderer } from "pixi.js";
 
+import { itemBehaviourKey } from "../../../../../model/itemInPlay/ItemInPlay";
 import type { RoomState } from "../../../../../model/RoomState";
 import type { Spritesheets } from "../../../../../sprites/spritesheet/Spritesheets";
-import { teleporterIsActive } from "../../../../physics/mechanics/teleporterIsActive";
 import {
   createSprite,
   framesWithOriginalGameTimings,
@@ -87,7 +87,7 @@ export const jumpButtonAppearance: ButtonAppearance<
   const isStandingOnActiveTeleporter =
     standingOn === null ? false : (
       standingOn.type === "teleporter" &&
-      teleporterIsActive(standingOn, planetsLiberated)
+      !standingOn[itemBehaviourKey].isDisabled(standingOn, planetsLiberated)
     );
 
   const pressed = buttonActionsPressed(button.actions, inputStateTracker);

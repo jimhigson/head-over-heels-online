@@ -14,7 +14,6 @@ import {
   collisionOrderKnockable,
   collisionOrderLeastImpactful,
   collisionOrderMoveable,
-  collisionOrderMovementControl,
   collisionOrderUntouchable,
 } from "../physics/mechanicsConstants";
 import {
@@ -32,6 +31,7 @@ import {
 import { BarrierBehaviour } from "./BarrierBehaviour";
 import { BlockBehaviour } from "./BlockBehaviour";
 import { BlockerBehaviour } from "./BlockerBehaviour";
+import { CharlesBehaviour } from "./CharlesBehaviour";
 import { ConveyorBehaviour } from "./ConveyorBehaviour";
 import { DeadlyBlockBehaviour } from "./DeadlyBlockBehaviour";
 import { DoorFrameBehaviour } from "./DoorFrameBehaviour";
@@ -197,11 +197,7 @@ const behaviours = new Map<ItemBehaviourCacheKey, ItemBehaviour>(
       collisionOrder: collisionOrderLeastImpactful,
     }),
     button: new ButtonBehaviour(),
-    charles: new FreeItemBehaviour({
-      shadowCastTexture: shadowSmallRound,
-      mass: 3,
-      collisionOrder: collisionOrderMovementControl,
-    }),
+    charles: new CharlesBehaviour(),
     conveyor: new ConveyorBehaviour(),
     deadlyBlock: new DeadlyBlockBehaviour(),
     doorFrame: new DoorFrameBehaviour(),

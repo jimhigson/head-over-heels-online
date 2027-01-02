@@ -279,7 +279,14 @@ export type RoomJsonSchema = {
                 | {
                     expectType: "emitter";
                     itemIds?: string[];
-                    trueState: {
+                    /**
+                     * shorthand for emitters disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                    trueState?: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -2107,8 +2114,12 @@ export type RoomJsonSchema = {
                        * (for example, collecting an emitted pickup)
                        */
                       maximumAtOnce?: number;
+                      /**
+                       * disabled emitters don't emit until a controller enables them
+                       */
+                      disabled?: false | true;
                     };
-                    falseState: {
+                    falseState?: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -3936,12 +3947,27 @@ export type RoomJsonSchema = {
                        * (for example, collecting an emitted pickup)
                        */
                       maximumAtOnce?: number;
+                      /**
+                       * disabled emitters don't emit until a controller enables them
+                       */
+                      disabled?: false | true;
                     };
                   }
                 | {
                     expectType: "joystick";
                     itemIds?: string[];
-                    trueState: {
+                    /**
+                     * shorthand for joysticks disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                    trueState?: {
+                      /**
+                       * disabled joysticks don't control anything until a controller enables them
+                       */
+                      disabled?: false | true;
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -3949,7 +3975,11 @@ export type RoomJsonSchema = {
                        */
                       controls?: string[];
                     };
-                    falseState: {
+                    falseState?: {
+                      /**
+                       * disabled joysticks don't control anything until a controller enables them
+                       */
+                      disabled?: false | true;
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -3984,21 +4014,36 @@ export type RoomJsonSchema = {
                 | {
                     expectType: "lift";
                     itemIds?: string[];
-                    trueState: {
+                    /**
+                     * shorthand for lifts disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                    trueState?: {
                       top?: number;
                       bottom?: number;
                       /**
                        * which way the lift starts going
                        */
                       direction?: "down" | "up";
+                      /**
+                       * disabled lifts don't move until a controller enables them
+                       */
+                      disabled?: false | true;
                     };
-                    falseState: {
+                    falseState?: {
                       top?: number;
                       bottom?: number;
                       /**
                        * which way the lift starts going
                        */
                       direction?: "down" | "up";
+                      /**
+                       * disabled lifts don't move until a controller enables them
+                       */
+                      disabled?: false | true;
                     };
                   }
                 | {
@@ -6751,6 +6796,10 @@ export type RoomJsonSchema = {
             | "uhOh"
             | "useItemFail"
             | null;
+          /**
+           * disabled emitters don't emit until a controller enables them
+           */
+          disabled?: false | true;
         };
       }
     | {
@@ -6931,6 +6980,10 @@ export type RoomJsonSchema = {
            * how the original game always behaved.
            */
           controls?: string[];
+          /**
+           * disabled joysticks don't control anything until a controller enables them
+           */
+          disabled?: false | true;
         };
       }
     | {
@@ -6973,6 +7026,10 @@ export type RoomJsonSchema = {
            * which way the lift starts going
            */
           direction: "down" | "up";
+          /**
+           * disabled lifts don't move until a controller enables them
+           */
+          disabled?: false | true;
         };
       }
     | {
@@ -7398,7 +7455,14 @@ export type RoomJsonSchema = {
                 | {
                     expectType: "emitter";
                     itemIds?: string[];
-                    trueState: {
+                    /**
+                     * shorthand for emitters disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                    trueState?: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -9226,8 +9290,12 @@ export type RoomJsonSchema = {
                        * (for example, collecting an emitted pickup)
                        */
                       maximumAtOnce?: number;
+                      /**
+                       * disabled emitters don't emit until a controller enables them
+                       */
+                      disabled?: false | true;
                     };
-                    falseState: {
+                    falseState?: {
                       lastEmittedAtRoomTime?: number;
                       quantityEmitted?: number;
                       playerInsideAtRoomTime?: number;
@@ -11055,12 +11123,27 @@ export type RoomJsonSchema = {
                        * (for example, collecting an emitted pickup)
                        */
                       maximumAtOnce?: number;
+                      /**
+                       * disabled emitters don't emit until a controller enables them
+                       */
+                      disabled?: false | true;
                     };
                   }
                 | {
                     expectType: "joystick";
                     itemIds?: string[];
-                    trueState: {
+                    /**
+                     * shorthand for joysticks disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                    trueState?: {
+                      /**
+                       * disabled joysticks don't control anything until a controller enables them
+                       */
+                      disabled?: false | true;
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -11068,7 +11151,11 @@ export type RoomJsonSchema = {
                        */
                       controls?: string[];
                     };
-                    falseState: {
+                    falseState?: {
+                      /**
+                       * disabled joysticks don't control anything until a controller enables them
+                       */
+                      disabled?: false | true;
                       /**
                        * item ids of all the items (probably Charles) that this joystick controls.
                        * if omitted, the joystick controls every charles in its room — which is
@@ -11103,21 +11190,36 @@ export type RoomJsonSchema = {
                 | {
                     expectType: "lift";
                     itemIds?: string[];
-                    trueState: {
+                    /**
+                     * shorthand for lifts disabled in the on setting and enabled in the off
+                     * setting, or the reverse:
+                     *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                     *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                     */
+                    disabled?: false | true;
+                    trueState?: {
                       top?: number;
                       bottom?: number;
                       /**
                        * which way the lift starts going
                        */
                       direction?: "down" | "up";
+                      /**
+                       * disabled lifts don't move until a controller enables them
+                       */
+                      disabled?: false | true;
                     };
-                    falseState: {
+                    falseState?: {
                       top?: number;
                       bottom?: number;
                       /**
                        * which way the lift starts going
                        */
                       direction?: "down" | "up";
+                      /**
+                       * disabled lifts don't move until a controller enables them
+                       */
+                      disabled?: false | true;
                     };
                   }
                 | {
@@ -12006,7 +12108,14 @@ export type RoomJsonSchema = {
             | {
                 expectType: "emitter";
                 itemIds?: string[];
-                trueState: {
+                /**
+                 * shorthand for emitters disabled in the on setting and enabled in the off
+                 * setting, or the reverse:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+                trueState?: {
                   lastEmittedAtRoomTime?: number;
                   quantityEmitted?: number;
                   playerInsideAtRoomTime?: number;
@@ -13824,8 +13933,12 @@ export type RoomJsonSchema = {
                    * (for example, collecting an emitted pickup)
                    */
                   maximumAtOnce?: number;
+                  /**
+                   * disabled emitters don't emit until a controller enables them
+                   */
+                  disabled?: false | true;
                 };
-                falseState: {
+                falseState?: {
                   lastEmittedAtRoomTime?: number;
                   quantityEmitted?: number;
                   playerInsideAtRoomTime?: number;
@@ -15643,12 +15756,27 @@ export type RoomJsonSchema = {
                    * (for example, collecting an emitted pickup)
                    */
                   maximumAtOnce?: number;
+                  /**
+                   * disabled emitters don't emit until a controller enables them
+                   */
+                  disabled?: false | true;
                 };
               }
             | {
                 expectType: "joystick";
                 itemIds?: string[];
-                trueState: {
+                /**
+                 * shorthand for joysticks disabled in the on setting and enabled in the off
+                 * setting, or the reverse:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+                trueState?: {
+                  /**
+                   * disabled joysticks don't control anything until a controller enables them
+                   */
+                  disabled?: false | true;
                   /**
                    * item ids of all the items (probably Charles) that this joystick controls.
                    * if omitted, the joystick controls every charles in its room — which is
@@ -15656,7 +15784,11 @@ export type RoomJsonSchema = {
                    */
                   controls?: string[];
                 };
-                falseState: {
+                falseState?: {
+                  /**
+                   * disabled joysticks don't control anything until a controller enables them
+                   */
+                  disabled?: false | true;
                   /**
                    * item ids of all the items (probably Charles) that this joystick controls.
                    * if omitted, the joystick controls every charles in its room — which is
@@ -15691,21 +15823,36 @@ export type RoomJsonSchema = {
             | {
                 expectType: "lift";
                 itemIds?: string[];
-                trueState: {
+                /**
+                 * shorthand for lifts disabled in the on setting and enabled in the off
+                 * setting, or the reverse:
+                 *   true: {trueState: {disabled: true}, falseState: {disabled: false}},
+                 *   false: {trueState: {disabled: false}, falseState: {disabled: true}},
+                 */
+                disabled?: false | true;
+                trueState?: {
                   top?: number;
                   bottom?: number;
                   /**
                    * which way the lift starts going
                    */
                   direction?: "down" | "up";
+                  /**
+                   * disabled lifts don't move until a controller enables them
+                   */
+                  disabled?: false | true;
                 };
-                falseState: {
+                falseState?: {
                   top?: number;
                   bottom?: number;
                   /**
                    * which way the lift starts going
                    */
                   direction?: "down" | "up";
+                  /**
+                   * disabled lifts don't move until a controller enables them
+                   */
+                  disabled?: false | true;
                 };
               }
             | {

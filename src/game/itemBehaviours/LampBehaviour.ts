@@ -41,6 +41,7 @@ import {
 } from "../physics/mechanicsConstants";
 import { shadowFullBlock } from "../render/shadows/shadowCastTextures";
 import { getBehaviourForItemTypeAndConfig } from "./attachBehaviourToItem";
+import { DisabledStateMixin } from "./DisabledStateMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
 /** how far above the bottom of each block of the emitting lamp the beam sits */
@@ -477,7 +478,7 @@ export const tickLampLightBeams = <
 /**
  * emits a beam of light along an axis when activated
  */
-export class LampBehaviour extends ItemBehaviour {
+export class LampBehaviour extends DisabledStateMixin(ItemBehaviour) {
   constructor() {
     super({
       shadowCastTexture: shadowFullBlock,

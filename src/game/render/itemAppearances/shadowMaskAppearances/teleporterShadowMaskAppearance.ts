@@ -1,15 +1,15 @@
 import type { Sprite } from "pixi.js";
 
+import { itemBehaviourKey } from "../../../../model/itemInPlay/ItemInPlay";
 import { isStoodOnByPlayable } from "../../../../model/stoodOnItemsLookup";
 import { maybeRenderContainerToSprite } from "../../../../utils/pixi/bakeContainerToSprite";
 import { nearestQuarterAngle } from "../../../../utils/vectors/cameraAngleVectors";
-import { teleporterIsActive } from "../../../physics/mechanics/teleporterIsActive";
 import { createSprite } from "../../createSprite";
 import type { ItemAppearance } from "../ItemAppearance";
 
 type RenderProps = {
   flashing: boolean;
-  activated: boolean;
+  disabled: boolean;
 };
 
 export const teleporterShadowMaskAppearance: ItemAppearance<
@@ -39,13 +39,13 @@ export const teleporterShadowMaskAppearance: ItemAppearance<
 
   const currentlyRenderedProps = currentRendering?.renderProps;
 
-  const activated = teleporterIsActive(item, planetsLiberated);
+  const disabled = item[itemBehaviourKey].isDisabled(item, planetsLiberated);
 
-  const flashing = activated && isStoodOnByPlayable(stoodOnBy, room);
+  const flashing = !disabled && isStoodOnByPlayable(stoodOnBy, room);
 
   const render =
     currentlyRenderedProps === undefined ||
-    activated !== currentlyRenderedProps.activated ||
+    disabled !== currentlyRenderedProps.disabled ||
     flashing !== currentlyRenderedProps.flashing;
 
   if (!render) {
@@ -60,7 +60,7 @@ export const teleporterShadowMaskAppearance: ItemAppearance<
           flashing ? `shadowMask.${type}.flashing`
             // an inactive pad is drawn as a block only uncolourised, where
             // greying can't show - its mask matches what is drawn:
-          : !activated && spritesheetMeta.isUncolourisedOf !== undefined ?
+          : disabled && spritesheetMeta.isUncolourisedOf !== undefined ?
             "shadowMask.artificial"
           : `shadowMask.${type}`,
         // multiplied masks tile along their world axes, which the projection
@@ -71,6 +71,6 @@ export const teleporterShadowMaskAppearance: ItemAppearance<
         times: { ...times, z: 1 },
       }),
     ),
-    renderProps: { flashing, activated },
+    renderProps: { flashing, disabled },
   };
 };

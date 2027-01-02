@@ -13,6 +13,7 @@ import type {
 import type { SwitchItemModificationUnion } from "../../model/json/SwitchConfig";
 import type { Campaign, CharacterName } from "../../model/modelTypes";
 import type { RoomState } from "../../model/RoomState";
+import type { PlanetsLiberated } from "../../store/slices/gameInPlay/gameInPlaySlice";
 import { emptyArray } from "../../utils/empty";
 import type { Xy, Xyz } from "../../utils/vectors/vectors";
 import type { GameState } from "../gameState/GameState";
@@ -266,6 +267,19 @@ export class ItemBehaviour {
     _item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
   ): boolean {
     return true;
+  }
+
+  /**
+   * whether the item is currently disabled, so not doing what it does
+   */
+  isDisabled<RoomId extends string, RoomItemId extends string>(
+    _item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
+    /**
+     * which planets have been liberated so far
+     */
+    _planetsLiberated: PlanetsLiberated,
+  ): boolean {
+    return false;
   }
 
   /**

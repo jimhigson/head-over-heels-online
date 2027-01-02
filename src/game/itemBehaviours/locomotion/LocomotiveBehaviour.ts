@@ -14,6 +14,7 @@ import {
   type MechanicResult,
   unitMechanicalResult,
 } from "../../physics/MechanicResult";
+import { DisabledStateMixin } from "../DisabledStateMixin";
 import { FreeItemBehaviour } from "../freeItem/FreeItemBehaviour";
 
 /**
@@ -47,7 +48,7 @@ export type LocomotiveMixin = <B extends LocomotiveBehaviourClass>(
  * locomotion) and what enables them are given by mixins, chosen by their
  * config's `movement` and `disabled`
  */
-export class LocomotiveBehaviour extends FreeItemBehaviour {
+export class LocomotiveBehaviour extends DisabledStateMixin(FreeItemBehaviour) {
   override mechanicResults<RoomId extends string, RoomItemId extends string>(
     locomotiveItem: LocomotiveItem<RoomId, RoomItemId>,
     room: RoomState<RoomId, RoomItemId>,

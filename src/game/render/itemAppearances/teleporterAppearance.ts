@@ -1,3 +1,4 @@
+import { itemBehaviourKey } from "../../../model/itemInPlay/ItemInPlay";
 import { isStoodOnByPlayable } from "../../../model/stoodOnItemsLookup";
 import { variantTextureId } from "../../../sprites/spritesheet/variantTextureId";
 import {
@@ -7,13 +8,12 @@ import {
 import { nearestQuarterAngle } from "../../../utils/vectors/cameraAngleVectors";
 import { spriteFlipXAtAngle } from "../../../utils/vectors/resolveCameraRelativeVector";
 import type { Xy } from "../../../utils/vectors/vectors";
-import { teleporterIsActive } from "../../physics/mechanics/teleporterIsActive";
 import { createSprite } from "../createSprite";
 import { cameraQuarterAngleEqual, type ItemAppearance } from "./ItemAppearance";
 
 type TeleporterRenderProps = {
   flashing: boolean;
-  activated: boolean;
+  disabled: boolean;
   /** the flip (and any multiplied tiling) resolves per camera angle */
   renderedAtAngle: Xy;
 };
@@ -46,13 +46,13 @@ export const teleporterAppearance: ItemAppearance<
 
   const currentlyRenderedProps = currentRendering?.renderProps;
 
-  const activated = teleporterIsActive(item, planetsLiberated);
+  const disabled = item[itemBehaviourKey].isDisabled(item, planetsLiberated);
 
-  const flashing = activated && isStoodOnByPlayable(stoodOnBy, room);
+  const flashing = !disabled && isStoodOnByPlayable(stoodOnBy, room);
 
   const render =
     currentlyRenderedProps === undefined ||
-    activated !== currentlyRenderedProps.activated ||
+    disabled !== currentlyRenderedProps.disabled ||
     flashing !== currentlyRenderedProps.flashing ||
     !cameraQuarterAngleEqual(
       cameraQuarterAngle,
@@ -97,7 +97,7 @@ export const teleporterAppearance: ItemAppearance<
             textureId:
               // greyed out when inactive - except uncolourised, where greying
               // can't show, so an inactive one is drawn as a block:
-              !activated && spritesheetMeta.isUncolourisedOf !== undefined ?
+              disabled && spritesheetMeta.isUncolourisedOf !== undefined ?
                 variantTextureId(
                   "block.artificial",
                   isReflection,
@@ -105,7 +105,7 @@ export const teleporterAppearance: ItemAppearance<
                   false,
                   false,
                 )
-              : variantTextureId(type, isReflection, false, !activated, false),
+              : variantTextureId(type, isReflection, false, disabled, false),
             flipX,
             times,
             cameraQuarterAngle,
@@ -113,6 +113,6 @@ export const teleporterAppearance: ItemAppearance<
           }),
           asReuseSprite(currentRendering?.output),
         ),
-    renderProps: { flashing, activated, renderedAtAngle: cameraQuarterAngle },
+    renderProps: { flashing, disabled, renderedAtAngle: cameraQuarterAngle },
   };
 };
