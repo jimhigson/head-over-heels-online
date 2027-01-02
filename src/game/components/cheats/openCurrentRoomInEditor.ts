@@ -70,7 +70,6 @@ if (import.meta.vitest !== undefined) {
           type: "bundled",
           userId: "@@original",
           campaignName: "original",
-          version: -1,
         },
         "blacktooth1",
       ),

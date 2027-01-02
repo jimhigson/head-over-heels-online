@@ -1,5 +1,9 @@
 import { expect } from "@playwright/test";
 
+import {
+  campaignFormatVersion,
+  type DbCampaignLocator,
+} from "../src/model/modelTypes";
 import { skiHeadsMeetingRoom } from "./fixtures/skiHeadsMeetingRoom";
 import { callWebMcpTool, stubModelContext } from "./testUtils/editorWebMcp";
 import {
@@ -32,6 +36,7 @@ test("the loadCampaign tool loads the campaign of the one user going by the user
 }) => {
   const alice = await createLocalSupabaseDbUser("alice");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: {
       type: "db",
       userId: alice.id,
@@ -55,7 +60,7 @@ test("the loadCampaign tool loads the campaign of the one user going by the user
       campaignName: "alices-campaign",
       version: 2,
     },
-  });
+  } satisfies { loaded: DbCampaignLocator });
 });
 
 test("the loadCampaign tool says when several users go by the username", async ({
@@ -65,6 +70,7 @@ test("the loadCampaign tool says when several users go by the username", async (
   for (const campaignName of ["first-campaign", "second-campaign"]) {
     const anonUser = await createAnonLocalSupabaseDbUser();
     await saveCampaignToLocalSupabaseDb({
+      formatVersion: campaignFormatVersion,
       locator: { type: "db", userId: anonUser.id, campaignName, version: 1 },
       rooms: { skiHeadsMeetingRoom },
     });

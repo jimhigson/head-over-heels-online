@@ -71,6 +71,11 @@ test("v28 gives a type to every campaign locator", async () => {
     campaignName: "original",
     version: -1,
   };
+  const migratedOriginalLocator = {
+    type: "bundled",
+    userId: "@@original",
+    campaignName: "original",
+  };
   const dbLocator = { userId: "user", campaignName: "my campaign", version: 2 };
   const gameState = { characterRooms: {} };
   const v27State = {
@@ -94,16 +99,16 @@ test("v28 gives a type to every campaign locator", async () => {
     },
   };
 
-  expect(await savedGamesMigrations(v27State, 28)).toMatchObject({
+  const v28State = await savedGamesMigrations(v27State, 28);
+
+  expect(v28State).toMatchObject({
     lastSavedCampaignLocator: { type: "db", ...dbLocator },
     saves: {
       original: {
         gameInPlay: {
-          campaignLocator: { type: "bundled", ...originalLocator },
+          campaignLocator: migratedOriginalLocator,
           reincarnationPoint: {
-            gameInPlay: {
-              campaignLocator: { type: "bundled", ...originalLocator },
-            },
+            gameInPlay: { campaignLocator: migratedOriginalLocator },
           },
         },
       },
@@ -112,4 +117,8 @@ test("v28 gives a type to every campaign locator", async () => {
       },
     },
   });
+  // bundled campaigns have no versions:
+  expect(v28State).not.toHaveProperty(
+    "saves.original.gameInPlay.campaignLocator.version",
+  );
 });

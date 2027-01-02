@@ -17,7 +17,7 @@ test.for<CampaignLocator>([
     type: "data",
     userId: "user",
     campaignName: "my campaign",
-    version: -1,
+    formatVersion: 2,
     roomsData: "H4sI_-==",
   },
 ])("a $type campaign put in a url is read back from it", (campaignLocator) => {

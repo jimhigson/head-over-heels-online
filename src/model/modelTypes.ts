@@ -16,6 +16,12 @@ export const otherIndividualCharacterName = (
 
 export type AnyWall = Wall<SceneryName>;
 
+/**
+ * Version of the campaign json this build reads and writes. Increment this any time
+ * the campaign format chagnges
+ */
+export const campaignFormatVersion = 2;
+
 export type CampaignRooms<RoomId extends string> = Record<
   RoomId,
   RoomJson<RoomId, string, SceneryName>
@@ -29,6 +35,11 @@ export type Campaign<
   TCampaignLocator extends CampaignLocator | UnsavedCampaignLocator =
     CampaignLocator,
 > = {
+  /**
+   * the {@link campaignFormatVersion} of the build that saved the campaign, or
+   * null if it was saved before formats were recorded
+   */
+  formatVersion: null | number;
   rooms: CampaignRooms<RoomId>;
   locator: TCampaignLocator;
   meta?: {
@@ -44,6 +55,11 @@ export type Campaign<
 type SpriteFrame = SpritesheetFrameData["frame"];
 export type SpriteSize = Pick<SpriteFrame, "h" | "w">;
 
+/**
+ * the version in a locator for whichever version of the campaign is the latest
+ */
+export const latestCampaignVersion = -1;
+
 type BaseCampaignLocator = {
   /**
    * the id (from supabase at auth.users.id, which is a uuid) of the user who
@@ -52,12 +68,11 @@ type BaseCampaignLocator = {
    */
   userId: string;
   campaignName: string;
-  /** -1 means 'latest' */
-  version: number;
 };
 
 /**
- * a campaign bundled with the game, so never fetched from the db
+ * a campaign bundled with the game, so never fetched from the db, and with only
+ * one version
  */
 export type BundledCampaignLocator = BaseCampaignLocator & {
   type: "bundled";
@@ -66,13 +81,26 @@ export type BundledCampaignLocator = BaseCampaignLocator & {
 /**
  * a campaign in the db
  */
-export type DbCampaignLocator = BaseCampaignLocator & { type: "db" };
+export type DbCampaignLocator = BaseCampaignLocator & {
+  type: "db";
+  /**
+   * can be {@link latestCampaignVersion}
+   */
+  version: number;
+};
 
 /**
  * a campaign that is in its own locator, eg for playtesting from the editor
  */
 export type DataCampaignLocator = BaseCampaignLocator & {
   type: "data";
+  /**
+   * the format of the rooms. Required in the locator for data campaigns since
+   * there is nowhere else to put it - roomsData contains only the rooms
+   *
+   * @see Campaign.formatVersion
+   */
+  formatVersion: number;
   /**
    * the campaign's rooms: columnar-encoded, gzipped, then url-safe base64. The
    * same as `data` in a campaign's db row

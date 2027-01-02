@@ -22,22 +22,30 @@ export type StoredCampaignLocator = {
    */
   campaignName?: string;
   /**
-   * @see CampaignLocator.version
+   * v27 and earlier also stored one for a bundled campaign
+   *
+   * @see DbCampaignLocator.version
    */
-  version: number;
+  version?: number;
 };
 
 /**
- * give a stored campaign locator its type, if it has none.
+ * give a stored campaign locator its type, if it has none. A bundled campaign's
+ * also loses its version.
  *
  * Needed for data stored by v27 (released August 2026) and earlier.
  */
 export const addTypeToCampaignLocatorInPlace = (
   campaignLocator: StoredCampaignLocator,
 ): void => {
+  if (campaignLocator.type !== undefined) {
+    return;
+  }
   const { userId, campaignName } = campaignLocator;
-  campaignLocator.type ??=
-    userId === originalUserId && campaignName === originalCampaignName ?
-      "bundled"
-    : "db";
+  if (userId === originalUserId && campaignName === originalCampaignName) {
+    campaignLocator.type = "bundled";
+    delete campaignLocator.version;
+  } else {
+    campaignLocator.type = "db";
+  }
 };

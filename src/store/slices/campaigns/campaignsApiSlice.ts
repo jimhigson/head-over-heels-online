@@ -8,9 +8,12 @@ import {
 import { importCampaignDbClient } from "../../../db/campaignDbClient.import";
 import { getAllUsersLatestCampaigns } from "../../../db/getAllUsersLatestCampaigns";
 import { getUsername } from "../../../db/getUsername";
-import type {
-  CampaignLocator,
-  DbCampaignLocator,
+import { loadsAnyCampaignFormat } from "../../../db/loadsAnyCampaignFormat";
+import {
+  campaignFormatVersion,
+  type CampaignLocator,
+  type DbCampaignLocator,
+  latestCampaignVersion,
 } from "../../../model/modelTypes";
 import { loadOriginalCampaign } from "../../../originalCampaign/loadOriginalCampaign";
 import { clearAllReducer } from "../../../utils/redux/api/clearAllReducer";
@@ -80,7 +83,7 @@ const loadCampaignFromSource = async (
     case "bundled":
       return { type: "campaign", campaign: await loadOriginalCampaign() };
     case "data":
-      // the campaign is in its own locator, always in the current format:
+      // the campaign is encoded in its own locator, like a data: url
       return {
         type: "campaign",
         campaign: await decodeCampaignInLocator(campaignLocator),
@@ -99,7 +102,8 @@ const loadCampaignFromSource = async (
 };
 
 /**
- * the newest version kept of a db campaign, if there is one
+ * the newest version kept of a db campaign, of those this app loads, if there is
+ * one
  */
 const newestDbCampaignInStore = (
   campaignsInStore: EntriesByArgs<CampaignInStore>,
@@ -117,6 +121,8 @@ const newestDbCampaignInStore = (
     if (
       campaignDbRowDao.created_by === userId &&
       campaignDbRowDao.name === campaignName &&
+      (loadsAnyCampaignFormat ||
+        campaignDbRowDao.format_version === campaignFormatVersion) &&
       campaignDbRowDao.version > newestVersion
     ) {
       maybeNewest = campaignInStore;
@@ -138,12 +144,15 @@ const campaignEndpoint = {
   },
   lookupInCache(
     campaignsInStore: EntriesByArgs<CampaignInStore>,
-    { type, userId, campaignName, version }: CampaignLocator,
+    campaignLocator: CampaignLocator,
   ) {
-    if (type !== "db" || version !== -1) {
+    if (
+      campaignLocator.type !== "db" ||
+      campaignLocator.version !== latestCampaignVersion
+    ) {
       return undefined;
     }
-    return newestDbCampaignInStore(campaignsInStore, { userId, campaignName });
+    return newestDbCampaignInStore(campaignsInStore, campaignLocator);
   },
   // for playing offline, persist db campaigns only
   // the other sources don't need the network since they are loaded from local
@@ -178,6 +187,7 @@ const campaignEndpoint = {
       campaignDbRowDao: {
         created_by: userId,
         data,
+        format_version: campaignFormatVersion,
         name: campaignName,
         published,
         version,
@@ -194,9 +204,8 @@ const campaignEndpoint = {
       writeToCache(this, requestedLocator, campaignInStore);
       return;
     }
-    // db campaigns can request -1 as the version to mean 'the latest',
-    // but we store them in the cache under their actual version number that
-    // comes back
+    // the latest version can be requested, but db campaigns are kept in the
+    // cache under the actual version number that comes back
     const {
       created_by: userId,
       name: campaignName,
@@ -207,8 +216,10 @@ const campaignEndpoint = {
       { type: "db", userId, campaignName, version },
       campaignInStore,
     );
-    if (requestedLocator.version === -1) {
-      // requested the latest version:
+    if (
+      requestedLocator.type === "db" &&
+      requestedLocator.version === latestCampaignVersion
+    ) {
       writeToCache(
         latestCampaignVersionNumberEndpoint,
         { userId, campaignName },

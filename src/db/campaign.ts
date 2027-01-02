@@ -1,7 +1,12 @@
 import type { Tables } from "../_generated/db";
-import type { DbCampaignLocator } from "../model/modelTypes";
+import {
+  campaignFormatVersion,
+  type DbCampaignLocator,
+  latestCampaignVersion,
+} from "../model/modelTypes";
 import { emptyObject } from "../utils/empty";
 import type { CampaignDbClient, RpcError } from "./CampaignDbClient";
+import { loadsAnyCampaignFormat } from "./loadsAnyCampaignFormat";
 
 /**
  * a campaign as the db keeps it, with its rooms compressed in `data`
@@ -22,7 +27,7 @@ export type LoadCampaignFromDbArgs = {
   /**
    * will get the latest if not given
    *
-   * @see CampaignLocator.version
+   * @see DbCampaignLocator.version
    */
   version?: number;
 };
@@ -103,6 +108,7 @@ export const saveCampaignToDb = async (
     // undefined omits the arg, so the proc uses its NULL default (skip the lease)
     p_base_version: baseVersion ?? undefined,
     p_force: force,
+    p_format_version: campaignFormatVersion,
   });
 
   if (res.error) {
@@ -135,7 +141,10 @@ export const loadCampaignFromDb = async (
     p_campaign_name: locator.campaignName,
     p_user_id: locator.userId,
     // the db doesn't recognise -1 - needs undefined
-    p_version: locator.version === -1 ? undefined : locator.version,
+    p_version:
+      locator.version === latestCampaignVersion ? undefined : locator.version,
+    p_format_version: campaignFormatVersion,
+    p_any_format: loadsAnyCampaignFormat,
   });
 
   if (res.error) {

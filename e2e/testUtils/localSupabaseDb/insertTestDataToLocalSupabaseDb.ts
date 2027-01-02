@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 
 import { columnarEncode } from "../../../src/columnar/encoder";
-import type { Campaign } from "../../../src/model/modelTypes";
+import type {
+  Campaign,
+  DbCampaignLocator,
+} from "../../../src/model/modelTypes";
 import { compressObject } from "../../../src/utils/compressObject";
 import { localSupabaseDbAdmin } from "./localSupabaseDbClient";
 
@@ -81,7 +84,7 @@ export const createAnonLocalSupabaseDbUser =
  * (`campaign.locator.userId`) saving it would
  */
 export const saveCampaignToLocalSupabaseDb = async <RoomId extends string>(
-  campaign: Campaign<RoomId>,
+  campaign: Campaign<RoomId, DbCampaignLocator>,
   {
     savedAt,
   }: {
@@ -98,6 +101,7 @@ export const saveCampaignToLocalSupabaseDb = async <RoomId extends string>(
       name: campaign.locator.campaignName,
       version: campaign.locator.version,
       published: campaign.meta?.published ?? false,
+      format_version: campaign.formatVersion,
       data: await compressObject(columnarEncode(campaign.rooms)),
       // undefined leaves it to the db, which puts the time now
       created_at: savedAt?.toISOString(),

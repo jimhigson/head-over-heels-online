@@ -96,7 +96,7 @@ The `byLocator` endpoint loads a campaign from any source, chosen by its locator
 | 2 | `campaignDbRowDao` | db campaigns | yes |
 
 Db campaigns are kept as their db row (`CampaignDbRowDao`), so stay compressed and take
-little local storage. The row's columns give the locator and published flag. They
+little local storage. The row's columns give the format, locator and published flag. They
 are kept under their actual version, never as 'latest'. `decodeCampaignDbRowDao` gives
 the `Campaign` in a row.
 
@@ -105,8 +105,7 @@ campaign selectors give **promises**:
 
 * `selectMaybeCampaignPromise` (`selectMaybeCampaignPromise.ts`) - the
   campaign, or `undefined` if it isn't loaded. Each campaign is decoded
-  once, then migrated to the current format if it is from the db - never if it is
-  from a playtest url (`stableCampaignPromise` - reselect's `weakMapMemoize`), so the same
+  once (`stableCampaignPromise` - reselect's `weakMapMemoize`), so the same
   campaign always gives the **same promise**. A locator for the latest version
   resolves to the newest stored for that user and name
 * `selectCurrentCampaignPromise` - the same, for the campaign being played

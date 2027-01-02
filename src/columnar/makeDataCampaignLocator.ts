@@ -1,4 +1,8 @@
-import type { CampaignRooms, DataCampaignLocator } from "../model/modelTypes";
+import {
+  campaignFormatVersion,
+  type CampaignRooms,
+  type DataCampaignLocator,
+} from "../model/modelTypes";
 import { compressObject } from "../utils/compressObject";
 import { importColumnarEncode } from "./encoder.import";
 
@@ -7,6 +11,9 @@ import { importColumnarEncode } from "./encoder.import";
  * inline in a url param maybe
  */
 export const makeDataCampaignLocator = async <RoomId extends string>(
+  /**
+   * must be in the current format
+   */
   rooms: CampaignRooms<RoomId>,
   /**
    * which campaign the rooms are from
@@ -30,7 +37,7 @@ export const makeDataCampaignLocator = async <RoomId extends string>(
     type: "data",
     userId,
     campaignName,
-    version: -1,
+    formatVersion: campaignFormatVersion,
     roomsData: await compressObject(columnarEncode(rooms)),
   };
 };

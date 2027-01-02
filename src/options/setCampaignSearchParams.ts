@@ -13,6 +13,7 @@ export const setCampaignSearchParams = (
   searchParams.set("campaignName", campaignName);
   searchParams.set("campaignAuthorUserId", userId);
   if (campaignLocator.type === "data") {
+    searchParams.set("formatVersion", `${campaignLocator.formatVersion}`);
     searchParams.set("roomsData", campaignLocator.roomsData);
   }
 };

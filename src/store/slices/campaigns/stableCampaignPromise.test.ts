@@ -29,19 +29,23 @@ const oldFormatRooms = {
   },
 } as unknown as Campaign<string>["rooms"];
 
-test("a campaign from the db is migrated to the current format", async () => {
-  const { rooms } = await stableCampaignPromise({
+test("a campaign from the db keeps the format it was saved in", async () => {
+  const { formatVersion, rooms } = await stableCampaignPromise({
     type: "campaignDbRowDao",
     campaignDbRowDao: {
       created_by: "user",
       data: await compressObject(columnarEncode(oldFormatRooms)),
+      format_version: 1,
       name: "name",
       published: true,
       version: 3,
     },
   });
 
-  expect(rooms["room"].items["wall"].config).toHaveProperty("tiles");
+  expect({ formatVersion, rooms }).toEqual({
+    formatVersion: 1,
+    rooms: oldFormatRooms,
+  });
 });
 
 test("a campaign from its own locator is never migrated", async () => {
@@ -50,6 +54,7 @@ test("a campaign from its own locator is never migrated", async () => {
   const loadResult = await loadCampaignsByLocator(store, {
     type: "data",
     ...locator,
+    formatVersion: 1,
     roomsData: await compressObject(columnarEncode(oldFormatRooms)),
   });
   if (loadResult.status === "rejected") {
@@ -65,7 +70,11 @@ test("a campaign from its own locator is never migrated", async () => {
 test("the same campaign in the store always gives the same promise", () => {
   const campaignInStore: CampaignInStore = {
     type: "campaign",
-    campaign: { rooms: oldFormatRooms, locator: originalCampaignLocator },
+    campaign: {
+      formatVersion: 1,
+      rooms: oldFormatRooms,
+      locator: originalCampaignLocator,
+    },
   };
 
   expect(stableCampaignPromise(campaignInStore)).toBe(

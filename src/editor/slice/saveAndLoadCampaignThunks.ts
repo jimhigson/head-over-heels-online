@@ -1,5 +1,13 @@
+import { produce } from "immer";
+
 import { importColumnarEncode } from "../../columnar/encoder.import";
 import { importSupabaseDb } from "../../db/supabaseDb.import";
+import { isOlderCampaignFormat } from "../../model/migrations/isOlderCampaignFormat";
+import { migrateCampaignInPlace } from "../../model/migrations/migrateCampaignInPlace";
+import {
+  campaignFormatVersion,
+  latestCampaignVersion,
+} from "../../model/modelTypes";
 import { loadCampaignFromApi } from "../../store/slices/campaigns/campaignApiHelpers";
 import {
   loadCampaignsLatestVersionNumber,
@@ -9,10 +17,14 @@ import type { EditorThunk } from "../../store/store";
 import { compressObject } from "../../utils/compressObject";
 import {
   campaignIsSaved,
+  type EditorCampaign,
   type EditorSavedCampaignLocator,
+  type OldFormatEditorCampaign,
   type SavedEditorCampaign,
 } from "../editorTypes";
 import {
+  loadFailed,
+  migrationConfirmationShown,
   overwriteConfirmationShown,
   saveAsDialogShown,
   saveDialogClosed,
@@ -23,8 +35,8 @@ import {
   showOkAfterSaveDuration,
 } from "./editorSaveSlice";
 import {
+  campaignLoaded,
   commitPendingNudge,
-  loadCampaign,
   saveSuccessful,
   selectCurrentCampaignInProgress,
   setCampaignLocator,
@@ -42,6 +54,18 @@ const saveFailedResult: SaveResult = {
 };
 
 /**
+ * throws if the campaign isn't in the current format, as every save is recorded
+ * as being in it
+ */
+const checkFormatToSave = ({ formatVersion }: EditorCampaign): void => {
+  if (formatVersion !== campaignFormatVersion) {
+    throw new Error(
+      `a campaign in format ${formatVersion} can't be saved until it is migrated to format ${campaignFormatVersion}`,
+    );
+  }
+};
+
+/**
  * Save the current campaign to the db with force-with-lease semantics, bumping the
  * in-memory version on success. Returns a SaveResult so the caller can surface a
  * conflict / auth / network failure; pass `force` to override a stale-version
@@ -52,6 +76,7 @@ export const saveCampaign =
     Promise<SaveResult>
   > =>
   async (dispatch, getState) => {
+    checkFormatToSave(selectCurrentCampaignInProgress(getState()));
     // nudges still being previewed are saved too:
     dispatch(commitPendingNudge());
     const campaign = selectCurrentCampaignInProgress(getState());
@@ -76,21 +101,24 @@ export const saveCampaign =
     }
 
     const userId = data.user.id;
-    // saving someone else's campaign forks it under your own user: a new campaign
-    // with no prior version, so there's nothing to lease against
-    const isFork = userId !== campaign.locator.userId;
+    const { locator } = campaign;
+    // saving someone else's campaign, or a bundled one, forks it under your own
+    // user: a new campaign with no prior version, so there's nothing to lease against
+    const isFork = locator.type === "bundled" || userId !== locator.userId;
     if (isFork) {
       dispatch(
         setCampaignLocator({
           type: "db",
           userId,
-          campaignName: campaign.locator.campaignName,
-          version: campaign.locator.version,
+          campaignName: locator.campaignName,
+          version:
+            locator.type === "bundled" ?
+              latestCampaignVersion
+            : locator.version,
         }),
       );
     }
-    const baseVersion =
-      isFork || campaign.locator.version <= 0 ? null : campaign.locator.version;
+    const baseVersion = isFork || locator.version <= 0 ? null : locator.version;
 
     let compressedCampaignRoomsData: string;
     try {
@@ -108,10 +136,10 @@ export const saveCampaign =
       {
         type: "db",
         userId,
-        campaignName: campaign.locator.campaignName,
-        // -1 means save as the latest +1 - the db stored proc gives back the actual version
-        // it saved under:
-        version: -1,
+        campaignName: locator.campaignName,
+        // saves as the version after the latest - the db stored proc gives back
+        // the actual version it saved under:
+        version: latestCampaignVersion,
       },
       {
         data: compressedCampaignRoomsData,
@@ -159,6 +187,7 @@ export const saveCampaignAs =
     overwriteConfirmed?: boolean;
   }): EditorThunk<Promise<SaveAsResult>> =>
   async (dispatch, getState) => {
+    checkFormatToSave(selectCurrentCampaignInProgress(getState()));
     const { data, error } = await (
       await importSupabaseDb()
     ).supabaseDb.auth.getUser();
@@ -228,7 +257,7 @@ export const saveCampaignAs =
 /**
  * surface a save's outcome in the editorSave slice: a passing save closes any
  * open dialog and shows the "vN" flash on the save button; a failing one shows
- * the SaveFailedDialog
+ * the IoErrorDialog
  */
 export const saveOutcomeShown =
   (saveResult: SaveResult): EditorThunk =>
@@ -245,7 +274,7 @@ export const saveOutcomeShown =
 /**
  * the toolbar save button: an unnamed campaign starts the save-as journey;
  * otherwise saves, showing the outcome. `force` overrides a stale-version
- * conflict (from the SaveFailedDialog's force-save/retry buttons)
+ * conflict (from the IoErrorDialog's force-save/retry buttons)
  */
 export const savePressed =
   ({ force = false }: { force?: boolean } = {}): EditorThunk<Promise<void>> =>
@@ -305,16 +334,19 @@ export const confirmOverwritePressed =
   };
 
 /**
- * the SaveFailedDialog's "load latest" button: discard local changes and load
+ * the IoErrorDialog's "load latest" button: discard local changes and load
  * the newest version from the db
  */
 export const latestVersionLoadedInsteadOfSaving =
   (): EditorThunk<Promise<void>> => async (dispatch, getState) => {
     const campaign = selectCurrentCampaignInProgress(getState());
     dispatch(saveDialogClosed());
-    if (campaignIsSaved(campaign)) {
+    if (campaign.locator.type === "db") {
       await dispatch(
-        loadCampaignIntoEditor({ ...campaign.locator, version: -1 }),
+        loadCampaignIntoEditor({
+          ...campaign.locator,
+          version: latestCampaignVersion,
+        }),
       );
     }
   };
@@ -326,7 +358,12 @@ export const revertPressed =
     if (!campaignIsSaved(campaign)) {
       throw new Error("can only revert a campaign that has been saved");
     }
-    await dispatch(loadCampaignIntoEditor(campaign.locator));
+    await dispatch(
+      loadCampaignIntoEditor(campaign.locator, {
+        // it is already open, so if it is in an older format, they have agreed:
+        migrateWithoutAsking: true,
+      }),
+    );
   };
 
 /** the OpenCampaignDialog's selection: close it and load the chosen campaign */
@@ -337,9 +374,46 @@ export const openCampaignSubmitted =
     await dispatch(loadCampaignIntoEditor(campaignLocator));
   };
 
+/**
+ * migrate a campaign loaded in an older format, and open it. What is in the db
+ * stays in that format until the campaign is saved
+ */
+const oldFormatCampaignLoaded = (remoteCampaign: OldFormatEditorCampaign) =>
+  campaignLoaded({
+    // migrating it is what makes it an EditorCampaign:
+    campaign: produce(remoteCampaign, migrateCampaignInPlace) as EditorCampaign,
+    remoteCampaign,
+  });
+
+/**
+ * the MigrateCampaignDialog's agreement: migrate and open the campaign it asked
+ * about
+ */
+export const campaignMigrationConfirmedThunk =
+  (): EditorThunk => (dispatch, getState) => {
+    const dialog = selectEditorSaveDialog(getState());
+    if (dialog?.type !== "confirmMigration") {
+      throw new Error(
+        "can only confirm a migration while the confirmation is showing",
+      );
+    }
+    dispatch(saveDialogClosed());
+    dispatch(oldFormatCampaignLoaded(dialog.campaign));
+  };
+
 /** fetch a campaign fresh from the api and load it into the editor */
 export const loadCampaignIntoEditor =
-  (campaignLocator: EditorSavedCampaignLocator): EditorThunk<Promise<void>> =>
+  (
+    campaignLocator: EditorSavedCampaignLocator,
+    {
+      migrateWithoutAsking = false,
+    }: {
+      /**
+       * for a campaign the user has already agreed to migrate
+       */
+      migrateWithoutAsking?: boolean;
+    } = {},
+  ): EditorThunk<Promise<void>> =>
   async (dispatch) => {
     const result = await loadCampaignFromApi(campaignLocator, {
       forceNewRequest: true,
@@ -348,8 +422,38 @@ export const loadCampaignIntoEditor =
     if (result.status === "fulfilled") {
       const campaign = result.value as SavedEditorCampaign;
       console.info("loaded", campaign);
-      dispatch(loadCampaign({ campaign }));
+      // newer formats can't be migrated:
+      if (
+        campaign.formatVersion !== null &&
+        campaign.formatVersion > campaignFormatVersion
+      ) {
+        dispatch(
+          loadFailed({
+            type: "tooNew",
+            campaignLocator,
+            message: `campaign is in format ${campaign.formatVersion}, but this editor reads up to format ${campaignFormatVersion}`,
+          }),
+        );
+        return;
+      }
+      // older ones are only migrated once the user agrees:
+      if (isOlderCampaignFormat(campaign.formatVersion)) {
+        dispatch(
+          migrateWithoutAsking ?
+            oldFormatCampaignLoaded(campaign)
+          : migrationConfirmationShown(campaign),
+        );
+        return;
+      }
+      dispatch(campaignLoaded({ campaign, remoteCampaign: campaign }));
     } else {
       console.error("Failed to load:", result.reason);
+      dispatch(
+        loadFailed({
+          type: "other",
+          campaignLocator,
+          message: result.reason.map(({ message }) => message).join("\n"),
+        }),
+      );
     }
   };

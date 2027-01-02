@@ -78,7 +78,6 @@ test("if there is a saved game with both characters in the same room, only load 
           type: "bundled",
           campaignName: "original",
           userId: "@@original",
-          version: -1,
         },
         freeCharacters: {},
       },

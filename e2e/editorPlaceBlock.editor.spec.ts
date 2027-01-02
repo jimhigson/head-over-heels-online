@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 
 import { blockSizePx } from "../src/game/physics/mechanicsConstants";
+import type { JsonItem } from "../src/model/json/JsonItem";
 import { entries, keys } from "../src/utils/entries";
 import {
   editorCursorRoomJson,
@@ -44,7 +45,7 @@ test.describe("placing an item with the item tool", () => {
       type: "block",
       config: { style: "artificial" },
       position: { x: 1, y: 1, z: 0 },
-    });
+    } satisfies JsonItem<"block">);
 
     // the click added an item and changed nothing else:
     expect(

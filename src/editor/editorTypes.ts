@@ -9,6 +9,7 @@ import type {
   JsonItemType,
   JsonItemUnion,
 } from "../model/json/JsonItem";
+import type { CampaignToMigrate } from "../model/migrations/CampaignToMigrate";
 import type {
   BundledCampaignLocator,
   Campaign,
@@ -32,6 +33,13 @@ export type SavedEditorCampaign = Campaign<
 
 export type EditorCampaign =
   Campaign<EditorRoomId, UnsavedCampaignLocator> | SavedEditorCampaign;
+
+/**
+ * a campaign loaded into the editor in an older format, so its rooms can't be
+ * used until it is migrated
+ */
+export type OldFormatEditorCampaign = CampaignToMigrate &
+  Pick<EditorCampaign, "locator" | "meta">;
 
 export const campaignIsSaved = (
   campaign: EditorCampaign,

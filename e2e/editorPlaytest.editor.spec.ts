@@ -1,5 +1,10 @@
 import { expect, type Page } from "@playwright/test";
 
+import {
+  type Campaign,
+  campaignFormatVersion,
+  type DataCampaignLocator,
+} from "../src/model/modelTypes";
 import { skiHeadsMeetingRoom } from "./fixtures/skiHeadsMeetingRoom";
 import { openEditor } from "./testUtils/editorInteractions";
 import {
@@ -41,6 +46,7 @@ test("playtesting a campaign opened from the db plays that campaign in the game,
   const alice = await createLocalSupabaseDbUser("alice");
   const alicesCampaign = uniqueName("alices-campaign");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: {
       type: "db",
       userId: alice.id,
@@ -63,15 +69,17 @@ test("playtesting a campaign opened from the db plays that campaign in the game,
 
   await waitForRoomToRender(gamePage, "skiHeadsMeetingRoom");
   expect(await campaignBeingPlayed(gamePage)).toEqual({
+    formatVersion: campaignFormatVersion,
     locator: {
       type: "data",
       userId: alice.id,
       campaignName: alicesCampaign,
-      version: -1,
-      roomsData: expect.any(String),
+      formatVersion: campaignFormatVersion,
+      // a matcher stands in for the value, but playwright's aren't typed as one:
+      roomsData: expect.any(String) as unknown as string,
     },
     rooms: { skiHeadsMeetingRoom },
-  });
+  } satisfies Campaign<string, DataCampaignLocator>);
 });
 
 test("a campaign that has never been named or saved can be playtested", async ({

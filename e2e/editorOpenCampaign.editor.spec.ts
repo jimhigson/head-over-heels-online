@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 
+import { campaignFormatVersion } from "../src/model/modelTypes";
 import { skiHeadsMeetingRoom } from "./fixtures/skiHeadsMeetingRoom";
 import { clickMapRoomButton } from "./testUtils/editorInteractions";
 import {
@@ -38,6 +39,7 @@ test("the open dialog shows it is loading until the campaign list arrives, then 
     [tester, myCampaign],
   ] as const) {
     await saveCampaignToLocalSupabaseDb({
+      formatVersion: campaignFormatVersion,
       locator: { type: "db", userId: user.id, campaignName, version: 1 },
       rooms: { skiHeadsMeetingRoom },
     });
@@ -107,6 +109,7 @@ test("reopening the open dialog lists a campaign saved since it last opened", as
   const firstCampaign = uniqueName("first-campaign");
   const secondCampaign = uniqueName("second-campaign");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: {
       type: "db",
       userId: alice.id,
@@ -128,6 +131,7 @@ test("reopening the open dialog lists a campaign saved since it last opened", as
   await expect(openDialog).toHaveCount(0);
   // alice saves another campaign while the dialog is closed:
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: {
       type: "db",
       userId: alice.id,
@@ -150,6 +154,7 @@ test("choosing a campaign closes the open dialog and shows it is loading until t
   const alice = await createLocalSupabaseDbUser("alice");
   const alicesCampaign = uniqueName("alices-campaign");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: {
       type: "db",
       userId: alice.id,
@@ -181,6 +186,7 @@ test("a campaign that fails to load leaves the editor as it was", async ({
   const alice = await createLocalSupabaseDbUser("alice");
   const alicesCampaign = uniqueName("alices-campaign");
   await saveCampaignToLocalSupabaseDb({
+    formatVersion: campaignFormatVersion,
     locator: {
       type: "db",
       userId: alice.id,

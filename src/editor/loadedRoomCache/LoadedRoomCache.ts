@@ -2,6 +2,7 @@ import { buildRoomJsonDirectionalIndex } from "../../game/gameState/loadRoom/bui
 import { loadItemFromJson } from "../../game/gameState/loadRoom/loadItemFromJson";
 import { addItemToRoom } from "../../game/gameState/mutators/addItemToRoom";
 import { deleteItemFromRoom } from "../../game/gameState/mutators/deleteItemFromRoom";
+import { isOlderCampaignFormat } from "../../model/migrations/isOlderCampaignFormat";
 import { roomItemsIterable } from "../../model/roomItemsInPlayIterators";
 import {
   roomJsonItemsEntriesIterable,
@@ -92,7 +93,8 @@ type LoadedRoom = {
  */
 export class LoadedRoomCache {
   /**
-   * undefined while the store's current room has failed to load
+   * undefined while the store's current room has failed to load, or its
+   * campaign is still to be migrated
    */
   #loaded: LoadedRoom | undefined;
   /**
@@ -123,19 +125,23 @@ export class LoadedRoomCache {
     this.#store = store;
     this.#openRoomId = openRoomId;
     const maybeRoomJsons = this.#roomJsons(store.getState());
-    if (import.meta.env.DEV && maybeRoomJsons === undefined) {
-      throw new Error(`open room ${openRoomId} is not in the store`);
-    }
-    this.#loaded = this.#tryLoad(maybeRoomJsons!);
+    this.#loaded =
+      maybeRoomJsons === undefined ? undefined : this.#tryLoad(maybeRoomJsons);
     this.#bringCrosshairUpToDate(store.getState(), true);
     this.#unsubscribeFromStore = store.subscribe(() => this.#bringUpToDate());
   }
 
   /**
    * undefined once the open room (or its room) has left the store - it is
-   * disposed of soon after
+   * disposed of soon after - and while the campaign is in an older format,
+   * since its rooms can't be loaded until it is migrated
    */
   #roomJsons(state: EditorRootState): RoomJsons | undefined {
+    if (
+      isOlderCampaignFormat(state.levelEditor.campaignInProgress.formatVersion)
+    ) {
+      return undefined;
+    }
     const openRoom = maybeLayoutNode(
       state.levelEditor.layout,
       this.#openRoomId,
@@ -191,7 +197,7 @@ export class LoadedRoomCache {
   #bringUpToDate() {
     const state = this.#store.getState();
     const roomJsons = this.#roomJsons(state);
-    // closed, so nothing left to follow:
+    // closed, or still to be migrated, so there is nothing to follow:
     if (roomJsons === undefined) {
       return;
     }

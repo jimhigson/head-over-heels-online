@@ -1,5 +1,6 @@
 /* eslint-disable */
-import type { Campaign } from "../model/modelTypes.ts";
+import { originalCampaignLocator } from "../gameInfo.ts";
+import { type Campaign, campaignFormatVersion } from "../model/modelTypes.ts";
 
 import { type OriginalCampaignRoomId } from "./OriginalCampaignRoomId.ts";
 
@@ -281,12 +282,8 @@ import { room as safari36 } from "./rooms/safari36.ts";
 import { room as safari37crown } from "./rooms/safari37crown.ts";
 
 export const campaign = {
-  locator: {
-    type: "bundled",
-    campaignName: "original",
-    userId: "@@original",
-    version: -1,
-  },
+  formatVersion: campaignFormatVersion,
+  locator: originalCampaignLocator,
   rooms: {
     blacktooth0switches,
     blacktooth1head,
