@@ -13,20 +13,19 @@ The default user ID is `2924c962-99f1-4dd2-9b9c-fef832dc991b` referenced in the 
 
 Output is pure JSON on stdout — redirect to a file or pipe to `jq`.
 
-Sequel campaigns are named `sequel_XX` where `XX` is the release number. To know the number, read src/gameInfo.ts or see where it is loaded from in the
-select which game menu to start a new game on the sequel campaign.
+The sequel is named `sequel`, in every release. Campaigns named `sequel_XX` are older versions of it, kept for the releases that load them.
 
 ## Examples
 
 ```sh
-# fetch Jim's campaign to a file (replace XX with the next release)
-./scripts/fetchCampaign.ts sequel_XX > /tmp/sequel_XX.json
+# fetch Jim's campaign to a file
+./scripts/fetchCampaign.ts sequel > /tmp/sequel.json
 
 # fetch another user's campaign
 ./scripts/fetchCampaign.ts my_campaign abc123-def456 > /tmp/my_campaign.json
 
-# pipe to jq to inspect a specific room (replace XX with the next release)
-./scripts/fetchCampaign.ts sequel_XX | jq '.rooms["head_homers_jump"].meta.subRooms'
+# pipe to jq to inspect a specific room
+./scripts/fetchCampaign.ts sequel | jq '.rooms["head_homers_jump"].meta.subRooms'
 ```
 
 ## How it works

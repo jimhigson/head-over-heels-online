@@ -29,7 +29,7 @@ const devPassword = "password";
 
 /**
  * The provider whose dev user owns the copied campaign, so signing in via it lets
- * you edit sequel_25; the others are separate, empty accounts for multi-user
+ * you edit the sequel; the others are separate, empty accounts for multi-user
  * testing. Its user reuses the real campaign owner's id so the editor (which loads
  * sequelCampaignLocator) finds the campaign.
  */
@@ -105,7 +105,7 @@ const generateSeed = async () => {
   // public anon client is enough and no production data is modified
   const { data: rows, error } = await supabaseDb
     .from("campaigns")
-    .select("data, version, published")
+    .select("data, version, published, format_version")
     .eq("created_by", userId)
     .eq("name", campaignName)
     .order("version", { ascending: false })
@@ -139,11 +139,11 @@ const generateSeed = async () => {
 ${devAuthProviders.map(userSeedSql).join("\n")}
 -- the campaign itself, owned by the ${campaignOwnerProvider} user; data is copied
 -- verbatim (url-safe-base64 gzip from prod)
-insert into campaigns (name, data, version, published, created_by)
+insert into campaigns (name, data, version, published, format_version, created_by)
 values (
   '${sqlString(campaignName)}',
   $campaign$${campaign.data}$campaign$,
-  ${campaign.version}, ${campaign.published}, '${sqlString(ownerUserId)}'
+  ${campaign.version}, ${campaign.published}, ${campaign.format_version}, '${sqlString(ownerUserId)}'
 );
 `;
 
