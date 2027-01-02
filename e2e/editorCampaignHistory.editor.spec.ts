@@ -76,6 +76,9 @@ test("a campaign's history lists its versions, newest first, with how long ago e
   const history = page.getByRole("table", {
     name: `Versions of ${campaignName}`,
   });
+  await expect(page.getByRole("dialog")).toContainText(
+    "There have been 4 versions over the last 2 years.",
+  );
   await expect(history.getByRole("columnheader")).toHaveText([
     "Version",
     "Saved",
@@ -93,7 +96,7 @@ test("a campaign's history lists its versions, newest first, with how long ago e
   ]);
 });
 
-test("clicking how long ago a version was saved shows its date, and escape still closes the dialog", async ({
+test("clicking when a version was saved switches between how long ago it was and its date, and escape still closes the dialog", async ({
   page,
 }) => {
   const alice = await createLocalSupabaseDbUser("alice");
@@ -121,12 +124,12 @@ test("clicking how long ago a version was saved shows its date, and escape still
     .getByRole("button", { name: `Old versions of ${campaignName}` })
     .click();
 
+  const savedTimes = page.getByRole("table").locator("time");
   await page.getByRole("button", { name: "5 months ago" }).click();
+  await expect(savedTimes).toHaveText(["3 days ago", "03.07.2026, 10:05"]);
 
-  await expect(page.getByRole("table").locator("time")).toHaveText([
-    "3 days ago",
-    "03.07.2026, 10:05",
-  ]);
+  await page.getByRole("button", { name: "03.07.2026, 10:05" }).click();
+  await expect(savedTimes).toHaveText(["3 days ago", "5 months ago"]);
 
   await page.keyboard.press("Escape");
 
@@ -160,7 +163,7 @@ test("the back button goes from a campaign's history back to the list", async ({
   await expect(page.getByRole("table")).toBeVisible();
   await expect(campaignButton).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "< Back", exact: true }).click();
 
   await expect(page.getByRole("table")).toHaveCount(0);
   await expect(campaignButton).toBeVisible();
@@ -214,7 +217,7 @@ test("a campaign's history, opened again, has a version saved since", async ({
   const versionsListed = page.getByRole("table").locator("tbody tr");
   await historyButton.click();
   await expect(versionsListed).toHaveCount(1);
-  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "< Back", exact: true }).click();
   await saveCampaignToLocalSupabaseDb({
     formatVersion: campaignFormatVersion,
     locator: { type: "db", userId: alice.id, campaignName, version: 2 },

@@ -80,7 +80,7 @@ export const OpenCampaignDialog = ({
                 onClick={() => setHistoryLocator(undefined)}
                 class="px-1 py-half self-start"
               >
-                <span class="text-white text-single-line">Back</span>
+                <span class="text-white text-single-line">&lt; Back</span>
               </Button>
               <CampaignVersionsTable
                 campaignNameLocator={historyLocator}
