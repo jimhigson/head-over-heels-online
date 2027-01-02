@@ -53,9 +53,8 @@ const tickItemStandingOn = <RoomId extends string, RoomItemId extends string>(
   // handle standing on an item with dissppear='onStand' - eg, if got onto this item
   // by walking onto it from another item, there would have been no collision with it
   // to set the standing on property
-  const {
-    state: { disappearing: standingOnDisappear },
-  } = standingOn;
+  const standingOnDisappear =
+    standingOn[itemBehaviourKey].disappearing(standingOn);
 
   if (
     standingOnDisappear !== null &&
@@ -69,9 +68,7 @@ const tickItemStandingOn = <RoomId extends string, RoomItemId extends string>(
   }
 
   // opposite case - disappear if item is standing on player (we already know item is free)
-  const {
-    state: { disappearing: disappearItem },
-  } = item;
+  const disappearItem = item[itemBehaviourKey].disappearing(item);
 
   if (
     disappearItem !== null &&

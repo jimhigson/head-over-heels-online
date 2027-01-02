@@ -581,7 +581,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 1, y: 2.125, z: 0 },
           config: {
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "left",
             style: "greenAndPink",
           },
@@ -591,7 +591,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 1, y: 5.125, z: 0 },
           config: {
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "left",
             style: "greenAndPink",
           },
@@ -657,7 +657,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 1.75, y: 2.125, z: 0 },
           config: {
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "left",
             style: "greenAndPink",
           },
@@ -667,7 +667,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 6.25, y: 5.125, z: 0 },
           config: {
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "right",
             style: "greenAndPink",
           },
@@ -735,7 +735,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 1.75, y: 2.125, z: 0 },
           config: {
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "left",
             style: "greenAndPink",
           },
@@ -745,7 +745,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 6.125, y: 1.75, z: 0 },
           config: {
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "away",
             style: "greenAndPink",
           },
@@ -857,7 +857,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 6.125, y: 1.75, z: 0 },
           config: {
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "away",
             style: "greenAndPink",
           },
@@ -971,7 +971,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 1.75, y: 2.125, z: 0 },
           config: {
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "left",
             style: "greenAndPink",
           },
@@ -981,7 +981,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 6.25, y: 5.125, z: 0 },
           config: {
             disabled: false,
-            movement: "forwards",
+            locomotion: "forwards",
             direction: "right",
             style: "greenAndPink",
           },

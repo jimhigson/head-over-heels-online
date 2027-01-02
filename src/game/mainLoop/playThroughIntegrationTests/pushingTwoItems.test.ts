@@ -373,7 +373,7 @@ describedForAllFrameRates((frameRate) => {
         position: { x: 3.875, y: 3.875, z: 0 },
         config: {
           disabled: false,
-          movement: "turn-to-player",
+          locomotion: "turn-to-player",
           direction: "towards",
         },
       },
@@ -447,7 +447,7 @@ describedForAllFrameRates((frameRate) => {
         position: { x: 3.875, y: 3.875, z: 0 },
         config: {
           disabled: false,
-          movement: "turn-to-player",
+          locomotion: "turn-to-player",
           direction: "towards",
         },
       },
@@ -530,7 +530,7 @@ describedForAllFrameRates((frameRate) => {
         position: { x: 7.125, y: 3.875, z: 0 },
         config: {
           disabled: false,
-          movement: "turn-to-player",
+          locomotion: "turn-to-player",
           direction: "towards",
         },
       },
@@ -694,7 +694,7 @@ describedForAllFrameRates((frameRate) => {
             position: { x: 3.875, y: 3.875, z: 0 },
             config: {
               disabled: false,
-              movement: "turn-to-player",
+              locomotion: "turn-to-player",
               direction: "towards",
             },
           },

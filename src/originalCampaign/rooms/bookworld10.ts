@@ -25,7 +25,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "towards",
       },
       position: { x: 2, y: 4, z: 0 },

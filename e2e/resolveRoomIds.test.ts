@@ -38,7 +38,7 @@ const mockRooms = {
         type: "dalek",
         position: { x: 0, y: 0, z: 0 },
         config: {
-          movement: "patrol-randomly-diagonal",
+          locomotion: "patrol-randomly-diagonal",
           disabled: false,
         },
       },
@@ -53,7 +53,7 @@ const mockRooms = {
         position: { x: 0, y: 0, z: 0 },
         config: {
           disabled: false,
-          movement: "back-forth",
+          locomotion: "back-forth",
           direction: "towards",
           style: "greenAndPink",
         },
@@ -62,7 +62,7 @@ const mockRooms = {
         type: "dalek",
         position: { x: 1, y: 0, z: 0 },
         config: {
-          movement: "patrol-randomly-diagonal",
+          locomotion: "patrol-randomly-diagonal",
           disabled: false,
         },
       },
@@ -87,7 +87,7 @@ const mockRooms = {
         type: "movingPlatform",
         position: { x: 0, y: 0, z: 0 },
         config: {
-          movement: "back-forth",
+          locomotion: "back-forth",
           disabled: false,
           direction: "towards",
         },
@@ -103,7 +103,7 @@ const mockRooms = {
         position: { x: 0, y: 0, z: 0 },
         config: {
           disabled: false,
-          movement: "back-forth",
+          locomotion: "back-forth",
           direction: "towards",
           style: "greenAndPink",
         },

@@ -1,4 +1,5 @@
 import type { ExportedSoundId } from "../../_generated/sfxdex/soundIds";
+import type { Disappear } from "../../model/Disappear";
 import {
   itemBehaviourKey,
   type ItemInPlayType,
@@ -10,7 +11,7 @@ import type {
   SlidingItem,
   UnionOfAllItemInPlayTypes,
 } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
-import type { SwitchItemModificationUnion } from "../../model/json/SwitchConfig";
+import type { ItemState } from "../../model/itemInPlay/ItemState";
 import type { Campaign, CharacterName } from "../../model/modelTypes";
 import type { RoomState } from "../../model/RoomState";
 import type { PlanetsLiberated } from "../../store/slices/gameInPlay/gameInPlaySlice";
@@ -283,6 +284,15 @@ export class ItemBehaviour {
   }
 
   /**
+   * the interaction that makes the item disappear, or null if none does
+   */
+  disappearing<RoomId extends string, RoomItemId extends string>(
+    _item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
+  ): Disappear | null {
+    return null;
+  }
+
+  /**
    * whether items standing on this are carried along with its horizontal movement
    */
   createsLatentMovementForStander<
@@ -392,13 +402,15 @@ export class ItemBehaviour {
 
   /**
    * a modifier (eg a switch) has just changed this item's settings, so it can
-   * react in turn - eg a switch flipping its own targets
+   * react in turn - eg a switch switching its own targets
    */
   onModified<RoomId extends string, RoomItemId extends string>(
     _item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
-    /** the modification just applied to the item */
-    _modification: SwitchItemModificationUnion<RoomId, RoomItemId>,
-    _room: Pick<RoomState<RoomId, RoomItemId>, "items" | "roomTime">,
+    /**
+     * the item's state before the modifier changed it
+     */
+    _previousState: ItemState<ItemInPlayType, RoomId, RoomItemId>,
+    _room: RoomState<RoomId, RoomItemId>,
     /**
      * the chain of items already modified, to avoid infinite loops
      */

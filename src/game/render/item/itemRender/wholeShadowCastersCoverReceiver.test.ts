@@ -63,7 +63,11 @@ const caster = (
   id: "test",
   hash: 0,
   config: { style: "artificial", times: { x: 1, y: 1, z: 1 } },
-  state: { ...defaultBaseState(), box: { x, y, z: 0, xd: w, yd: h, zd: 0 } },
+  state: {
+    ...defaultBaseState(),
+    box: { x, y, z: 0, xd: w, yd: h, zd: 0 },
+    disappearing: null,
+  },
   [itemBehaviourKey]: new TestCasterBehaviour(
     opts?.castsWholeShadows ?? true,
     opts?.shadowOffset,

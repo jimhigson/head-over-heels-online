@@ -36,7 +36,7 @@ export const room = inferRoomJson({
     m: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "away",
       },
       position: { x: 0, y: 0, z: 1 },
@@ -45,7 +45,7 @@ export const room = inferRoomJson({
     m1: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "away",
       },
       position: { x: 1, y: 0, z: 1 },
@@ -54,7 +54,7 @@ export const room = inferRoomJson({
     m2: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "away",
       },
       position: { x: 2, y: 0, z: 1 },
@@ -62,8 +62,9 @@ export const room = inferRoomJson({
     },
     m3: {
       config: {
-        disabled: "until-player-near",
-        movement: "towards-on-shortest-axis-xy4",
+        disabled: true,
+        wakesOn: "player-near",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "away",
       },
       position: { x: 5, y: 0, z: 1 },
@@ -72,7 +73,7 @@ export const room = inferRoomJson({
     m4: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "away",
       },
       position: { x: 6, y: 0, z: 1 },
@@ -81,7 +82,7 @@ export const room = inferRoomJson({
     m5: {
       config: {
         disabled: true,
-        movement: "towards-on-shortest-axis-xy4",
+        locomotion: "towards-on-shortest-axis-xy4",
         direction: "away",
       },
       position: { x: 7, y: 0, z: 1 },

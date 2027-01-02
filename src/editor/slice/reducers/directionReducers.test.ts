@@ -21,7 +21,7 @@ const state0PlatformPlayerAndBlock = produce(
     items["platform" as EditorRoomItemId] = {
       type: "movingPlatform",
       config: {
-        movement: "back-forth",
+        locomotion: "back-forth",
         disabled: false,
         direction: "away",
       },
@@ -56,7 +56,7 @@ const setDirection =
 test("sets the start direction on a movingPlatform", () => {
   expect(setDirection["platform" as EditorRoomItemId]).toEqual({
     type: "movingPlatform",
-    config: { movement: "back-forth", disabled: false, direction: "left" },
+    config: { locomotion: "back-forth", disabled: false, direction: "left" },
     position: { x: 0, y: 0, z: 0 },
   });
 });

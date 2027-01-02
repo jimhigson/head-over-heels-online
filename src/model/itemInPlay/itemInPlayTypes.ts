@@ -1,5 +1,5 @@
 import { keys } from "../../utils/entries";
-import { itemConfigEnumerableValues } from "../json/itemConfigEnumerableValues";
+import { itemConfigEnumerableValuesTable } from "../json/itemConfigEnumerableValuesTable";
 import { characterNames } from "../modelTypes";
 
 /**
@@ -10,7 +10,7 @@ import { characterNames } from "../modelTypes";
  */
 export const itemInPlayTypes = [
   ...characterNames,
-  ...keys(itemConfigEnumerableValues).filter(
+  ...keys(itemConfigEnumerableValuesTable).filter(
     // doors and players both have more precise types while in-play
     (jsonItemType) => jsonItemType !== "door" && jsonItemType !== "player",
   ),

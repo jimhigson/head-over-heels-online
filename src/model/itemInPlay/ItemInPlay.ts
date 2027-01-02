@@ -10,7 +10,7 @@ import type { ItemBehaviour } from "../../game/itemBehaviours/ItemBehaviour";
 import type { BracketedSegmentOptions } from "../../sound/soundUtils/BracketedSound";
 import type { SceneryName } from "../../sprites/planets";
 import type { DirectionXyz8, Xyz } from "../../utils/vectors/vectors";
-import type { DirectionalItemType } from "../json/itemConfigEnumerableValues";
+import type { DirectionalItemType } from "../json/itemConfigEnumerableValuesTable";
 import type { ExitGameRoomId } from "../json/ItemConfigMap";
 import type { JsonItemConfig, JsonItemType } from "../json/JsonItem";
 import type { IndividualCharacterName } from "../modelTypes";

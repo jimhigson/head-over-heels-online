@@ -127,7 +127,7 @@ const twoDeathsRoom = {
       config: {
         style: "greenAndPink",
         disabled: false,
-        movement: "back-forth",
+        locomotion: "back-forth",
         direction: "left",
       },
       position: { x: 2, y: 4, z: 0 },
@@ -137,7 +137,7 @@ const twoDeathsRoom = {
       config: {
         style: "greenAndPink",
         disabled: false,
-        movement: "back-forth",
+        locomotion: "back-forth",
         direction: "left",
       },
       position: { x: 1.875, y: 3, z: 0 },

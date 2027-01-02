@@ -17,7 +17,7 @@ const monkey: ItemTool = {
   config: {
     disabled: true,
     direction: "towards",
-    movement: "patrol-randomly-xy4",
+    locomotion: "patrol-randomly-xy4",
   },
 };
 const monkeyTool: Tool = {

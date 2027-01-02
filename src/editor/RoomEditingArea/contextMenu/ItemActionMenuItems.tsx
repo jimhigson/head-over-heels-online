@@ -1,7 +1,7 @@
-import { ActivationMenuItems } from "./ActivationMenuItems";
 import { BlockStyleMenuItems } from "./BlockStyleMenuItems";
 import { ChangeBlocksDeadlinessMenuItem } from "./ChangeBlocksDeadlinessMenuItem";
 import { CoalesceMenuItem } from "./CoalesceMenuItem";
+import { ConfigFieldMenuItems } from "./ConfigFieldMenuItems";
 import { DeleteMenuItem } from "./DeleteMenuItem";
 import { DirectionMenuItems } from "./DirectionMenuItems";
 import { DisappearingMenuItems } from "./DisappearingMenuItems";
@@ -11,7 +11,6 @@ import { ExplodeMenuItem } from "./ExplodeMenuItem";
 import { FloorMenuItems } from "./FloorMenuItems";
 import { MakeHoleMenuItem } from "./MakeHoleMenuItem";
 import { MirrorOrientationMenuItems } from "./MirrorOrientationMenuItems";
-import { MovementMenuItems } from "./MovementMenuItems";
 import { SelectAllOfTypeMenuItems } from "./SelectAllOfTypeMenuItems";
 import { SnapToGridMenuItems } from "./SnapToGridMenuItems";
 import { TeleporterDestinationMenuItem } from "./TeleporterDestinationMenuItem";
@@ -30,9 +29,10 @@ export const ItemActionMenuItems = () => (
     <FloorMenuItems />
     <ChangeBlocksDeadlinessMenuItem />
     <BlockStyleMenuItems />
-    <ActivationMenuItems />
+    <ConfigFieldMenuItems field="disabled" />
+    <ConfigFieldMenuItems field="wakesOn" />
     <DisappearingMenuItems />
-    <MovementMenuItems />
+    <ConfigFieldMenuItems field="locomotion" />
     <TeleporterDestinationMenuItem />
     <DoorGameEndMenuItem />
     <DirectionMenuItems />

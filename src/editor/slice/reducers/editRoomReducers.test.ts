@@ -780,7 +780,7 @@ describe("undo descriptions for JSON edits", () => {
       room.items[monsterId] = {
         type: "dalek",
         config: {
-          movement: "patrol-randomly-diagonal",
+          locomotion: "patrol-randomly-diagonal",
           disabled: false,
         },
         position: { x: 3, y: 3, z: 0 },

@@ -1,4 +1,4 @@
-import { itemConfigEnumerableValues } from "../model/json/itemConfigEnumerableValues";
+import { itemConfigEnumerableValuesTable } from "../model/json/itemConfigEnumerableValuesTable";
 import { getJsonItemTimes } from "../model/times";
 import {
   directionsXy4,
@@ -41,7 +41,7 @@ export const supportedDirectionsForItem = (
         );
   }
   // every other directional item's directions are listed with its config:
-  return itemConfigEnumerableValues[item.type].direction;
+  return itemConfigEnumerableValuesTable[item.type].direction;
 };
 
 /**

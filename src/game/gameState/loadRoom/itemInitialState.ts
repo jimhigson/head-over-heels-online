@@ -1,5 +1,5 @@
 import type { ItemState } from "../../../model/itemInPlay/ItemState";
-import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValues";
+import type { LocomotiveItemType } from "../../../model/json/itemConfigEnumerableValuesTable";
 import type { JsonItemType, JsonItemUnion } from "../../../model/json/JsonItem";
 import { neverTime } from "../../../utils/neverTime";
 import { omit } from "../../../utils/pick";
@@ -44,8 +44,7 @@ const locomotiveItemState = <RoomItemId extends string>({
   ...defaultFreeItemState<RoomItemId>(),
   // walks under its own power:
   vels: { ...defaultFreeItemStateVels(), walking: originXyz },
-  // the "until-..." modes start disabled:
-  disabled: !!config.disabled,
+  disabled: config.disabled ?? false,
   everEnabled: !config.disabled,
   timeOfLastDirectionChange: Number.NEGATIVE_INFINITY,
   durationOfTouch: 0,
@@ -90,11 +89,15 @@ export const itemInitialState = <
         RoomItemId
       >;
     case "barrier":
+      return {
+        ...baseState(jsonItem, aabb),
+        disappearing: jsonItem.config.disappearing ?? null,
+      } satisfies ItemState<"barrier", RoomId, RoomItemId>;
     case "block":
       return {
         ...baseState(jsonItem, aabb),
         disappearing: jsonItem.config.disappearing ?? null,
-      } satisfies ItemState<"barrier" | "block", RoomId, RoomItemId>;
+      } satisfies ItemState<"block", RoomId, RoomItemId>;
     case "button":
       return {
         ...baseState(jsonItem, aabb),
@@ -190,6 +193,7 @@ export const itemInitialState = <
       return {
         ...baseState(jsonItem, aabb),
         ...locomotiveItemState(jsonItem),
+        locomotion: jsonItem.config.locomotion,
         busyLickingDoughnutsOffFace: false,
       } satisfies ItemState<(typeof jsonItem)["type"], RoomId, RoomItemId>;
     case "moveableDeadly":
@@ -213,6 +217,7 @@ export const itemInitialState = <
       return {
         ...baseState(jsonItem, aabb),
         ...locomotiveItemState(jsonItem),
+        locomotion: jsonItem.config.locomotion,
       } satisfies ItemState<"movingPlatform", RoomId, RoomItemId>;
     case "pickup":
       return {
@@ -246,6 +251,7 @@ export const itemInitialState = <
         ...defaultFreeItemState(),
         // config copied into state, so switches can change it at run-time:
         ...structuredClone(omit(jsonItem.config, "times")),
+        disabled: jsonItem.config.disabled ?? false,
       } satisfies ItemState<"portableTeleporter", RoomId, RoomItemId>;
     case "sceneryPlayer":
       return {
@@ -265,6 +271,7 @@ export const itemInitialState = <
         ...baseState(jsonItem, aabb),
         // config copied into state, so switches can change it at run-time:
         ...structuredClone(omit(jsonItem.config, "times")),
+        disabled: jsonItem.config.disabled ?? false,
       } satisfies ItemState<"teleporter", RoomId, RoomItemId>;
     case "timer":
       return {

@@ -4,9 +4,10 @@ import {
   shadowFullBlock,
   shadowSmallRound,
 } from "../render/shadows/shadowCastTextures";
+import { DisappearingStateMixin } from "./DisappearingStateMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
-export class BlockBehaviour extends ItemBehaviour {
+export class BlockBehaviour extends DisappearingStateMixin(ItemBehaviour) {
   constructor() {
     super();
   }

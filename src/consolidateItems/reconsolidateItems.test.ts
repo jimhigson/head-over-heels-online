@@ -42,8 +42,9 @@ const sleepingCyberman = (x: number, y: number) =>
   ({
     type: "cyberman",
     config: {
-      disabled: "until-player-near",
-      movement: "towards-on-shortest-axis-xy4",
+      disabled: true,
+      wakesOn: "player-near",
+      locomotion: "towards-on-shortest-axis-xy4",
       direction: "left",
     },
     position: { x, y, z: 1 },

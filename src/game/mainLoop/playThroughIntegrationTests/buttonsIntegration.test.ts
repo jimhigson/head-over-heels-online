@@ -4,6 +4,8 @@ import { setUpBasicGame } from "../../../_testUtils/basicRoom";
 import { itemState } from "../../../_testUtils/characterState";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
+import { unitVectors } from "../../../utils/vectors/unitVectors";
+import { xyzEqual } from "../../../utils/vectors/vectors";
 import { selectCurrentRoomState } from "../../gameState/gameStateSelectors/selectCurrentRoomState";
 
 beforeEach(() => {
@@ -30,8 +32,8 @@ test("an item landing on a button can activate it", () => {
             {
               expectType: "block",
               itemIds: ["block"],
-              // when pressed, this button will make the block unstable (ie, disappearing)
-              makesStable: false,
+              // when pressed, this button will make the block disappear when stood on
+              disappearing: { on: "stand" },
             },
           ],
         },
@@ -65,6 +67,69 @@ test("an item landing on a button can activate it", () => {
       return itemState(gameState, "block") === undefined;
     },
     frameRate: { fps: [20] },
+  });
+});
+
+test("a button turns a skiHead one way when pressed and another when released", () => {
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      heels: {
+        type: "player",
+        position: { x: 0, y: 0, z: 1 },
+        config: {
+          which: "heels",
+        },
+      },
+      button: {
+        type: "button",
+        config: {
+          type: "in-room",
+          controls: [
+            {
+              expectType: "skiHead",
+              itemIds: ["skiHead"],
+              trueState: { facing: "left" },
+              falseState: { facing: "away" },
+            },
+          ],
+        },
+        position: { x: 0, y: 0, z: 0 },
+      },
+      skiHead: {
+        type: "skiHead",
+        config: {
+          style: "greenAndPink",
+          disabled: true,
+          locomotion: "forwards",
+          // neither of the directions the button sets:
+          direction: "towards",
+        },
+        position: { x: 5, y: 5, z: 0 },
+      },
+    },
+  });
+
+  // heels lands on the button
+  playGameThrough(gameState, {
+    until: (gameState) =>
+      xyzEqual(
+        itemState<"skiHead">(gameState, "skiHead").facing,
+        unitVectors.left,
+      ),
+    failAfter: 2_000,
+  });
+
+  // heels walks off the button
+  playGameThrough(gameState, {
+    setupInitialInput(inputState) {
+      inputState.mockDirectionPressed = "away";
+    },
+    until: (gameState) =>
+      xyzEqual(
+        itemState<"skiHead">(gameState, "skiHead").facing,
+        unitVectors.away,
+      ),
+    failAfter: 3_000,
   });
 });
 

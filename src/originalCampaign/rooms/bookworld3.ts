@@ -25,7 +25,7 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "patrol-randomly-xy4",
+        locomotion: "patrol-randomly-xy4",
         direction: "towards",
       },
       position: { x: 3, y: 5, z: 0 },
@@ -33,7 +33,7 @@ export const room = inferRoomJson({
     },
     m1: {
       config: {
-        movement: "patrol-randomly-xy4",
+        locomotion: "patrol-randomly-xy4",
         direction: "towards",
       },
       position: { x: 4, y: 0, z: 0 },

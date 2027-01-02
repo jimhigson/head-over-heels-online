@@ -1,7 +1,7 @@
 import type { Constructor } from "type-fest";
 
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
-import type { ItemTypeWithConfigField } from "../../model/json/itemConfigEnumerableValues";
+import type { ItemTypeWithConfigField } from "../../model/json/itemConfigEnumerableValuesTable";
 import type { ItemBehaviour } from "./ItemBehaviour";
 
 type ItemWithDisabledState<

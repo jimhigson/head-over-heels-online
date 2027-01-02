@@ -25,14 +25,14 @@ export const room = inferRoomJson({
     },
     m: {
       config: {
-        movement: "patrol-randomly-xy4",
+        locomotion: "patrol-randomly-xy4",
       },
       position: { x: 0, y: 0, z: 0 },
       type: "elephant",
     },
     m1: {
       config: {
-        movement: "turn-to-player",
+        locomotion: "turn-to-player",
         direction: "right",
       },
       position: { x: 2, y: 3, z: 0 },
@@ -40,7 +40,7 @@ export const room = inferRoomJson({
     },
     m2: {
       config: {
-        movement: "turn-to-player",
+        locomotion: "turn-to-player",
         direction: "right",
       },
       position: { x: 3, y: 1, z: 0 },
@@ -48,7 +48,7 @@ export const room = inferRoomJson({
     },
     m3: {
       config: {
-        movement: "turn-to-player",
+        locomotion: "turn-to-player",
         direction: "right",
       },
       position: { x: 3, y: 5, z: 0 },

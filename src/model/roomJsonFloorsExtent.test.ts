@@ -25,7 +25,7 @@ test("returns undefined for room with no floors", () => {
         position: { x: 2, y: 2, z: 0 },
         config: {
           disabled: false,
-          movement: "patrol-randomly-diagonal",
+          locomotion: "patrol-randomly-diagonal",
         },
       },
     },
@@ -332,7 +332,7 @@ test("ignores non-floor items when calculating extent", () => {
         position: { x: 15, y: 15, z: 0 },
         config: {
           disabled: false,
-          movement: "patrol-randomly-diagonal",
+          locomotion: "patrol-randomly-diagonal",
         },
       },
     },

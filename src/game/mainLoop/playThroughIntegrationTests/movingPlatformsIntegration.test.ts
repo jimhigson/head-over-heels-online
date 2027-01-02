@@ -25,8 +25,9 @@ test("platforms that move when stood on", () => {
       moving: {
         type: "movingPlatform",
         config: {
-          disabled: "until-stand",
-          movement: "back-forth",
+          disabled: true,
+          wakesOn: "stand",
+          locomotion: "back-forth",
           direction: "left",
         },
         position: { x: 0, y: 0, z: 0 },
@@ -63,7 +64,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 2, y: 3, z: 0 },
           config: {
             disabled: false,
-            movement: "back-forth",
+            locomotion: "back-forth",
             direction: "left",
           },
         },
@@ -91,7 +92,7 @@ describedForAllFrameRates((frameRate) => {
           position: { x: 2, y: 3, z: 0 },
           config: {
             disabled: false,
-            movement: "back-forth",
+            locomotion: "back-forth",
             direction: "left",
           },
         },
