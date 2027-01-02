@@ -785,7 +785,7 @@ Change *which* Charles in the json`,
         type: "switch",
         config: {
           initiallyOn: true,
-          modifies: emptyArray,
+          controls: emptyArray,
         },
       },
     ],
@@ -814,7 +814,7 @@ edit the json to choose:
       {
         type: "button",
         config: {
-          modifies: emptyArray,
+          controls: emptyArray,
         },
       },
     ],
@@ -850,7 +850,7 @@ edit the json to choose:
         config: {
           period: 2_000,
           initiallyOn: true,
-          modifies: [],
+          controls: [],
         },
       },
     ],

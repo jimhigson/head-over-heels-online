@@ -2,8 +2,9 @@ import type { JsonItemUnion } from "./JsonItem";
 
 /**
  * rewrite each item id a switch / button / timer / joystick explicitly targets
- * (as {@link getControlTargetItemsInRoom} gives with no room). lists are kept even
- * when emptied, since an empty list means "none" while an absent one means "all"
+ * (as {@link getControlledItemIdsForControllerItem} gives with no room). lists are
+ * kept even when emptied, since an empty list means "none" while an absent one
+ * means "all"
  */
 export const rewriteControllerTargetIdsInPlace = <
   RoomId extends string,
@@ -29,12 +30,12 @@ export const rewriteControllerTargetIdsInPlace = <
   ) {
     return;
   }
-  if (!("modifies" in jsonItem.config)) {
+  if (!("controls" in jsonItem.config)) {
     return;
   }
-  for (const mod of jsonItem.config.modifies) {
-    if (mod.targets !== undefined) {
-      mod.targets = mapIds(mod.targets);
+  for (const mod of jsonItem.config.controls) {
+    if (mod.itemIds !== undefined) {
+      mod.itemIds = mapIds(mod.itemIds);
     }
   }
 };

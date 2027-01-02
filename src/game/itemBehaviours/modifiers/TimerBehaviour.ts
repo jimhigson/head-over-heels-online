@@ -6,7 +6,7 @@ import type { MechanicResult } from "../../physics/MechanicResult";
 import { periodicItemShouldAct } from "../../physics/mechanics/periodicItemShouldAct";
 import { nonRenderingItemFixedZIndex } from "../../render/sortZ/fixedZIndexes";
 import { ItemBehaviour } from "../ItemBehaviour";
-import { applyModifiesList } from "./applyModifiesList";
+import { applyControlsList } from "./applyControlsList";
 
 export class TimerBehaviour extends ItemBehaviour {
   constructor() {
@@ -48,7 +48,7 @@ export class TimerBehaviour extends ItemBehaviour {
       const isOn = !state.isOn;
       state.isOn = isOn;
 
-      applyModifiesList(state.modifies, isOn, timer, room);
+      applyControlsList(state.controls, isOn, timer, room);
 
       // the timer may have modified itself, which replaces its state object:
       timer.state.lastFiredAtRoomTime = room.roomTime;

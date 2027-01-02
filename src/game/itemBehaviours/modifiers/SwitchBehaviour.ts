@@ -9,7 +9,7 @@ import type { ItemTouchEvent } from "../../physics/handleTouch/ItemTouchEvent";
 import { switchMinTimeBetweenToggleMs } from "../../physics/mechanicsConstants";
 import { shadowSmallBlock } from "../../render/shadows/shadowCastTextures";
 import { ItemBehaviour } from "../ItemBehaviour";
-import { applyModifiesList } from "./applyModifiesList";
+import { applyControlsList } from "./applyControlsList";
 
 export class SwitchBehaviour extends ItemBehaviour {
   constructor() {
@@ -83,6 +83,6 @@ export class SwitchBehaviour extends ItemBehaviour {
     switchItem.state.isOn = isOn;
 
     // loop over the top-level of the switch's modification list:
-    applyModifiesList(config.modifies, isOn, switchItem, room, visited);
+    applyControlsList(config.controls, isOn, switchItem, room, visited);
   }
 }

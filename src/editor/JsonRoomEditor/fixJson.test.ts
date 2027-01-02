@@ -101,10 +101,10 @@ test("complex real-world example", () => {
     type: "switch", /* switch type */
     config: {
       initiallyOn: true, // default position
-      modifies: [
+      controls: [
         {
           expectType: "block",
-          targets: ["block1", "block2",], // trailing comma
+          itemIds: ["block1", "block2",], // trailing comma
           makesStable: true,
         },
       ],
@@ -116,10 +116,10 @@ test("complex real-world example", () => {
     "type": "switch", 
     "config": {
       "initiallyOn": true, 
-      "modifies": [
+      "controls": [
         {
           "expectType": "block",
-          "targets": ["block1", "block2"], 
+          "itemIds": ["block1", "block2"], 
           "makesStable": true
         }
       ]
@@ -139,15 +139,15 @@ test("is a no-op for well-formed JSON", () => {
   },
   "config": {
     "initiallyOn": true,
-    "modifies": [
+    "controls": [
       {
         "expectType": "block",
-        "targets": ["block1", "block2"],
+        "itemIds": ["block1", "block2"],
         "makesStable": true
       },
       {
         "expectType": "monster",
-        "targets": ["monster1"],
+        "itemIds": ["monster1"],
         "trueState": {
           "activated": false
         },

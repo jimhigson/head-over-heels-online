@@ -42,27 +42,31 @@ export type PositionlessItem<
 > = ItemTypeUnion<"timer", RoomId, RoomItemId>;
 
 /**
- * an item that can modify other items in its room
+ * an item that can modify other items in its room: a switch, button or timer,
+ * whose `controls` lists the changes it makes.
+ *
+ * Excludes joysticks. Their `controls` are only the ids of the items they move,
+ * and can be left out
  */
 export type InRoomModifierItem<
   RoomId extends string,
   RoomItemId extends string,
 > = Extract<
   ByConfig<UnionOfAllItemInPlayTypes<RoomId, RoomItemId>>,
-  { config: { modifies: unknown } }
+  { config: { controls: unknown } }
 >;
 
 /**
- * whether this item can modify other items in its room
- * Same duck-typing as the InRoomModifierItem type applies on the type level to ensure consistency
- *
+ * whether this item can modify other items in its room, as the
+ * InRoomModifierItem type defines it - so never a joystick
  */
 export const isInRoomModifierItem = <
   RoomId extends string,
   RoomItemId extends string,
 >(
   item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
-): item is InRoomModifierItem<RoomId, RoomItemId> => "modifies" in item.config;
+): item is InRoomModifierItem<RoomId, RoomItemId> =>
+  item.type !== "joystick" && "controls" in item.config;
 
 /**
  * items that slide when pushed - their state has a sliding velocity

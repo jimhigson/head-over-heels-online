@@ -136,11 +136,11 @@ export const flashOnSwitchedDecorateItemRenderer: DecorateItemRenderer = (
   // check if this item is modified by any switch etc in the room:
   const isModifiedItem = roomItemsIterable(items)
     .filter((roomItem) => isInRoomModifierItem(roomItem))
-    .some(({ config: { modifies } }) => {
-      return modifies.some((m) =>
-        m.targets === undefined ?
+    .some(({ config: { controls } }) => {
+      return controls.some((m) =>
+        m.itemIds === undefined ?
           m.expectType === item.type
-        : m.targets.includes(item.id),
+        : m.itemIds.includes(item.id),
       );
     });
 

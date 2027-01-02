@@ -141,15 +141,15 @@ export const suggestionPatterns: SuggestionPatterns = {
   "meta.subRooms.*.nonContiguousRelationship.with.subRoom":
     subRoomIdsOfSiblingRoom,
   // joysticks:
-  ["config.controls.*"]: getJoystickControllableItemIds,
+  ["[type=joystick].config.controls.*"]: getJoystickControllableItemIds,
   // switches changing what joysticks control:
-  ["config.modifies.*.*.controls.*"]: getJoystickControllableItemIds,
+  ["config.controls.*.*.controls.*"]: getJoystickControllableItemIds,
   // switches:
-  ["modifies.*.targets.*"](
+  ["controls.*.itemIds.*"](
     storeState,
     currentRoomJson,
-    _targetsStringNode,
-    targetsArrayNode,
+    _itemIdsStringNode,
+    itemIdsArrayNode,
     configObjectNode,
   ) {
     const expectType = getNodePropertyValue(configObjectNode, "expectType");
@@ -159,9 +159,9 @@ export const suggestionPatterns: SuggestionPatterns = {
     }
 
     const existingTargets =
-      (targetsArrayNode.children &&
+      (itemIdsArrayNode.children &&
         new Set(
-          Iterator.from(targetsArrayNode.children)
+          Iterator.from(itemIdsArrayNode.children)
             .map((c) => c.value)
             .filter((s) => typeof s === "string"),
         )) ??

@@ -2,7 +2,11 @@ import { produce } from "immer";
 
 import { entries } from "../../../../utils/entries";
 import { roomJsonItemsEntriesIterable } from "../../../RoomJsonItemIterators";
-import { getControlTargetJsonItemsInRoom } from "../../getControlTargetJsonItemsInRoom";
+import {
+  type ControllerJsonItem,
+  isControllerJsonItem,
+} from "../../ControllerJsonItem";
+import { getControlledItemIdsForControllerItem } from "../../getControlledItemIdsForControllerItem";
 import { rewriteControllerTargetIdsInPlace } from "../../rewriteControllerTargetIdsInPlace";
 import type {
   CampaignVerificationIssue,
@@ -10,7 +14,6 @@ import type {
 } from "../CampaignVerification";
 import { itemIdMd, valueMd } from "../helpers/messageMarkdown";
 import type {
-  VerificationJsonItemUnion,
   VerificationRoomId,
   VerificationRoomItemId,
   VerificationRoomJson,
@@ -40,20 +43,13 @@ type ControllerTargetIssue =
       itemId: VerificationRoomItemId;
     };
 
-const isController = (item: VerificationJsonItemUnion) =>
-  item.type === "joystick" ||
-  ((item.type === "switch" ||
-    item.type === "button" ||
-    item.type === "timer") &&
-    "modifies" in item.config);
-
 function* controllerIssues(
   roomId: VerificationRoomId,
   room: VerificationRoomJson,
   itemId: VerificationRoomItemId,
-  item: VerificationJsonItemUnion,
+  item: ControllerJsonItem<VerificationRoomId, VerificationRoomItemId>,
 ): Generator<CampaignVerificationIssue<ControllerTargetIssue>> {
-  for (const targetId of getControlTargetJsonItemsInRoom(item)) {
+  for (const targetId of getControlledItemIdsForControllerItem(item)) {
     if (targetId in room.items) {
       continue;
     }
@@ -69,14 +65,9 @@ function* controllerIssues(
     };
   }
 
-  if (
-    (item.type === "switch" ||
-      item.type === "button" ||
-      item.type === "timer") &&
-    "modifies" in item.config
-  ) {
-    for (const { targets, expectType } of item.config.modifies) {
-      for (const targetId of targets ?? []) {
+  if (item.type !== "joystick") {
+    for (const { itemIds, expectType } of item.config.controls) {
+      for (const targetId of itemIds ?? []) {
         const actualType = room.items[targetId]?.type;
         if (actualType === undefined || actualType === expectType) {
           continue;
@@ -103,8 +94,7 @@ function* controllerIssues(
   }
 
   if (
-    isController(item) &&
-    !getControlTargetJsonItemsInRoom(item, room).some(
+    !getControlledItemIdsForControllerItem(item, room).some(
       (targetId) => targetId in room.items,
     )
   ) {
@@ -133,7 +123,9 @@ export const controllerTargetsVerifier: CampaignVerifier<ControllerTargetIssue> 
     *check(campaign) {
       for (const [roomId, room] of entries(campaign.rooms)) {
         for (const [itemId, item] of roomJsonItemsEntriesIterable(room.items)) {
-          yield* controllerIssues(roomId, room, itemId, item);
+          if (isControllerJsonItem(item)) {
+            yield* controllerIssues(roomId, room, itemId, item);
+          }
         }
       }
     },

@@ -11,7 +11,8 @@ import type {
 } from "../../game/render/ItemRenderContexts";
 import { TextContainer } from "../../game/render/text/TextContainer";
 import type { ItemInPlayType } from "../../model/itemInPlay/ItemInPlay";
-import { getControlTargetJsonItemsInRoom } from "../../model/json/getControlTargetJsonItemsInRoom";
+import { isControllerJsonItem } from "../../model/json/ControllerJsonItem";
+import { getControlledItemIdsForControllerItem } from "../../model/json/getControlledItemIdsForControllerItem";
 import { exitGameRoomId } from "../../model/json/ItemConfigMap";
 import { typeOrString } from "../../model/json/typeOrString";
 import type { JsonMovement } from "../../model/json/utilityJsonConfigTypes";
@@ -607,11 +608,13 @@ class EditorAnnotationsRenderer<
       const itemJson = roomJson.items[jsonItemId];
       return (
         (hoveredItemJson !== undefined &&
-          getControlTargetJsonItemsInRoom(hoveredItemJson, roomJson).some(
+          isControllerJsonItem(hoveredItemJson) &&
+          getControlledItemIdsForControllerItem(hoveredItemJson, roomJson).some(
             (targetId) => targetId === jsonItemId,
           )) ||
         (itemJson !== undefined &&
-          getControlTargetJsonItemsInRoom(itemJson, roomJson).some(
+          isControllerJsonItem(itemJson) &&
+          getControlledItemIdsForControllerItem(itemJson, roomJson).some(
             (targetId) => targetId === hoveredJsonItemId,
           ))
       );
