@@ -65,6 +65,7 @@ import { registerSavedGamesListeners } from "./slices/savedGames/savedGamesListe
 import { savedGamesSlice } from "./slices/savedGames/savedGamesSlice";
 import { smoothingSlice } from "./slices/smoothing/smoothingSlice";
 import { soundsApi } from "./slices/sounds/soundsApiSlice";
+import { spritesheetArtApi } from "./slices/spritesheetArt/spritesheetArtApiSlice";
 import { spritesheetOverrideSlice } from "./slices/spritesheetOverride/spritesheetOverrideSlice";
 import { upscaleSlice } from "./slices/upscale/upscaleSlice";
 import { userSettingsSlice } from "./slices/userSettings/userSettingsSlice";
@@ -81,6 +82,8 @@ const appReducer = combineSlices({
   [soundsApi.slice.reducerPath]: soundsApi.slice.reducer,
 
   [fontsApi.slice.reducerPath]: fontsApi.slice.reducer,
+
+  [spritesheetArtApi.slice.reducerPath]: spritesheetArtApi.slice.reducer,
 
   [errorsSlice.reducerPath]: errorsSlice.reducer,
 

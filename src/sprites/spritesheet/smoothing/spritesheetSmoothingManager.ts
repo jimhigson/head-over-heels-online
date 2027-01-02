@@ -12,12 +12,16 @@ import {
   smoothingStarted,
   smoothingSucceeded,
 } from "../../../store/slices/smoothing/smoothingSlice";
+import {
+  forgetSpritesheetArtOriginal,
+  loadSpritesheetArtOriginal,
+} from "../../../store/slices/spritesheetArt/spritesheetArtApi";
 import type { AppDispatch, GameRootState } from "../../../store/store";
 import { entries, fromAllEntries } from "../../../utils/entries";
 import { importOnce } from "../../../utils/importOnce";
+import { dataOrThrow } from "../../../utils/redux/api/dataOrThrow";
 import type { Xy } from "../../../utils/vectors/vectors";
 import type { FrameRect } from "../repackSpritesheetForSmoothUpscale";
-import { spritesheetArtLoader } from "../spritesheetArtLoader";
 import type { TextureId } from "../spritesheetData/makeSpritesheetData";
 import { spritesheetFramesJson } from "../spritesheetData/spritesheetFramesJson.ts" with { type: "macro" };
 import type { SpritesheetName } from "../spritesheetData/spritesheetMetaData";
@@ -289,7 +293,14 @@ async function* smoothSpritesheetPixels(
     return stored;
   }
   const { spritesheetName, sourceUrl, smoothUpscale } = options;
-  const image = await spritesheetArtLoader.load(sourceUrl);
+  const image = dataOrThrow(
+    await loadSpritesheetArtOriginal(
+      { spritesheetName, sourceUrl },
+      // the smoothing dialog shows progress, so the borders needn't too:
+      { background: true },
+    ),
+    `could not load the art of ${spritesheetName} to smooth`,
+  );
   if (signal.aborted) {
     return undefined;
   }
@@ -427,7 +438,10 @@ export class SpritesheetSmoothingManager {
       if (!signal.aborted) {
         console.error(new Error("spritesheet smoothing failed", { cause: e }));
         // could have been a GPU error - don't keep a potentially botched texture
-        spritesheetArtLoader.dropLoadedArt();
+        forgetSpritesheetArtOriginal({
+          spritesheetName: inputs.spritesheetName,
+          sourceUrl: inputs.sourceUrl,
+        });
         // counts towards smoothing being turned off on this device
         dispatch(smoothingFailed());
       }

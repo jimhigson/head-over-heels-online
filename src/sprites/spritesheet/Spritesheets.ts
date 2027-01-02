@@ -14,9 +14,14 @@ import {
 
 import { invertRedToAlphaFilter } from "../../game/render/filters/shadows/invertRedToAlphaFilter";
 import type { ZxSpectrumRoomColour } from "../../originalGame";
+import {
+  forgetSpritesheetArtOriginal,
+  loadSpritesheetArtOriginal,
+} from "../../store/slices/spritesheetArt/spritesheetArtApi";
 import { store } from "../../store/store";
 import { detectDeviceType } from "../../utils/detectEnv/detectDeviceType";
-import { objectEntriesIter } from "../../utils/entries";
+import { keys, objectEntriesIter } from "../../utils/entries";
+import { dataOrThrow } from "../../utils/redux/api/dataOrThrow";
 import type { SceneryName } from "../planets";
 import {
   type AppSpritesheet,
@@ -28,7 +33,6 @@ import { buildRoomSheet } from "./buildRoomSheet";
 import type { FrameRect } from "./repackSpritesheetForSmoothUpscale";
 import type { SmoothedSpritesheetPixels } from "./smoothing/smoothingAlgorithm";
 import { spritesheetSmoothingManagerLoader } from "./smoothing/spritesheetSmoothingManagerLoader";
-import { spritesheetArtLoader } from "./spritesheetArtLoader";
 import { spritesheetArtSourceUrl } from "./spritesheetArtSourceUrl";
 import {
   makeSpritesheetData,
@@ -381,7 +385,14 @@ export class Spritesheets {
     const url = spritesheetArtSourceUrl(store.getState(), spritesheetArtName);
 
     try {
-      const art = await spritesheetArtLoader.load(url);
+      const art = dataOrThrow(
+        await loadSpritesheetArtOriginal(
+          { spritesheetName: spritesheetArtName, sourceUrl: url },
+          // rendering is held for it, so the borders needn't show loading too:
+          { background: true },
+        ),
+        `could not load the art of ${spritesheetArtName}`,
+      );
 
       if (signal.aborted) {
         return;
@@ -541,7 +552,13 @@ export class Spritesheets {
    * refetches via loadImage, which re-bakes the original.
    */
   discardTexturesAfterContextLoss() {
-    spritesheetArtLoader.dropLoadedArt();
+    // decoded art could have been held on the GPU, so none of it is trusted:
+    for (const spritesheetName of keys(spritesheetMetas)) {
+      forgetSpritesheetArtOriginal({
+        spritesheetName,
+        sourceUrl: spritesheetArtSourceUrl(store.getState(), spritesheetName),
+      });
+    }
     this.#discardSmoothedSheet();
     destroySpritesheet(this.#originalSpritesheet);
     this.#originalSpritesheet = undefined;

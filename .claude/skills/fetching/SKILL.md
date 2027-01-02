@@ -1,6 +1,6 @@
 ---
 name: fetching
-description: How the game and editor load and save remote data (db campaigns and the campaign directory, the original campaign, the logged-in user, auth providers, usernames, the latest GitHub release) and assets (sounds and fonts), and draw the editor's room previews, through the `campaigns`, `auth`, `github`, `sounds`, `fonts` and `roomPreviews` api slices - `createApi`, endpoint definitions, the generated `useXRequest` hooks and `loadX`, `postX` and `forgetX` functions, `dataLoaded`, request statuses and offline persistence. Use when adding or changing anything loaded from or saved to an api, reading loading state, or touching how campaigns are loaded.
+description: How the game and editor load and save remote data (db campaigns and the campaign directory, the original campaign, the logged-in user, auth providers, usernames, the latest GitHub release) and assets (sounds, fonts and spritesheet art), and draw the editor's room previews, through the `campaigns`, `auth`, `github`, `sounds`, `fonts`, `spritesheetArt` and `roomPreviews` api slices - `createApi`, endpoint definitions, the generated `useXRequest` hooks and `loadX`, `postX` and `forgetX` functions, `dataLoaded`, request statuses and offline persistence. Use when adding or changing anything loaded from or saved to an api, reading loading state, or touching how campaigns are loaded.
 ---
 
 ## The model
@@ -11,7 +11,7 @@ as `{ cache, requests }`:
 * `src/utils/redux/api/` - a small generic framework. `createApi` makes a slice
   from a set of endpoint definitions, with a hook and a selector for each endpoint, and `bindToStore` for functions to use outside components.
   It imports nothing from the app: the slice's name is passed in
-* `src/store/slices/campaigns/`, `auth/`, `github/`, `sounds/` and `fonts/` - our use of it, a slice per
+* `src/store/slices/campaigns/`, `auth/`, `github/`, `sounds/`, `fonts/` and `spritesheetArt/` - our use of it, a slice per
   source of data:
 
 | # | api | endpoints | in |
@@ -21,7 +21,8 @@ as `{ cache, requests }`:
 | 3 | `githubApi` | `latestRelease` | game and editor |
 | 4 | `soundsApi` | `byId` | game and editor |
 | 5 | `fontsApi` | `ui` | game and editor |
-| 6 | `roomPreviewsApi` (in `src/editor/roomPreview/`) | `image` | editor only |
+| 6 | `spritesheetArtApi` | `original` | game and editor |
+| 7 | `roomPreviewsApi` (in `src/editor/roomPreview/`) | `image` | editor only |
 
 How it works:
 
@@ -89,7 +90,7 @@ How it works:
 * **`initialExtraState`** on an api: other state kept in its slice, beside `cache`
   and `requests`. Changed by `extraReducers` (eg `isLoggedOut` in `auth`), never
   persisted, and kept by `clearAllReducer`
-* `clearAllData` resets every api slice but `sounds` and `fonts`, which a running game is using
+* `clearAllData` resets every api slice but `sounds`, `fonts` and `spritesheetArt`, which a running game is using
 
 ## Campaigns
 
