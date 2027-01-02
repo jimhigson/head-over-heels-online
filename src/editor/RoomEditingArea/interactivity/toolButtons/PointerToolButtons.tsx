@@ -21,7 +21,7 @@ import { ItemTypeIcons } from "./ItemTypeIcons";
 
 /**
  * what is selected in this open room but some item-type-specific buttons etc to
- * surface the most important item-specific items for some 
+ * surface the most important item-specific items for some
  */
 export const PointerToolButtons = () => {
   const { openRoomId } = useOpenRoomPane();
