@@ -2,23 +2,27 @@
 # (supabase/config.toml), on its own ports, so tests never write to dev data.
 # Its migrations are the project's own, linked in. Start it with
 # `pnpm e2e:db`.
+#
+# The ports are below 32768, as Linux gives out the ones above it to outgoing
+# connections, so one of those could already have a port that this needs.
 project_id = "hohjs-e2e"
 
 [api]
 enabled = true
-port = 55321
+port = 25321
 schemas = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
 [db]
-port = 55322
-shadow_port = 55320
+port = 25322
+shadow_port = 25320
+# .temp/postgres-version has the exact version, which is production's:
 major_version = 17
 
 [db.pooler]
 enabled = false
-port = 55329
+port = 25329
 
 [db.seed]
 # each test makes the data it needs
@@ -29,11 +33,11 @@ enabled = false
 
 [studio]
 enabled = false
-port = 55323
+port = 25323
 
 [local_smtp]
 enabled = false
-port = 55324
+port = 25324
 
 [storage]
 enabled = false
@@ -71,4 +75,4 @@ enabled = false
 
 [analytics]
 enabled = false
-port = 55327
+port = 25327

@@ -145,7 +145,7 @@ regenerate `webkit-desktop` baselines with `--update-snapshots`.
 
 Specs that own the db data the app sees run against the e2e tests' own local
 supabase, in docker: `e2e/localSupabase/` (project `hohjs-e2e`, api on port
-55321), apart from the dev stack. They are the specs that set
+25321), apart from the dev stack. They are the specs that set
 `useLocalSupabaseDb`: most of the editor's, and the game's `*.localDb.spec.ts`.
 Start it before running them:
 
