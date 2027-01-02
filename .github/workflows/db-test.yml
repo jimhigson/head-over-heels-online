@@ -25,6 +25,10 @@ jobs:
         with:
           version: latest
           github-token: ${{ github.token }}
+      - name: Use production's version of postgres
+        run: |
+          mkdir -p supabase/.temp
+          cp e2e/localSupabase/supabase/.temp/postgres-version supabase/.temp/
       # boots the local stack in Docker and applies supabase/migrations (no
       # seed.sql in CI - the pgTAP tests seed their own data in a rolled-back txn)
       - name: Start local Supabase

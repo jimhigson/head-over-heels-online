@@ -32,11 +32,9 @@ const CampaignMenuItem = ({
         } satisfies CampaignLocator,
       })}
       hint={
-        <div class="screenshot-mask">
-          <span
-            class={`${selectGameHintMarkdownClassName} text-single-line`}
-          >{`Updated ${timeAgo(createdAt)}`}</span>
-        </div>
+        <span
+          class={`${selectGameHintMarkdownClassName} text-single-line`}
+        >{`Updated ${timeAgo(createdAt)}`}</span>
       }
     />
   );

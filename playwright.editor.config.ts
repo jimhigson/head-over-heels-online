@@ -28,11 +28,13 @@ export default defineConfig({
   testMatch: "**/*.editor.spec.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: 1,
+  // no retries: tests must be deterministic, determinism failure is
+  // a real failure
+  retries: 0,
   reporter: "html",
   use: {
     baseURL: `http://localhost:${webserverPort}/editor/`,
-    trace: "on-first-retry",
+    trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
   snapshotPathTemplate:

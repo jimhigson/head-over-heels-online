@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 import { blockSizePx } from "../src/game/physics/mechanicsConstants";
 import {
   openEditor,
-  paintEditorFrame,
+  paintUntilRoomIsDrawn,
   placeItemAtWorldPosition,
   selectTool,
 } from "./testUtils/editorInteractions";
@@ -29,7 +29,7 @@ test("a placed lift and emitter are drawn with their editor ghosts", async ({
   // move off the toolbar, so the tool button's tooltip can't open over the room:
   await page.mouse.move(0, 0);
   await expect(page.locator("[popover]:popover-open")).toHaveCount(0);
-  await paintEditorFrame(page);
+  await paintUntilRoomIsDrawn(page);
 
   const roomPane = page.locator(
     '[aria-description^="Room preview area showing"]',

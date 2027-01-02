@@ -122,6 +122,59 @@ import { expect } from "@playwright/test";    // expect and types still come fro
 every test, and on failure dumps the requests still in flight. A spec importing
 `test` from `@playwright/test` runs, but silently loses both.
 
+## Db data: the hosted db, or the e2e db
+
+Builds talk to the hosted supabase, and so does a spec by default. Pick by what
+the test needs:
+
+| The test needs | Use |
+| --- | --- |
+| a real campaign that already exists (the sequel, `rotate-camera-test`...) | the hosted db, as it is |
+| users, sessions or campaigns of its own; to see what was saved | the e2e db: `test.use({ useLocalSupabaseDb: true })` |
+
+A game spec using the e2e db is named `*.localDb.spec.ts`, and holds only tests
+that need it. On CI these run on linux only, in suites of their own (the rows
+with `localSupabaseDb: true` in `e2e.yml` and `visual-regression.yml`), so their
+screenshots are captured in chromium only.
+
+`useLocalSupabaseDb` proxies the page's hosted-db requests to the e2e db
+(`e2e/localSupabase`, `pnpm e2e:db`), swapping the anon key
+(`proxyToLocalSupabaseDb.ts`). From node, with `e2e/testUtils/localSupabaseDb/`:
+
+- `insertTestDataToLocalSupabaseDb.ts`: `createLocalSupabaseDbUser("alice")` /
+  `createAnonLocalSupabaseDbUser()` for a new user;
+  `saveCampaignToLocalSupabaseDb(campaign)` for any version, as its owner,
+  published with `meta: { published: true }`
+- `localSupabaseDbClient.ts`: `signInToLocalSupabaseDb(page, user)` starts the
+  page logged in, returning the session for `endLocalSupabaseDbSession` to end
+  server-side
+- to assert on what was saved, read it back with the app's own getters
+  (`loadCampaignFromDb`, `getLatestCampaignVersion`) given
+  `localSupabaseDbClient()`: saved is right when the app can get it back
+
+The db is shared by every test running in parallel and keeps its data, so:
+
+- a test only asserts on users and campaigns it made. Usernames are made
+  unique for you; a campaign name another test could also list (the
+  community/open lists) takes `uniqueName("castle")`
+- a list is checked by filtering to the test's own items, then their order -
+  which is the db's sort, so save them out of order
+- never assume the db is empty, or count everything in a list
+
+Faults stay with `page.route`, made in the test, so they answer before the db.
+`e2e/testUtils/holdHttp.ts` holds, answers, records and waits for any http
+call; `holdSupabaseRpc.ts` wraps it for the db's functions, by name
+(`holdSupabaseRpc`, `answerSupabaseRpc`...). Answer a call with
+`answerUnreachable` to fail it, or `answerFromEarlierRoutes`
+(`route.fallback()`) to pass it on to the db - never `route.continue()`, which
+goes to the hosted db. A route can flip between them, eg
+`(route) => (supabaseDbReachable ? answerFromEarlierRoutes : answerUnreachable)(route)`.
+
+Something that happens "elsewhere" (a newer version saved meanwhile) is a
+seed made at that moment in the test. Hold the app's read that would see it
+(eg `get_latest_campaign_version`) until the seed is in, or wait for the
+read's answer first if it must not.
+
 ## What a failing spec will tell you
 
 Beyond the console forwarding, these land in the log without any opt-in:
