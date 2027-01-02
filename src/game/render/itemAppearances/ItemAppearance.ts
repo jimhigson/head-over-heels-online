@@ -36,7 +36,7 @@ import type {
 
 export type ItemAppearanceOptions<
   T extends ItemInPlayType,
-  RenderProps extends object = EmptyObject,
+  RenderProps extends number | object = EmptyObject,
   Output extends Container = Container,
 > = AppearanceOptions<
   ItemLeafRenderContext<T>,
@@ -52,7 +52,7 @@ export type ItemAppearance<
    * determine if a new rendering is required. They can also be different, for example
    * between item renderer and item shadow mask renderer
    */
-  RenderProps extends object = EmptyObject,
+  RenderProps extends number | object = EmptyObject,
   Output extends Container = Container,
 > = (
   options: ItemAppearanceOptions<T, RenderProps, Output>,

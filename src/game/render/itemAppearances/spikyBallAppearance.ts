@@ -9,13 +9,10 @@ import { createSprite } from "../createSprite";
 import type { ItemAppearance } from "./ItemAppearance";
 import { itemAppearanceOutsideView } from "./itemAppearanceOutsideView";
 
-type SpikyBallRenderProps = {
-  distanceTravelled: number;
-};
-
 const spikyBallAppearanceImpl: ItemAppearance<
   "slidingDeadly",
-  SpikyBallRenderProps,
+  // render props: how far the ball has rolled
+  number,
   Sprite
 > = ({
   renderContext: {
@@ -31,10 +28,8 @@ const spikyBallAppearanceImpl: ItemAppearance<
   tickContext: { deltaMS },
   currentRendering,
 }) => {
-  const currentlyRenderedProps = currentRendering?.renderProps;
-
   const distanceTravelled =
-    (currentlyRenderedProps?.distanceTravelled ?? 0) +
+    (currentRendering?.renderProps ?? 0) +
     lengthXy(sliding) * (paused ? 0 : deltaMS);
 
   // the camera angle contributes one animation step per quarter turn: the
@@ -81,7 +76,7 @@ const spikyBallAppearanceImpl: ItemAppearance<
 
   return {
     output: rendering,
-    renderProps: { distanceTravelled },
+    renderProps: distanceTravelled,
   };
 };
 
