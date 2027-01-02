@@ -1,11 +1,13 @@
 ---
 name: hohjs-browser-mcp
-description: Drive the Head over Heels remake's UI via the chrome-devtools MCP. Use this skill when the user asks for browser automation, capturing localStorage, dispatching game actions, or anything that involves driving the running game on localhost.
+description: Drive the Head over Heels remake's UI via the chrome-devtools MCP. Load BEFORE any browser use in this repo - checking, screenshotting, inspecting or driving the game or editor in a browser, including to verify your own change, before reaching for any browser tool (chrome-devtools, claude-in-chrome, playwright). Also for capturing localStorage and dispatching game actions on localhost.
 ---
 
 Driving this game's UI via the chrome-devtools MCP has known quirks; following these patterns avoids the trial-and-error from prior sessions.
 
 ## Connecting
+
+If no browser tool is connected (chrome-devtools shows `CONNECTION_CLOSED`, or claude-in-chrome reports the extension is not connected), stop and load the `use-web-mcp` skill now, then follow its connection steps before reporting failure. Use the chrome-devtools MCP; claude-in-chrome is not the supported route for this repo.
 
 To attach the chrome-devtools MCP to the user's everyday Chrome (so it sees their open tabs) or to a dedicated debug Chrome, including first-time setup on a new machine (`chrome://inspect/#remote-debugging`, `chrome://flags/#enable-webmcp-testing`, the `~/.claude.json` args), follow the `use-web-mcp` skill's "Connect to a webmcp Chrome" section.
 

@@ -88,7 +88,6 @@ const JsonRoomEditor = () => {
           suggestLineHeight: 24,
           lineNumbers: "off",
           wordWrap: "on",
-          glyphMargin: true,
           wrappingIndent: "indent",
           //folding: false,
           "bracketPairColorization.enabled": false,
