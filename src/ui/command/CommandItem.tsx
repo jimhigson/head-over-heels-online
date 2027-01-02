@@ -13,12 +13,17 @@ export type CommandItemProps = OverrideProperties<
     onSelect?: (value: string) => void;
   }
 > & {
-  /** the value used for filtering, keyboard nav and selection */
+  /** the value used for keyboard nav and selection */
   value: string;
+  /**
+   * what searches are matched against, if not the value - eg the text shown
+   */
+  searchText?: string;
 };
 
 export const CommandItem = ({
   value,
+  searchText = value,
   onSelect,
   class: className,
   style,
@@ -27,8 +32,8 @@ export const CommandItem = ({
 }: CommandItemProps) => {
   const { search, activeValue, setActiveValue } = useCommandContext();
 
-  const rank = search === "" ? 0 : fuzzyMatchRank(value, search);
-  // self-filter: hide when the value doesn't fuzzy-match the search
+  const rank = search === "" ? 0 : fuzzyMatchRank(searchText, search);
+  // self-filter: hide when the text doesn't fuzzy-match the search
   if (rank === null) {
     return null;
   }

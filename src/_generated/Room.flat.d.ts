@@ -1492,7 +1492,7 @@ export type RoomJsonSchema = {
                           | {
                               gives: "scroll";
                               source: "inline";
-                              markdown: [string, ...string[]] | string;
+                              markdown: string;
                             }
                           | {
                               gives: "scroll";
@@ -1840,7 +1840,7 @@ export type RoomJsonSchema = {
                           | {
                               gives: "scroll";
                               source: "inline";
-                              markdown: [string, ...string[]] | string;
+                              markdown: string;
                             }
                           | {
                               gives: "scroll";
@@ -2147,7 +2147,7 @@ export type RoomJsonSchema = {
                   | {
                       gives: "scroll";
                       source: "inline";
-                      markdown: [string, ...string[]] | string;
+                      markdown: string;
                     }
                   | {
                       gives: "scroll";
@@ -2428,7 +2428,7 @@ export type RoomJsonSchema = {
                             | {
                                 gives: "scroll";
                                 source: "inline";
-                                markdown: [string, ...string[]] | string;
+                                markdown: string;
                               }
                             | {
                                 gives: "scroll";
@@ -2777,7 +2777,7 @@ export type RoomJsonSchema = {
                             | {
                                 gives: "scroll";
                                 source: "inline";
-                                markdown: [string, ...string[]] | string;
+                                markdown: string;
                               }
                             | {
                                 gives: "scroll";
@@ -3460,7 +3460,7 @@ export type RoomJsonSchema = {
           | {
               gives: "scroll";
               source: "inline";
-              markdown: [string, ...string[]] | string;
+              markdown: string;
             }
           | {
               gives: "scroll";

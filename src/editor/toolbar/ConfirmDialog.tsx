@@ -2,9 +2,9 @@ import type { ComponentChildren } from "preact";
 import { useCallback, useState } from "preact/hooks";
 
 import { Border } from "../../ui/Border";
-import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
 import { DialogPortal } from "../../ui/DialogPortal";
+import { OkOrCancel } from "../../ui/OkOrCancel";
 import { useKeyboardShortcut } from "../../ui/useKeyboardShortcut";
 
 export type ConfirmDialogProps = {
@@ -49,26 +49,14 @@ export const ConfirmDialog = ({
               <span class="text-multi-line">{body}</span>
             : body}
           </div>
-          <div class="flex gap-1 justify-end text-white items-center mt-1">
-            {cancelText !== undefined && (
-              <Button
-                aria-label={cancelText}
-                onClick={onCancel}
-                class="px-1 py-half self-stretch"
-                autoFocus
-              >
-                <span class="text-single-line">{cancelText}</span>
-              </Button>
-            )}
-            <Button
-              aria-label={okText}
-              onClick={onOk}
-              class="bg-midRed px-1 py-half"
-              autoFocus={cancelText === undefined}
-            >
-              <span class="text-single-line">{okText}</span>
-            </Button>
-          </div>
+          <OkOrCancel
+            class="mt-1"
+            okText={okText}
+            onOk={onOk}
+            cancelText={cancelText}
+            onCancel={cancelText === undefined ? undefined : onCancel}
+            autoFocus
+          />
         </Dialog>
       </div>
     </DialogPortal>

@@ -8,6 +8,7 @@ import {
 import { Border } from "../../ui/Border";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
+import { DialogHeader } from "../../ui/DialogHeader";
 import { DialogPortal } from "../../ui/DialogPortal";
 import { NonIdealState } from "../../ui/NonIdealState";
 import { SpinnerHead } from "../../ui/Spinner";
@@ -66,13 +67,11 @@ export const OpenCampaignDialog = ({
           ariaLabel="Open campaign"
           class="scale-editor p-1"
         >
-          <div class="text-white bg-midRed text-center py-half">
-            <span class="text-double-height">
-              {historyLocator === undefined ?
-                "Open Campaign"
-              : `History of ${historyLocator.campaignName}`}
-            </span>
-          </div>
+          <DialogHeader>
+            {historyLocator === undefined ?
+              "Open Campaign"
+            : `History of ${historyLocator.campaignName}`}
+          </DialogHeader>
 
           {historyLocator !== undefined ?
             <>

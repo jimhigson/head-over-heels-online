@@ -31,25 +31,23 @@ export const room = inferRoomJson({
     scroll: {
       config: {
         gives: "scroll",
-        markdown: [
-          "## ![](texture-animated-bubbles_cold?sprites-normal-height) Notice to All Minions",
-          "",
-          "![](texture-blacktooth_wall_shield_d2?float-right)*By Imperial Decree*, this chamber has been fitted with an Appearance Modulation Device.",
-          "",
-          "Rest assured the effects are entirely harmless. Most subjects adapt to the loss of black outlines within a week or two.",
-          "",
-          "*Step on the button to cycle the castle’s visual rendering*. The Emperor grew tired of the monochrome decor after thirty-eight years and commissioned a colourised renovation from some enthusiast on the internet, who for reasons best known to himself spent the last year painstakingly remaking our castle.",
-          "",
-          "The second setting restores the *original monochrome look*, for those minions who prefer squinting at things the old-fashioned way.",
-          "",
-          "The third style was contributed by a talented artist called Toppy, who redrew your sprites in his own distinctive style. Walls and floors have not yet been redecorated.",
-          "",
-          "The switch activates a *Cathode Ray Tube*. The whole castle was once viewed through one of these devices.",
-          "",
-          "Do not adjust during crown inspections.",
-          "",
-          "*> Further visual adjustment in the Settings menu.*",
-        ],
+        markdown: `## ![](texture-animated-bubbles_cold?sprites-normal-height) Notice to All Minions
+
+![](texture-blacktooth_wall_shield_d2?float-right)*By Imperial Decree*, this chamber has been fitted with an Appearance Modulation Device.
+
+Rest assured the effects are entirely harmless. Most subjects adapt to the loss of black outlines within a week or two.
+
+*Step on the button to cycle the castle’s visual rendering*. The Emperor grew tired of the monochrome decor after thirty-eight years and commissioned a colourised renovation from some enthusiast on the internet, who for reasons best known to himself spent the last year painstakingly remaking our castle.
+
+The second setting restores the *original monochrome look*, for those minions who prefer squinting at things the old-fashioned way.
+
+The third style was contributed by a talented artist called Toppy, who redrew your sprites in his own distinctive style. Walls and floors have not yet been redecorated.
+
+The switch activates a *Cathode Ray Tube*. The whole castle was once viewed through one of these devices.
+
+Do not adjust during crown inspections.
+
+*> Further visual adjustment in the Settings menu.*`,
         source: "inline",
       },
       position: { x: 3, y: 4.5, z: 3 },

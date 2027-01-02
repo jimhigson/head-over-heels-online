@@ -1,9 +1,17 @@
 "use client";
 
 import type { ComponentChildren, Ref } from "preact";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 
 import type { DialogId } from "../game/components/dialogs/menuDialog/DialogId";
+
+/**
+ * merges tailwind classes, where a `max-w-*` given later replaces our own
+ * `max-w-widestDialog`, which tailwind-merge doesn't know is a max width
+ */
+const twMergeDialog = extendTailwindMerge({
+  extend: { classGroups: { "max-w": [{ "max-w": ["widestDialog"] }] } },
+});
 
 export type DialogProps = {
   children?: ComponentChildren;
@@ -34,7 +42,7 @@ const getDialogClassName = (
   small: boolean,
   className?: string,
 ) => {
-  return twMerge(
+  return twMergeDialog(
     "fixed " +
       // px-0: put scroll bar on menu items up against the edge of the dialog
       "p-1 px-0 " +

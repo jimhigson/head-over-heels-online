@@ -1,4 +1,5 @@
 import type { JsonItemType } from "../../../model/json/JsonItem";
+import { plural } from "../../../utils/plural";
 import { CommandContextMenuItem } from "../../commands/CommandContextMenuItem";
 import {
   type ItemSubtype,
@@ -37,7 +38,7 @@ export const SelectAllOfTypeMenuItems = () => {
             key={itemType}
             command={{
               type: "action",
-              label: `Select all ${itemType}`,
+              label: `Select all ${plural(itemType)}`,
               action: () =>
                 selectAllOfTypeInCursorRoom({ itemType, subtype: undefined }),
             }}

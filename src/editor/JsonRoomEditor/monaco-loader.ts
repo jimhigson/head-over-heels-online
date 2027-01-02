@@ -2,9 +2,10 @@ import { loader } from "@monaco-editor/react";
 import type * as Monaco from "monaco-editor";
 // Import the core editor (edcore.main) instead of the top-level "monaco-editor"
 // entry point. The top-level pulls in all ~80 language grammars, CSS/HTML/TypeScript
-// language services, and the LSP client — we only need JSON. This halves the
-// editor build output.
+// language services, and the LSP client — we only need JSON, and the markdown
+// grammar. This halves the editor build output.
 import * as monaco from "monaco-editor/esm/vs/editor/edcore.main";
+import "monaco-editor/esm/vs/basic-languages/markdown/markdown.contribution";
 import editorWorker from "monaco-editor/esm/vs/editor/editor.worker?worker";
 import jsonWorker from "monaco-editor/esm/vs/language/json/json.worker?worker";
 import { jsonDefaults } from "monaco-editor/esm/vs/language/json/monaco.contribution";
@@ -29,7 +30,7 @@ self.MonacoEnvironment = {
     if (label === "json") {
       return new jsonWorker();
     }
-    // we don't need any other languages
+    // no other language we use has a worker of its own
     return new editorWorker();
   },
 };
@@ -88,6 +89,27 @@ const monacoLoader = async (): Promise<typeof Monaco> => {
         token: "delimiter.colon.json",
         foreground: paletteBlockstackHex.midGrey,
       },
+
+      /// ------- MARKDOWN (editing scrolls) ----------
+      // headings and the bullets of lists:
+      { token: "keyword.md", foreground: paletteBlockstackHex.pastelBlue },
+      {
+        token: "strong.md",
+        foreground: paletteBlockstackHex.midRed,
+        fontStyle: "bold",
+      },
+      {
+        token: "emphasis.md",
+        foreground: paletteBlockstackHex.moss,
+        fontStyle: "italic",
+      },
+      // links and images:
+      { token: "string.link.md", foreground: paletteBlockstackHex.pink },
+      // code:
+      { token: "string.md", foreground: paletteBlockstackHex.lightBeige },
+      { token: "variable.md", foreground: paletteBlockstackHex.lightBeige },
+      // the > of quotes:
+      { token: "comment.md", foreground: paletteBlockstackHex.moss },
     ],
     // list of colours at https://github.com/microsoft/monaco-editor/issues/1631
     colors: {

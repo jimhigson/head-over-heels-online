@@ -9,6 +9,7 @@ import { migrateToFormat5 } from "./5/5";
 import { migrateToFormat6 } from "./6/6";
 import { migrateToFormat7 } from "./7/7";
 import { migrateToFormat8 } from "./8/8";
+import { migrateToFormat9 } from "./9/9";
 import type { CampaignToMigrate } from "./CampaignToMigrate";
 
 /**
@@ -24,6 +25,7 @@ const formatSteps = [
   migrateToFormat6,
   migrateToFormat7,
   migrateToFormat8,
+  migrateToFormat9,
 ] satisfies FixedLengthArray<
   (campaign: CampaignToMigrate) => void,
   typeof campaignFormatVersion

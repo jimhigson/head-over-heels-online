@@ -1,4 +1,10 @@
-import { store, useEditorAppSelector } from "../../../../store/store";
+import {
+  editorStore,
+  store,
+  useEditorAppSelector,
+} from "../../../../store/store";
+import { showScrollDialogThunk } from "../../../editorDialogs/scroll/showScrollDialogThunk";
+import { useSelectedScrollConfig } from "../../../editorDialogs/scroll/useSelectedScrollConfig";
 import {
   selectActiveOpenRoomId,
   selectOpenRoomRoomJson,
@@ -15,7 +21,7 @@ import { ItemTypeIcons } from "./ItemTypeIcons";
 /**
  * what is selected in this open room. In the active one, also a button to
  * choose what the selected controllers target, when they can all have them
- * chosen together
+ * chosen together, or to edit the selected scroll
  */
 export const PointerToolButtons = () => {
   const { openRoomId } = useOpenRoomPane();
@@ -32,6 +38,8 @@ export const PointerToolButtons = () => {
     useSelectedJsonItems(),
   );
 
+  const maybeScrollConfig = useSelectedScrollConfig();
+
   // nothing selected, or the open room was closed:
   if (selectionLabel === undefined || scenery === undefined) {
     return null;
@@ -44,7 +52,7 @@ export const PointerToolButtons = () => {
           jsonItems={openRoomSelectedJsonItems.map(([, jsonItem]) => jsonItem)}
           scenery={scenery}
         />
-        <span class="text-single-line">{selectionLabel} selected</span>
+        <span class="text-single-line">{selectionLabel}</span>
       </span>
       {isActiveOpenRoom && canModifyTargets && (
         <ToolbarButton
@@ -54,6 +62,18 @@ export const PointerToolButtons = () => {
           onClick={() => store.dispatch(switchToTargetTool())}
         >
           <span class="text-single-line">Modify targets</span>
+        </ToolbarButton>
+      )}
+      {isActiveOpenRoom && maybeScrollConfig !== undefined && (
+        <ToolbarButton
+          small
+          class="w-auto px-1"
+          tooltipContent="Choose what the scroll says"
+          onClick={() =>
+            editorStore.dispatch(showScrollDialogThunk(maybeScrollConfig))
+          }
+        >
+          <span class="text-single-line">Edit scroll</span>
         </ToolbarButton>
       )}
     </>

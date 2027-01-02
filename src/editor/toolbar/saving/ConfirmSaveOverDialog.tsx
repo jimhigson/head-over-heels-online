@@ -1,8 +1,8 @@
 import { Border } from "../../../ui/Border";
-import { Button } from "../../../ui/Button";
 import { Dialog } from "../../../ui/Dialog";
 import { DialogHeader } from "../../../ui/DialogHeader";
 import { DialogPortal } from "../../../ui/DialogPortal";
+import { OkOrCancel } from "../../../ui/OkOrCancel";
 
 export type ConfirmSaveOverDialogProps = {
   campaignName: string;
@@ -39,18 +39,13 @@ export const ConfirmSaveOverDialog = ({
           <span class="text-multi-line text-lightGrey pt-1">
             Overwrite it and make current campaign v{latest + 1}?
           </span>
-          <div class="flex gap-1 justify-end text-white mt-1">
-            <Button class="px-1 py-half" onClick={onClose} aria-label="Cancel">
-              Cancel
-            </Button>
-            <Button
-              class="px-1 py-half bg-midRed"
-              onClick={onConfirm}
-              aria-label="Save a new version over the existing campaign"
-            >
-              Save new version
-            </Button>
-          </div>
+          <OkOrCancel
+            class="mt-1"
+            okText="Save new version"
+            okAriaLabel="Save a new version over the existing campaign"
+            onOk={onConfirm}
+            onCancel={onClose}
+          />
         </Dialog>
       </div>
     </DialogPortal>

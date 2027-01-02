@@ -6,6 +6,10 @@ declare module "monaco-editor/esm/vs/editor/edcore.main" {
   export * from "monaco-editor";
 }
 
+// imported only for its side effect, of registering the markdown language,
+// for scroll editing
+declare module "monaco-editor/esm/vs/basic-languages/markdown/markdown.contribution";
+
 declare module "monaco-editor/esm/vs/language/json/monaco.contribution" {
   import type { languages } from "monaco-editor";
   export const jsonDefaults: languages.json.LanguageServiceDefaults;

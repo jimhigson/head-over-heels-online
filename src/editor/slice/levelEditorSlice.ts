@@ -92,6 +92,7 @@ import {
   rotateViewSelectors,
 } from "./reducers/rotateViewReducers";
 import { saveAndLoadReducers } from "./reducers/saveAndLoadReducers";
+import { scrollConfigReducers } from "./reducers/scrollConfigReducers";
 import {
   selectionsReducers,
   selectionsSelectors,
@@ -299,6 +300,7 @@ export const levelEditorSlice = createSlice({
     ...multiplyItemsReducers,
     ...nudgeReducers,
     ...teleporterDestinationReducers,
+    ...scrollConfigReducers,
     ...targetsToolReducers,
     ...doorGameEndReducers,
     ...directionReducers,
@@ -454,6 +456,7 @@ export const {
   setSelectedItemsDirection,
   setSelectedDoorsToGameEnd,
   setSelectedTeleportersDestination,
+  setSelectedScrollsConfig,
   setTool,
   resetTool,
   togglePointerTool,

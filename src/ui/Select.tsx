@@ -54,10 +54,16 @@ const DefaultOptionCommandItem: OptionCommandItemComponent<string> = ({
   onSelect,
   valueDisplayFormat = (value) => value,
 }) => {
+  const displayText = valueDisplayFormat(value);
   return (
-    <CommandItem value={value} onSelect={onSelect} class="px-1">
+    <CommandItem
+      value={value}
+      searchText={displayText}
+      onSelect={onSelect}
+      class="px-1"
+    >
       <CurrentMarker isCurrent={isCurrent} />
-      <CommandMatch text={valueDisplayFormat(value)} />
+      <CommandMatch text={displayText} />
     </CommandItem>
   );
 };
