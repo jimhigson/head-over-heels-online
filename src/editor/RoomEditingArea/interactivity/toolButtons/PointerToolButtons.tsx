@@ -20,10 +20,8 @@ import { ItemSettingButtons } from "./ItemSettingButtons";
 import { ItemTypeIcons } from "./ItemTypeIcons";
 
 /**
- * what is selected in this open room. In the active one, also a button to
- * choose what the selected controllers target, when they can all have them
- * chosen together, or to edit the selected scroll, and the selected items' main
- * settings
+ * what is selected in this open room but some item-type-specific buttons etc to
+ * surface the most important item-specific items for some 
  */
 export const PointerToolButtons = () => {
   const { openRoomId } = useOpenRoomPane();

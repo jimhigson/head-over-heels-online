@@ -124,24 +124,31 @@ const renderItemSettingButtons = (selectedItems: readonly ItemName[]) => {
 
 test.for<{ selected: readonly ItemName[]; expectedControls: string[] }>([
   { selected: ["teleporter"], expectedControls: ["Destination…"] },
-  { selected: ["switch"], expectedControls: ["Starts: off"] },
+  { selected: ["switch"], expectedControls: ["Initially on: false"] },
   { selected: ["lift"], expectedControls: ["Direction: ⬆"] },
-  { selected: ["conveyor"], expectedControls: ["Direction: ↖", "Starts: on"] },
-  { selected: ["monkey"], expectedControls: ["Starts: awake"] },
-  { selected: ["sleepingTurtle"], expectedControls: ["Starts: asleep"] },
+  {
+    selected: ["conveyor"],
+    expectedControls: ["Direction: ↖", "Disabled: false"],
+  },
+  { selected: ["monkey"], expectedControls: ["Disabled: false"] },
+  { selected: ["sleepingTurtle"], expectedControls: ["Disabled: true"] },
   // neither of the two values, as they differ:
   {
     selected: ["monkey", "sleepingTurtle"],
-    expectedControls: ["Starts: no value"],
+    expectedControls: ["Disabled: no value"],
   },
-  { selected: ["platform"], expectedControls: ["Starts: stopped"] },
+  { selected: ["platform"], expectedControls: ["Disabled: true"] },
   {
     selected: ["floor"],
     expectedControls: ["Make deadly", "Make fallable"],
   },
   { selected: ["spring"], expectedControls: [] },
-  // no setting in common:
-  { selected: ["monkey", "platform"], expectedControls: [] },
+  // only the settings they have in common:
+  {
+    selected: ["conveyor", "monkey"],
+    expectedControls: ["Disabled: false"],
+  },
+  { selected: ["conveyor", "lift"], expectedControls: [] },
   { selected: ["teleporter", "floor"], expectedControls: [] },
 ])(
   "with $selected selected, the buttons are $expectedControls",
@@ -157,16 +164,16 @@ test.for<{ selected: readonly ItemName[]; expectedControls: string[] }>([
   },
 );
 
-test("monsters of different types are all put to sleep together", async () => {
+test("monsters of different types are all disabled together", async () => {
   const { user, itemConfig } = renderItemSettingButtons([
     "monkey",
     "sleepingTurtle",
   ]);
 
-  const startsSwitch = screen.getByRole("switch");
-  // from a mix of both, the first click wakes them all:
-  await user.click(startsSwitch);
-  await user.click(startsSwitch);
+  const disabledSwitch = screen.getByRole("switch");
+  // from a mix of both, the first click enables them all:
+  await user.click(disabledSwitch);
+  await user.click(disabledSwitch);
 
   expect([itemConfig("monkey"), itemConfig("sleepingTurtle")]).toEqual([
     { ...items.monkey.config, disabled: true },

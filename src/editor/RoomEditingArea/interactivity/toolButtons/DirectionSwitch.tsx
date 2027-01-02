@@ -1,42 +1,30 @@
 import { useAppDispatch } from "../../../../store/hooks";
 import { SwitchN } from "../../../../ui/Switch";
-import { listedValueLabels } from "../../../configValueLabel";
+import { configFieldLabel, listedValueLabels } from "../../../configValueLabel";
 import { setSelectedItemsDirection } from "../../../slice/levelEditorSlice";
 import { switchSmallHeightClassNames } from "../../../toolbar/buttonSizeClassNames";
 import { useSelectedItemsDirection } from "../../contextMenu/useSelectedItemsDirection";
-import { useSelectedJsonItems } from "../../contextMenu/useSelectedJsonItems";
 
 /**
- * a switch for the way the selected lifts start moving, or the selected
- * conveyors and lamps face. Hidden for any other selection
+ * a switch for the selected items' direction, shown as an arrow. Hidden unless
+ * every selected item has a direction that can be changed
  */
 export const DirectionSwitch = () => {
   const dispatch = useAppDispatch();
-  const selectedJsonItems = useSelectedJsonItems();
   const maybeSelectedItemsDirection = useSelectedItemsDirection();
 
-  const areLifts = selectedJsonItems.every(({ type }) => type === "lift");
-  if (
-    maybeSelectedItemsDirection === undefined ||
-    !(
-      areLifts ||
-      selectedJsonItems.every(
-        ({ type }) => type === "conveyor" || type === "lamp",
-      )
-    )
-  ) {
+  if (maybeSelectedItemsDirection === undefined) {
     return null;
   }
   const { supportedDirections, direction } = maybeSelectedItemsDirection;
+  const label = configFieldLabel("direction");
 
   return (
     <SwitchN
       class={switchSmallHeightClassNames}
-      label={areLifts ? "Starts" : undefined}
-      ariaLabel="Direction"
-      tooltipContent={
-        areLifts ? "The way it starts moving" : "The way it faces"
-      }
+      // the arrow is clear enough to save the space a visible label takes:
+      tooltipContent={label}
+      ariaLabel={label}
       values={supportedDirections}
       valueLabels={listedValueLabels(supportedDirections)}
       value={direction}
