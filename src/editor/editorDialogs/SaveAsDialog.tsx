@@ -56,21 +56,18 @@ export const SaveAsDialog = ({
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [campaignName, setCampaignName] = useState(
-    () =>
-      editorStore.getState().levelEditor.campaignInProgress.locator
-        .campaignName ?? "",
-  );
+  const [campaignName, setCampaignName] = useState(() => {
+    const { locator } = editorStore.getState().levelEditor.campaignInProgress;
+    return locator.type === "unsaved" ? "" : locator.campaignName;
+  });
   const [publish, setPublish] = useState(false);
   const campaignLocator = useEditorAppSelector(
     (state) => state.levelEditor.campaignInProgress.locator,
   );
   const supabaseUser = useLoggedInUser();
-  // a never-saved campaign (version 0) can't be a fork of anyone's, whatever
-  // placeholder userId it started with
   const isSomeoneElses =
     supabaseUser &&
-    campaignLocator.version > 0 &&
+    campaignLocator.type !== "unsaved" &&
     supabaseUser.id !== campaignLocator.userId;
 
   const ownCampaignNames = useOwnCampaignNames();

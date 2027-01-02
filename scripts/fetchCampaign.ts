@@ -1,9 +1,8 @@
 #!/usr/bin/env -S node --import ./buildTools/registerNodeImportHooks.ts
 
 import { createClient } from "@supabase/supabase-js";
-import { gunzipSync } from "node:zlib";
 
-import { columnarDecode, isColumnarEncoded } from "../src/columnar/decoder";
+import { decodeCampaignDbRowDao } from "../src/db/decodeCampaignDbRowDao";
 import { jimAtBlockstackingUserId } from "../src/gameInfo";
 
 const [, , campaignName] = process.argv;
@@ -30,16 +29,4 @@ if (res.error) {
   process.exit(1);
 }
 
-const compressed = Uint8Array.fromBase64(res.data.data, {
-  alphabet: "base64url",
-});
-const decompressed = gunzipSync(Buffer.from(compressed));
-const parsed = JSON.parse(decompressed.toString("utf-8"));
-
-// newer campaigns are columnar-encoded in the db (marked with `_enc`); decode
-// back to plain row form so the output is directly readable/queryable. Legacy
-// non-columnar rows pass straight through:
-const campaign =
-  isColumnarEncoded(parsed) ? columnarDecode<string>(parsed) : parsed;
-
-console.log(JSON.stringify(campaign, null, 2));
+console.log(JSON.stringify(await decodeCampaignDbRowDao(res.data), null, 2));

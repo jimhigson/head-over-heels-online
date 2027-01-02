@@ -1,8 +1,10 @@
 import { combineSlices, configureStore } from "@reduxjs/toolkit";
 import { expect, test } from "vitest";
 
-import { compressCampaignObject } from "../../../db/compressCampaignObject";
+import { columnarEncode } from "../../../columnar/encoder";
+import { originalCampaignLocator } from "../../../gameInfo";
 import type { Campaign } from "../../../model/modelTypes";
+import { compressObject } from "../../../utils/compressObject";
 import type { CampaignInStore } from "./CampaignInStore";
 import { campaignsApi, loadCampaignsByLocator } from "./campaignsApiSlice";
 import { stableCampaignPromise } from "./stableCampaignPromise";
@@ -32,7 +34,7 @@ test("a campaign from the db is migrated to the current format", async () => {
     type: "campaignDbRowDao",
     campaignDbRowDao: {
       created_by: "user",
-      data: await compressCampaignObject({ rooms: oldFormatRooms }),
+      data: await compressObject(columnarEncode(oldFormatRooms)),
       name: "name",
       published: true,
       version: 3,
@@ -42,15 +44,16 @@ test("a campaign from the db is migrated to the current format", async () => {
   expect(rooms["room"].items["wall"].config).toHaveProperty("tiles");
 });
 
-test("a campaign from a data: url is never migrated", async () => {
+test("a campaign from its own locator is never migrated", async () => {
   const store = configureStore({ reducer: combineSlices(campaignsApi.slice) });
 
   const loadResult = await loadCampaignsByLocator(store, {
+    type: "data",
     ...locator,
-    campaignName: `data:${await compressCampaignObject({ rooms: oldFormatRooms, locator })}`,
+    roomsData: await compressObject(columnarEncode(oldFormatRooms)),
   });
   if (loadResult.status === "rejected") {
-    throw new Error("could not load the data: url", {
+    throw new Error("could not load the campaign", {
       cause: loadResult.reason,
     });
   }
@@ -62,7 +65,7 @@ test("a campaign from a data: url is never migrated", async () => {
 test("the same campaign in the store always gives the same promise", () => {
   const campaignInStore: CampaignInStore = {
     type: "campaign",
-    campaign: { rooms: oldFormatRooms, locator },
+    campaign: { rooms: oldFormatRooms, locator: originalCampaignLocator },
   };
 
   expect(stableCampaignPromise(campaignInStore)).toBe(

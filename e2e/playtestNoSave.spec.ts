@@ -1,9 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 
 import { loadCampaignFixtureFromDb } from "../src/_testUtils/loadCampaignFixtureFromDb";
-import { campaignToDataParam } from "../src/db/campaignToDataParam";
+import { makeDataCampaignLocator } from "../src/columnar/makeDataCampaignLocator";
 import { postgrestDbClient } from "../src/db/postgrestDbClient";
 import { jimAtBlockstackingUserId } from "../src/gameInfo";
+import { typedURLSearchParams } from "../src/options/queryParams";
+import { setCampaignSearchParams } from "../src/options/setCampaignSearchParams";
 import { dispatchKeyPress } from "./testUtils/gameInteractions";
 import {
   getCurrentCharacter,
@@ -30,9 +32,9 @@ const getSavedGames = (page: Page) =>
 
 /**
  * Pull the small "swops test" campaign out of supabase and re-package it as
- * the editor's PlayTest URL: `?campaignName=data:<gzip+url-safe-base64>`.
+ * the editor's PlayTest URL, with its rooms in `roomsData`.
  *
- * Reuses {@link campaignToDataParam} from src so the test exercises the actual
+ * Reuses {@link makeDataCampaignLocator} from src so the test exercises the actual
  * encoding the app understands. The full original campaign is too large to
  * fit in a query string the local preview server will accept, so a small
  * test campaign is used instead.
@@ -42,13 +44,12 @@ const buildPlaytestUrl = async (): Promise<string> => {
     campaignName: "swops_test",
     userId: jimAtBlockstackingUserId,
   });
-  const params = new URLSearchParams({
-    campaignName: await campaignToDataParam(campaign),
-    campaignAuthorUserId: "editorUser",
-    cheats: "1",
-    track: "0",
-  });
-  return `/?${params.toString()}`;
+  const searchParams = typedURLSearchParams("cheats=1&track=0");
+  setCampaignSearchParams(
+    searchParams,
+    await makeDataCampaignLocator(campaign.rooms, campaign.locator),
+  );
+  return `/?${searchParams}`;
 };
 
 test.describe("playtest mode does not persist saves", () => {
@@ -58,14 +59,14 @@ test.describe("playtest mode does not persist saves", () => {
     await setupE2ePage(page);
   });
 
-  test("playing through a data: URL leaves the saves dict untouched", async ({
+  test("playing through a playtest URL leaves the saves dict untouched", async ({
     page,
   }) => {
     let playtestUrl: string;
 
-    await test.step("Build a data: playtest URL from the swops test campaign", async () => {
+    await test.step("Build a playtest URL from the swops test campaign", async () => {
       playtestUrl = await buildPlaytestUrl();
-      expect(playtestUrl).toContain("campaignName=data%3A");
+      expect(playtestUrl).toContain("campaignType=data");
     });
 
     await test.step("Navigate to the playtest URL and wait for game state", async () => {
@@ -78,8 +79,7 @@ test.describe("playtest mode does not persist saves", () => {
     });
 
     await test.step("Press Enter to swop characters (would normally write a save)", async () => {
-      // swopPlayables always dispatches dispatchSaveGame; in playtest mode
-      // that helper checks isInPlaytestMode() and no-ops.
+      // games of a "data" campaign, as a playtest is, are never saved
       const startCharacter = await getCurrentCharacter(page);
       const afterId = await snapshotE2eCursor(page);
       await dispatchKeyPress(page, "Enter", "Enter");

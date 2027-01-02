@@ -10,7 +10,7 @@ export const registerSavedGamesListeners = () => {
     actionCreator: gameOver,
     effect(_action, { dispatch, getState }) {
       const { campaignLocator } = getState().gameInPlay.gameInPlay;
-      if (campaignLocator !== undefined) {
+      if (campaignLocator !== undefined && campaignLocator.type !== "data") {
         dispatch(savedGameRemoved(campaignLocator));
       }
     },

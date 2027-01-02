@@ -1,5 +1,4 @@
-import type { UnknownRecord } from "type-fest";
-
+import type { CampaignRooms } from "../model/modelTypes";
 import { entries, keys } from "../utils/entries";
 import { type ColumnarEncoded, columnarVersion } from "./decoder";
 
@@ -24,14 +23,6 @@ const chooseAbsentMarker = (rooms: object): string => {
   }
   return marker;
 };
-
-/** the structural minimum the codec reads; the rest of a room/campaign is opaque */
-type AnyItem = {
-  type: string;
-  position: { x: number; y: number; z: number };
-  config: UnknownRecord;
-};
-type AnyRoom = { items: Record<string, AnyItem> } & Record<string, unknown>;
 
 type FlatItem = {
   room: number;
@@ -70,10 +61,10 @@ const deltaEncode = (values: number[]): number[] => {
  * A coincidental match (a value that happens to equal an id) only over-keeps an
  * id; it can never drop one that is genuinely referenced.
  */
-export const referencedItemIds = (
-  rooms: Record<string, AnyRoom>,
+export const referencedItemIds = <RoomId extends string>(
+  rooms: CampaignRooms<RoomId>,
 ): Map<string, Set<string>> => {
-  const idsByRoom = new Map(
+  const idsByRoom = new Map<string, Set<string>>(
     entries(rooms).map(([roomId, room]) => [roomId, new Set(keys(room.items))]),
   );
   const referenced = new Map<string, Set<string>>(
@@ -119,13 +110,11 @@ export const referencedItemIds = (
 };
 
 /**
- * Transpose a campaign's `rooms` into columns. Works on anything with a `rooms`
- * map (`Campaign`, `OptionallyNamedCampaign`, …); the rest of the
- * object (`locator`, `meta`, …) is passed through untouched. The result
- * round-trips to an identical object via `columnarDecode`.
+ * Transpose a campaign's rooms into columns. The result round-trips to
+ * identical rooms via `columnarDecode`.
  */
-export const columnarEncode = (
-  campaign: object,
+export const columnarEncode = <RoomId extends string>(
+  rooms: CampaignRooms<RoomId>,
   {
     /**
      * drop the id of every item nothing in its room points at, so the id
@@ -136,9 +125,6 @@ export const columnarEncode = (
     dropUnreferencedIds = false,
   }: { dropUnreferencedIds?: boolean } = {},
 ): ColumnarEncoded => {
-  const { rooms, ...rest } = campaign as {
-    rooms: Record<string, AnyRoom>;
-  } & UnknownRecord;
   const absent = chooseAbsentMarker(rooms);
 
   const roomEntries = entries(rooms);
@@ -250,7 +236,6 @@ export const columnarEncode = (
   return {
     _enc: columnarVersion,
     _absent: absent,
-    ...rest,
     rooms: { roomIndex, metaCols, columns },
   };
 };

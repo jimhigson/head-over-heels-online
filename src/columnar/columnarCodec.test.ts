@@ -1,9 +1,10 @@
 import { canonicalize } from "json-canonicalize";
 import { expect, test } from "vitest";
 
-import type { Campaign } from "../model/modelTypes";
+import type { CampaignRooms } from "../model/modelTypes";
 import { campaign as originalCampaign } from "../originalCampaign/campaign";
 import generatedBlob from "../originalCampaign/campaign.columnar.json";
+import { compressObject } from "../utils/compressObject";
 import { entries } from "../utils/entries";
 import adversarial from "./__fixtures__/adversarial.json";
 import sequel25 from "./__fixtures__/sequel_25.json";
@@ -14,15 +15,15 @@ import {
 } from "./decoder";
 import { columnarEncode, referencedItemIds } from "./encoder";
 
-// real DB campaign (captured via `./scripts/fetchCampaign.ts sequel_25`)
+// rooms of a real DB campaign (captured via `./scripts/fetchCampaign.ts sequel_25`)
 // and a hand-built campaign packing the codec's sharp edges into a few rooms:
 // a null config value, an empty config, a fractional position, a value that
 // equals the default absent-marker, and config keys present on some siblings
 // but not others.
-const fixtures: Record<string, Campaign<string>> = {
-  original: originalCampaign,
-  sequel_25: sequel25 as Campaign<string>,
-  adversarial: adversarial as Campaign<string>,
+const fixtures: Record<string, CampaignRooms<string>> = {
+  original: originalCampaign.rooms,
+  sequel_25: sequel25.rooms as CampaignRooms<string>,
+  adversarial: adversarial.rooms as CampaignRooms<string>,
 };
 
 /**
@@ -31,9 +32,9 @@ const fixtures: Record<string, Campaign<string>> = {
  * unreferenced ids is allowed to change. Lets a test assert the same content
  * survived without pinning the (synthesised) keys.
  */
-const itemContents = (campaign: Campaign<string>) =>
+const itemContents = (rooms: CampaignRooms<string>) =>
   Object.fromEntries(
-    entries(campaign.rooms).map(([roomId, { items, ...room }]) => [
+    entries(rooms).map(([roomId, { items, ...room }]) => [
       roomId,
       {
         ...room,
@@ -49,8 +50,17 @@ const itemContents = (campaign: Campaign<string>) =>
     ]),
   );
 
-test.for(Object.entries(fixtures))("round-trips %s exactly", ([, campaign]) => {
-  expect(columnarDecode(columnarEncode(campaign))).toEqual(campaign);
+test.for(Object.entries(fixtures))("round-trips %s exactly", ([, rooms]) => {
+  expect(columnarDecode(columnarEncode(rooms))).toEqual(rooms);
+});
+
+test("encoded rooms compress to quite small", async () => {
+  const compressed = await compressObject(columnarEncode(fixtures.original));
+  const roomsJson = JSON.stringify(fixtures.original);
+
+  expect(compressed.length).toBeLessThan(55_000);
+  // more than 85% compression, even after base64 encoding into a string
+  expect(compressed.length / roomsJson.length).toBeLessThan(0.15);
 });
 
 test("the encoder is deterministic (identical bytes on re-encode)", () => {
@@ -59,28 +69,28 @@ test("the encoder is deterministic (identical bytes on re-encode)", () => {
   );
 });
 
-test("the adversarial campaign forces an absent-marker other than the default", () => {
+test("the adversarial rooms force an absent-marker other than the default", () => {
   // "c" has gives: "!@", so the encoder must pick a different marker
   expect(columnarEncode(fixtures.adversarial)._absent).not.toEqual("!@");
 });
 
 test("dropping unreferenced ids keeps the same item content", () => {
-  const encoded = columnarEncode(originalCampaign, {
+  const encoded = columnarEncode(originalCampaign.rooms, {
     dropUnreferencedIds: true,
   });
   expect(itemContents(columnarDecode(encoded))).toEqual(
-    itemContents(originalCampaign),
+    itemContents(originalCampaign.rooms),
   );
 });
 
 test("dropping unreferenced ids keeps every referenced id resolvable", () => {
   const decoded = columnarDecode(
-    columnarEncode(originalCampaign, { dropUnreferencedIds: true }),
+    columnarEncode(originalCampaign.rooms, { dropUnreferencedIds: true }),
   );
-  for (const [roomId, ids] of referencedItemIds(fixtures.original.rooms)) {
+  for (const [roomId, ids] of referencedItemIds(fixtures.original)) {
     for (const id of ids) {
-      expect(decoded.rooms[roomId].items[id]).toEqual(
-        fixtures.original.rooms[roomId].items[id],
+      expect(decoded[roomId].items[id]).toEqual(
+        fixtures.original[roomId].items[id],
       );
     }
   }
@@ -92,8 +102,8 @@ test("dropping unreferenced ids keeps every referenced id resolvable", () => {
  * own reference detection, so this is a real check that dropping ids never
  * breaks a link (the original campaign has several of these).
  */
-const crossRoomTargets = (campaign: Campaign<string>) =>
-  entries(campaign.rooms).flatMap(([, room]) =>
+const crossRoomTargets = (rooms: CampaignRooms<string>) =>
+  entries(rooms).flatMap(([, room]) =>
     Object.values(room.items).flatMap((item) => {
       const config = item.config as {
         toRoom?: string;
@@ -110,23 +120,23 @@ const crossRoomTargets = (campaign: Campaign<string>) =>
   );
 
 test("dropping unreferenced ids keeps cross-room targets resolvable", () => {
-  const targets = crossRoomTargets(originalCampaign);
+  const targets = crossRoomTargets(originalCampaign.rooms);
   // guard the guard: the original campaign really does have cross-room links
   expect(targets.length).toBeGreaterThan(0);
   const decoded = columnarDecode(
-    columnarEncode(originalCampaign, { dropUnreferencedIds: true }),
+    columnarEncode(originalCampaign.rooms, { dropUnreferencedIds: true }),
   );
   for (const { toRoom, id } of targets) {
-    expect(decoded.rooms[toRoom].items[id]).toBeDefined();
+    expect(decoded[toRoom].items[id]).toBeDefined();
   }
 });
 
 test("the generated original-campaign blob decodes to the same item content", () => {
   expect(isColumnarEncoded(generatedBlob)).toBe(true);
   const decoded = columnarDecode(generatedBlob as ColumnarEncoded);
-  expect(itemContents(decoded)).toEqual(itemContents(originalCampaign));
+  expect(itemContents(decoded)).toEqual(itemContents(originalCampaign.rooms));
   // the shipped blob itself must keep every cross-room link intact
-  for (const { toRoom, id } of crossRoomTargets(originalCampaign)) {
-    expect(decoded.rooms[toRoom].items[id]).toBeDefined();
+  for (const { toRoom, id } of crossRoomTargets(originalCampaign.rooms)) {
+    expect(decoded[toRoom].items[id]).toBeDefined();
   }
 });

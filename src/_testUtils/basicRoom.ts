@@ -88,6 +88,8 @@ export const basicCampaign = ({
 }: BasicGameStateOptions): Campaign<TestRoomId> => {
   const campaign: Campaign<TestRoomId> = {
     locator: {
+      // as if loaded from the db, although this fake campaign is only local:
+      type: "db",
       campaignName: "basicGameStateTestCampaign",
       userId: "anon",
       version: 0,

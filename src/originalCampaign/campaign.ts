@@ -281,7 +281,12 @@ import { room as safari36 } from "./rooms/safari36.ts";
 import { room as safari37crown } from "./rooms/safari37crown.ts";
 
 export const campaign = {
-  locator: { campaignName: "original", userId: "@@original", version: -1 },
+  locator: {
+    type: "bundled",
+    campaignName: "original",
+    userId: "@@original",
+    version: -1,
+  },
   rooms: {
     blacktooth0switches,
     blacktooth1head,

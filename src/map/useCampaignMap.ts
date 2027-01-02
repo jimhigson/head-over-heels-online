@@ -4,7 +4,11 @@ import { useMemo } from "preact/hooks";
 import { originalCampaignLocator } from "../gameInfo";
 import { firstSubRoomId } from "../model/firstSubRoomId";
 import { teleporterLinksFromCell } from "../model/map/teleporterLinksFromCell";
-import type { OptionallyNamedCampaign } from "../model/modelTypes";
+import type {
+  Campaign,
+  CampaignLocator,
+  UnsavedCampaignLocator,
+} from "../model/modelTypes";
 import { emptyObject } from "../utils/empty";
 import { campaignMapAreas } from "./campaignMapAreas";
 import { mapAreaIndexOfRoom } from "./mapAreaIndexOfRoom";
@@ -21,7 +25,7 @@ import type {
 import { selectNotableItems } from "./selectNotableItems";
 
 export type UseCampaignMapOptions<RoomId extends string> = {
-  campaign: OptionallyNamedCampaign<RoomId>;
+  campaign: Campaign<RoomId, CampaignLocator | UnsavedCampaignLocator>;
   /**
    * marked as the current room, if any
    */

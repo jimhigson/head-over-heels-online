@@ -1,16 +1,17 @@
+import { decodeCampaignInLocator } from "../../../columnar/decodeCampaignInLocator";
 import {
-  type CampaignDbRowDao,
   getLatestCampaignVersionNumber,
   loadCampaignFromDb,
   saveCampaignToDb,
   saveFailureFromThrown,
 } from "../../../db/campaign";
 import { importCampaignDbClient } from "../../../db/campaignDbClient.import";
-import { decompressCampaignObject } from "../../../db/compressCampaignObject";
 import { getAllUsersLatestCampaigns } from "../../../db/getAllUsersLatestCampaigns";
 import { getUsername } from "../../../db/getUsername";
-import { campaignSource } from "../../../model/campaignSource";
-import type { Campaign, CampaignLocator } from "../../../model/modelTypes";
+import type {
+  CampaignLocator,
+  DbCampaignLocator,
+} from "../../../model/modelTypes";
 import { loadOriginalCampaign } from "../../../originalCampaign/loadOriginalCampaign";
 import { clearAllReducer } from "../../../utils/redux/api/clearAllReducer";
 import { createApi } from "../../../utils/redux/api/createApi";
@@ -31,12 +32,23 @@ export type CampaignDirectoryArgs = {
 };
 
 // for when requesting the latest of a campaign, not knowing the version:
-export type VersionlessCampaignLocator = Omit<CampaignLocator, "version">;
+type LoadLatestCampaignVersionNumberArgs = Pick<
+  DbCampaignLocator,
+  "campaignName" | "userId"
+>;
 
 /**
  * a new version of a campaign, to save to the db
  */
-export type CampaignPostBody = Pick<CampaignDbRowDao, "data" | "published"> & {
+export type CampaignPostBody = {
+  /**
+   * @see CampaignDbRowDao.data
+   */
+  data: string;
+  /**
+   * @see CampaignDbRowDao.published
+   */
+  published: boolean;
   /**
    * the version it was made from: the save is refused if the db has a newer
    * one. Not checked if null
@@ -53,30 +65,25 @@ export type CampaignPostBody = Pick<CampaignDbRowDao, "data" | "published"> & {
  * been saved
  */
 const latestCampaignVersionNumberEndpoint = {
-  load: async (campaignNameLocator: VersionlessCampaignLocator) =>
-    getLatestCampaignVersionNumber(
-      await importCampaignDbClient(),
-      campaignNameLocator,
-    ),
+  load: async (args: LoadLatestCampaignVersionNumberArgs) =>
+    getLatestCampaignVersionNumber(await importCampaignDbClient(), args),
 };
 
 /**
- * loads a campaign from wherever its locator says it is
+ * loads a campaign from wherever its locator says it is, ie over network+db,
+ * from url param, from local import etc
  */
 const loadCampaignFromSource = async (
   campaignLocator: CampaignLocator,
 ): Promise<CampaignInStore> => {
-  const source = campaignSource(campaignLocator);
-  switch (source) {
-    case "original":
+  switch (campaignLocator.type) {
+    case "bundled":
       return { type: "campaign", campaign: await loadOriginalCampaign() };
-    case "dataUrl":
+    case "data":
       // the campaign is in its own locator, always in the current format:
       return {
         type: "campaign",
-        campaign: await decompressCampaignObject<Campaign<string>>(
-          campaignLocator.campaignName.substring("data:".length),
-        ),
+        campaign: await decodeCampaignInLocator(campaignLocator),
       };
     case "db":
       return {
@@ -87,7 +94,7 @@ const loadCampaignFromSource = async (
         ),
       };
     default:
-      return source satisfies never;
+      return campaignLocator satisfies never;
   }
 };
 
@@ -96,7 +103,7 @@ const loadCampaignFromSource = async (
  */
 const newestDbCampaignInStore = (
   campaignsInStore: EntriesByArgs<CampaignInStore>,
-  { userId, campaignName }: VersionlessCampaignLocator,
+  { userId, campaignName }: LoadLatestCampaignVersionNumberArgs,
 ): CampaignInStore | undefined => {
   let maybeNewest: CampaignInStore | undefined;
   let newestVersion = -1;
@@ -131,9 +138,9 @@ const campaignEndpoint = {
   },
   lookupInCache(
     campaignsInStore: EntriesByArgs<CampaignInStore>,
-    { userId, campaignName, version }: CampaignLocator,
+    { type, userId, campaignName, version }: CampaignLocator,
   ) {
-    if (version !== -1) {
+    if (type !== "db" || version !== -1) {
       return undefined;
     }
     return newestDbCampaignInStore(campaignsInStore, { userId, campaignName });
@@ -195,7 +202,11 @@ const campaignEndpoint = {
       name: campaignName,
       version,
     } = campaignInStore.campaignDbRowDao;
-    writeToCache(this, { userId, campaignName, version }, campaignInStore);
+    writeToCache(
+      this,
+      { type: "db", userId, campaignName, version },
+      campaignInStore,
+    );
     if (requestedLocator.version === -1) {
       // requested the latest version:
       writeToCache(

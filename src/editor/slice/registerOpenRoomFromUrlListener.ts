@@ -28,15 +28,22 @@ const selectHasWorkToLose = (state: EditorRootState) =>
   );
 
 /**
- * open the campaign and room the page's url names, if it names a campaign. A
- * campaign already being edited keeps its unsaved changes; replacing another's
- * is confirmed first
+ * Open in the editor from the page url - for the game's cheats menu
+ * where it can open any room in a url
  */
 const openRoomFromUrlThunk =
   (): EditorThunk<Promise<void>> => async (dispatch, getState) => {
     const locator = campaignLocatorFromUrl();
+
     if (locator === undefined) {
+      // no locator in the url (normal case, don't load):
       return;
+    }
+
+    if (locator.type === "data") {
+      // faulty locator, for a playtest type - this shouldn't be possible since
+      // playtests shouldn't get this menu item in their cheats:
+      throw new Error();
     }
 
     const url = new URL(window.location.href);
@@ -46,6 +53,8 @@ const openRoomFromUrlThunk =
     const searchParams = url.searchParams as TypedURLSearchParams;
     searchParams.delete("campaignName");
     searchParams.delete("campaignAuthorUserId");
+    searchParams.delete("campaignType");
+    searchParams.delete("roomsData");
     url.hash = "";
     window.history.replaceState(window.history.state, "", url);
 
@@ -53,6 +62,7 @@ const openRoomFromUrlThunk =
       const { locator: editingLocator } =
         selectCurrentCampaignInProgress(getState());
       return (
+        editingLocator.type !== "unsaved" &&
         editingLocator.userId === locator.userId &&
         editingLocator.campaignName === locator.campaignName
       );

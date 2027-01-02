@@ -1,4 +1,3 @@
-import type { Campaign } from "../../src/model/modelTypes";
 import { inferRoomJson, type RoomJson } from "../../src/model/RoomJson";
 
 /**
@@ -48,16 +47,3 @@ export const skiHeadsMeetingRoom = inferRoomJson({
     },
   },
 }) satisfies RoomJson<"skiHeadsMeetingRoom", string, "moonbase">;
-
-/**
- * a single-room campaign wrapping {@link skiHeadsMeetingRoom}, for encoding
- * into a playtest-style `data:` campaign URL
- */
-export const skiHeadsMeetingRoomCampaign: Campaign<"skiHeadsMeetingRoom"> = {
-  locator: {
-    campaignName: "ski-heads-meeting-room",
-    userId: "e2e",
-    version: -1,
-  },
-  rooms: { skiHeadsMeetingRoom },
-};

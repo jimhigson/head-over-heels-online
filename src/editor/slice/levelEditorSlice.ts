@@ -302,8 +302,11 @@ export const levelEditorSlice = createSlice({
     selectCursorRoomId: selectCursorRoomIdFromLevelEditorState,
     selectCursorSubRoomId: selectCursorSubRoomIdFromLevelEditorState,
     selectCurrentCampaignInProgress: (state) => state.campaignInProgress,
-    selectCurrentCampaignVersion: (state) =>
-      state.campaignInProgress.locator.version,
+    /**
+     * 0 if the campaign has never been saved
+     */
+    selectCurrentCampaignVersion: ({ campaignInProgress: { locator } }) =>
+      locator.type === "unsaved" ? 0 : locator.version,
     selectCurrentCommittedRoomJson:
       selectCurrentCommittedRoomJsonFromLevelEditorState,
     selectItem: selectItemInLevelEditorState,
@@ -398,10 +401,8 @@ export const {
   setAutoCoalesce,
   setPlaytestOptions,
   pinRoomTab,
-  setCampaignName,
+  setCampaignLocator,
   setCampaignPublished,
-  setCampaignUserId,
-  setCampaignVersion,
   setClickableAnnotationHovered,
   cmdKEntryChosen,
   setHoveredItemInRoom,

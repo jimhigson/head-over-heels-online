@@ -5,6 +5,7 @@ import {
 } from "@reduxjs/toolkit";
 
 import { firstSubRoomId } from "../../../model/firstSubRoomId";
+import type { DbCampaignLocator } from "../../../model/modelTypes";
 import { pick } from "../../../utils/pick";
 import type { EditorCampaign } from "../../editorTypes";
 import { initialLevelEditorSliceState } from "../initialLevelEditorSliceState";
@@ -79,13 +80,15 @@ export const saveAndLoadReducers = {
    */
   saveSuccessful(
     _state,
-    { payload: { version } }: PayloadAction<{ version: number }>,
+    {
+      payload: { campaignLocator },
+    }: PayloadAction<{ campaignLocator: DbCampaignLocator }>,
   ) {
     // cast avoids the immer WritableDraft<> ts-perf issue - see loadCampaign above
     const state = _state as LevelEditorState;
 
     // the db assigned this version; it is now authoritative for the working copy
-    state.campaignInProgress.locator.version = version;
+    state.campaignInProgress.locator = campaignLocator;
     // the synced baseline now matches the saved working copy exactly; current()
     // detaches a snapshot so later edits to campaignInProgress don't mutate it
     state.remoteCampaign = current(state.campaignInProgress);

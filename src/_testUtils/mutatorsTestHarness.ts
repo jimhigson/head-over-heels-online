@@ -49,7 +49,9 @@ const roomProperties = {
 } as const satisfies Partial<RoomState<"blacktooth", TestCampaignRoomId>>;
 
 const testCampaign = {
+  // as if loaded from the db, although this fake campaign is only local:
   locator: {
+    type: "db",
     campaignName: "mutatorsTestHarnessCampaign",
     userId: "mutatorsTestHarnessCampaignAuthor",
     version: 0,

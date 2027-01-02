@@ -38,7 +38,7 @@ test("the open dialog shows it is loading until the campaign list arrives, then 
     [tester, myCampaign],
   ] as const) {
     await saveCampaignToLocalSupabaseDb({
-      locator: { userId: user.id, campaignName, version: 1 },
+      locator: { type: "db", userId: user.id, campaignName, version: 1 },
       rooms: { skiHeadsMeetingRoom },
     });
   }
@@ -107,7 +107,12 @@ test("reopening the open dialog lists a campaign saved since it last opened", as
   const firstCampaign = uniqueName("first-campaign");
   const secondCampaign = uniqueName("second-campaign");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: alice.id, campaignName: firstCampaign, version: 1 },
+    locator: {
+      type: "db",
+      userId: alice.id,
+      campaignName: firstCampaign,
+      version: 1,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   await page.goto("./");
@@ -123,7 +128,12 @@ test("reopening the open dialog lists a campaign saved since it last opened", as
   await expect(openDialog).toHaveCount(0);
   // alice saves another campaign while the dialog is closed:
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: alice.id, campaignName: secondCampaign, version: 1 },
+    locator: {
+      type: "db",
+      userId: alice.id,
+      campaignName: secondCampaign,
+      version: 1,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
 
@@ -140,7 +150,12 @@ test("choosing a campaign closes the open dialog and shows it is loading until t
   const alice = await createLocalSupabaseDbUser("alice");
   const alicesCampaign = uniqueName("alices-campaign");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: alice.id, campaignName: alicesCampaign, version: 2 },
+    locator: {
+      type: "db",
+      userId: alice.id,
+      campaignName: alicesCampaign,
+      version: 2,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   const campaignLoads = await holdSupabaseRpc(page, "get_latest_campaign");
@@ -166,7 +181,12 @@ test("a campaign that fails to load leaves the editor as it was", async ({
   const alice = await createLocalSupabaseDbUser("alice");
   const alicesCampaign = uniqueName("alices-campaign");
   await saveCampaignToLocalSupabaseDb({
-    locator: { userId: alice.id, campaignName: alicesCampaign, version: 2 },
+    locator: {
+      type: "db",
+      userId: alice.id,
+      campaignName: alicesCampaign,
+      version: 2,
+    },
     rooms: { skiHeadsMeetingRoom },
   });
   const campaignLoads = await holdSupabaseRpc(page, "get_latest_campaign");
@@ -188,4 +208,16 @@ test("a campaign that fails to load leaves the editor as it was", async ({
   await expect(page.getByText("Loading campaign...")).toHaveCount(0);
   await expect(toolbar).toContainText("Campaign: (untitled)");
   await expect(roomsOnMap).toHaveCount(2);
+});
+
+test("the original campaign can be opened", async ({ page }) => {
+  await page.goto("./");
+  const toolbar = page.getByRole("group", { name: "toolbar" });
+  await toolbar.getByRole("button", { name: "Open…", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Open campaign" })
+    .getByRole("button", { name: "original", exact: true })
+    .click();
+
+  await expect(toolbar).toContainText("Campaign: ‘original’");
 });

@@ -14,8 +14,8 @@ To attach the chrome-devtools MCP to the user's everyday Chrome (so it sees thei
 Default URL: `http://localhost:5200/?cheats=1&track=0`. Add `?cheats=1` to expose the cheats panel; add `&track=0` to disable analytics tracking.
 
 For URL-driven scenarios:
-- `?campaignName=data:<base64>` — playtest mode (campaign encoded in URL).
-- `?campaignAuthorUserId=<userId>&campaignName=<name>` — community/named campaign URL.
+- `?campaignType=data&campaignAuthorUserId=<userId>&campaignName=<name>&roomsData=<rooms>` — playtest mode (the campaign's encoded rooms are in the URL).
+- `?campaignType=db&campaignAuthorUserId=<userId>&campaignName=<name>` — community/named campaign URL. The original campaign's type is `bundled`.
 - `?device=mobile` — force mobile device-detection (useful for testing touch UI on a desktop browser).
 
 ## Starting a game from the main menu

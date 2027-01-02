@@ -1,4 +1,3 @@
-import type { Campaign } from "../../../../model/modelTypes";
 import { inferRoomJson, type RoomJson } from "../../../../model/RoomJson";
 
 /**
@@ -42,16 +41,3 @@ export const wallFloorSeamRoom = inferRoomJson({
     },
   },
 }) satisfies RoomJson<"wallFloorSeamRoom", string, "moonbase">;
-
-/**
- * a single-room campaign wrapping {@link wallFloorSeamRoom}, for encoding into
- * a playtest-style `data:` campaign URL in the e2e sweep
- */
-export const wallFloorSeamRoomCampaign: Campaign<"wallFloorSeamRoom"> = {
-  locator: {
-    campaignName: "wall-floor-seam-room",
-    userId: "e2e",
-    version: -1,
-  },
-  rooms: { wallFloorSeamRoom },
-};

@@ -10,10 +10,10 @@ import {
   originalCampaignName,
   originalUserId,
 } from "../../gameInfo";
-import type { CampaignLocator } from "../../model/modelTypes";
 import { releaseDateIso8601 } from "../../originalGame";
 import { Button } from "../../ui/Button";
 import { timeAgo } from "../../utils/timeAgo";
+import type { EditorSavedCampaignLocator } from "../editorTypes";
 
 const CampaignItem = ({
   campaignInfoDao,
@@ -22,7 +22,7 @@ const CampaignItem = ({
 }: {
   campaignInfoDao: CampaignInfoInDirectoryDao;
   userId: string;
-  onSelect: (locator: CampaignLocator) => void;
+  onSelect: (locator: EditorSavedCampaignLocator) => void;
 }) => {
   return (
     <div class="mt-half flex flex-col">
@@ -30,6 +30,7 @@ const CampaignItem = ({
         class="px-1 py-half text-left ml-2 w-min mb-oneScaledPix"
         onClick={() =>
           onSelect({
+            type: "db",
             userId,
             campaignName: campaignInfoDao.name,
             version: -1,
@@ -50,7 +51,7 @@ const UserCampaigns = ({
   onSelect,
 }: {
   userEntry: CampaignDirectoryDao[string];
-  onSelect: (locator: CampaignLocator) => void;
+  onSelect: (locator: EditorSavedCampaignLocator) => void;
 }) => {
   const campaignsList = Object.values(userEntry.campaigns);
 
@@ -84,7 +85,7 @@ export const CampaignListForEditor = ({
   onSelect,
 }: {
   campaignDirectoryDao: CampaignDirectoryDao;
-  onSelect: (locator: CampaignLocator) => void;
+  onSelect: (locator: EditorSavedCampaignLocator) => void;
 }) => {
   const userEntries = Object.values(campaignDirectoryDao);
   let hasShownCommunityHeading = false;

@@ -85,7 +85,7 @@ const publishCommunityCampaigns = async () => {
     { user: alice, campaignName: castle },
   ]) {
     await saveCampaignToLocalSupabaseDb({
-      locator: { userId: user.id, campaignName, version: 1 },
+      locator: { type: "db", userId: user.id, campaignName, version: 1 },
       rooms: { skiHeadsMeetingRoom },
       meta: { published: true },
     });
@@ -198,7 +198,12 @@ test("the community dialog shows the list the main menu is fetching, and reopeni
 
   await test.step("carol saves a campaign; back out, and open again", async () => {
     await saveCampaignToLocalSupabaseDb({
-      locator: { userId: carol.id, campaignName: "tower", version: 1 },
+      locator: {
+        type: "db",
+        userId: carol.id,
+        campaignName: "tower",
+        version: 1,
+      },
       rooms: { skiHeadsMeetingRoom },
       meta: { published: true },
     });

@@ -87,12 +87,12 @@ How it works:
 ## Campaigns
 
 The `byLocator` endpoint loads a campaign from any source, chosen by its locator
-(`campaignSource`), so callers never need to know which it is. The store keeps a
+(its `type`), so callers never need to know which it is. The store keeps a
 `CampaignInStore` (`src/store/slices/campaigns/CampaignInStore.ts`), whose `type` says how to read it:
 
 | # | type | used by | kept between sessions |
 | --- | --- | --- | --- |
-| 1 | `campaign` | the original campaign, and those in a `data:` url | no - neither needs the network |
+| 1 | `campaign` | the original campaign, and those in a playtest url | no - neither needs the network |
 | 2 | `campaignDbRowDao` | db campaigns | yes |
 
 Db campaigns are kept as their db row (`CampaignDbRowDao`), so stay compressed and take
@@ -106,7 +106,7 @@ campaign selectors give **promises**:
 * `selectMaybeCampaignPromise` (`selectMaybeCampaignPromise.ts`) - the
   campaign, or `undefined` if it isn't loaded. Each campaign is decoded
   once, then migrated to the current format if it is from the db - never if it is
-  from a `data:` url (`stableCampaignPromise` - reselect's `weakMapMemoize`), so the same
+  from a playtest url (`stableCampaignPromise` - reselect's `weakMapMemoize`), so the same
   campaign always gives the **same promise**. A locator for the latest version
   resolves to the newest stored for that user and name
 * `selectCurrentCampaignPromise` - the same, for the campaign being played

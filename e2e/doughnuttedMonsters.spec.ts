@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { allItemsTestRoomCampaign } from "./fixtures/allItemsTestRoom";
+import { allItemsTestRoom } from "./fixtures/allItemsTestRoom";
 import { paintFrame } from "./testUtils/advanceGameTime";
 import { bootPlaytestCampaign } from "./testUtils/bootPlaytestCampaign";
 import { setupE2ePage } from "./testUtils/pageSetup";
@@ -47,7 +47,7 @@ test("doughnutted monsters render with the doughnutted palette", async ({
   page,
 }, testInfo) => {
   test.setTimeout(240_000);
-  await bootPlaytestCampaign(page, allItemsTestRoomCampaign, "amigaHiResPal");
+  await bootPlaytestCampaign(page, { allItemsTestRoom }, "amigaHiResPal");
 
   await doughnutAllMonsters(page);
   // draw the mutated state without moving the world on:

@@ -78,6 +78,9 @@ export default defineConfig(({ mode: _mode }) => {
     // don't conflict with the game's vite cache
     cacheDir: path.resolve(import.meta.dirname, ".vite/editor"),
 
+    // tests in source files are left out of builds:
+    define: { "import.meta.vitest": "undefined" },
+
     // Use the root public directory for static assets
     publicDir: path.resolve(import.meta.dirname, "public"),
 

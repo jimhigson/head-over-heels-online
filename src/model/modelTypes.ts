@@ -1,5 +1,4 @@
 import type { SpritesheetFrameData } from "pixi.js";
-import type { Merge, SetOptional } from "type-fest";
 
 import type { SceneryName, Wall } from "../sprites/planets";
 import type { RoomJson } from "./RoomJson";
@@ -17,9 +16,21 @@ export const otherIndividualCharacterName = (
 
 export type AnyWall = Wall<SceneryName>;
 
-export type Campaign<RoomId extends string> = {
-  rooms: Record<RoomId, RoomJson<RoomId, string, SceneryName>>;
-  locator: CampaignLocator;
+export type CampaignRooms<RoomId extends string> = Record<
+  RoomId,
+  RoomJson<RoomId, string, SceneryName>
+>;
+
+export type Campaign<
+  RoomId extends string,
+  /**
+   * the legal ways to look up this campaign
+   */
+  TCampaignLocator extends CampaignLocator | UnsavedCampaignLocator =
+    CampaignLocator,
+> = {
+  rooms: CampaignRooms<RoomId>;
+  locator: TCampaignLocator;
   meta?: {
     published: boolean;
     /**
@@ -30,22 +41,10 @@ export type Campaign<RoomId extends string> = {
   };
 };
 
-/**
- * Variant of Campaign where the locator's campaignName is optional — used
- * by the editor when a campaign hasn't been named yet.
- */
-export type OptionallyNamedCampaign<RoomId extends string> = Merge<
-  Campaign<RoomId>,
-  { locator: SetOptional<CampaignLocator, "campaignName"> }
->;
-
 type SpriteFrame = SpritesheetFrameData["frame"];
 export type SpriteSize = Pick<SpriteFrame, "h" | "w">;
 
-/**
- * A locator for a specific campaign, identified by user ID and campaign name.
- */
-export type CampaignLocator = {
+type BaseCampaignLocator = {
   /**
    * the id (from supabase at auth.users.id, which is a uuid) of the user who
    * created this campaign, or the sentinel `originalUserId` (`@@original`)
@@ -56,3 +55,38 @@ export type CampaignLocator = {
   /** -1 means 'latest' */
   version: number;
 };
+
+/**
+ * a campaign bundled with the game, so never fetched from the db
+ */
+export type BundledCampaignLocator = BaseCampaignLocator & {
+  type: "bundled";
+};
+
+/**
+ * a campaign in the db
+ */
+export type DbCampaignLocator = BaseCampaignLocator & { type: "db" };
+
+/**
+ * a campaign that is in its own locator, eg for playtesting from the editor
+ */
+export type DataCampaignLocator = BaseCampaignLocator & {
+  type: "data";
+  /**
+   * the campaign's rooms: columnar-encoded, gzipped, then url-safe base64. The
+   * same as `data` in a campaign's db row
+   */
+  roomsData: string;
+};
+
+/**
+ * a campaign that has never been saved, so isn't anywhere yet
+ */
+export type UnsavedCampaignLocator = { type: "unsaved" };
+
+/**
+ * where a campaign is located, and which one it is there
+ */
+export type CampaignLocator =
+  BundledCampaignLocator | DataCampaignLocator | DbCampaignLocator;

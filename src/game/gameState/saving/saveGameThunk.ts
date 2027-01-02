@@ -1,6 +1,5 @@
 import { saveGameRecorded } from "../../../store/slices/savedGames/savedGamesSlice";
 import type { AppThunk } from "../../../store/store";
-import { isInPlaytestMode } from "../../isInPlaytestMode";
 import type { GameState } from "../GameState";
 import { createSavedGame } from "./createSavedGame";
 
@@ -14,23 +13,23 @@ import { createSavedGame } from "./createSavedGame";
  * cmd-w saves, but cmd-q doesn't). Saving frequently reduces the rewind
  * after app quitting.
  *
- * No-ops in playtest mode since playtest state should not be persisted.
+ * No-ops when playtesting, since playtest state should not be persisted.
  *
  * Dispatched as a thunk: `store.dispatch(saveGameThunk(gameState))`.
  */
 export const saveGameThunk =
   (gameState: GameState): AppThunk =>
   (dispatch, getState) => {
-    if (isInPlaytestMode()) {
-      return;
-    }
-
     const storeState = getState();
     const { campaignLocator } = storeState.gameInPlay.gameInPlay;
     if (campaignLocator === undefined) {
       throw new Error(
         "trying to save a game, but seems like there's no campaign to save against",
       );
+    }
+    if (campaignLocator.type === "data") {
+      // don't save for playtesting
+      return;
     }
     const savedGame = createSavedGame(gameState, storeState);
     dispatch(saveGameRecorded({ save: savedGame, campaignLocator }));

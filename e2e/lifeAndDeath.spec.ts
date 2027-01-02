@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import type { ItemInPlay } from "../src/model/itemInPlay/ItemInPlay";
-import type { Campaign } from "../src/model/modelTypes";
+import type { CampaignRooms } from "../src/model/modelTypes";
 import type { RoomJson } from "../src/model/RoomJson";
 import { advanceUntil, advanceUntilInPage } from "./testUtils/advanceGameTime";
 import { bootPlaytestCampaign } from "./testUtils/bootPlaytestCampaign";
@@ -147,10 +147,7 @@ const twoDeathsRoom = {
   },
 } satisfies RoomJson<"twoDeaths", string, "blacktooth">;
 
-const twoDeathsCampaign: Campaign<"twoDeaths"> = {
-  locator: { campaignName: "two-deaths", userId: "e2e", version: -1 },
-  rooms: { twoDeaths: twoDeathsRoom },
-};
+const twoDeathsRooms: CampaignRooms<"twoDeaths"> = { twoDeaths: twoDeathsRoom };
 
 /**
  * the characters named by the death dialogs open, top first
@@ -235,7 +232,7 @@ ${mobile ? "Tap screen to continue" : "Press JUMP to continue:\nSpace\n🕹A"}`,
   test("both characters dying together shows a death dialog for each", async ({
     page,
   }) => {
-    await bootPlaytestCampaign(page, twoDeathsCampaign, null);
+    await bootPlaytestCampaign(page, twoDeathsRooms, null);
 
     expect(
       await advanceUntil(

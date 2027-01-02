@@ -1,7 +1,9 @@
 import { expect } from "@playwright/test";
 
-import { campaignToDataParam } from "../src/db/campaignToDataParam";
-import type { Campaign } from "../src/model/modelTypes";
+import { makeDataCampaignLocator } from "../src/columnar/makeDataCampaignLocator";
+import type { CampaignRooms } from "../src/model/modelTypes";
+import { typedURLSearchParams } from "../src/options/queryParams";
+import { setCampaignSearchParams } from "../src/options/setCampaignSearchParams";
 import type { SpritesheetName } from "../src/sprites/spritesheet/spritesheetData/spritesheetMetaData";
 import type { setEmulatedResolution } from "../src/store/slices/userSettings/userSettingsSlice";
 import { dispatchToStore } from "./testUtils/gameStateQueries";
@@ -11,48 +13,44 @@ import { menuScreenshotOptions } from "./testUtils/screenshots";
 import { test } from "./testUtils/test";
 
 /**
- * A campaign with a room but no playable character (no head, no heels).
+ * The rooms of a campaign with a room but no playable character (no head, no heels).
  * Booting it makes loadGameState throw "couldn't find either head or heels in
  * campaign", which GamePage catches, wraps, and surfaces as the errorCaught
  * dialog. The room is inlined rather than imported from basicRoom.ts, since
  * that helper pulls in the game's module graph (down to .mp3 imports) which the
  * Playwright runner can't resolve.
  */
-const noPlayableCampaign: Campaign<string> = {
-  locator: {
-    campaignName: "noPlayableTestCampaign",
-    userId: "anon",
-    version: 0,
-  },
-  rooms: {
-    firstRoom: {
-      planet: "blacktooth",
-      color: { hue: "cyan", shade: "basic" },
-      items: {
-        floor: {
-          type: "floor",
-          config: {
-            floorType: "standable",
-            scenery: "blacktooth",
-            times: { x: 8, y: 8 },
-          },
-          position: { x: 0, y: 0, z: 0 },
+const noPlayableRooms: CampaignRooms<string> = {
+  firstRoom: {
+    planet: "blacktooth",
+    color: { hue: "cyan", shade: "basic" },
+    items: {
+      floor: {
+        type: "floor",
+        config: {
+          floorType: "standable",
+          scenery: "blacktooth",
+          times: { x: 8, y: 8 },
         },
+        position: { x: 0, y: 0, z: 0 },
       },
     },
   },
 };
 
-/** built once at runtime by gzip + url-safe-base64 encoding the campaign above */
+/** built once at runtime by gzip + url-safe-base64 encoding the rooms above */
 let noPlayableCampaignUrl: string;
 
 test.beforeAll(async () => {
-  noPlayableCampaignUrl = `/?${new URLSearchParams({
-    campaignName: await campaignToDataParam(noPlayableCampaign),
-    campaignAuthorUserId: "editorUser",
-    cheats: "1",
-    track: "0",
-  }).toString()}`;
+  const searchParams = typedURLSearchParams("cheats=1&track=0");
+  setCampaignSearchParams(
+    searchParams,
+    await makeDataCampaignLocator(noPlayableRooms, {
+      userId: "e2e",
+      campaignName: "no-playable",
+    }),
+  );
+  noPlayableCampaignUrl = `/?${searchParams}`;
 });
 
 const errorDialogSelector = 'dialog[data-dialog-id="errorCaught"]';

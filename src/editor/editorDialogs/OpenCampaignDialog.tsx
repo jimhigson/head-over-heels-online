@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "preact/hooks";
 
 import type { CampaignDirectoryDao } from "../../db/getAllUsersLatestCampaigns";
-import type { CampaignLocator } from "../../model/modelTypes";
 import { useCampaignsDirectoryRequest } from "../../store/slices/campaigns/campaignsApiSlice";
 import { Border } from "../../ui/Border";
 import { Button } from "../../ui/Button";
@@ -11,6 +10,7 @@ import { NonIdealState } from "../../ui/NonIdealState";
 import { SpinnerHead } from "../../ui/Spinner";
 import { useKeyboardShortcut } from "../../ui/useKeyboardShortcut";
 import { emptyObject } from "../../utils/empty";
+import type { EditorSavedCampaignLocator } from "../editorTypes";
 import { CampaignListForEditor } from "./CampaignListForEditor";
 
 export const OpenCampaignDialog = ({
@@ -24,7 +24,7 @@ export const OpenCampaignDialog = ({
   onDone,
 }: {
   onClose: () => void;
-  onDone: (param: { campaignLocator: CampaignLocator }) => void;
+  onDone: (param: { campaignLocator: EditorSavedCampaignLocator }) => void;
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
@@ -42,7 +42,7 @@ export const OpenCampaignDialog = ({
   // Keyboard shortcuts for the dialog
   useKeyboardShortcut(["Escape"], false, onClose, dialogRef.current);
 
-  const handleSelect = (campaignLocator: CampaignLocator) => {
+  const handleSelect = (campaignLocator: EditorSavedCampaignLocator) => {
     onDone({ campaignLocator });
   };
 

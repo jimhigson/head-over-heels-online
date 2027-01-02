@@ -44,7 +44,7 @@ for (const spritesheetName of enabledSpritesheets) {
       const logHeader = formatProjectName(testInfo.project.name);
 
       console.log(`${logHeader} ${elapsed()}: opening the map of ${roomId}`);
-      await page.goto(`/map?track=0&roomId=${roomId}`);
+      await page.goto(`/map?${new URLSearchParams({ track: "0", roomId })}`);
       // the map's rooms are drawn once the campaign has loaded and the page
       // has been measured:
       await page

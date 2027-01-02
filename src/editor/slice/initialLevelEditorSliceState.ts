@@ -39,12 +39,7 @@ const initialCampaign: EditorCampaign = {
      */
     // lastEditedRoom: EditorRoomId;
   },
-  locator: {
-    // TODO: support renaming
-    campaignName: undefined,
-    userId: "anon",
-    version: 0,
-  },
+  locator: { type: "unsaved" },
   rooms: {
     [initialRoomId]: initialRoom,
   },

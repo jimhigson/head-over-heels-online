@@ -54,7 +54,7 @@ const listOnlyAliceAndBobsCampaigns = async (page: Page) => {
   ]) {
     await saveCampaignToLocalSupabaseDb(
       {
-        locator: { userId: user.id, campaignName, version: 1 },
+        locator: { type: "db", userId: user.id, campaignName, version: 1 },
         rooms: { skiHeadsMeetingRoom },
         meta: { published: true },
       },
