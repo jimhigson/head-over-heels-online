@@ -3,8 +3,12 @@ import type {
   SlidingItem,
   UnionOfAllItemInPlayTypes,
 } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
+import type { BaseItemState } from "../../model/itemInPlay/ItemState";
+import type { SlidingItemState } from "../../model/itemInPlay/ItemStateMap";
+import type { JsonItemUnion } from "../../model/json/JsonItem";
 import { epsilon } from "../../utils/epsilon";
 import {
+  type Aabb,
   dotProductXy,
   dotProductXyz,
   lengthXySquared,
@@ -15,6 +19,7 @@ import {
   xyzEqual,
 } from "../../utils/vectors/vectors";
 import { visualiseVectorForLogs } from "../../utils/vectors/visualiseVectorForLogs";
+import { defaultFreeItemStateVels } from "../gameState/loadRoom/itemDefaultState";
 import type { ItemTouchEvent } from "../physics/handleTouch/ItemTouchEvent";
 import { moveSpeedPixPerMs } from "../physics/mechanicsConstants";
 import { mtv, mtvAlongVector, mtvXy } from "../physics/mtv";
@@ -26,6 +31,17 @@ const log = import.meta.env.VITE_LOG_MOVE_ITEM;
  * items that keep sliding once pushed, until they hit something
  */
 export class SlidingItemBehaviour extends FreeItemBehaviour {
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId>,
+    aabb: Aabb,
+  ): BaseItemState<RoomItemId> & SlidingItemState<RoomItemId> {
+    return {
+      ...super.initialState(jsonItem, aabb),
+      // slides when pushed:
+      vels: { ...defaultFreeItemStateVels(), sliding: originXyz },
+    };
+  }
+
   override isSliding<RoomId extends string, RoomItemId extends string>(
     _item: UnionOfAllItemInPlayTypes<RoomId, RoomItemId>,
   ): _item is SlidingItem<RoomId, RoomItemId> {

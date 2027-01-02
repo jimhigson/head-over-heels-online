@@ -21,7 +21,7 @@ export const room = inferRoomJson({
       type: "block",
     },
     b3: {
-      config: { disappearing: { on: "stand" }, style: "organic" },
+      config: { disappearing: true, style: "organic" },
       position: { x: 0, y: 0, z: 14 },
       type: "block",
     },

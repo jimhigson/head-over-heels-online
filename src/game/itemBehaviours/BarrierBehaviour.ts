@@ -3,10 +3,10 @@ import {
   shadowBarrier,
   shadowBarrierFlipX,
 } from "../render/shadows/shadowCastTextures";
-import { DisappearingStateMixin } from "./DisappearingStateMixin";
+import { DisappearOnTouchMixin } from "./DisappearOnTouchMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
-export class BarrierBehaviour extends DisappearingStateMixin(ItemBehaviour) {
+export class BarrierBehaviour extends DisappearOnTouchMixin(ItemBehaviour) {
   constructor() {
     super({
       isCuboidWarped: true,

@@ -178,10 +178,10 @@ test("ganged switches fire their knock-on effects in a chain", () => {
         {
           expectType: "block",
           trueState: {
-            disappearing: { on: "stand" },
+            disappearing: true,
           },
           falseState: {
-            disappearing: null,
+            disappearing: false,
           },
           itemIds: ["block"],
         },
@@ -196,12 +196,12 @@ test("ganged switches fire their knock-on effects in a chain", () => {
 
       const switch2State = itemState<"block">(gameState, "block");
       // stop when charles has flipped the switch's setting
-      expect(switch2State.disappearing).toBe(null);
+      expect(switch2State.disappearing).toBe(false);
     },
     until(gameState) {
       const blockState = itemState<"block">(gameState, "block");
       // stop when charles has flipped the switch's setting
-      return blockState.disappearing?.on === "stand";
+      return blockState.disappearing;
     },
   });
 });

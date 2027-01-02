@@ -5,12 +5,12 @@ export const room = inferRoomJson({
   color: { hue: "yellow", shade: "basic" },
   items: {
     b: {
-      config: { disappearing: { on: "stand" }, style: "artificial" },
+      config: { disappearing: true, style: "artificial" },
       position: { x: 0, y: 3, z: 5 },
       type: "block",
     },
     b1: {
-      config: { disappearing: { on: "stand" }, style: "artificial" },
+      config: { disappearing: true, style: "artificial" },
       position: { x: 1, y: 0, z: 1 },
       type: "block",
     },
@@ -30,7 +30,7 @@ export const room = inferRoomJson({
       type: "block",
     },
     b5: {
-      config: { disappearing: { on: "stand" }, style: "artificial" },
+      config: { disappearing: true, style: "artificial" },
       position: { x: 4, y: 3, z: 2 },
       type: "block",
     },
@@ -50,7 +50,7 @@ export const room = inferRoomJson({
       type: "block",
     },
     b9: {
-      config: { disappearing: { on: "stand" }, style: "artificial" },
+      config: { disappearing: true, style: "artificial" },
       position: { x: 2, y: 0, z: 1 },
       type: "block",
     },

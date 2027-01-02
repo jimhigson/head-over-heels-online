@@ -2,12 +2,14 @@ import { beforeEach, expect, test } from "vitest";
 
 import {
   type ItemsInTestRoomJson,
+  secondRoomId,
   setUpBasicGame,
   type TestRoomId,
 } from "../../../_testUtils/basicRoom";
 import {
   headState,
   heelsState,
+  item,
   itemState,
 } from "../../../_testUtils/characterState";
 import { describedForAllFrameRates } from "../../../_testUtils/describedForAllFrameRates";
@@ -16,6 +18,7 @@ import type { GameStateWithMockInput } from "../../../_testUtils/MockInputStateT
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
 import {
   hasItemOfTypeInRoom,
+  itemIsInRoom,
   not,
 } from "../../../_testUtils/playThroughUntilHelpers";
 import type { FrameRateSpec } from "../../../_testUtils/testFrameRates";
@@ -454,4 +457,101 @@ test("heels taps fire and fails to use the ability", () => {
     // one frame in at 60fps default rate:
     1_000 / 60,
   );
+});
+
+test.for<{ obstacle: string; obstacleItems: ItemsInTestRoomJson }>([
+  {
+    // has to pass through head, or else head can collide with his own doughnut:
+    obstacle: "Head",
+    obstacleItems: {
+      head: {
+        type: "player",
+        position: { x: 0.5, y: 3, z: 0 },
+        config: { which: "head" },
+      },
+    },
+  },
+  {
+    obstacle: "an oncoming fired doughnut",
+    obstacleItems: {
+      oncomingDoughnut: {
+        type: "firedDoughnut",
+        position: { x: 0.5, y: 5, z: 0 },
+        config: { direction: "towards" },
+      },
+    },
+  },
+  {
+    obstacle: "the stopAutowalk in front of a door",
+    obstacleItems: {
+      door: {
+        type: "door",
+        position: { x: 0, y: 2, z: 0 },
+        config: { direction: "right", toRoom: secondRoomId },
+      },
+    },
+  },
+])("a fired doughnut flies on through $obstacle", ({ obstacleItems }) => {
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      // the game needs a player, so heels is in the room, out of the way:
+      heels: {
+        type: "player",
+        position: { x: 7, y: 0, z: 0 },
+        config: { which: "heels" },
+      },
+      doughnut: {
+        type: "firedDoughnut",
+        position: { x: 0.5, y: 0, z: 0 },
+        config: { direction: "away" },
+      },
+      // beyond the obstacle, for the doughnut to hit:
+      turtle: {
+        type: "turtle",
+        position: { x: 0.5, y: 7, z: 0 },
+        config: {
+          locomotion: "forwards",
+          direction: "towards",
+          disabled: true,
+        },
+      },
+      ...obstacleItems,
+    },
+  });
+
+  playGameThrough(gameState, {
+    until: (gameState) =>
+      itemState<"turtle">(gameState, "turtle").busyLickingDoughnutsOffFace,
+    failAfter: not(itemIsInRoom("doughnut")),
+  });
+});
+
+test("fired doughnut hitting side of a block that disappears when stood vanishes, the block does not disappear", () => {
+  const gameState = setUpBasicGame({
+    firstRoomItems: {
+      // the game needs a player, so heels is in the room, out of the way:
+      heels: {
+        type: "player",
+        position: { x: 7, y: 7, z: 0 },
+        config: { which: "heels" },
+      },
+      doughnut: {
+        type: "firedDoughnut",
+        position: { x: 0, y: 1, z: 0 },
+        config: { direction: "left" },
+      },
+      block: {
+        type: "block",
+        position: { x: 3, y: 1, z: 0 },
+        config: { style: "organic", disappearing: true },
+      },
+    },
+  });
+
+  playGameThrough(gameState, {
+    until: not(itemIsInRoom("doughnut")),
+    failAfter: 2_000,
+  });
+
+  expect(item(gameState, "block")).toBeDefined();
 });

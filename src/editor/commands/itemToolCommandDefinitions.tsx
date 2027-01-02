@@ -60,7 +60,7 @@ The basic block`,
     items: [
       {
         type: "block",
-        config: { style: "organic", disappearing: { on: "stand" } },
+        config: { style: "organic", disappearing: true },
       },
     ],
     shortcutKeys: ["⇧B"],
@@ -93,7 +93,7 @@ Basic block with a metallic look`,
     items: [
       {
         type: "block",
-        config: { style: "artificial", disappearing: { on: "stand" } },
+        config: { style: "artificial", disappearing: true },
       },
     ],
     shortcutKeys: ["⌥⇧B"],
@@ -156,7 +156,7 @@ Very high block`,
     items: [
       {
         type: "barrier",
-        config: { axis: "x", disappearing: { on: "touch" } },
+        config: { axis: "x", disappearing: true },
       },
     ],
     icon: (
@@ -171,7 +171,7 @@ Very high block`,
     items: [
       {
         type: "barrier",
-        config: { axis: "y", disappearing: { on: "touch" } },
+        config: { axis: "y", disappearing: true },
       },
     ],
     icon: (

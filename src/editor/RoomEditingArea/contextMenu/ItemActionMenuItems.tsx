@@ -4,7 +4,6 @@ import { CoalesceMenuItem } from "./CoalesceMenuItem";
 import { ConfigFieldMenuItems } from "./ConfigFieldMenuItems";
 import { DeleteMenuItem } from "./DeleteMenuItem";
 import { DirectionMenuItems } from "./DirectionMenuItems";
-import { DisappearingMenuItems } from "./DisappearingMenuItems";
 import { DoorGameEndMenuItem } from "./DoorGameEndMenuItem";
 import { DuplicateMenuItem } from "./DuplicateMenuItem";
 import { ExplodeMenuItem } from "./ExplodeMenuItem";
@@ -31,7 +30,7 @@ export const ItemActionMenuItems = () => (
     <BlockStyleMenuItems />
     <ConfigFieldMenuItems field="disabled" />
     <ConfigFieldMenuItems field="wakesOn" />
-    <DisappearingMenuItems />
+    <ConfigFieldMenuItems field="disappearing" />
     <ConfigFieldMenuItems field="locomotion" />
     <TeleporterDestinationMenuItem />
     <DoorGameEndMenuItem />

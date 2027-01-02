@@ -1,6 +1,20 @@
+import type { Simplify } from "type-fest";
+
 import type { ItemTypeUnion } from "../../_generated/types/ItemInPlayUnion";
 import type { FreeItem } from "../../model/itemInPlay/ItemInPlayNarrowedUnions";
+import type {
+  BaseItemState,
+  ItemState,
+} from "../../model/itemInPlay/ItemState";
+import type {
+  DisabledItemState,
+  DisappearingItemState,
+} from "../../model/itemInPlay/ItemStateMap";
+import type { JsonItemUnion } from "../../model/json/JsonItem";
+import { pick } from "../../utils/pick";
+import { unitVectors } from "../../utils/vectors/unitVectors";
 import {
+  type Aabb,
   dominantAxisXy,
   roundsToCardinalXy4,
   scaleXyz,
@@ -16,10 +30,10 @@ import {
   shadowFullBlockFlipX,
 } from "../render/shadows/shadowCastTextures";
 import { DisabledStateMixin } from "./DisabledStateMixin";
-import { DisappearingStateMixin } from "./DisappearingStateMixin";
+import { DisappearOnStandMixin } from "./DisappearOnStandMixin";
 import { ItemBehaviour } from "./ItemBehaviour";
 
-export class ConveyorBehaviour extends DisappearingStateMixin(
+export class ConveyorBehaviour extends DisappearOnStandMixin(
   DisabledStateMixin(ItemBehaviour),
 ) {
   constructor() {
@@ -29,6 +43,25 @@ export class ConveyorBehaviour extends DisappearingStateMixin(
   }
 
   override readonly collisionOrder = collisionOrderMovementControl;
+
+  override initialState<RoomId extends string, RoomItemId extends string>(
+    jsonItem: JsonItemUnion<RoomId, RoomItemId, "conveyor">,
+    aabb: Aabb,
+  ): ItemState<"conveyor", RoomId, RoomItemId> {
+    // typescript can't infer the correct type of the mixed-in super.initialState
+    type SuperInitialState = Simplify<
+      BaseItemState<RoomItemId> & DisabledItemState & DisappearingItemState
+    >;
+
+    return {
+      ...(super.initialState(jsonItem, aabb) as SuperInitialState),
+      // conveyors copy their config into state (mutable by switches), with the
+      // json direction name becoming a unit vector in-play. Disabled and
+      // disappearing are already in the state, from their mixins:
+      ...pick(jsonItem.config, "speed"),
+      direction: unitVectors[jsonItem.config.direction],
+    };
+  }
 
   override movingFloorVelocity<
     RoomId extends string,

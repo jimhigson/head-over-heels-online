@@ -26,7 +26,7 @@ test("makes an organic block a deadly volcano, keeping its times", () => {
         config: {
           style: "organic",
           times: { x: 2 },
-          disappearing: { on: "stand" },
+          disappearing: true,
         },
         position: { x: 0, y: 0, z: 0 },
       };

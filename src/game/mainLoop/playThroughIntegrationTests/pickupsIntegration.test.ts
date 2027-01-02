@@ -1,23 +1,35 @@
-import { beforeEach, expect, test } from "vitest";
+import { produce } from "immer";
+import { beforeEach, describe, expect, test } from "vitest";
 
 import {
   basicCampaign,
   firstRoomId,
+  type ItemsInTestRoomJson,
   secondRoomId,
   setUpBasicGame,
   setupGameForCampaign,
 } from "../../../_testUtils/basicRoom";
 import {
+  headOverHeelsState,
   headState,
   heelsState,
+  item,
   itemState,
 } from "../../../_testUtils/characterState";
+import { goIntoSymbiosis } from "../../../_testUtils/goIntoSymbiosis";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
-import { currentRoomIs } from "../../../_testUtils/playThroughUntilHelpers";
+import {
+  anyHolds,
+  currentRoomIs,
+  hasCollided,
+  itemIsInRoom,
+  not,
+} from "../../../_testUtils/playThroughUntilHelpers";
 import { reloadFromSave } from "../../../_testUtils/reloadFromSave";
 import { selectPickupsCollected } from "../../../store/slices/gameMenus/gameMenusSelectors";
 import { store } from "../../../store/store";
+import type { Xyz } from "../../../utils/vectors/vectors";
 import { selectCurrentRoomState } from "../../gameState/gameStateSelectors/selectCurrentRoomState";
 
 beforeEach(() => {
@@ -127,6 +139,270 @@ test("when character walks into pickup that they are not eligible to collect, th
     selectCurrentRoomState(gameState)?.items["bag"].state.box.x,
   ).toBeGreaterThan(bagStartingX);
 });
+
+describe.for([
+  { toucher: "turtle", gives: "bag", collects: false },
+  { toucher: "turtle", gives: "hooter", collects: false },
+  { toucher: "turtle", gives: "extra-life", collects: false },
+  { toucher: "head", gives: "bag", collects: false },
+  { toucher: "head", gives: "hooter", collects: true },
+  { toucher: "head", gives: "extra-life", collects: true },
+  { toucher: "heels", gives: "bag", collects: true },
+  { toucher: "heels", gives: "hooter", collects: false },
+  { toucher: "heels", gives: "extra-life", collects: true },
+  { toucher: "headOverHeels", gives: "bag", collects: true },
+  { toucher: "headOverHeels", gives: "hooter", collects: true },
+  { toucher: "headOverHeels", gives: "extra-life", collects: true },
+] as const)(
+  "$toucher and a $gives pickup: collects is $collects",
+  ({ toucher, gives, collects }) => {
+    const toucherAt = (position: Xyz): ItemsInTestRoomJson => {
+      switch (toucher) {
+        case "turtle":
+          return {
+            // walks forwards (to the left), unless a block is in its way:
+            turtle: {
+              type: "turtle",
+              position,
+              config: {
+                locomotion: "forwards",
+                direction: "left",
+                disabled: false,
+              },
+            },
+          };
+        case "head":
+        case "heels":
+          return {
+            [toucher]: { type: "player", position, config: { which: toucher } },
+          };
+        case "headOverHeels":
+          // head on heels, ready to join:
+          return {
+            heels: { type: "player", position, config: { which: "heels" } },
+            head: {
+              type: "player",
+              position: { ...position, z: position.z + 1 },
+              config: { which: "head" },
+            },
+          };
+      }
+    };
+
+    // the game needs a player, so rooms without heels get them, well out of the way:
+    const withHeels = (firstRoomItems: ItemsInTestRoomJson) =>
+      produce(firstRoomItems, (draftItems) => {
+        draftItems.heels ??= {
+          type: "player",
+          position: { x: 7, y: 7, z: 0 },
+          config: { which: "heels" },
+        };
+      });
+
+    test("toucher walks into pickup", () => {
+      const gameState = setUpBasicGame({
+        firstRoomItems: withHeels({
+          ...toucherAt({ x: 0, y: 1, z: 0 }),
+          pickup: {
+            type: "pickup",
+            position: { x: 2, y: 1, z: 0 },
+            config: { gives },
+          },
+        }),
+      });
+      if (toucher === "headOverHeels") {
+        goIntoSymbiosis(gameState);
+      }
+
+      playGameThrough(gameState, {
+        setupInitialInput(mockInputStateTracker) {
+          if (toucher !== "turtle") {
+            mockInputStateTracker.mockDirectionPressed = "left";
+          }
+        },
+        until: anyHolds(
+          not(itemIsInRoom("pickup")),
+          hasCollided(toucher, "pickup"),
+        ),
+        failAfter: 5_000,
+      });
+      // a collision can be recorded before what it causes happens:
+      playGameThrough(gameState, { forTime: 100 });
+
+      expect({
+        collected:
+          selectPickupsCollected(store.getState())[firstRoomId]?.["pickup"] ===
+          true,
+        inRoom: item<"pickup">(gameState, "pickup") !== undefined,
+      }).toEqual({ collected: collects, inRoom: !collects });
+    });
+
+    test("pickup is pushed into toucher", () => {
+      const gameState = setUpBasicGame({
+        firstRoomItems: withHeels({
+          // walks forwards, pushing the pickup ahead of it:
+          pusher: {
+            type: "turtle",
+            position: { x: 0, y: 1, z: 0 },
+            config: {
+              locomotion: "forwards",
+              direction: "left",
+              disabled: false,
+            },
+          },
+          pickup: {
+            type: "pickup",
+            position: { x: 1, y: 1, z: 0 },
+            config: { gives },
+          },
+          ...toucherAt({ x: 2, y: 1, z: 0 }),
+          // keeps a turtle toucher still:
+          blocker: {
+            type: "block",
+            position: { x: 3, y: 1, z: 0 },
+            config: { style: "organic" },
+          },
+        }),
+      });
+      if (toucher === "headOverHeels") {
+        goIntoSymbiosis(gameState);
+      }
+
+      playGameThrough(gameState, {
+        until: anyHolds(
+          not(itemIsInRoom("pickup")),
+          hasCollided(toucher, "pickup"),
+        ),
+        failAfter: 5_000,
+      });
+      // a collision can be recorded before what it causes happens:
+      playGameThrough(gameState, { forTime: 100 });
+
+      expect({
+        collected:
+          selectPickupsCollected(store.getState())[firstRoomId]?.["pickup"] ===
+          true,
+        inRoom: item<"pickup">(gameState, "pickup") !== undefined,
+      }).toEqual({ collected: collects, inRoom: !collects });
+    });
+
+    test("pickup falls on toucher", () => {
+      const gameState = setUpBasicGame({
+        firstRoomItems: withHeels({
+          ...toucherAt({ x: 1, y: 1, z: 0 }),
+          // keeps a turtle toucher still:
+          blocker: {
+            type: "block",
+            position: { x: 2, y: 1, z: 0 },
+            config: { style: "organic" },
+          },
+          pickup: {
+            type: "pickup",
+            position: { x: 1, y: 1, z: 4 },
+            config: { gives },
+          },
+        }),
+      });
+      if (toucher === "headOverHeels") {
+        goIntoSymbiosis(gameState);
+      }
+
+      playGameThrough(gameState, {
+        until: anyHolds(
+          not(itemIsInRoom("pickup")),
+          hasCollided(toucher, "pickup"),
+        ),
+        failAfter: 5_000,
+      });
+      // a collision can be recorded before what it causes happens:
+      playGameThrough(gameState, { forTime: 100 });
+
+      expect({
+        collected:
+          selectPickupsCollected(store.getState())[firstRoomId]?.["pickup"] ===
+          true,
+        inRoom: item<"pickup">(gameState, "pickup") !== undefined,
+      }).toEqual({ collected: collects, inRoom: !collects });
+    });
+
+    test("toucher falls on pickup", () => {
+      // head and heels can't join in mid-air, so they join on a ledge, then walk off it:
+      const walksOffLedge = toucher === "headOverHeels";
+
+      const gameState = setUpBasicGame({
+        firstRoomItems: withHeels(
+          walksOffLedge ?
+            {
+              ledgeBottom: {
+                type: "block",
+                position: { x: 0, y: 1, z: 0 },
+                config: { style: "organic" },
+              },
+              ledgeTop: {
+                type: "block",
+                position: { x: 0, y: 1, z: 1 },
+                config: { style: "organic" },
+              },
+              ...toucherAt({ x: 0, y: 1, z: 2 }),
+              pickup: {
+                type: "pickup",
+                position: { x: 1, y: 1, z: 0 },
+                config: { gives },
+              },
+            }
+          : {
+              ...toucherAt({ x: 1, y: 1, z: 2 }),
+              // keeps a turtle toucher falling straight down:
+              blocker: {
+                type: "block",
+                position: { x: 2, y: 1, z: 2 },
+                config: { style: "organic" },
+              },
+              pickup: {
+                type: "pickup",
+                position: { x: 1, y: 1, z: 0 },
+                config: { gives },
+              },
+            },
+        ),
+      });
+      if (toucher === "headOverHeels") {
+        goIntoSymbiosis(gameState);
+      }
+
+      playGameThrough(gameState, {
+        setupInitialInput(mockInputStateTracker) {
+          if (walksOffLedge) {
+            mockInputStateTracker.mockDirectionPressed = "left";
+          }
+        },
+        frameCallbacks(gameState, mockInputStateTracker) {
+          // stops walking once off the ledge, to fall straight down:
+          if (
+            walksOffLedge &&
+            headOverHeelsState(gameState).action === "falling"
+          ) {
+            mockInputStateTracker.mockDirectionPressed = undefined;
+          }
+        },
+        until: anyHolds(
+          not(itemIsInRoom("pickup")),
+          hasCollided(toucher, "pickup"),
+        ),
+        failAfter: 5_000,
+      });
+      // a collision can be recorded before what it causes happens:
+      playGameThrough(gameState, { forTime: 100 });
+
+      expect({
+        collected:
+          selectPickupsCollected(store.getState())[firstRoomId]?.["pickup"] ===
+          true,
+        inRoom: item<"pickup">(gameState, "pickup") !== undefined,
+      }).toEqual({ collected: collects, inRoom: !collects });
+    });
+  },
+);
 
 test("character stand on pickup by walking off adjacent block", () => {
   const gameState = setUpBasicGame({

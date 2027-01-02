@@ -122,7 +122,7 @@ narrowed using generics to return a single branch from the union depending on it
 * touching: `moveItem` calls only the mover's `onTouch(item, e, isMover)`; the base passes the touch on to the touched item, and an override chooses the order by when it calls `super`
 * monsters and moving platforms compose their behaviour from mixins chosen by config: a locomotion mixin (`locomotionMixins.ts`, by `config.movement`) and an activation mixin (`activationMixinFor.ts`, by `config.disabled`)
 * rendering stays with the render code (`createItemRenderer`, `appearanceForItem`, `createSoundRenderer`), keyed by item type; behaviours supply only per-type render data (shadow cast texture, casting while stood on, fixed z-index, shadow offset, near-corner exemption, cuboid warp...) - angle-aware where the camera matters - never stored on items
-* a new item type needs a behaviour in `itemBehaviourCache.ts` (its type requires one per item type) and, if it comes from json, a state builder in `itemInitialState.ts`
+* a new item type needs a behaviour in `itemBehaviourCache.ts` (its type requires one per item type). If it comes from json, its behaviour's `initialState` gives the state it starts play in: override it, adding to `super.initialState(...)`, where the type's state has more than its base class and mixins give
 
 ### Iterating room items
 When iterating over `RoomStateItems` (the `room.items` object), use the typed helpers from `src/model/RoomState.ts` instead of `objectValues()` directly:

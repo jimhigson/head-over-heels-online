@@ -138,22 +138,10 @@ test("other monsters have no start direction", () => {
   >().not.toHaveProperty("direction");
 });
 
-test("barriers can disappear on touch", () => {
+test("barriers, blocks and conveyors can be made to disappear", () => {
   expectTypeOf<
-    JsonItemConfig<"barrier", RoomId>["disappearing"]
-  >().toEqualTypeOf<{ on: "touch" } | undefined>();
-});
-
-test("blocks can disappear on stand", () => {
-  expectTypeOf<JsonItemConfig<"block", RoomId>["disappearing"]>().toEqualTypeOf<
-    { on: "stand" } | undefined
-  >();
-});
-
-test("conveyors can disappear on stand", () => {
-  expectTypeOf<
-    JsonItemConfig<"conveyor", RoomId>["disappearing"]
-  >().toEqualTypeOf<{ on: "stand" } | undefined>();
+    JsonItemConfig<"barrier" | "block" | "conveyor", RoomId>["disappearing"]
+  >().toEqualTypeOf<boolean | undefined>();
 });
 
 test("bubbleRobots patrol randomly 8 ways", () => {

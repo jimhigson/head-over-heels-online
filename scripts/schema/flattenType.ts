@@ -23,6 +23,17 @@ const itemInPlayNarrowedUnionsPath = path.resolve(
   "../../src/model/itemInPlay/ItemInPlayNarrowedUnions.ts",
 );
 
+/**
+ * a union's members joined, giving `false` and `true` together as `boolean`
+ */
+const joinUnionMembers = (members: readonly string[]): string =>
+  members.includes("false") && members.includes("true") ?
+    members
+      .filter((member) => member !== "true")
+      .map((member) => (member === "false" ? "boolean" : member))
+      .join(" | ")
+  : members.join(" | ");
+
 export class TypeFlattener {
   #processedTypes = new Set<string>();
   #typeDefinitions: string[] = [];
@@ -688,8 +699,8 @@ export class TypeFlattener {
       );
 
       if (allLiterals) {
-        return unionTypes
-          .map((t) => {
+        return joinUnionMembers(
+          unionTypes.map((t) => {
             if (t.isStringLiteral()) {
               return `"${t.getLiteralValue()}"`;
             }
@@ -700,8 +711,8 @@ export class TypeFlattener {
               return t.getText();
             }
             return "unknown";
-          })
-          .join(" | ");
+          }),
+        );
       }
 
       const unionMembers = unionTypes
@@ -729,7 +740,7 @@ export class TypeFlattener {
 
       // Filter out duplicates and join
       const uniqueMembers = [...new Set(unionMembers)];
-      return uniqueMembers.join(" | ");
+      return joinUnionMembers(uniqueMembers);
     }
 
     // Handle intersection types (A & B)
@@ -1173,10 +1184,7 @@ export class TypeFlattener {
 
   direction: "left" | "right" | "towards" | "away";
 
-  disappearing?: {
-
-  on: "stand";
-};
+  disappearing?: boolean;
 }`;
       case "block":
         return `{
@@ -1192,10 +1200,7 @@ export class TypeFlattener {
 
   style: "artificial" | "organic" | "tower" | "book";
 
-  disappearing?: {
-
-  on: "stand";
-};
+  disappearing?: boolean;
 }`;
       case "teleporter":
         return `{
