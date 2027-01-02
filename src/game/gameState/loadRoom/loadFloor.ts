@@ -4,7 +4,7 @@ import {
 } from "../../../model/itemInPlay/ItemInPlay";
 import type { JsonItem } from "../../../model/json/JsonItem";
 import { completeTimesXy, completeTimesXyz } from "../../../model/times";
-import { keys, valuesIter } from "../../../utils/entries";
+import { keys } from "../../../utils/entries";
 import { unitVectors } from "../../../utils/vectors/unitVectors";
 import {
   addXyz,
@@ -56,10 +56,6 @@ export const loadFloor = <RoomId extends string, RoomItemId extends string>(
   let adjustedPositionBlocks = naturalPositionBlocks;
   let adjustedSizeBlocks = naturalAabbBlocks;
 
-  const doorsIter = valuesIter(directionalIndex.doors).flatMap(
-    (doorsAtLocation) => valuesIter(doorsAtLocation),
-  );
-
   // can only expand once per direction:
   const expandedDirections: { [d in DirectionXy4]?: true } = {};
 
@@ -106,7 +102,7 @@ export const loadFloor = <RoomId extends string, RoomItemId extends string>(
   // that legs would reach down to
   if (floorBlockPosition.z === 0) {
     // find any doors that sit on the edge of this floor, and expand as necessary
-    for (const doorJson of doorsIter) {
+    for (const doorJson of directionalIndex.doors) {
       const {
         position: doorJsonPosition,
         config: { direction },

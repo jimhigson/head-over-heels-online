@@ -2,9 +2,11 @@ import { buildRoomJsonDirectionalIndex } from "../../game/gameState/loadRoom/bui
 import { loadItemFromJson } from "../../game/gameState/loadRoom/loadItemFromJson";
 import { addItemToRoom } from "../../game/gameState/mutators/addItemToRoom";
 import { deleteItemFromRoom } from "../../game/gameState/mutators/deleteItemFromRoom";
+import { doorsShareWall } from "../../model/json/doorStacking";
 import { isOlderCampaignFormat } from "../../model/migrations/isOlderCampaignFormat";
 import { roomItemsIterable } from "../../model/roomItemsInPlayIterators";
 import {
+  iterateRoomJsonItemsWithIds,
   roomJsonItemsEntriesIterable,
   roomJsonItemsIterable,
 } from "../../model/RoomJsonItemIterators";
@@ -16,6 +18,7 @@ import { appTicker } from "../../utils/ticker/appTickerInstance";
 import type { Xy } from "../../utils/vectors/vectors";
 import type {
   EditorItemInPlayUnion,
+  EditorJsonItem,
   EditorJsonItemUnion,
   EditorRoomId,
   EditorRoomItemId,
@@ -387,6 +390,46 @@ export class LoadedRoomCache {
   }
 }
 
+/**
+ * the doors that share some wall with this item, if it is a door
+ */
+const doorsSharingWallWith = (
+  id: EditorRoomItemId,
+  { items }: EditorRoomJson,
+): EditorJsonItem<"door">[] => {
+  const item = items[id];
+  return item?.type === "door" ?
+      iterateRoomJsonItemsWithIds(items, "door")
+        .filter(
+          ([otherId, otherDoor]) =>
+            otherId !== id && doorsShareWall(item, otherDoor),
+        )
+        .map(([, otherDoor]) => otherDoor)
+        .toArray()
+    : [];
+};
+
+/**
+ * whether an item loads the same from two versions of its room: it is the
+ * same json and, as doors load differently above or below each other, so are
+ * any doors sharing its wall
+ */
+const loadsTheSame = (
+  id: EditorRoomItemId,
+  roomJsonA: EditorRoomJson,
+  roomJsonB: EditorRoomJson,
+): boolean => {
+  if (roomJsonA.items[id] !== roomJsonB.items[id]) {
+    return false;
+  }
+  const sharingInA = doorsSharingWallWith(id, roomJsonA);
+  const sharingInB = new Set(doorsSharingWallWith(id, roomJsonB));
+  return (
+    sharingInA.length === sharingInB.size &&
+    sharingInA.every((door) => sharingInB.has(door))
+  );
+};
+
 /** brings a loaded room in line with changed json, item by item */
 const patchLoadedRoomInPlace = (
   loadedRoomState: EditorRoomState,
@@ -443,14 +486,16 @@ const patchLoadedRoomInPlace = (
     prevItem: EditorJsonItemUnion | undefined,
     deletedItems: EditorUnionOfAllItemInPlayTypes[],
   ) => {
-    const committedItem = committedRoomJson.items[id];
-    if (prevItem !== undefined && prevItem === committedItem) {
+    if (
+      prevItem !== undefined &&
+      loadsTheSame(id, prevRoomJsonWithPreviews, committedRoomJson)
+    ) {
       // the deleted in-play items were loaded from the committed json:
       for (const deletedItem of deletedItems) {
         loadedRoomState.itemsOverriddenByPreview[deletedItem.id] = deletedItem;
       }
     }
-    if (roomJsonWithPreviews.items[id] === committedItem) {
+    if (loadsTheSame(id, roomJsonWithPreviews, committedRoomJson)) {
       // back as committed, so no longer overridden by the preview:
       for (const overriddenItem of roomItemsIterable(
         loadedRoomState.itemsOverriddenByPreview,
@@ -466,7 +511,7 @@ const patchLoadedRoomInPlace = (
     roomJsonWithPreviews.items,
   )) {
     const prevItem = prevRoomJsonWithPreviews.items[id];
-    if (prevItem !== item) {
+    if (!loadsTheSame(id, prevRoomJsonWithPreviews, roomJsonWithPreviews)) {
       const wasAdded = prevItem === undefined;
       const deletedItems = wasAdded ? [] : deleteInPlayItemsForJsonId(id);
       updateItemsOverriddenByPreview(id, prevItem, deletedItems);

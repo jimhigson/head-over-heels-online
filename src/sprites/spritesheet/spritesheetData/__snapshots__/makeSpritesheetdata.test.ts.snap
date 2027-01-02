@@ -4290,74 +4290,146 @@ exports[`for tailwind plugin we must have all possible frames and animations 1`]
       "y": 569,
     },
   },
-  "generic.door.legs.base.d0": {
+  "generic.door.legs.base.d0.far": {
     "frame": {
-      "h": 20,
+      "h": 10,
       "pivot": {
-        "x": 32,
-        "y": 17,
+        "x": 16,
+        "y": 9,
       },
-      "w": 40,
+      "w": 17,
       "x": 265,
       "y": 661,
     },
   },
-  "generic.door.legs.base.d2": {
+  "generic.door.legs.base.d0.near": {
     "frame": {
-      "h": 20,
+      "h": 15,
       "pivot": {
-        "x": 8,
-        "y": 17,
+        "x": 16,
+        "y": 12,
       },
-      "w": 40,
-      "x": 224,
+      "w": 24,
+      "x": 281,
+      "y": 666,
+    },
+  },
+  "generic.door.legs.base.d2.far": {
+    "frame": {
+      "h": 10,
+      "pivot": {
+        "x": 1,
+        "y": 9,
+      },
+      "w": 17,
+      "x": 247,
       "y": 661,
     },
   },
-  "generic.door.legs.pillar.d0": {
+  "generic.door.legs.base.d2.near": {
     "frame": {
-      "h": 20,
+      "h": 15,
       "pivot": {
-        "x": 32,
-        "y": 17,
+        "x": 8,
+        "y": 12,
       },
-      "w": 40,
+      "w": 24,
+      "x": 224,
+      "y": 666,
+    },
+  },
+  "generic.door.legs.pillar.d0.far": {
+    "frame": {
+      "h": 12,
+      "pivot": {
+        "x": 16,
+        "y": 9,
+      },
+      "w": 16,
       "x": 265,
       "y": 640,
     },
   },
-  "generic.door.legs.pillar.d2": {
+  "generic.door.legs.pillar.d0.near": {
     "frame": {
-      "h": 20,
+      "h": 15,
       "pivot": {
-        "x": 8,
-        "y": 17,
+        "x": 16,
+        "y": 12,
       },
-      "w": 40,
-      "x": 224,
+      "w": 24,
+      "x": 281,
+      "y": 645,
+    },
+  },
+  "generic.door.legs.pillar.d2.far": {
+    "frame": {
+      "h": 12,
+      "pivot": {
+        "x": 0,
+        "y": 9,
+      },
+      "w": 16,
+      "x": 248,
       "y": 640,
     },
   },
-  "generic.door.legs.threshold.d0": {
+  "generic.door.legs.pillar.d2.near": {
+    "frame": {
+      "h": 15,
+      "pivot": {
+        "x": 8,
+        "y": 12,
+      },
+      "w": 24,
+      "x": 224,
+      "y": 645,
+    },
+  },
+  "generic.door.legs.threshold.d0.far": {
     "frame": {
       "h": 24,
       "pivot": {
-        "x": 32,
-        "y": 21,
+        "x": 16,
+        "y": 13,
       },
-      "w": 40,
+      "w": 16,
       "x": 265,
       "y": 615,
     },
   },
-  "generic.door.legs.threshold.d2": {
+  "generic.door.legs.threshold.d0.near": {
+    "frame": {
+      "h": 24,
+      "pivot": {
+        "x": 16,
+        "y": 21,
+      },
+      "w": 24,
+      "x": 281,
+      "y": 615,
+    },
+  },
+  "generic.door.legs.threshold.d2.far": {
+    "frame": {
+      "h": 24,
+      "pivot": {
+        "x": 0,
+        "y": 13,
+      },
+      "w": 16,
+      "x": 248,
+      "y": 615,
+    },
+  },
+  "generic.door.legs.threshold.d2.near": {
     "frame": {
       "h": 24,
       "pivot": {
         "x": 8,
         "y": 21,
       },
-      "w": 40,
+      "w": 24,
       "x": 224,
       "y": 615,
     },
@@ -8994,74 +9066,146 @@ exports[`for tailwind plugin we must have all possible frames and animations 1`]
       "y": 202,
     },
   },
-  "moonbase.dark.door.legs.base.d0": {
+  "moonbase.dark.door.legs.base.d0.far": {
     "frame": {
-      "h": 20,
+      "h": 10,
       "pivot": {
-        "x": 32,
-        "y": 17,
+        "x": 16,
+        "y": 9,
       },
-      "w": 40,
+      "w": 17,
       "x": 956,
       "y": 433,
     },
   },
-  "moonbase.dark.door.legs.base.d2": {
+  "moonbase.dark.door.legs.base.d0.near": {
     "frame": {
-      "h": 20,
+      "h": 15,
       "pivot": {
-        "x": 8,
-        "y": 17,
+        "x": 16,
+        "y": 12,
       },
-      "w": 40,
-      "x": 915,
+      "w": 24,
+      "x": 972,
+      "y": 438,
+    },
+  },
+  "moonbase.dark.door.legs.base.d2.far": {
+    "frame": {
+      "h": 10,
+      "pivot": {
+        "x": 1,
+        "y": 9,
+      },
+      "w": 17,
+      "x": 938,
       "y": 433,
     },
   },
-  "moonbase.dark.door.legs.pillar.d0": {
+  "moonbase.dark.door.legs.base.d2.near": {
     "frame": {
-      "h": 20,
+      "h": 15,
       "pivot": {
-        "x": 32,
-        "y": 17,
+        "x": 8,
+        "y": 12,
       },
-      "w": 40,
+      "w": 24,
+      "x": 915,
+      "y": 438,
+    },
+  },
+  "moonbase.dark.door.legs.pillar.d0.far": {
+    "frame": {
+      "h": 12,
+      "pivot": {
+        "x": 16,
+        "y": 9,
+      },
+      "w": 16,
       "x": 956,
       "y": 412,
     },
   },
-  "moonbase.dark.door.legs.pillar.d2": {
+  "moonbase.dark.door.legs.pillar.d0.near": {
     "frame": {
-      "h": 20,
+      "h": 15,
       "pivot": {
-        "x": 8,
-        "y": 17,
+        "x": 16,
+        "y": 12,
       },
-      "w": 40,
-      "x": 915,
+      "w": 24,
+      "x": 972,
+      "y": 417,
+    },
+  },
+  "moonbase.dark.door.legs.pillar.d2.far": {
+    "frame": {
+      "h": 12,
+      "pivot": {
+        "x": 0,
+        "y": 9,
+      },
+      "w": 16,
+      "x": 939,
       "y": 412,
     },
   },
-  "moonbase.dark.door.legs.threshold.d0": {
+  "moonbase.dark.door.legs.pillar.d2.near": {
+    "frame": {
+      "h": 15,
+      "pivot": {
+        "x": 8,
+        "y": 12,
+      },
+      "w": 24,
+      "x": 915,
+      "y": 417,
+    },
+  },
+  "moonbase.dark.door.legs.threshold.d0.far": {
     "frame": {
       "h": 24,
       "pivot": {
-        "x": 32,
-        "y": 21,
+        "x": 16,
+        "y": 13,
       },
-      "w": 40,
+      "w": 16,
       "x": 956,
       "y": 387,
     },
   },
-  "moonbase.dark.door.legs.threshold.d2": {
+  "moonbase.dark.door.legs.threshold.d0.near": {
+    "frame": {
+      "h": 24,
+      "pivot": {
+        "x": 16,
+        "y": 21,
+      },
+      "w": 24,
+      "x": 972,
+      "y": 387,
+    },
+  },
+  "moonbase.dark.door.legs.threshold.d2.far": {
+    "frame": {
+      "h": 24,
+      "pivot": {
+        "x": 0,
+        "y": 13,
+      },
+      "w": 16,
+      "x": 939,
+      "y": 387,
+    },
+  },
+  "moonbase.dark.door.legs.threshold.d2.near": {
     "frame": {
       "h": 24,
       "pivot": {
         "x": 8,
         "y": 21,
       },
-      "w": 40,
+      "w": 24,
       "x": 915,
       "y": 387,
     },
@@ -9154,74 +9298,146 @@ exports[`for tailwind plugin we must have all possible frames and animations 1`]
       "y": 283,
     },
   },
-  "moonbase.door.legs.base.d0": {
+  "moonbase.door.legs.base.d0.far": {
     "frame": {
-      "h": 20,
+      "h": 10,
       "pivot": {
-        "x": 32,
-        "y": 17,
+        "x": 16,
+        "y": 9,
       },
-      "w": 40,
+      "w": 17,
       "x": 956,
       "y": 219,
     },
   },
-  "moonbase.door.legs.base.d2": {
+  "moonbase.door.legs.base.d0.near": {
     "frame": {
-      "h": 20,
+      "h": 15,
       "pivot": {
-        "x": 8,
-        "y": 17,
+        "x": 16,
+        "y": 12,
       },
-      "w": 40,
-      "x": 915,
+      "w": 24,
+      "x": 972,
+      "y": 224,
+    },
+  },
+  "moonbase.door.legs.base.d2.far": {
+    "frame": {
+      "h": 10,
+      "pivot": {
+        "x": 1,
+        "y": 9,
+      },
+      "w": 17,
+      "x": 938,
       "y": 219,
     },
   },
-  "moonbase.door.legs.pillar.d0": {
+  "moonbase.door.legs.base.d2.near": {
     "frame": {
-      "h": 20,
+      "h": 15,
       "pivot": {
-        "x": 32,
-        "y": 17,
+        "x": 8,
+        "y": 12,
       },
-      "w": 40,
+      "w": 24,
+      "x": 915,
+      "y": 224,
+    },
+  },
+  "moonbase.door.legs.pillar.d0.far": {
+    "frame": {
+      "h": 12,
+      "pivot": {
+        "x": 16,
+        "y": 9,
+      },
+      "w": 16,
       "x": 956,
       "y": 198,
     },
   },
-  "moonbase.door.legs.pillar.d2": {
+  "moonbase.door.legs.pillar.d0.near": {
     "frame": {
-      "h": 20,
+      "h": 15,
       "pivot": {
-        "x": 8,
-        "y": 17,
+        "x": 16,
+        "y": 12,
       },
-      "w": 40,
-      "x": 915,
+      "w": 24,
+      "x": 972,
+      "y": 203,
+    },
+  },
+  "moonbase.door.legs.pillar.d2.far": {
+    "frame": {
+      "h": 12,
+      "pivot": {
+        "x": 0,
+        "y": 9,
+      },
+      "w": 16,
+      "x": 939,
       "y": 198,
     },
   },
-  "moonbase.door.legs.threshold.d0": {
+  "moonbase.door.legs.pillar.d2.near": {
+    "frame": {
+      "h": 15,
+      "pivot": {
+        "x": 8,
+        "y": 12,
+      },
+      "w": 24,
+      "x": 915,
+      "y": 203,
+    },
+  },
+  "moonbase.door.legs.threshold.d0.far": {
     "frame": {
       "h": 24,
       "pivot": {
-        "x": 32,
-        "y": 21,
+        "x": 16,
+        "y": 13,
       },
-      "w": 40,
+      "w": 16,
       "x": 956,
       "y": 173,
     },
   },
-  "moonbase.door.legs.threshold.d2": {
+  "moonbase.door.legs.threshold.d0.near": {
+    "frame": {
+      "h": 24,
+      "pivot": {
+        "x": 16,
+        "y": 21,
+      },
+      "w": 24,
+      "x": 972,
+      "y": 173,
+    },
+  },
+  "moonbase.door.legs.threshold.d2.far": {
+    "frame": {
+      "h": 24,
+      "pivot": {
+        "x": 0,
+        "y": 13,
+      },
+      "w": 16,
+      "x": 939,
+      "y": 173,
+    },
+  },
+  "moonbase.door.legs.threshold.d2.near": {
     "frame": {
       "h": 24,
       "pivot": {
         "x": 8,
         "y": 21,
       },
-      "w": 40,
+      "w": 24,
       "x": 915,
       "y": 173,
     },
@@ -9814,14 +10030,26 @@ exports[`for tailwind plugin we must have all possible frames and animations 1`]
       "y": 2,
     },
   },
-  "shadow.door.floatingThreshold.double.d2": {
+  "shadow.door.floatingThreshold.d2.far": {
+    "frame": {
+      "h": 21,
+      "pivot": {
+        "x": 0,
+        "y": 12,
+      },
+      "w": 18,
+      "x": 388,
+      "y": 594,
+    },
+  },
+  "shadow.door.floatingThreshold.d2.near": {
     "frame": {
       "h": 21,
       "pivot": {
         "x": 8,
         "y": 20,
       },
-      "w": 42,
+      "w": 24,
       "x": 364,
       "y": 594,
     },
@@ -10006,26 +10234,50 @@ exports[`for tailwind plugin we must have all possible frames and animations 1`]
       "y": 2,
     },
   },
-  "shadowMask.door.floatingThreshold.double.d2": {
+  "shadowMask.door.floatingThreshold.d2.far": {
+    "frame": {
+      "h": 21,
+      "pivot": {
+        "x": 0,
+        "y": 12,
+      },
+      "w": 18,
+      "x": 345,
+      "y": 594,
+    },
+  },
+  "shadowMask.door.floatingThreshold.d2.near": {
     "frame": {
       "h": 21,
       "pivot": {
         "x": 8,
         "y": 20,
       },
-      "w": 42,
+      "w": 24,
       "x": 321,
       "y": 594,
     },
   },
-  "shadowMask.door.legs.threshold.double.d2": {
+  "shadowMask.door.legs.threshold.d2.far": {
+    "frame": {
+      "h": 21,
+      "pivot": {
+        "x": 0,
+        "y": 13,
+      },
+      "w": 16,
+      "x": 308,
+      "y": 547,
+    },
+  },
+  "shadowMask.door.legs.threshold.d2.near": {
     "frame": {
       "h": 21,
       "pivot": {
         "x": 0,
         "y": 21,
       },
-      "w": 32,
+      "w": 16,
       "x": 292,
       "y": 547,
     },

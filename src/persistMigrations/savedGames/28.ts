@@ -14,6 +14,7 @@ import {
 import type { ItemState } from "../../model/itemInPlay/ItemState";
 import type { HeelsAbilities } from "../../model/itemInPlay/ItemStateMap";
 import type { ItemTypeWithDisappearingState } from "../../model/itemInPlay/ItemTypeWithDisappearingState";
+import { doorWidth } from "../../model/json/doorStacking";
 import {
   type LegacyWallConfig,
   migrateWallConfigInPlace,
@@ -518,8 +519,22 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
             item.state.box,
           );
           break;
-        case "doorFrame":
         case "doorLegs":
+          // Needed for saves from v26 (released July 2026) and earlier.
+          vectoriseInPlace(
+            item.config as { direction?: NamedDirectionOrVector },
+            "direction",
+          );
+          // all saved legs are under the whole of their door:
+          //
+          // Needed for saves from v27 (released August 2026) and earlier.
+          item.config.part ??= "whole";
+          item.config.times = {
+            ...unitXyz,
+            [alongAxisOfDirectionXy(item.config.direction)]: doorWidth,
+          };
+          break;
+        case "doorFrame":
           // Needed for saves from v26 (released July 2026) and earlier.
           vectoriseInPlace(
             item.config as { direction?: NamedDirectionOrVector },

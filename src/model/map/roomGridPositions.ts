@@ -19,7 +19,7 @@ import type { Campaign } from "../modelTypes";
 import { isWholeRoomSubRooms, type SubRooms } from "../RoomJson";
 import { iterateRoomJsonItemsWithIds } from "../RoomJsonItemIterators";
 import { findSubRoomForItem } from "./itemIsInSubRoom";
-import { partnerDoorSubRoomId } from "./partnerDoorSubRoomId";
+import { partnerDoor } from "./partnerDoor";
 import { teleporterLinksFromCell } from "./teleporterLinksFromCell";
 
 type RoomGridPositionsOptions<RoomId extends string> = {
@@ -269,7 +269,7 @@ const visit = <RoomId extends string>(
     const vector = unitVectors[doorItem.config.direction];
     const toSubRoomId =
       doorItem.config.meta?.toSubRoom ??
-      partnerDoorSubRoomId(campaign.rooms, roomIdIn, doorItem, toRoom);
+      partnerDoor(campaign.rooms, roomIdIn, doorItem)?.subRoom;
     queueEdge(
       cellKey(toRoom, resolveTargetSubRoomId(campaign, toRoom, toSubRoomId)),
       { kind: "door", vector, viaItemId: doorId },

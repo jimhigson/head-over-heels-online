@@ -1,15 +1,12 @@
 import { oppositeDirection } from "../../../../utils/vectors/vectors";
+import { doorsBack } from "../../doorsBack";
 import { exitGameRoomId } from "../../ItemConfigMap";
 import {
   type CampaignVerificationIssue,
   type CampaignVerifier,
   notAutoFixable,
 } from "../CampaignVerification";
-import {
-  allDoors,
-  candidatePartners,
-  doorsBackTo,
-} from "../helpers/doorPartner";
+import { allDoors } from "../helpers/doorPartner";
 import { itemIdMd, valueMd } from "../helpers/messageMarkdown";
 import type { VerifiableCampaign } from "../VerifiableCampaign";
 
@@ -44,8 +41,8 @@ export class DoorDirectionMismatchVerifier<
       }
       // 0 back is A3's job; a correctly-facing partner means no mismatch
       if (
-        doorsBackTo(campaign, roomId, toRoom).length === 0 ||
-        candidatePartners(campaign, roomId, toRoom, direction).length > 0
+        doorsBack(campaign.rooms, roomId, toRoom).length === 0 ||
+        doorsBack(campaign.rooms, roomId, toRoom, direction).length > 0
       ) {
         continue;
       }

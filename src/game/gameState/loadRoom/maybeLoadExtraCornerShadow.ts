@@ -47,7 +47,7 @@ export function* maybeLoadExtraCornerShadow<
 >(
   directionalIndex: RoomDirectionalIndex<RoomId, RoomItemId>,
 ): Generator<ItemInPlay<"blocker", RoomId, RoomItemId>> {
-  const { walls: wallLocations, doors: doorLocations } = directionalIndex;
+  const { walls: wallLocations, doors } = directionalIndex;
 
   const wallsOfDirection = (direction: DirectionXy4) =>
     valuesIter(wallLocations)
@@ -79,9 +79,11 @@ export function* maybeLoadExtraCornerShadow<
       // doors are two blocks wide, keyed by their min corner:
       [alongAxis]: atMinEnd ? wallLength : -2,
     });
-    return (
-      doorLocations[`${doorPosition.x},${doorPosition.y}`]?.[direction] !==
-      undefined
+    return doors.some(
+      (door) =>
+        door.config.direction === direction &&
+        door.position.x === doorPosition.x &&
+        door.position.y === doorPosition.y,
     );
   };
 

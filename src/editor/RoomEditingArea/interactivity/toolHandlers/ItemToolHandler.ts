@@ -1,6 +1,6 @@
 import { produce } from "immer";
 
-import { itemBehaviourKey } from "../../../../model/itemInPlay/ItemInPlay";
+import { isWallDirectionHiddenAtAngle } from "../../../../model/json/WallJsonConfig";
 import {
   isXyRectInFootprints,
   roomFootprints,
@@ -8,20 +8,23 @@ import {
 import { completeTimesXy } from "../../../../model/times";
 import type { EditorRootState, EditorThunk } from "../../../../store/store";
 import { noopFunction } from "../../../../utils/empty";
+import { unitVectors } from "../../../../utils/vectors/unitVectors";
 import {
   addXyz,
-  nonZeroVectorClosestDirectionXy4,
   originXyz,
   scaleXyz,
+  type Xy,
   type Xyz,
 } from "../../../../utils/vectors/vectors";
 import type {
-  EditorItemInPlayUnion,
   EditorRoomItemId,
   EditorRoomState,
   EditorUnionOfAllItemInPlayTypes,
 } from "../../../editorTypes";
-import { selectPreviewOnlyJsonItemIds } from "../../../slice/levelEditorSelectors";
+import {
+  selectPreviewOnlyJsonItemIds,
+  selectRoomFromLevelEditorState,
+} from "../../../slice/levelEditorSelectors";
 import {
   applyItemTool,
   type GridResolution,
@@ -33,6 +36,7 @@ import type { OpenRoom } from "../../../slice/OpenRoom";
 import { maybeLayoutNode } from "../../../slice/PaneLayout";
 import type { ApplyToolToRoomJsonPayload } from "../../../slice/reducers/applyItemToolReducers";
 import { snapGridResolution } from "../../../snapGridResolution";
+import { doorToolTargetDirection } from "../../cursor/doorToolTargetDirection";
 import { addingItemCollisionCheck } from "../../cursor/editWouldCollide";
 import { itemToolPutDownLocation } from "../../cursor/itemToolPutDownLocation";
 import type { MaybePointingAtSomething } from "../../cursor/PointingAt";
@@ -100,10 +104,19 @@ const itemToolPlacement = (
 
   const { items: toolItems } = tool;
   const [firstItem] = toolItems;
+  const maybeCommittedRoomJson = selectRoomFromLevelEditorState(
+    storeState.levelEditor,
+    roomState.id,
+  );
+  if (import.meta.env.DEV && maybeCommittedRoomJson === undefined) {
+    throw new Error(`no room ${roomState.id} in the campaign to put items in`);
+  }
+  const committedRoomJson = maybeCommittedRoomJson!;
   const putDownBlockPosition = itemToolPutDownLocation(
     pointingAt,
     pointingAtItem,
     firstItem,
+    committedRoomJson,
   );
   if (putDownBlockPosition === undefined) {
     return undefined;
@@ -117,10 +130,10 @@ const itemToolPlacement = (
     isDoor ?
       [
         produce(toolItems[0], (draft) => {
-          const wall = pointingAtItem as EditorItemInPlayUnion<"wall">;
-          draft.config.direction = nonZeroVectorClosestDirectionXy4(
-            wall.config.direction,
-          );
+          draft.config.direction = doorToolTargetDirection(
+            pointingAtItem,
+            // it has a direction, since there was somewhere to put the door:
+          )!;
         }),
       ]
       // otherwise, can use as-is
@@ -288,16 +301,41 @@ export class ItemToolHandler extends ToolHandler {
     return item.type === "wall";
   }
 
+  override pointsAtFixedFaceOnly(
+    item: EditorUnionOfAllItemInPlayTypes,
+    tool: Extract<Tool, { type: "item" }>,
+  ): boolean {
+    return (
+      isDoorToolItems(tool.items) &&
+      // these fill the wall above and below doors, but are deeper than the wall:
+      (item.type === "blocker" || item.type === "doorLegs")
+    );
+  }
+
+  override isFixedFaceInView(
+    item: EditorUnionOfAllItemInPlayTypes,
+    cameraAngle: Xy,
+  ): boolean {
+    const wallDirection = doorToolTargetDirection(item);
+    return (
+      wallDirection !== undefined &&
+      !isWallDirectionHiddenAtAngle(unitVectors[wallDirection], cameraAngle)
+    );
+  }
+
   override fixedPointerFace(
     item: EditorUnionOfAllItemInPlayTypes,
     tool: Extract<Tool, { type: "item" }>,
   ): undefined | Xyz {
-    if (isDoorToolItems(tool.items) && item.type === "wall") {
-      // for placing doors on walls, only consider the face of the wall
-      // that is going into the room
-      return scaleXyz(item.config.direction, -1);
+    if (!isDoorToolItems(tool.items)) {
+      return undefined;
     }
-    return undefined;
+    // for placing doors on walls, only consider the face of the wall
+    // that is going into the room
+    const wallDirection = doorToolTargetDirection(item);
+    return wallDirection === undefined ? undefined : (
+        scaleXyz(unitVectors[wallDirection], -1)
+      );
   }
 
   override isPointableItem(
@@ -306,8 +344,9 @@ export class ItemToolHandler extends ToolHandler {
     room: EditorRoomState,
   ): boolean {
     if (isDoorToolItems(tool.items)) {
-      // when placing a door, we can only place it on (so only point at) walls
-      return !item[itemBehaviourKey].isNonSolid(item) && item.type === "wall";
+      // when placing a door, we can only place it on (so only point at) walls,
+      // and what fills the wall above and below doors
+      return doorToolTargetDirection(item) !== undefined;
     }
     return super.isPointableItem(item, tool, room);
   }

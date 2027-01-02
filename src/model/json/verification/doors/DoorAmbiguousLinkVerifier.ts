@@ -1,10 +1,11 @@
+import { doorsBack } from "../../doorsBack";
 import { exitGameRoomId } from "../../ItemConfigMap";
 import {
   type CampaignVerificationIssue,
   type CampaignVerifier,
   notAutoFixable,
 } from "../CampaignVerification";
-import { allDoors, candidatePartners } from "../helpers/doorPartner";
+import { allDoors } from "../helpers/doorPartner";
 import { itemIdMd, valueMd } from "../helpers/messageMarkdown";
 import type { VerifiableCampaign } from "../VerifiableCampaign";
 
@@ -37,12 +38,7 @@ export class DoorAmbiguousLinkVerifier<
       ) {
         continue;
       }
-      const count = candidatePartners(
-        campaign,
-        roomId,
-        toRoom,
-        direction,
-      ).length;
+      const count = doorsBack(campaign.rooms, roomId, toRoom, direction).length;
       if (count <= 1) {
         continue;
       }

@@ -22,7 +22,6 @@ import {
   originXy,
   perpendicularAxisXy,
   rotateAxisXyByCameraAngle,
-  unitXyz,
   type Xy,
   type Xyz,
   type XyzBox,
@@ -39,12 +38,13 @@ import {
   itemAppearanceRenderMemoised,
   type RenderOnceProps,
 } from "../ItemAppearance";
+import { doorLegsHalf } from "./doorLegsHalf";
 import { doorTexture } from "./doorTexture";
 
 function* doorLegsGenerator<RoomId extends string, RoomItemId extends string>(
   {
     config,
-    config: { direction, height },
+    config: { direction, height, times },
   }: ItemInPlay<"doorLegs", RoomId, RoomItemId>,
   spritesheet: AppSpritesheetWithVariants,
   sceneryName: SceneryName,
@@ -61,6 +61,33 @@ function* doorLegsGenerator<RoomId extends string, RoomItemId extends string>(
   const axisIndex = axisIndexXy8[axis];
   const flipX = spriteFlipXAtAngle(cameraQuarterAngle);
 
+  /**
+   * a sprite of this part of the legs for each block that the legs are under
+   */
+  const legsSprites = (
+    legsPart: "base" | "pillar" | "threshold",
+    zBlocks: number,
+  ) =>
+    createSprite({
+      times,
+      subSpriteVariations: (x, y) => ({
+        textureId: planetSpecificIfExists(
+          sceneryName,
+          `door.legs.${legsPart}.d${axisIndex}.${doorLegsHalf(
+            config,
+            axis === "x" ? x : y,
+            cameraQuarterAngle,
+          )}`,
+          spritesheet.data,
+          isDark,
+        ),
+      }),
+      cameraQuarterAngle,
+      flipX,
+      y: -zBlocks * blockSizePx.z,
+      spritesheet,
+    });
+
   if (inHiddenWall) {
     if (height !== 0) {
       // draw the 'floating' (no legs) threshold - one sprite per block along
@@ -73,7 +100,7 @@ function* doorLegsGenerator<RoomId extends string, RoomItemId extends string>(
           spritesheet.data,
           isDark,
         ),
-        times: { ...unitXyz, [axis]: 2 },
+        times,
         cameraQuarterAngle,
         flipX,
         y: -blockSizePx.z * height,
@@ -81,50 +108,12 @@ function* doorLegsGenerator<RoomId extends string, RoomItemId extends string>(
       });
     }
   } else {
-    yield createSprite({
-      textureId: planetSpecificIfExists(
-        sceneryName,
-        `door.legs.base.d${axisIndex}`,
-        spritesheet.data,
-        isDark,
-      ),
-      flipX,
-      spritesheet,
-    });
-
-    const pillarTextureId = planetSpecificIfExists(
-      sceneryName,
-      `door.legs.pillar.d${axisIndex}`,
-      spritesheet.data,
-      isDark,
-    );
-
+    yield legsSprites("base", 0);
     for (let h = 1; h < height; h++) {
-      yield createSprite({
-        textureId: pillarTextureId,
-        flipX,
-        y: -h * blockSizePx.z,
-        spritesheet,
-      });
+      yield legsSprites("pillar", h);
     }
-  }
-
-  if (!inHiddenWall) {
     // non-floating threshold
-    yield createSprite({
-      textureId: planetSpecificIfExists(
-        sceneryName,
-        `door.legs.threshold.d${axisIndex}`,
-        spritesheet.data,
-        isDark,
-      ),
-      flipX,
-      ...projectBlockXyzToScreenXy(
-        { ...originXy, z: height },
-        cameraQuarterAngle,
-      ),
-      spritesheet,
-    });
+    yield legsSprites("threshold", height);
   }
 }
 
@@ -189,28 +178,19 @@ export const doorLegsAppearance: ItemAppearance<"doorLegs", RenderOnceProps> =
       const {
         config: { direction },
       } = item;
-      const inHiddenWall = isDoorPartInHiddenWall(
-        item.config,
-        cameraQuarterAngle,
-      );
 
       // door legs can take quite a few sprites (ie, 11 each for the 5-high
       // doors in #blacktooth39 - reduce down to a single sprite:
       const sprite = renderContainerToSprite(pixiRenderer, doorLegsContainer);
 
       const axis = alongAxisOfDirectionXy(direction);
-      // the legs' art extends over its blocks in the direction the wall runs at
-      // the base angle; when the along-wall axis projects reversed on screen the
-      // art would hang over the blocks on the wrong side of its anchor, so shift
-      // it back over the legs' footprint. The floating threshold is anchored
-      // per-block (shift one), the legs/base sprites span both blocks (shift two):
-      const alongReversed = axisProjectsReversed(axis, cameraQuarterAngle);
+      // each block's art extends from its anchor in the direction the wall runs
+      // at the base angle; when the along-wall axis projects reversed on screen
+      // the art would hang over the block on the wrong side of its anchor, so
+      // shift it back by one block:
       const alongShiftXy =
-        alongReversed ?
-          projectBlockXyzToScreenXy(
-            { [axis]: inHiddenWall ? 1 : 2 },
-            cameraQuarterAngle,
-          )
+        axisProjectsReversed(axis, cameraQuarterAngle) ?
+          projectBlockXyzToScreenXy({ [axis]: 1 }, cameraQuarterAngle)
         : originXy;
 
       const spriteXy = addXy(

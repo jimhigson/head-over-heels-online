@@ -15,7 +15,6 @@ import {
   perpendicularAxisXy,
   sizeAxes,
   subXyz,
-  unitXyz,
   type Xy,
   type Xyz,
 } from "../../../../utils/vectors/vectors";
@@ -39,7 +38,7 @@ export const renderFloorOverdraws = (
   // which walls/doors are on the far side of the room - and so get a floor
   // corner drawn under them - depends on the camera angle:
   const isOnFarSide = (
-    item: ItemTypeUnion<"doorFrame" | "wall", string, string>,
+    item: ItemTypeUnion<"doorLegs" | "wall", string, string>,
   ): boolean =>
     !isNegativeSideXy(rotateXy(item.config.direction, cameraQuarterAngle));
 
@@ -48,11 +47,11 @@ export const renderFloorOverdraws = (
       .filter(
         (
           otherItem,
-        ): otherItem is ItemTypeUnion<"doorFrame" | "wall", string, string> => {
+        ): otherItem is ItemTypeUnion<"doorLegs" | "wall", string, string> => {
           return (
             otherItem.type === "wall" ||
             // for heightened doors (with legs), draw a corner the same as for walls:
-            otherItem.type === "doorLegs"
+            (otherItem.type === "doorLegs" && !otherItem.config.isOnDoor)
           );
         },
       )
@@ -96,11 +95,7 @@ export const renderFloorOverdraws = (
           textureId: "floorOverdraw.cornerNearWall",
           label: id,
           ...projectWorldXyzToScreenXy(anchorWorld, cameraQuarterAngle),
-          times:
-            item.type === "wall" ?
-              item.config.times
-              // doors are two blocks wide:
-            : { ...unitXyz, [alongAxis]: 2 },
+          times: item.config.times,
           cameraQuarterAngle,
           anchor: { x: 0, y: 1 },
           // of the two far sides, apparently-away (dominant +y) flips;

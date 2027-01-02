@@ -7,15 +7,13 @@ import {
 import type { RoomJson } from "../../../RoomJson";
 import { roomJsonItemsIterable } from "../../../RoomJsonItemIterators";
 import { completeTimesXy, wallTimes } from "../../../times";
+import { doorWidth } from "../../doorStacking";
 
 /** stays generic over the room's id types, whichever campaign it comes from */
 type RoomWithItems<RoomId extends string, RoomItemId extends string> = Pick<
   RoomJson<RoomId, RoomItemId>,
   "items"
 >;
-
-/** how many blocks wide a door is, along its wall */
-export const doorWidth = 2;
 
 /** the set of "x,y" floor squares in a room (expanding floor `times`) */
 export const floorSquares = <RoomId extends string, RoomItemId extends string>(

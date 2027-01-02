@@ -234,6 +234,7 @@ const doorLegsRenderBox = (
     direction: Xyz;
     onFloorEdge: boolean;
     height: number;
+    times: Xyz;
   };
   if (!isDoorPartInHiddenWall(config, cameraAngle)) {
     // legs in a visible wall render within their physical box:
@@ -246,7 +247,7 @@ const doorLegsRenderBox = (
   // in a hidden wall the legs draw only the floating threshold:
   const renderAabb: Xyz = {
     ...originXyz,
-    [alongAxis]: 2 * blockSizePx.x,
+    [alongAxis]: config.times[alongAxis] * blockSizePx.x,
     [throughAxis]: 0.5 * blockSizePx.x,
     z: 0.5 * blockSizePx.z,
   };

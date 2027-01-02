@@ -12,7 +12,9 @@ import type {
 import { maybeRenderContainerToSprite } from "../../../../utils/pixi/bakeContainerToSprite";
 import { nearestQuarterAngle } from "../../../../utils/vectors/cameraAngleVectors";
 import { octantIndexOfDirection } from "../../../../utils/vectors/octantIndexOfDirection.ts" with { type: "macro" };
+import { axisProjectsReversed } from "../../../../utils/vectors/resolveCameraRelativeVector";
 import {
+  alongAxisOfDirectionXy,
   dominantAxisXy,
   rotateAxisXyByCameraAngle,
   type Xy,
@@ -23,7 +25,9 @@ import {
   createSprite,
   type SpecifiedTextureCreateSpriteOptions,
 } from "../../createSprite";
+import { projectBlockXyzToScreenXy } from "../../projections";
 import { isDoorPartInHiddenWall } from "../../renderBox/makeItemRenderBoxAtCameraAngle";
+import { doorLegsHalf } from "../door/doorLegsHalf";
 import {
   cameraQuarterAngleEqual,
   type ItemAppearance,
@@ -43,7 +47,17 @@ type ShadowMaskSpriteOptions = {
   /** `blank` masks out everything - for items that cast no shadow at all */
   textureId?: "blank" | BaseTextureIdWithPrefix<"shadowMask">;
   animationId?: BaseAnimationIdWithPrefix<"shadowMask">;
+  /**
+   * gives the texture for each block of an item with repetition, where they
+   * don't all have the same mask
+   */
+  subSpriteVariations?: (
+    x: number,
+    y: number,
+    z: number,
+  ) => { textureId: BaseTextureIdWithPrefix<"shadowMask"> };
   flipX?: boolean;
+  x?: number;
   y?: number;
 };
 
@@ -178,22 +192,32 @@ const itemShadowMaskAppearances: {
 
   doorLegs: shadowMaskFromConfigAppearance((config, cameraQuarterAngle) => {
     const { direction } = config;
+    const alongAxis = alongAxisOfDirectionXy(direction);
+    const thresholdType =
+      // matches whether the legs render the floating threshold (hidden
+      // wall) or the full legs at this angle:
+      isDoorPartInHiddenWall(config, cameraQuarterAngle) ? "floatingThreshold"
+      : "legs.threshold";
     return {
-      textureId:
-        // matches whether the legs render the floating threshold (hidden
-        // wall) or the full legs at this angle:
-        isDoorPartInHiddenWall(config, cameraQuarterAngle) ?
-          `shadowMask.door.floatingThreshold.double.d${octantIndexOfDirection(
-            "away",
-          )}`
-        : `shadowMask.door.legs.threshold.double.d${octantIndexOfDirection(
-            "away",
-          )}`,
+      subSpriteVariations: (x, y) => ({
+        textureId: `shadowMask.door.${thresholdType}.d${octantIndexOfDirection(
+          "away",
+        )}.${doorLegsHalf(
+          config,
+          alongAxis === "x" ? x : y,
+          cameraQuarterAngle,
+        )}`,
+      }),
       flipX:
         rotateAxisXyByCameraAngle(
           dominantAxisXy(direction),
           cameraQuarterAngle,
         ) === "y",
+      // each block's mask extends from its anchor in the direction the wall
+      // runs at the base angle, so shift it back over its block when the wall
+      // runs the other way on screen:
+      ...(axisProjectsReversed(alongAxis, cameraQuarterAngle) &&
+        projectBlockXyzToScreenXy({ [alongAxis]: 1 }, cameraQuarterAngle)),
     };
   }),
 

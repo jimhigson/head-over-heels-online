@@ -1,9 +1,6 @@
 import { expect, test } from "vitest";
 
-import {
-  candidatePartnerDoors,
-  doorLinkNeedsToItemId,
-} from "./candidatePartnerDoors";
+import { doorLinkNeedsToItemId, doorsBack } from "./doorsBack";
 import { addDoor, campaignOf, newRoom } from "./verification/testUtils";
 
 const roomB = "b";
@@ -23,11 +20,13 @@ test("exactly one door comes back, so a toItemId is redundant (not needed)", () 
   const a = newRoom();
   const b = newRoom();
   addDoor(a, "left", { toRoom: roomB });
-  addDoor(b, "right", { toRoom: roomA });
+  const doorBackId = addDoor(b, "right", { toRoom: roomA });
 
   const { rooms } = campaignOf({ a, b });
 
-  expect(candidatePartnerDoors(rooms, roomA, roomB, "left")).toHaveLength(1);
+  expect(
+    doorsBack(rooms, roomA, roomB, "left").map(({ doorId }) => doorId),
+  ).toEqual([doorBackId]);
   expect(doorLinkNeedsToItemId(rooms, roomA, roomB, "left")).toBe(false);
 });
 
@@ -40,11 +39,11 @@ test("more than one door comes back, so a toItemId is needed to disambiguate", (
 
   const { rooms } = campaignOf({ a, b });
 
-  expect(candidatePartnerDoors(rooms, roomA, roomB, "left")).toHaveLength(2);
+  expect(doorsBack(rooms, roomA, roomB, "left")).toHaveLength(2);
   expect(doorLinkNeedsToItemId(rooms, roomA, roomB, "left")).toBe(true);
 });
 
-test("a door in the wrong direction is not a candidate partner", () => {
+test("a door back facing the wrong way is only found when no direction is given", () => {
   const a = newRoom();
   const b = newRoom();
   addDoor(a, "left", { toRoom: roomB });
@@ -53,5 +52,6 @@ test("a door in the wrong direction is not a candidate partner", () => {
 
   const { rooms } = campaignOf({ a, b });
 
-  expect(candidatePartnerDoors(rooms, roomA, roomB, "left")).toHaveLength(0);
+  expect(doorsBack(rooms, roomA, roomB, "left")).toHaveLength(0);
+  expect(doorsBack(rooms, roomA, roomB)).toHaveLength(1);
 });

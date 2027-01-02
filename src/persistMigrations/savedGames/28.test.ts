@@ -435,3 +435,40 @@ test("a saved scroll has the parts of its markdown joined, in its room's json an
   expect(roomJson.items["scroll"]!.config).toMatchObject(migratedConfig);
   expect(items["scroll"]!.config).toMatchObject(migratedConfig);
 });
+
+test("the legs of a door saved by v27 are under the whole width of the door", () => {
+  const savedCharacterRooms = {
+    head: {
+      roomJson: {
+        id: "room",
+        planet: "egyptus",
+        color: { hue: "cyan", shade: "basic" },
+        items: {},
+      },
+      roomTime: 0,
+      progression: 0,
+      items: {
+        "door/legs": {
+          type: "doorLegs",
+          id: "door/legs",
+          jsonItemId: "door",
+          config: {
+            toRoom: "otherRoom",
+            direction: { x: 0, y: 1, z: 0 },
+            onFloorEdge: true,
+            height: 3,
+            times: { x: 1, y: 1, z: 1 },
+          },
+          state: { box: { x: 0, y: 128, z: 0, xd: 32, yd: 24, zd: 36 } },
+        },
+      },
+    },
+  } as unknown as SavedCharacterRooms<string>;
+
+  migrateSavedCharacterRoomsInPlace(savedCharacterRooms);
+
+  expect(
+    (savedCharacterRooms.head!.items["door/legs"] as ItemTypeUnion<"doorLegs">)
+      .config,
+  ).toMatchObject({ part: "whole", times: { x: 2, y: 1, z: 1 } });
+});

@@ -1,18 +1,13 @@
-import {
-  doorOverallWidthPx,
-  doorPostHeightPx,
-} from "../../../game/gameState/loadRoom/loadDoorConstants";
 import { fineXyzToBlockXyz } from "../../../game/render/projections";
 import { epsilon } from "../../../utils/epsilon";
-import {
-  addXyz,
-  alongAxisOfDirectionXy,
-  boxMaxOnAxis,
-  dominantAxisXy,
-  type Xyz,
-} from "../../../utils/vectors/vectors";
-import type { EditorUnionOfAllItemInPlayTypes } from "../../editorTypes";
+import { addXyz, type Xyz } from "../../../utils/vectors/vectors";
+import type {
+  EditorRoomJson,
+  EditorUnionOfAllItemInPlayTypes,
+} from "../../editorTypes";
 import type { ItemTool } from "../interactivity/Tool";
+import { doorToolPutDownLocation } from "./doorToolPutDownLocation";
+import { doorToolTargetDirection } from "./doorToolTargetDirection";
 import type { PointingAtItem } from "./PointingAt";
 
 /**
@@ -20,13 +15,14 @@ import type { PointingAtItem } from "./PointingAt";
  * pointer is on:
  *
  * - on a top face: at the pointed-at position, sitting on the item
- * - a door on a wall: inside the wall, kept within its length and below its top
+ * - a door on a wall: inside the wall, kept within its length, and far enough
+ *   above or below any doors already there
  * - any other side face: one block out from that face, so not inside the item
  *
  * undefined only when not possible to put the item down:
  *
  * - if the door tool, a location where a door can't go
- *   (not pointing at a wall, or the wall is too short)
+ *   (not pointing at a wall or around a door in one, or there is no room)
  * - for other item tools, never returns undefined, since it doesn't check
  *   there is space for the item
  */
@@ -37,6 +33,8 @@ export const itemToolPutDownLocation = (
   pointingAtItem: EditorUnionOfAllItemInPlayTypes,
   /** the item the tool is placing */
   itemTool: ItemTool,
+  /** the room pointed into, without any preview of the tool's item */
+  roomJson: EditorRoomJson,
 ): undefined | Xyz => {
   const {
     world: {
@@ -56,43 +54,15 @@ export const itemToolPutDownLocation = (
     // other items would be:
     itemTool.type === "door"
   ) {
-    if (pointingAtItem.type !== "wall") {
-      return undefined;
-    }
-    const {
-      config: wallConfig,
-      state: { box: wallBox },
-    } = pointingAtItem;
-
-    const currentWallTimes = wallConfig.times;
-
-    /** axis running along the wall the door sits on */
-    const alongWallAxis = alongAxisOfDirectionXy(wallConfig.direction);
-    /** axis for direction of travel through the doorway */
-    const doorDirectionAxis = dominantAxisXy(wallConfig.direction);
-
-    if (currentWallTimes[alongWallAxis] < 2) {
-      return undefined; // wall not big enough for a door
-    }
-
-    const alongMin = wallBox[alongWallAxis];
-    const alongMax = boxMaxOnAxis(wallBox, alongWallAxis) - doorOverallWidthPx;
-
-    const zMin = wallBox.z;
-    const zMax =
-      // door can't go over the top of the wall:
-      wallBox.z + wallBox.zd - doorPostHeightPx;
-
-    const clampedPosition = {
-      [alongWallAxis]: Math.max(
-        Math.min(pointingAtPosition[alongWallAxis], alongMax),
-        alongMin,
-      ),
-      [doorDirectionAxis]: pointingAtPosition[doorDirectionAxis],
-      z: Math.max(Math.min(pointingAtPosition.z, zMax), zMin),
-    } as Xyz;
-
-    return fineXyzToBlockXyz(clampedPosition);
+    const direction = doorToolTargetDirection(pointingAtItem);
+    return direction === undefined ? undefined : (
+        doorToolPutDownLocation(
+          pointingAtPosition,
+          pointingAtItem,
+          direction,
+          roomJson,
+        )
+      );
   }
 
   // item locations are based on their origin (not their centre) which means we have a bias

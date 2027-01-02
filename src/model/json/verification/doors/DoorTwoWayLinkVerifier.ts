@@ -1,13 +1,10 @@
+import type { DoorRef } from "../../doorsBack";
 import {
   type CampaignVerificationIssue,
   type CampaignVerifier,
   notAutoFixable,
 } from "../CampaignVerification";
-import {
-  allDoors,
-  type DoorRef,
-  resolveDoorPartner,
-} from "../helpers/doorPartner";
+import { allDoors, resolveDoorPartner } from "../helpers/doorPartner";
 import { itemIdMd, valueMd } from "../helpers/messageMarkdown";
 import type { VerifiableCampaign } from "../VerifiableCampaign";
 

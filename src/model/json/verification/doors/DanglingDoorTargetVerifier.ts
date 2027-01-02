@@ -2,16 +2,13 @@ import { produce } from "immer";
 
 import { entries } from "../../../../utils/entries";
 import { iterateRoomJsonItemsWithIds } from "../../../RoomJsonItemIterators";
+import { type DoorRef, doorsBack } from "../../doorsBack";
 import { exitGameRoomId } from "../../ItemConfigMap";
 import type {
   CampaignVerificationIssue,
   CampaignVerifier,
 } from "../CampaignVerification";
-import {
-  candidatePartners,
-  type DoorRef,
-  inferredPartner,
-} from "../helpers/doorPartner";
+import { inferredPartner } from "../helpers/doorPartner";
 import { itemIdMd, valueMd } from "../helpers/messageMarkdown";
 import type { VerifiableCampaign } from "../VerifiableCampaign";
 
@@ -59,8 +56,8 @@ export class DanglingDoorTargetVerifier<
         };
         // every door coming back from the destination room in the matching
         // direction - the only doors the link could validly resolve to
-        const candidates = candidatePartners(
-          campaign,
+        const candidates = doorsBack(
+          campaign.rooms,
           roomId,
           toRoom,
           door.config.direction,
@@ -126,7 +123,7 @@ export class DanglingDoorTargetVerifier<
       );
     }
     const onlyDoorBack =
-      candidatePartners(campaign, roomId, toRoom, door.config.direction)
+      doorsBack(campaign.rooms, roomId, toRoom, door.config.direction)
         .length === 1;
 
     return produce(campaign, (draft: VerifiableCampaign<RoomId>) => {

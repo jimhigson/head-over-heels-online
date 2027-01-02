@@ -7,19 +7,29 @@ import {
 import { buildRoomJsonDirectionalIndex } from "../../../game/gameState/loadRoom/buildRoomJsonDirectionalIndex";
 import { loadItemFromJson } from "../../../game/gameState/loadRoom/loadItemFromJson";
 import { itemBehaviourKey } from "../../../model/itemInPlay/ItemInPlay";
+import {
+  areDoorsTooClose,
+  doorsShareWall,
+} from "../../../model/json/doorStacking";
 import type { JsonItemType } from "../../../model/json/JsonItem";
 import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
-import { roomJsonItemsIterable } from "../../../model/RoomJsonItemIterators";
+import {
+  iterateRoomJsonItemsWithIds,
+  roomJsonItemsIterable,
+} from "../../../model/RoomJsonItemIterators";
 import { roomSpatialIndexKey } from "../../../model/RoomState";
 import { noPlanetsLiberated } from "../../../store/slices/gameInPlay/gameInPlaySlice";
-import { fromEntries, objectEntriesIter } from "../../../utils/entries";
+import { fromEntries, keys, objectEntriesIter } from "../../../utils/entries";
 import { isEmpty } from "../../../utils/iterators/isEmpty";
+import { omit } from "../../../utils/pick";
 import { addXyz, type Xyz } from "../../../utils/vectors/vectors";
 import type {
+  EditorJsonItem,
   EditorJsonItemUnion,
   EditorJsonItemWithTimes,
   EditorRoomItemId,
   EditorRoomJson,
+  EditorRoomJsonItems,
   EditorRoomState,
   EditorUnionOfAllItemInPlayTypes,
 } from "../../editorTypes";
@@ -51,6 +61,15 @@ const collideableForItem = (
     : collideableItems;
   return collideableItemsForThisItem;
 };
+
+/**
+ * the doors other than this one
+ */
+const otherDoors = (
+  items: EditorRoomJsonItems,
+  doorId: EditorRoomItemId,
+): IterableIterator<[EditorRoomItemId, EditorJsonItem<"door">]> =>
+  iterateRoomJsonItemsWithIds(items, "door").filter(([id]) => id !== doorId);
 
 /**
  * how one item is moved and/or resized
@@ -94,34 +113,64 @@ export const itemMoveOrResizeWouldCollide = ({
   roomJson: EditorRoomJson;
   movesOrResizes: ItemMovesOrResizes;
 }) => {
+  // modify the json items to their new position/size:
+  const modifiedRoomJson = produce(roomJson, ({ items }) => {
+    for (const [
+      jsonItemId,
+      { blockPositionDelta, timesDelta },
+    ] of objectEntriesIter(movesOrResizes)) {
+      const draftItemJson = items[jsonItemId];
+      draftItemJson.position = addXyz(
+        draftItemJson.position,
+        blockPositionDelta,
+      );
+      addTimesDeltaToJsonItemInPlace(
+        draftItemJson as EditorJsonItemWithTimes,
+        timesDelta,
+      );
+    }
+  });
+  const modifiedItemIds = keys(movesOrResizes);
+
+  /**
+   * the doors that share some wall with each door being moved
+   */
+  const doorIdsSharingWall = new Map<EditorRoomItemId, Set<EditorRoomItemId>>();
+  for (const jsonItemId of modifiedItemIds) {
+    const modifiedItem = modifiedRoomJson.items[jsonItemId];
+    if (modifiedItem.type !== "door") {
+      continue;
+    }
+    const sharingIds = new Set<EditorRoomItemId>();
+    for (const [otherId, otherDoor] of otherDoors(
+      modifiedRoomJson.items,
+      jsonItemId,
+    )) {
+      if (areDoorsTooClose(modifiedItem, otherDoor)) {
+        return true;
+      }
+      if (doorsShareWall(modifiedItem, otherDoor)) {
+        sharingIds.add(otherId);
+      }
+    }
+    doorIdsSharingWall.set(jsonItemId, sharingIds);
+  }
+
   const directionalIndex = buildRoomJsonDirectionalIndex(
-    roomJsonItemsIterable(roomJson),
+    roomJsonItemsIterable(modifiedRoomJson),
   );
 
-  const loadedModifiedItemTuples = objectEntriesIter(movesOrResizes)
-    // modify the json items to their new position/size:
+  const loadedModifiedItemTuples = modifiedItemIds
+    .values()
     .map(
-      ([jsonItemId, { blockPositionDelta, timesDelta }]) =>
-        [
-          jsonItemId,
-          produce(roomJson.items[jsonItemId], (draftItemJson) => {
-            draftItemJson.position = addXyz(
-              draftItemJson.position,
-              blockPositionDelta,
-            );
-            addTimesDeltaToJsonItemInPlace(
-              draftItemJson as EditorJsonItemWithTimes,
-              timesDelta,
-            );
-          }),
-        ] as const,
+      (jsonItemId) => [jsonItemId, modifiedRoomJson.items[jsonItemId]] as const,
     )
     // load the json items to in-play items (could be multiple per json item)
     .flatMap(function* ([jsonItemId, modifiedJsonItem]) {
       for (const loadedItem of loadItemFromJson(
         jsonItemId,
         modifiedJsonItem,
-        roomJson,
+        modifiedRoomJson,
         noPlanetsLiberated,
         directionalIndex,
       )) {
@@ -135,7 +184,10 @@ export const itemMoveOrResizeWouldCollide = ({
     )
     .toArray();
 
-  return loadedModifiedItemTuples.some(([, modifiedJsonItem, loadedItem]) => {
+  return loadedModifiedItemTuples.some(([id, modifiedJsonItem, loadedItem]) => {
+    // doors sharing some wall are already known to be far enough apart, and
+    // what fills the wall around each depends on the other:
+    const sharesWallWith = doorIdsSharingWall.get(id);
     // check for collisions with items that were already in the room:
     const collideableItemsAlreadyInRoom = collideableForItem(
       roomState,
@@ -143,7 +195,9 @@ export const itemMoveOrResizeWouldCollide = ({
     ).filter(
       // do not colliding with the items we are currently moving - that will come next
       (item) =>
-        item.jsonItemId && movesOrResizes[item.jsonItemId] === undefined,
+        item.jsonItemId !== undefined &&
+        movesOrResizes[item.jsonItemId] === undefined &&
+        !sharesWallWith?.has(item.jsonItemId),
     );
 
     if (
@@ -160,7 +214,10 @@ export const itemMoveOrResizeWouldCollide = ({
       // allow a json item to collide with other partsof itself in the case of it making multiple in-play items
       // (eg, a door with overlapping frame parts for the sake of keeping the rendering on even numbers so y doesn't
       // end up on a half-pixel)
-      if (c.jsonItemId !== loadedItem.jsonItemId) {
+      if (
+        c.jsonItemId !== loadedItem.jsonItemId &&
+        !(c.jsonItemId !== undefined && sharesWallWith?.has(c.jsonItemId))
+      ) {
         return true;
       }
     }
@@ -192,9 +249,14 @@ export const addingItemCollisionCheck = ({
    */
   previewOnlyJsonItemIds: ReadonlySet<EditorRoomItemId>;
 }): ((blockPosition: Xyz) => boolean) => {
+  const roomJson: EditorRoomJson = {
+    ...roomState.roomJson,
+    items: omit(roomState.roomJson.items, ...previewOnlyJsonItemIds),
+  };
   const directionalIndex = buildRoomJsonDirectionalIndex(
-    roomJsonItemsIterable(roomState.roomJson),
+    roomJsonItemsIterable(roomJson),
   );
+  const addedItemId = "maybeAddedItem" as EditorRoomItemId;
   const spatialIndex = roomState[roomSpatialIndexKey];
   const isCollideableForThisTool = (item: EditorUnionOfAllItemInPlayTypes) =>
     !item[itemBehaviourKey].isNonSolid(item) &&
@@ -203,25 +265,52 @@ export const addingItemCollisionCheck = ({
     (item.jsonItemId === undefined ||
       !previewOnlyJsonItemIds.has(item.jsonItemId));
 
-  return (blockPosition) =>
+  return (blockPosition) => {
+    const addedJsonItem = {
+      ...itemTool,
+      position: blockPosition,
+    } as EditorJsonItemUnion;
+
+    const doorIdsSharingWall = new Set<EditorRoomItemId>();
+    if (addedJsonItem.type === "door") {
+      for (const [otherId, otherDoor] of otherDoors(
+        roomJson.items,
+        addedItemId,
+      )) {
+        if (areDoorsTooClose(addedJsonItem, otherDoor)) {
+          return true;
+        }
+        if (doorsShareWall(addedJsonItem, otherDoor)) {
+          doorIdsSharingWall.add(otherId);
+        }
+      }
+    }
+
     // load the item from JSON, at the position:
-    loadItemFromJson(
-      "maybeAddedItem" as EditorRoomItemId,
-      {
-        ...itemTool,
-        position: blockPosition,
-      } as EditorJsonItemUnion,
-      roomState.roomJson,
-      noPlanetsLiberated,
-      directionalIndex,
-    )
-      // our new item may have some non-solid items, which are fine to collide (eg, stopAutowalk doors)
-      .filter((i) => !i[itemBehaviourKey].isNonSolid(i))
-      .some((loadedItem) =>
-        hasCollisionItemWithIndex(
-          loadedItem,
-          spatialIndex,
-          isCollideableForThisTool,
-        ),
-      );
+    return (
+      loadItemFromJson(
+        addedItemId,
+        addedJsonItem,
+        roomJson,
+        noPlanetsLiberated,
+        directionalIndex,
+      )
+        // our new item may have some non-solid items, which are fine to collide (eg, stopAutowalk doors)
+        .filter((i) => !i[itemBehaviourKey].isNonSolid(i))
+        .some((loadedItem) =>
+          hasCollisionItemWithIndex(
+            loadedItem,
+            spatialIndex,
+            (item: EditorUnionOfAllItemInPlayTypes) =>
+              isCollideableForThisTool(item) &&
+              // doors sharing some wall are already known to be far enough
+              // apart, and what fills the wall around each depends on the other:
+              !(
+                item.jsonItemId !== undefined &&
+                doorIdsSharingWall.has(item.jsonItemId)
+              ),
+          ),
+        )
+    );
+  };
 };

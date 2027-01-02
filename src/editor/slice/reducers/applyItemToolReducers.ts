@@ -69,8 +69,13 @@ const addToolItemsInPlace = (
   const addedEntries: (readonly [EditorRoomItemId, EditorJsonItemUnion])[] = [];
 
   if (isDoorToolItems(toolItems)) {
-    if (pointedAtItemJson.type !== "wall") {
-      throw new Error("doors can only be added on walls");
+    if (
+      pointedAtItemJson.type !== "wall" &&
+      pointedAtItemJson.type !== "door"
+    ) {
+      throw new Error(
+        "doors can only be added on walls, or above or below doors",
+      );
     }
     const [doorItem] = toolItems;
 

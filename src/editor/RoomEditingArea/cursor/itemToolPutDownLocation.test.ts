@@ -7,11 +7,13 @@ import {
   blockPositionBlocks,
   blockRoom,
   projectFaceCentre,
-  renderBoxesForRoom,
   visibleSideFaces,
 } from "./__test__/blockRoom";
+import { setupRenderRoom } from "./__test__/setupRenderRoom";
 import { findPointerPointingAt } from "./findPointerPointingAt";
 import { itemToolPutDownLocation } from "./itemToolPutDownLocation";
+
+const renderRoom = await setupRenderRoom();
 
 const monkey: ItemTool = {
   type: "monkey",
@@ -41,7 +43,7 @@ test.for(
       toolHandler: new ItemToolHandler(),
       gridResolution: 1,
       cameraAngle,
-      roomRenderer: { renderBoxes: renderBoxesForRoom(room, cameraAngle) },
+      roomRenderer: renderRoom(room, cameraAngle),
       previewOnlyJsonItemIds: new Set<EditorRoomItemId>(),
     });
     if (pointingAt.world === undefined) {
@@ -55,6 +57,7 @@ test.for(
         { ...pointingAt, world: pointingAt.world },
         block,
         monkey,
+        room.roomJson,
       )?.[axis],
     ).toBe(blockPositionBlocks[axis] + face[axis]);
   },

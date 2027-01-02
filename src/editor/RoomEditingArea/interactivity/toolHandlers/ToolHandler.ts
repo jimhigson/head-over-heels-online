@@ -3,7 +3,7 @@ import type { VNode } from "preact";
 
 import { itemBehaviourKey } from "../../../../model/itemInPlay/ItemInPlay";
 import type { EditorRootState, EditorThunk } from "../../../../store/store";
-import type { Xyz } from "../../../../utils/vectors/vectors";
+import type { Xy, Xyz } from "../../../../utils/vectors/vectors";
 import type {
   EditorRoomItemId,
   EditorRoomState,
@@ -107,6 +107,30 @@ export abstract class ToolHandler {
   ): boolean {
     // Never, unless the tool overrides this
     return false;
+  }
+
+  /**
+   * whether the pointer is on this item only while exactly on its
+   * {@link fixedPointerFace}, drawn there or not. It is then pointed at
+   * in preference to others, whose depth can show in front of that face
+   */
+  pointsAtFixedFaceOnly(
+    _item: EditorUnionOfAllItemInPlayTypes,
+    _tool: Tool,
+  ): boolean {
+    // Never, unless the tool overrides this
+    return false;
+  }
+
+  /**
+   * whether this item counts as drawn, for items that are only pointed at by
+   * their {@link fixedPointerFace}
+   */
+  isFixedFaceInView(
+    _item: EditorUnionOfAllItemInPlayTypes,
+    _cameraAngle: Xy,
+  ): boolean {
+    return true;
   }
 
   /**

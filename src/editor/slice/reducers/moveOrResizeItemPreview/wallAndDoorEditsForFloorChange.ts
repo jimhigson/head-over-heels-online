@@ -1,5 +1,8 @@
 import { generateHoleInWallsForDoor } from "../../../../model/inPlaceMutators/generateHoleInWallsForDoor";
-import { doorWidth } from "../../../../model/json/verification/helpers/roomPerimeter";
+import {
+  areDoorsTooClose,
+  doorWidth,
+} from "../../../../model/json/doorStacking";
 import { iterateRoomJsonItemsWithIds } from "../../../../model/RoomJsonItemIterators";
 import { completeTimesXy } from "../../../../model/times";
 import {
@@ -128,40 +131,34 @@ export const wallAndDoorEditsForFloorChange = (
         );
     }
 
-    const movedDoors = lineDoors
-      .map(([id, door]) => {
-        const carriedStart = door.position[alongAxis] + shift;
-        const doorStart = Math.min(
-          Math.max(carriedStart, newLineStart),
-          newLineEnd - doorWidth,
-        );
-        return {
-          id,
-          door,
-          isPushed: doorStart !== carriedStart,
-          movedDoor: {
-            ...door,
-            position: {
-              ...door.position,
-              [throughAxis]: newLineCoord,
-              [alongAxis]: doorStart,
-            },
-          },
-        };
-      })
-      .sort(
-        (a, b) =>
-          a.movedDoor.position[alongAxis] - b.movedDoor.position[alongAxis],
+    const movedDoors = lineDoors.map(([id, door]) => {
+      const carriedStart = door.position[alongAxis] + shift;
+      const doorStart = Math.min(
+        Math.max(carriedStart, newLineStart),
+        newLineEnd - doorWidth,
       );
+      return {
+        id,
+        door,
+        isPushed: doorStart !== carriedStart,
+        movedDoor: {
+          ...door,
+          position: {
+            ...door.position,
+            [throughAxis]: newLineCoord,
+            [alongAxis]: doorStart,
+          },
+        },
+      };
+    });
 
     for (const [i, { movedDoor }] of movedDoors.entries()) {
       const doorStart = movedDoor.position[alongAxis];
-      const nextDoor = movedDoors[i + 1]?.movedDoor;
       const isPushedOffFloor = doorStart < newLineStart;
-      const isPushedIntoNextDoor =
-        nextDoor !== undefined &&
-        doorStart + doorWidth > nextDoor.position[alongAxis];
-      if (isPushedOffFloor || isPushedIntoNextDoor) {
+      const isPushedIntoOtherDoor = movedDoors
+        .slice(i + 1)
+        .some((other) => areDoorsTooClose(movedDoor, other.movedDoor));
+      if (isPushedOffFloor || isPushedIntoOtherDoor) {
         return undefined;
       }
     }

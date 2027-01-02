@@ -1,22 +1,12 @@
-import {
-  BrowserAdapter,
-  DOMAdapter,
-  type ICanvas,
-  type Renderer,
-} from "pixi.js";
 import { test } from "vitest";
 
 import { setupGameForCampaign } from "../../../_testUtils/basicRoom";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { loadCampaignFixtureFromDb } from "../../../_testUtils/loadCampaignFixtureFromDb";
 import type { GameStateWithMockInput } from "../../../_testUtils/MockInputStateTracker";
+import { setupHeadlessRendering } from "../../../_testUtils/setupHeadlessRendering";
 import { postgrestDbClient } from "../../../db/postgrestDbClient";
 import { jimAtBlockstackingUserId } from "../../../gameInfo";
-import { spritesheetMetas } from "../../../sprites/spritesheet/spritesheetData/spritesheetMetaData";
-import { noPlanetsLiberated } from "../../../store/slices/gameInPlay/gameInPlaySlice";
-import { selectUpscale } from "../../../store/slices/upscale/upscaleSlice";
-import { emptyUserSettings } from "../../../store/slices/userSettings/emptyUserSettings";
-import { store } from "../../../store/store";
 import { selectCurrentRoomState } from "../../gameState/gameStateSelectors/selectCurrentRoomState";
 import { findStartingRoomsInCampaign } from "../../gameState/loadGameState";
 import { maxSubTickDeltaMs } from "../../physics/mechanicsConstants";
@@ -245,63 +235,10 @@ test(
   // more than the default, for 12 iterations of several seconds each:
   { timeout: 300_000 },
   async ({ bench }) => {
-    /**
-     * stands in for pixi's renderer, which this bench never draws with:
-     * rendering a scene graph, including baking a container to a texture,
-     * does nothing
-     */
-    const headlessPixiRenderer = { render() {} } as unknown as Renderer;
-
     type LaboratoryRoomRenderer = RoomRenderer<string, string>;
 
-    /**
-     * a canvas for floating text, whose 2d context measures text by its length
-     * in (8px) characters and draws nothing
-     */
-    const textCanvas = () => {
-      const context: Partial<CanvasRenderingContext2D> = {
-        measureText: (text) => ({ width: text.length * 8 }) as TextMetrics,
-        scale() {},
-        fillText() {},
-      };
-      return { width: 0, height: 0, getContext: () => context };
-    };
-
-    /**
-     * the app ticker's next frame, which node never calls - the bench calls it
-     * once per frame instead, as the browser would, so animated sprites advance
-     */
-    let maybeAnimationFrame: FrameRequestCallback | undefined;
-
-    // no canvas, so pixi's shader programs - made as the render modules load,
-    // so before they are imported - fall back to their default precision:
-    const noCanvas: Partial<ICanvas> = { getContext: () => null };
-    DOMAdapter.set({
-      ...BrowserAdapter,
-      createCanvas: () => noCanvas as ICanvas,
-    });
-    // a document for floating text to rasterise with:
-    const textDocument: Partial<Document> = {
-      fonts: { check: () => true } as Partial<FontFaceSet> as FontFaceSet,
-      createElement: textCanvas as unknown as Document["createElement"],
-    };
-    globalThis.document = textDocument as Document;
-    globalThis.requestAnimationFrame = (animationFrame) => {
-      maybeAnimationFrame = animationFrame;
-      return 1;
-    };
-    globalThis.cancelAnimationFrame = () => {
-      maybeAnimationFrame = undefined;
-    };
-
-    const { Spritesheets } =
-      await import("../../../sprites/spritesheet/Spritesheets");
-    const { noRoomRendererDecorators, RoomRenderer } =
-      await import("../../render/room/RoomRenderer");
-
-    const spritesheets = new Spritesheets();
-    // no image to load, so the sheets are built over Texture.EMPTY:
-    await spritesheets.loadImage(headlessPixiRenderer, "blockstack");
+    const { makeRoomRenderer, advanceAnimationFrame } =
+      await setupHeadlessRendering();
 
     /**
      * the room renderer for the current room, made again (as the main loop
@@ -320,41 +257,11 @@ test(
         return previousRoomRenderer;
       }
       previousRoomRenderer?.destroy();
-      spritesheets.rebuild(
-        headlessPixiRenderer,
-        room.planet,
-        room.color,
-        spritesheetMetas.blockstack,
-        1,
-      );
-      return new RoomRenderer<string, string>(
-        {
-          room,
-          general: {
-            displaySettings: emptyUserSettings.displaySettings,
-            // muted, so there are no sound renderers:
-            soundSettings: { mute: true },
-            pixiRenderer: headlessPixiRenderer,
-            gameState,
-            paused: false,
-            spritesheetMeta: spritesheetMetas.blockstack,
-            upscale: selectUpscale(store.getState()),
-            cameraAngle: gameState.targetCameraAngle,
-            onScreenControls: false,
-            speedCoefficient: 1,
-            spritesheets,
-            planetsLiberated: noPlanetsLiberated,
-          },
-        },
-        noRoomRendererDecorators,
-      );
+      return makeRoomRenderer(room, {
+        gameState,
+        cameraAngle: gameState.targetCameraAngle,
+      });
     };
-
-    /**
-     * the time given to animation frames, advanced by a frame's simulated time
-     * on each. Starts now, since the app ticker times its first frame from now
-     */
-    let animationFrameTime = performance.now();
 
     await bench(
       `laboratory v${laboratoryCampaign.locator.version} for ${simulatedSeconds}s @ ${fps} fps (${simulatedSeconds * fps} frames), rendered up to pixi`,
@@ -372,8 +279,7 @@ test(
           gameState.inputStateTracker.mockTick();
           roomRenderer = rendererForCurrentRoom(gameState, roomRenderer);
           roomRenderer.tick({ deltaMS: 1_000 / fps, timingRecord: undefined });
-          animationFrameTime += 1_000 / fps;
-          maybeAnimationFrame?.(animationFrameTime);
+          advanceAnimationFrame(1_000 / fps);
         }
         roomRenderer?.destroy();
       },

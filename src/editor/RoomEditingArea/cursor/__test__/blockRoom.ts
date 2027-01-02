@@ -1,11 +1,5 @@
 import { projectWorldXyzToScreenXy } from "../../../../game/render/projections";
-import {
-  makeItemRenderBoxAtCameraAngle,
-  type RenderBox,
-  type RenderBoxes,
-} from "../../../../game/render/renderBox/makeItemRenderBoxAtCameraAngle";
 import { roomItemsIterable } from "../../../../model/roomItemsInPlayIterators";
-import { spritesheetMetas } from "../../../../sprites/spritesheet/spritesheetData/spritesheetMetaData";
 import { addXyz, type Xy, type Xyz } from "../../../../utils/vectors/vectors";
 import type {
   EditorRoomId,
@@ -85,31 +79,6 @@ export const blockRoom = (): {
     throw new Error("fixture room has no block");
   }
   return { room, block };
-};
-
-/**
- * the drawn extents for every item in the room at one camera angle - the same
- * map the editor's room renderer owns and picking reads in the real app
- */
-export const renderBoxesForRoom = (
-  room: EditorRoomState,
-  cameraAngle: Xy,
-): RenderBoxes<EditorUnionOfAllItemInPlayTypes> => {
-  const renderBoxes = new Map<
-    EditorUnionOfAllItemInPlayTypes,
-    RenderBox | undefined
-  >();
-  for (const item of roomItemsIterable(room.items)) {
-    renderBoxes.set(
-      item,
-      makeItemRenderBoxAtCameraAngle(
-        item,
-        cameraAngle,
-        spritesheetMetas.blockstack,
-      ),
-    );
-  }
-  return renderBoxes;
 };
 
 /**

@@ -1,3 +1,7 @@
+import {
+  doorFrameHeightBlocks,
+  doorWidth,
+} from "../../../model/json/doorStacking";
 import { blockSizePx } from "../../physics/mechanicsConstants";
 
 // bounding boxes for doors form a long tunnel-like structure longer than the door's rendering
@@ -11,11 +15,8 @@ export const doorTunnelLengthBlocks = 1;
  * it is set to exactly match the door sprite's internal height
  */
 export const doorPortalHeight = blockSizePx.z * 2;
-const doorPostHeightBlocks = 4;
-export const doorPostHeightPx = blockSizePx.z * doorPostHeightBlocks;
-/** how many blocks wide is the door, including frame and doorway? */
-const doorOverallWidthBlocks = 2;
-export const doorOverallWidthPx = doorOverallWidthBlocks * blockSizePx.x;
+export const doorPostHeightPx = blockSizePx.z * doorFrameHeightBlocks;
+export const doorOverallWidthPx = doorWidth * blockSizePx.x;
 /**
  * both posts are physically 8px along the wall at every camera angle. The
  * *drawn* posts are asymmetric (the apparently-nearer is 9px), which is

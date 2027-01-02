@@ -16,27 +16,28 @@ export type DoorRef<RoomId extends string> = {
 };
 
 /**
- * the doors in `toRoom` that a door leaving `fromRoom` in `sourceDirection` could
- * resolve to: doors whose `toRoom` points back to `fromRoom` and whose direction
- * is the opposite. Mirrors `findDestinationPortal`'s door matching, ignoring
- * `toItemId`. Shared by the editor (to decide when a `toItemId` is needed to
- * disambiguate a link) and the verifiers (to decide when a `toItemId` is
- * redundant), so the two never disagree about it.
+ * the doors in `toRoom` that lead back to `fromRoom`
  */
-export const candidatePartnerDoors = <RoomId extends string>(
+export const doorsBack = <RoomId extends string>(
   rooms: Campaign<RoomId>["rooms"],
   fromRoom: RoomId,
   toRoom: ExitGameRoomId | RoomId,
-  sourceDirection: DirectionXy4,
+  /**
+   * the direction a door leaves `fromRoom` in, to find only the doors back that
+   * it could lead to: those facing the opposite way. Omit for doors back facing
+   * any way
+   */
+  sourceDirection?: DirectionXy4,
 ): DoorRef<RoomId>[] => {
   if (!isRoomIdOf(rooms, toRoom)) {
     return [];
   }
-  const wanted = oppositeDirection(sourceDirection);
   return iterateRoomJsonItemsWithIds(rooms[toRoom].items, "door")
     .filter(
       ([, door]) =>
-        door.config.toRoom === fromRoom && door.config.direction === wanted,
+        door.config.toRoom === fromRoom &&
+        (sourceDirection === undefined ||
+          door.config.direction === oppositeDirection(sourceDirection)),
     )
     .map(([doorId, door]): DoorRef<RoomId> => ({
       roomId: toRoom,
@@ -57,5 +58,4 @@ export const doorLinkNeedsToItemId = <RoomId extends string>(
   fromRoom: RoomId,
   toRoom: RoomId,
   sourceDirection: DirectionXy4,
-): boolean =>
-  candidatePartnerDoors(rooms, fromRoom, toRoom, sourceDirection).length > 1;
+): boolean => doorsBack(rooms, fromRoom, toRoom, sourceDirection).length > 1;
