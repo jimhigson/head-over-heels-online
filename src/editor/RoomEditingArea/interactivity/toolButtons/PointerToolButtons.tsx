@@ -13,15 +13,15 @@ import {
 } from "../../../slice/levelEditorSlice";
 import { itemsListSuitableForTargetsTool } from "../../../targetsTool/itemsListSuitableForTargetsTool";
 import { ToolbarButton } from "../../../toolbar/buttons/ToolbarButton";
+import { buttonSmallHeightClassNames } from "../../../toolbar/buttonSizeClassNames";
 import { useSelectedJsonItems } from "../../contextMenu/useSelectedJsonItems";
-import { useSelectionLabel } from "../../contextMenu/useSelectionLabel";
 import { useOpenRoomPane } from "../../useOpenRoomPane";
+import { ItemSettingButtons } from "./ItemSettingButtons";
 import { ItemTypeIcons } from "./ItemTypeIcons";
 
 /**
- * what is selected in this open room. In the active one, also a button to
- * choose what the selected controllers target, when they can all have them
- * chosen together, or to edit the selected scroll
+ * what is selected in this open room but some item-type-specific buttons etc to
+ * surface the most important item-specific items for some
  */
 export const PointerToolButtons = () => {
   const { openRoomId } = useOpenRoomPane();
@@ -33,7 +33,6 @@ export const PointerToolButtons = () => {
   const openRoomSelectedJsonItems = useEditorAppSelector((state) =>
     selectOpenRoomSelectedJsonItems(state, openRoomId),
   );
-  const selectionLabel = useSelectionLabel(openRoomId);
   const canModifyTargets = itemsListSuitableForTargetsTool(
     useSelectedJsonItems(),
   );
@@ -41,18 +40,27 @@ export const PointerToolButtons = () => {
   const maybeScrollConfig = useSelectedScrollConfig();
 
   // nothing selected, or the open room was closed:
-  if (selectionLabel === undefined || scenery === undefined) {
+  if (openRoomSelectedJsonItems.length === 0 || scenery === undefined) {
     return null;
   }
+  const [[firstSelectedId]] = openRoomSelectedJsonItems;
 
   return (
-    <>
-      <span class="inline-flex items-center gap-x-1 self-center text-lightGrey">
+    // wraps upwards in a narrow pane, above whatever is beside it:
+    <div class="flex flex-wrap items-end justify-end gap-1">
+      <span
+        class={`inline-flex items-center gap-x-1 text-lightGrey ${buttonSmallHeightClassNames}`}
+      >
         <ItemTypeIcons
           jsonItems={openRoomSelectedJsonItems.map(([, jsonItem]) => jsonItem)}
           scenery={scenery}
         />
-        <span class="text-single-line">{selectionLabel}</span>
+        <span class="text-single-line whitespace-nowrap">
+          {/* the icons say the types, which saves the space for buttons: */}
+          {openRoomSelectedJsonItems.length === 1 ?
+            `‘${firstSelectedId}’`
+          : `${openRoomSelectedJsonItems.length} items`}
+        </span>
       </span>
       {isActiveOpenRoom && canModifyTargets && (
         <ToolbarButton
@@ -76,6 +84,13 @@ export const PointerToolButtons = () => {
           <span class="text-single-line">Edit scroll</span>
         </ToolbarButton>
       )}
-    </>
+      {isActiveOpenRoom && (
+        <ItemSettingButtons
+          // new for each selection, as a switch makes its sound when its value
+          // changes:
+          key={openRoomSelectedJsonItems.map(([id]) => id).join()}
+        />
+      )}
+    </div>
   );
 };

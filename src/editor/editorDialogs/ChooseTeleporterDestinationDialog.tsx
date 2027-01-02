@@ -76,7 +76,7 @@ const RoomItemPicker = ({ openRoomId, onFollowLink }: RoomItemPickerProps) => (
  * land on from a rendering of the room. Where the room has a single
  * teleporter, landing on it needs no item named
  */
-export const ChooseTeleporterDestinationDialog = ({
+const ChooseTeleporterDestinationDialog = ({
   campaign,
   fromRoomId,
   teleporterIds,
@@ -177,7 +177,7 @@ export const ChooseTeleporterDestinationDialog = ({
           ref={dialogRef}
           tall
           wide
-          class="scale-editor p-1 flex flex-col gap-1"
+          class="scale-editor p-1 flex flex-col gap-1 max-w-[calc(100dvw-4*var(--block))]"
         >
           <DialogHeader>Teleport to</DialogHeader>
           {/* the tabs and what they show, with no gap between: */}
@@ -253,3 +253,5 @@ export const ChooseTeleporterDestinationDialog = ({
     </DialogPortal>
   );
 };
+
+export default ChooseTeleporterDestinationDialog;

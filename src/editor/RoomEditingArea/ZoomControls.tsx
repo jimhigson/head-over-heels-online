@@ -1,10 +1,10 @@
 import { actionCommandDefinitions } from "../commands/actionCommandDefinitions";
 import { CommandToolbarButton } from "../commands/CommandToolbarButton";
-import { buttonSmallHeightClassNames } from "../toolbar/buttonSizeClassNames";
 import { useEditorViewportZoom } from "./viewport/useEditorViewportZoom";
 
 /**
- * zoom in/out in discrete steps, and fit the room to the pane, walking a ladder of standard zoom detents
+ * zoom in/out in discrete steps, walking a ladder of standard zoom detents. Between
+ * them is the current zoom, which fits the room to the pane when clicked
  */
 export const ZoomControls = () => {
   const zoom = useEditorViewportZoom();
@@ -16,16 +16,16 @@ export const ZoomControls = () => {
   return (
     <div class="flex gap-0 leading-none">
       <CommandToolbarButton small command={actionCommandDefinitions.zoomOut} />
-      <span
-        class={`px-1 bg-shadow items-center flex text-single-line pt-oneScaledPix whitespace-pre ${buttonSmallHeightClassNames}`}
-      >
-        {zoomReadout}
-      </span>
-      <CommandToolbarButton small command={actionCommandDefinitions.zoomIn} />
       <CommandToolbarButton
         small
-        command={actionCommandDefinitions.fitRoomInView}
+        command={{
+          ...actionCommandDefinitions.fitRoomInView,
+          icon: (
+            <span class="text-single-line whitespace-pre">{zoomReadout}</span>
+          ),
+        }}
       />
+      <CommandToolbarButton small command={actionCommandDefinitions.zoomIn} />
     </div>
   );
 };
