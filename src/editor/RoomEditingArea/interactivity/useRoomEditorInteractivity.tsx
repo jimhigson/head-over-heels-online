@@ -3,7 +3,7 @@ import type { RefObject } from "preact";
 import { useCallback, useEffect, useMemo, useRef } from "preact/hooks";
 
 import { useAppDispatch } from "../../../store/hooks";
-import { type EditorRootState, editorStore, store } from "../../../store/store";
+import { editorStore, store } from "../../../store/store";
 import { usePanZoomWheel } from "../../../ui/usePanZoomWheel";
 import { catchErrors } from "../../../utils/errors/errors";
 import type { Xy } from "../../../utils/vectors/vectors";
@@ -17,7 +17,6 @@ import {
   openRoomViewZoomed,
   selectOpenRoomDragInProgress,
   selectOpenRoomView,
-  selectTool,
 } from "../../slice/levelEditorSlice";
 import type { OpenRoomId } from "../../slice/OpenRoom";
 import { maybeLayoutNode } from "../../slice/PaneLayout";
@@ -29,25 +28,10 @@ import { useEditorE2eApi } from "../useEditorE2eApi";
 import { useOpenRoomPane } from "../useOpenRoomPane";
 import { useEditorViewport } from "../viewport/EditorViewportProvider";
 import { nearestLadderZoom } from "../viewport/zoomLadder";
-import type { Tool } from "./Tool";
-import { EyeDropperToolHandler } from "./toolHandlers/EyeDropperToolHandler";
-import { ItemToolHandler } from "./toolHandlers/ItemToolHandler";
-import { PointerToolHandler } from "./toolHandlers/PointerToolHandler";
-import type { ToolHandler } from "./toolHandlers/ToolHandler";
-
-const pointerTool: Tool = { type: "pointer" };
-
-/**
- * the tool used in an open room - a non-editable one only ever points
- */
-const openRoomTool = (storeState: EditorRootState, editable: boolean): Tool =>
-  editable ? selectTool(storeState) : pointerTool;
-
-const toolHandlers: Record<Tool["type"], ToolHandler> = {
-  item: new ItemToolHandler(),
-  pointer: new PointerToolHandler(),
-  eyeDropper: new EyeDropperToolHandler(),
-};
+import {
+  selectOpenRoomTool,
+  selectOpenRoomToolHandler,
+} from "./selectOpenRoomToolHandler";
 
 /**
  * an unclaimed left-drag only starts panning after moving this far (css px),
@@ -259,7 +243,7 @@ export const useRoomEditorInteractivity = (
         return;
       }
 
-      const tool = openRoomTool(storeState, editable);
+      const tool = selectOpenRoomTool(storeState, editable);
 
       const pointingAt = findPointerPointingAt({
         scrXy: mouseXy,
@@ -281,7 +265,7 @@ export const useRoomEditorInteractivity = (
         pointingAtRef.current?.world,
       );
 
-      const handler = toolHandlers[tool.type];
+      const handler = selectOpenRoomToolHandler(storeState, editable);
       store.dispatch(
         handler.handleMouseMove({
           openRoomId,
@@ -338,7 +322,7 @@ export const useRoomEditorInteractivity = (
       const mouseXy = viewportMousePosition(viewport, mouseEvent);
 
       // no point in re-running this effect when it changes so select it 'live':
-      const tool = openRoomTool(storeState, editable);
+      const tool = selectOpenRoomTool(storeState, editable);
 
       // get a fresh PointingAt - the one in the ref could be pointing
       // at a previous room if we just switched
@@ -371,7 +355,7 @@ export const useRoomEditorInteractivity = (
       mouseDownPointingAtRef.current = undefined;
 
       if (isClick || isDragEnd) {
-        const handler = toolHandlers[tool.type];
+        const handler = selectOpenRoomToolHandler(storeState, editable);
         // before the drag is ended, so the handler can see it:
         store.dispatch(
           handler.handleMouseUp({
@@ -413,9 +397,8 @@ export const useRoomEditorInteractivity = (
 
       const storeState = editorStore.getState();
       const roomState = loadedRoom.getRoomState();
-      const tool = openRoomTool(storeState, editable);
 
-      const handler = toolHandlers[tool.type];
+      const handler = selectOpenRoomToolHandler(storeState, editable);
       store.dispatch(
         handler.handleMouseLeave({
           openRoomId,
@@ -461,7 +444,7 @@ export const useRoomEditorInteractivity = (
       if (openRoom === undefined) {
         return;
       }
-      const tool = openRoomTool(storeState, editable);
+      const tool = selectOpenRoomTool(storeState, editable);
 
       const pointingAt = findPointerPointingAt({
         scrXy: mouseXy,
@@ -477,7 +460,7 @@ export const useRoomEditorInteractivity = (
       });
       mouseDownPointingAtRef.current = pointingAt;
 
-      const handler = toolHandlers[tool.type];
+      const handler = selectOpenRoomToolHandler(storeState, editable);
 
       const mouseDownParams = {
         openRoomId,

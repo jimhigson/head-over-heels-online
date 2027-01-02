@@ -16,6 +16,7 @@ import { EditorMainLoop } from "./EditorMainLoop";
 import { useRoomEditorInteractivity } from "./interactivity/useRoomEditorInteractivity";
 import { RoomTabBar } from "./RoomTabBar";
 import { RotateViewControls } from "./RotateViewControls";
+import { ToolButtons } from "./ToolButtons";
 import { useAddApplicationCanvasToDom } from "./useAddApplicationCanvasToDom";
 import {
   OpenRoomPaneContext,
@@ -106,8 +107,11 @@ const OpenRoomPaneContent = ({
           <RoomTabBar tabGroupId={tabGroupId} class="pointer-events-auto" />
         )}
       </div>
-      {/* fixed in the corner, so they never move as the tabs change: */}
-      <div class="absolute scale-editor bottom-0 right-0 z-slightlyAbove flex flex-nowrap items-end gap-1 leading-none text-white">
+      {/* fixed in the corner, so they never move as the tabs change. Only the
+          buttons take the pointer, so items behind the labels can be clicked,
+          and dragged past them: */}
+      <div class="absolute scale-editor bottom-0 right-0 z-slightlyAbove flex flex-nowrap items-end gap-1 leading-none text-white pointer-events-none [&_button]:pointer-events-auto">
+        {editable && <ToolButtons />}
         <ZoomControls />
         {editable && <RotateViewControls />}
       </div>

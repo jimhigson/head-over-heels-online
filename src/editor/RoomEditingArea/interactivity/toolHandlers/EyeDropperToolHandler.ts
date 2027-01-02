@@ -9,16 +9,16 @@ import { maybeLayoutNode } from "../../../slice/PaneLayout";
 import { itemsAreLocked } from "../itemsAreLocked";
 import { sampledToolItems } from "../sampledToolItems";
 import { setHoveredItemIfChangedThunk } from "../setHoveredItemIfChangedThunk";
-import type {
-  MouseDownParams,
-  MouseLeaveParams,
-  MouseMoveParams,
-  MouseUpParams,
+import {
+  type MouseDownParams,
+  type MouseLeaveParams,
+  type MouseMoveParams,
+  type MouseUpParams,
   ToolHandler,
 } from "./ToolHandler";
 
-export class EyeDropperToolHandler implements ToolHandler {
-  handleMouseMove({
+export class EyeDropperToolHandler extends ToolHandler {
+  override handleMouseMove({
     openRoomId,
     roomState,
     pointingAt,
@@ -48,7 +48,7 @@ export class EyeDropperToolHandler implements ToolHandler {
    * the item tool's items. With ctrl or cmd held, it instead toggles the item in
    * the selection, as the pointer tool does, so a selection can be built to take
    */
-  handleMouseUp({
+  override handleMouseUp({
     openRoomId,
     roomState,
     pointingAt,
@@ -107,17 +107,17 @@ export class EyeDropperToolHandler implements ToolHandler {
     };
   }
 
-  handleMouseDown(_params: MouseDownParams): EditorThunk {
+  override handleMouseDown(_params: MouseDownParams): EditorThunk {
     // EyeDropper tool doesn't need to do anything on mouse down:
     return noopFunction;
   }
 
-  claimsDrag(_params: MouseDownParams) {
+  override claimsDrag(_params: MouseDownParams) {
     // the eye dropper picks on click, not drag:
     return false;
   }
 
-  handleMouseLeave(_params: MouseLeaveParams): EditorThunk {
+  override handleMouseLeave(_params: MouseLeaveParams): EditorThunk {
     // EyeDropper tool doesn't need to do anything on mouse leave:
     return noopFunction;
   }
