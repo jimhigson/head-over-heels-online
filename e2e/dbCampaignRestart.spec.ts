@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import type { CampaignDirectory } from "../src/db/getAllUsersLatestCampaigns";
+import type { CampaignDirectoryDao } from "../src/db/getAllUsersLatestCampaigns";
 import { jimAtBlockstackingUserId } from "../src/gameInfo";
 import { whilePainting } from "./testUtils/advanceGameTime";
 import {
@@ -29,7 +29,7 @@ const campaignName = "swops_test";
 /**
  * lists one real db campaign, so it can be started from the community games
  */
-const campaignDirectory: CampaignDirectory = {
+const campaignDirectoryDao: CampaignDirectoryDao = {
   [jimAtBlockstackingUserId]: {
     user: {
       id: jimAtBlockstackingUserId,
@@ -53,7 +53,7 @@ test.beforeEach(async ({ page }) => {
   await answerSupabaseRpc(
     page,
     "get_all_users_latest_campaigns",
-    answerWithJson(campaignDirectory),
+    answerWithJson(campaignDirectoryDao),
   );
 });
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 
 import { BlockyMarkdown } from "../../game/components/BlockyMarkdown";
 import type { TextureTailwindClass } from "../../sprites/spritesheet/spritesheetData/TextureTailwindClass";
-import { useGetAllUsersLatestCampaignsQuery } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { useCampaignsDirectoryRequest } from "../../store/slices/campaigns/campaignsApiSlice";
 import { editorStore, useEditorAppSelector } from "../../store/store";
 import { Border } from "../../ui/Border";
 import { Button } from "../../ui/Button";
@@ -13,25 +13,25 @@ import { DialogPortal } from "../../ui/DialogPortal";
 import { Switch } from "../../ui/Switch";
 import { useKeyboardShortcut } from "../../ui/useKeyboardShortcut";
 import { valuesIter } from "../../utils/entries";
-import { useSupabaseUser } from "../toolbar/useSupabaseUser";
+import { useLoggedInUser } from "../toolbar/useLoggedInUser";
 
 /**
  * the names of the campaigns the current user owns, freshly fetched -
  * empty while loading or if they have none
  */
 const useOwnCampaignNames = (): Array<string> => {
-  const { data: campaignDirectory, refetch } =
-    useGetAllUsersLatestCampaignsQuery({ publishedOnly: false });
+  const { data: campaignDirectoryDao, requestAgain } =
+    useCampaignsDirectoryRequest({ publishedOnly: false });
 
-  // force refetch on mount so a just-saved campaign is listed
+  // force a new request on mount so a just-saved campaign is listed
   useEffect(() => {
-    refetch();
-  }, [refetch]);
+    requestAgain();
+  }, [requestAgain]);
 
-  if (campaignDirectory === undefined) {
+  if (campaignDirectoryDao === undefined) {
     return [];
   }
-  const ownEntry = valuesIter(campaignDirectory).find(
+  const ownEntry = valuesIter(campaignDirectoryDao).find(
     (userEntry) => userEntry.user.isCurrentUser,
   );
   return ownEntry === undefined ?
@@ -65,7 +65,7 @@ export const SaveAsDialog = ({
   const campaignLocator = useEditorAppSelector(
     (state) => state.levelEditor.campaignInProgress.locator,
   );
-  const supabaseUser = useSupabaseUser();
+  const supabaseUser = useLoggedInUser();
   // a never-saved campaign (version 0) can't be a fork of anyone's, whatever
   // placeholder userId it started with
   const isSomeoneElses =

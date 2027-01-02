@@ -18,10 +18,14 @@ import type { RoomState } from "../../model/RoomState";
 import { audioCtx } from "../../sound/audioCtx";
 import { createSoundRenderer } from "../../sound/createSoundRenderer";
 import type { ItemSoundRenderer } from "../../sound/ItemSoundRenderer";
-import { loadedSound, loadSound } from "../../sound/soundsLoader";
 import { soundsFadeDurationSec } from "../../sound/soundUtils/stopWithFade";
+import {
+  loadSoundsById,
+  selectLoadedSound,
+} from "../../store/slices/sounds/soundsApiSlice";
 import { store } from "../../store/store";
 import { keys } from "../../utils/entries";
+import { dataOrThrow } from "../../utils/redux/api/dataOrThrow";
 import { cameraAngleBase } from "../../utils/vectors/cameraAngleVectors";
 import type { TestRenderState } from "../makeTestRenderState";
 
@@ -46,7 +50,10 @@ const testApiAudioCtx = audioCtx as TestApiAudioContext;
 export const loadSoundsForTest = async () => {
   vi.stubGlobal("fetch", async () => new Response(new ArrayBuffer(8)));
   for (const soundId of keys(exportedSfxUrls)) {
-    await loadSound(soundId);
+    dataOrThrow(
+      await loadSoundsById(store, { soundId }),
+      `could not load sound ${soundId}`,
+    );
   }
 };
 
@@ -104,7 +111,10 @@ export const soundsPlaying = (
   renderState: TestRenderState,
 ): Array<PlayingSound> => {
   const soundIdsByBuffer = new Map(
-    keys(exportedSfxUrls).map((soundId) => [loadedSound(soundId), soundId]),
+    keys(exportedSfxUrls).map((soundId) => [
+      selectLoadedSound(store.getState(), soundId),
+      soundId,
+    ]),
   );
   const playbackBySoundId = new Map<
     ExportedSoundId,
@@ -151,7 +161,7 @@ export const playingSourcesOf = (
   renderState: TestRenderState,
   soundId: ExportedSoundId,
 ): number => {
-  const soundBuffer = loadedSound(soundId);
+  const soundBuffer = selectLoadedSound(store.getState(), soundId);
   let playingSources = 0;
   for (const audioNode of nodesUpstreamOf(renderState.soundOutput)) {
     if (
@@ -179,7 +189,7 @@ export const makeSoundStartCounter = (
   let count = 0;
   return {
     frameCallback() {
-      const soundBuffer = loadedSound(soundId);
+      const soundBuffer = selectLoadedSound(store.getState(), soundId);
       let startedThisFrame = false;
       for (const audioNode of nodesUpstreamOf(renderState.soundOutput)) {
         if (

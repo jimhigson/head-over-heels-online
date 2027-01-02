@@ -149,7 +149,7 @@ screenshots are captured in chromium only.
   page logged in, returning the session for `endLocalSupabaseDbSession` to end
   server-side
 - to assert on what was saved, read it back with the app's own getters
-  (`loadCampaignFromDb`, `getLatestCampaignVersion`) given
+  (`loadCampaignFromDb`, `getLatestCampaignVersionNumber`) given
   `localSupabaseDbClient()`: saved is right when the app can get it back
 
 The db is shared by every test running in parallel and keeps its data, so:
@@ -182,7 +182,7 @@ Beyond the console forwarding, these land in the log without any opt-in:
 | Line | Means |
 | --- | --- |
 | `[game-speed] physics advanced …` | game time moved — a deliberate fast-forward, or the reason a capture differs |
-| `[db] <campaign> started` with no matching `loaded in` | a db request never came back |
+| `[api] get <slice>.<endpoint> <args> started` with no matching `finished in` | a request never came back |
 | `[N request(s) still in flight]` | printed on failure, oldest first — names a stalled request |
 | `[http 4xx]` / `[request failed]` | a response that errored, or a request that did |
 | `the game never became ready to drive - …` | boot state at the timeout: both e2e hooks, assets loading, every campaign query's status, open menus |

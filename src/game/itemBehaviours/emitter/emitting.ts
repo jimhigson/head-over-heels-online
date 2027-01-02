@@ -118,7 +118,7 @@ export const emitting = <RoomId extends string, RoomItemId extends string>(
 
       // we need to structured clone the emits recipe, otherwise we would be mutating
       // the emitter's config when we set the position for the emitted item, which would
-      // likely fail if we loaded from the db via rtk query since it would be immutable
+      // likely fail if we loaded from the db into the store since it would be immutable
       // - we also later need to write appearanceRoomTime onto the config
       const emitsCloned = structuredClone(recipe) as JsonItemUnion<
         RoomId,

@@ -4,7 +4,7 @@ import type { EmptyObject } from "type-fest";
 
 import { useAppDispatch, useAppSelector } from "../../../../../../store/hooks";
 import { startAppListening } from "../../../../../../store/listenerMiddleware";
-import { useGetAllUsersLatestCampaignsQuery } from "../../../../../../store/slices/campaigns/gameCampaignsApiSlice";
+import { useCampaignsDirectoryRequest } from "../../../../../../store/slices/campaigns/campaignsApiSlice";
 import {
   useEmulatedResolutionName,
   useIsGameRunning,
@@ -170,10 +170,9 @@ export const MainMenuDialog = (_emptyProps: EmptyObject) => {
     this data. However, on the supabase free tier, they turn your app off if
     there isn't enough requests going to the db. For the ones who do go to that
     menu, this will cache it so it will have data faster, and on reliable networks
-    it at least gives more chance to load and the loading bars look cool I guess
-    ¯\_(ツ)_/¯
+    it at least gives more chance to load
    */
-  useGetAllUsersLatestCampaignsQuery({ publishedOnly: true });
+  useCampaignsDirectoryRequest({ publishedOnly: true }, { background: true });
 
   useEffect(() => {
     // readiness signal for network-cost measurement (true-site-size)

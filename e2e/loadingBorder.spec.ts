@@ -1,6 +1,6 @@
-import { expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
-import type { CampaignDirectory } from "../src/db/getAllUsersLatestCampaigns";
+import type { CampaignDirectoryDao } from "../src/db/getAllUsersLatestCampaigns";
 import { whilePainting } from "./testUtils/advanceGameTime";
 import {
   answerUnreachable,
@@ -8,12 +8,17 @@ import {
   type HttpAnswer,
 } from "./testUtils/holdHttp";
 import { holdSupabaseRpc } from "./testUtils/holdSupabaseRpc";
-import { waitForDialog } from "./testUtils/menuNavigation";
+import { formatProjectName } from "./testUtils/logging";
+import {
+  clickPlayTheGame,
+  navigateToSubmenu,
+  waitForDialog,
+} from "./testUtils/menuNavigation";
 import { osSlowness } from "./testUtils/osSlowness";
 import { setupE2ePage } from "./testUtils/pageSetup";
 import { test } from "./testUtils/test";
 
-const emptyCampaignDirectory: CampaignDirectory = {};
+const emptyCampaignDirectoryDao: CampaignDirectoryDao = {};
 
 test.setTimeout(60_000 * osSlowness);
 
@@ -21,34 +26,58 @@ test.beforeEach(async ({ page }) => {
   await setupE2ePage(page);
 });
 
-const settlings: Array<[outcome: string, answer: HttpAnswer]> = [
-  ["answered", answerWithJson(emptyCampaignDirectory)],
-  ["fails", answerUnreachable],
-];
-
-for (const [outcome, answer] of settlings) {
-  test(`the loading border shows while a db request is in flight, and goes when it ${outcome}`, async ({
+/**
+ * opens the main menu, holding everything it requests in the background
+ */
+const openMainMenuWithBackgroundRequestsHeld = async (page: Page) => {
+  // the only request the main menu makes in the background:
+  const listCalls = await holdSupabaseRpc(
     page,
-  }) => {
-    const listCalls = await holdSupabaseRpc(
-      page,
-      "get_all_users_latest_campaigns",
+    "get_all_users_latest_campaigns",
+  );
+  await page.goto("/?track=0");
+  await waitForDialog(page, "mainMenu");
+  await listCalls.firstCallHeld;
+  return listCalls;
+};
+
+test("the main menu shows no loading border while only background requests are pending", async ({
+  page,
+}) => {
+  await openMainMenuWithBackgroundRequestsHeld(page);
+
+  await whilePainting(
+    page,
+    page.locator(".loading-border").waitFor({ state: "detached" }),
+  );
+});
+
+const settlings = [
+  { outcome: "answered", answer: answerWithJson(emptyCampaignDirectoryDao) },
+  { outcome: "fails", answer: answerUnreachable },
+] satisfies Array<{ outcome: string; answer: HttpAnswer }>;
+
+for (const { outcome, answer } of settlings) {
+  test(`opening the community games before they have loaded shows the loading border, which goes when the request ${outcome}`, async ({
+    page,
+  }, testInfo) => {
+    const formattedName = formatProjectName(testInfo.project.name);
+    const loadingBorder = page.locator(
+      '[data-dialog-id="communityGames"] .loading-border',
     );
-    const loadingBorder = page.locator(".loading-border");
+    const listCalls = await openMainMenuWithBackgroundRequestsHeld(page);
+    // once this goes, only the community games are left to load:
+    await whilePainting(
+      page,
+      page.locator(".loading-border").waitFor({ state: "detached" }),
+    );
 
-    await page.goto("/?track=0");
-    await waitForDialog(page, "mainMenu");
-    await listCalls.firstCallHeld;
+    await clickPlayTheGame(page, formattedName);
+    await waitForDialog(page, "whichGame");
+    await navigateToSubmenu(page, "community", formattedName);
 
-    await test.step("with only the request still loading, the border shows loading", async () => {
-      // the request must be all that is loading for the border to be its doing:
-      await whilePainting(
-        page,
-        page.waitForFunction(
-          () => window._e2e_store?.getState().assetsLoading.count === 0,
-        ),
-      );
-      await expect(loadingBorder).toBeVisible();
+    await test.step("with the games still loading, the border shows loading", async () => {
+      await whilePainting(page, loadingBorder.waitFor());
     });
 
     await test.step("once the request settles, the border stops showing loading", async () => {

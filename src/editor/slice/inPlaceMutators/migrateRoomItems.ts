@@ -17,7 +17,7 @@ import type { EditorCampaign } from "../../editorTypes";
  * untouched.
  *
  * The campaign is cloned first, since the incoming one may be frozen (eg from the
- * RTK Query cache) and the migrations rewrite items in place.
+ * store's api slice) and the migrations rewrite items in place.
  */
 export const migrateRoomItems = (campaign: EditorCampaign): EditorCampaign => {
   const migrated = structuredClone(campaign);

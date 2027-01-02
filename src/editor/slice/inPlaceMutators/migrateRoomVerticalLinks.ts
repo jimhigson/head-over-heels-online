@@ -37,7 +37,7 @@ const findOriginCell = (
  * rooms already in the new format are left untouched.
  *
  * The campaign is cloned first, since the incoming one may be frozen (eg from
- * the RTK Query cache) and we rewrite links in place on the copy.
+ * the store's api slice) and we rewrite links in place on the copy.
  */
 export const migrateRoomVerticalLinks = (
   campaign: EditorCampaign,

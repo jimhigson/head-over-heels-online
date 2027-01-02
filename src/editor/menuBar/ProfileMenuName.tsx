@@ -1,14 +1,18 @@
-import { skipToken } from "@reduxjs/toolkit/query/react";
 import type { Provider } from "@supabase/supabase-js";
 
-import { useGetUsernameQuery } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { useCampaignsUsernameRequest } from "../../store/slices/campaigns/campaignsApiSlice";
 import { ProviderIcon } from "../auth/ProviderIcon";
-import { useSupabaseUser } from "../toolbar/useSupabaseUser";
+import { useLoggedInUser } from "../toolbar/useLoggedInUser";
 
 /** the profile menu's name in the menu bar: who is logged in, if anyone */
 export const ProfileMenuName = () => {
-  const user = useSupabaseUser();
-  const { data: username } = useGetUsernameQuery(user ? user.id : skipToken);
+  const user = useLoggedInUser();
+  const { data: username } = useCampaignsUsernameRequest(
+    user && { userId: user.id },
+    {
+      skip: user === undefined,
+    },
+  );
 
   if (!user) {
     return "Profile";

@@ -1,5 +1,6 @@
 import type { ItemTickContext } from "../../game/render/ItemRenderContexts";
 import { isStoodOn } from "../../model/itemInPlay/StoodOnBy";
+import { store } from "../../store/store";
 import { audioCtx } from "../audioCtx";
 import type { ItemSoundRenderContext } from "../ItemSoundRenderContext";
 import type { ItemSoundRenderer } from "../ItemSoundRenderer";
@@ -45,7 +46,7 @@ export class SpringSoundRenderer implements ItemSoundRenderer<"spring"> {
     this.#seenStoodOnUntilRoomTime = stoodOnUntilRoomTime;
 
     if (boing) {
-      createAudioNode({
+      createAudioNode(store.getState(), {
         soundId: "springBoing",
         connectTo: this.output,
       });

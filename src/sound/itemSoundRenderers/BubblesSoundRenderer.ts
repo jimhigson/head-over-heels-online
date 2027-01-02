@@ -1,10 +1,11 @@
 import type { ExportedSoundId } from "../../_generated/sfxdex/soundIds";
 import type { ItemConfigMap } from "../../model/json/ItemConfigMap";
+import { store } from "../../store/store";
 import { audioCtx } from "../audioCtx";
 import type { ItemSoundRenderContext } from "../ItemSoundRenderContext";
 import type { ItemSoundRenderer } from "../ItemSoundRenderer";
-import { loadSound } from "../soundsLoader";
 import { createAudioNode } from "../soundUtils/createAudioNode";
+import { soundAsap } from "../soundUtils/soundAsap";
 
 type BubblesWas = ItemConfigMap<string, string>["bubbles"]["was"];
 
@@ -71,20 +72,17 @@ export class BubblesSoundRenderer implements ItemSoundRenderer<"bubbles"> {
       return;
     }
 
-    // plays the sound, after loading it if it isn't loaded yet
-    const loading = loadSound(this.#soundId);
-    if (loading === undefined) {
-      this.#playLoadedSound();
-    } else {
-      loading.then(this.#playLoadedSound);
-    }
+    soundAsap(this.#soundId, this.#playLoadedSound);
   }
 
   #playLoadedSound = () => {
     if (this.#destroyed || this.#soundId === undefined) {
       return;
     }
-    createAudioNode({ soundId: this.#soundId, connectTo: this.output });
+    createAudioNode(store.getState(), {
+      soundId: this.#soundId,
+      connectTo: this.output,
+    });
   };
 
   tick() {}

@@ -10,7 +10,7 @@ import {
   openCampaignSubmitted,
   saveAsSubmitted,
   savePressed,
-} from "../slice/saveAndLoadThunks";
+} from "../slice/saveAndLoadCampaignThunks";
 import { ConfirmSaveOverDialog } from "../toolbar/saving/ConfirmSaveOverDialog";
 import { SaveFailedDialog } from "../toolbar/saving/SaveFailedDialog";
 import { LoadingCampaignDialog } from "./LoadingCampaignDialog";

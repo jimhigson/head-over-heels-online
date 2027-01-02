@@ -2,11 +2,16 @@ import { useEffect, useState } from "preact/hooks";
 
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { errorCaught } from "../../store/slices/errors/errorsSlice";
+import { useFontsUiRequest } from "../../store/slices/fonts/fontsApiSlice";
 import { selectSpritesheetSmoothUpscale } from "../../store/slices/smoothing/selectSpritesheetSmoothUpscale";
-import { type AppDispatch, persistor } from "../../store/store";
+import { persistor } from "../../store/store";
 import { createSerialisableErrors } from "../../utils/redux/createSerialisableErrors";
 import { appTicker } from "../../utils/ticker/appTickerInstance";
-import { loadHudFont, uiFontFamilies } from "../render/text/uiFont";
+import {
+  uiFontFamilies,
+  type UiFontVariant,
+  uiFontVariantAtResolution,
+} from "../render/text/uiFont";
 
 /**
  * css property (on :root) that switches all ui text between the base and
@@ -35,43 +40,20 @@ const usePersistRehydrated = (): boolean => {
   return rehydrated;
 };
 
-/**
- * load the ui font for the upscale and switch the ui text to it - or,
- * unsmoothed, go back to the base font
- */
-const applyUiFont = async (
-  dispatch: AppDispatch,
-  spritesheetSmoothUpscale: number,
-  signal: AbortSignal,
-): Promise<void> => {
-  try {
-    await loadHudFont(spritesheetSmoothUpscale >= 2 ? "smooth" : "base");
-    if (signal.aborted) {
-      return;
-    }
-    if (spritesheetSmoothUpscale > 1) {
-      document.documentElement.style.setProperty(
-        uiFontProperty,
-        `"${uiFontFamilies.smooth}"`,
-      );
-      // the base font is drawn as whole pixels and wants the hard edges
-      // that `body`'s font-smoothing: none gives it. The smoothed one is
-      // drawn as curves, so it wants the browser's antialiasing back -
-      // the utility layer this class sits in overrides that base rule
-      document.body.classList.add("antialiased");
-    } else {
-      document.documentElement.style.removeProperty(uiFontProperty);
-      document.body.classList.remove("antialiased");
-    }
-  } catch (e) {
-    dispatch(
-      errorCaught({
-        caughtErrors: createSerialisableErrors(
-          new Error("could not build smooth ui assets", { cause: e }),
-        ),
-        openedAt: appTicker.time,
-      }),
+const applyUiFont = (variant: UiFontVariant) => {
+  if (variant === "smooth") {
+    document.documentElement.style.setProperty(
+      uiFontProperty,
+      `"${uiFontFamilies.smooth}"`,
     );
+    // the base font is drawn as whole pixels and wants the hard edges
+    // that `body`'s font-smoothing: none gives it. The smoothed one is
+    // drawn as curves, so it wants the browser's antialiasing back -
+    // the utility layer this class sits in overrides that base rule
+    document.body.classList.add("antialiased");
+  } else {
+    document.documentElement.style.removeProperty(uiFontProperty);
+    document.body.classList.remove("antialiased");
   }
 };
 
@@ -86,19 +68,32 @@ export const useUiFontForSmoothUpscale = (): void => {
   const rehydrated = usePersistRehydrated();
   // the same number the game engine smooths its sheet at - 1 when the setting is
   // off, and at 1 there is nothing to upscale
-  const spritesheetSmoothUpscale = useAppSelector(
-    selectSpritesheetSmoothUpscale,
+  const variant = uiFontVariantAtResolution(
+    useAppSelector(selectSpritesheetSmoothUpscale),
+  );
+  const { data: fontFace, error } = useFontsUiRequest(
+    { variant },
+    { skip: !rehydrated },
   );
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    if (!rehydrated) {
-      return;
+    // the text keeps the font it has until the new one has loaded
+    if (fontFace !== undefined) {
+      applyUiFont(variant);
     }
-    const abortController = new AbortController();
-    applyUiFont(dispatch, spritesheetSmoothUpscale, abortController.signal);
-    return () => {
-      abortController.abort();
-    };
-  }, [rehydrated, spritesheetSmoothUpscale, dispatch]);
+  }, [fontFace, variant]);
+
+  useEffect(() => {
+    if (error !== undefined) {
+      dispatch(
+        errorCaught({
+          caughtErrors: createSerialisableErrors(
+            new Error("could not load the ui font", { cause: error }),
+          ),
+          openedAt: appTicker.time,
+        }),
+      );
+    }
+  }, [error, dispatch]);
 };

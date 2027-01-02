@@ -176,7 +176,7 @@ export class TextContainer extends Container {
 
     // rasterising happens synchronously via canvas fillText, which silently
     // falls back to a system font if the family is not registered yet. Callers
-    // must await loadHudFont() for this resolution's variant before
+    // must wait for this resolution's variant to have been loaded before
     // constructing text - not doing so is a bug.
     const font = hudFont(this.#fontVariant);
     if (!document.fonts.check(font)) {

@@ -2,7 +2,12 @@ import { itemBehaviourKey } from "../model/itemInPlay/ItemInPlay";
 import type { Campaign } from "../model/modelTypes";
 import { roomItemsIterable } from "../model/roomItemsInPlayIterators";
 import type { RoomState } from "../model/RoomState";
-import { loadSound } from "./soundsLoader";
+import {
+  loadSoundsById,
+  selectIsSoundLoaded,
+} from "../store/slices/sounds/soundsApiSlice";
+import { store } from "../store/store";
+import { dataOrThrow } from "../utils/redux/api/dataOrThrow";
 
 /**
  * starts loading every sound the room's items require or ask to preload. The
@@ -13,20 +18,22 @@ export const ensureRoomSoundsLoaded = <RoomId extends string>(
   room: RoomState<RoomId, string>,
   campaign: Campaign<RoomId>,
 ): Promise<void> | undefined => {
-  const pending: Promise<void>[] = [];
+  const pending: Promise<AudioBuffer>[] = [];
 
   for (const item of roomItemsIterable(room.items)) {
     const behaviour = item[itemBehaviourKey];
     for (const soundId of behaviour.soundsRequired(item)) {
-      const loading = loadSound(soundId);
-      if (loading !== undefined) {
-        // if not undefined, will be a promise we need to wait on:
-        pending.push(loading);
+      if (!selectIsSoundLoaded(store.getState(), soundId)) {
+        pending.push(
+          loadSoundsById(store, { soundId }).then((soundResult) =>
+            dataOrThrow(soundResult, `could not load sound ${soundId}`),
+          ),
+        );
       }
     }
     for (const soundId of behaviour.soundsToPreload(item, campaign)) {
       // not waited on - whatever plays it loads it again if not ready by then
-      loadSound(soundId, "low");
+      loadSoundsById(store, { soundId }, { background: true });
     }
   }
 

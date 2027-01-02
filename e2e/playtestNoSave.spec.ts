@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { loadCampaignFromDb } from "../src/db/campaign";
+import { loadCampaignFixtureFromDb } from "../src/_testUtils/loadCampaignFixtureFromDb";
 import { campaignToDataParam } from "../src/db/campaignToDataParam";
 import { postgrestDbClient } from "../src/db/postgrestDbClient";
 import { jimAtBlockstackingUserId } from "../src/gameInfo";
@@ -38,7 +38,7 @@ const getSavedGames = (page: Page) =>
  * test campaign is used instead.
  */
 const buildPlaytestUrl = async (): Promise<string> => {
-  const campaign = await loadCampaignFromDb(postgrestDbClient, {
+  const campaign = await loadCampaignFixtureFromDb(postgrestDbClient, {
     campaignName: "swops_test",
     userId: jimAtBlockstackingUserId,
   });

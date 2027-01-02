@@ -42,15 +42,3 @@ export const getSupabaseUser = async (): Promise<null | User> => {
   // any other error (eg no session) means not logged in:
   return user;
 };
-
-/** calls back with the user whenever logging in or out changes it */
-export const subscribeToSupabaseUser = (
-  onUser: (user: null | User) => void,
-): (() => void) => {
-  const {
-    data: { subscription },
-  } = supabaseDb.auth.onAuthStateChange((_event, session) => {
-    onUser(session?.user ?? null);
-  });
-  return () => subscription.unsubscribe();
-};

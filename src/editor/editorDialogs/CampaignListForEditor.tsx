@@ -1,8 +1,8 @@
 import { Fragment } from "preact";
 
 import type {
-  CampaignDirectory,
-  CampaignInfoInDirectory,
+  CampaignDirectoryDao,
+  CampaignInfoInDirectoryDao,
 } from "../../db/getAllUsersLatestCampaigns";
 import { BlockyMarkdown } from "../../game/components/BlockyMarkdown";
 import {
@@ -16,11 +16,11 @@ import { Button } from "../../ui/Button";
 import { timeAgo } from "../../utils/timeAgo";
 
 const CampaignItem = ({
-  campaign,
+  campaignInfoDao,
   userId,
   onSelect,
 }: {
-  campaign: CampaignInfoInDirectory;
+  campaignInfoDao: CampaignInfoInDirectoryDao;
   userId: string;
   onSelect: (locator: CampaignLocator) => void;
 }) => {
@@ -31,15 +31,15 @@ const CampaignItem = ({
         onClick={() =>
           onSelect({
             userId,
-            campaignName: campaign.name,
+            campaignName: campaignInfoDao.name,
             version: -1,
           })
         }
       >
-        <span class="text-white text-single-line">{campaign.name}</span>
+        <span class="text-white text-single-line">{campaignInfoDao.name}</span>
       </Button>
       <span class="text-lightGrey ml-2 text-single-line">
-        {`v.${campaign.version} updated ${timeAgo(campaign.created_at)}`}
+        {`v.${campaignInfoDao.version} updated ${timeAgo(campaignInfoDao.created_at)}`}
       </span>
     </div>
   );
@@ -49,7 +49,7 @@ const UserCampaigns = ({
   userEntry,
   onSelect,
 }: {
-  userEntry: CampaignDirectory[string];
+  userEntry: CampaignDirectoryDao[string];
   onSelect: (locator: CampaignLocator) => void;
 }) => {
   const campaignsList = Object.values(userEntry.campaigns);
@@ -67,10 +67,10 @@ const UserCampaigns = ({
           "Your Campaigns"
         : userEntry.user.username}
       </span>
-      {campaignsList.map((campaign) => (
+      {campaignsList.map((campaignInfoDao) => (
         <CampaignItem
-          key={campaign.name}
-          campaign={campaign}
+          key={campaignInfoDao.name}
+          campaignInfoDao={campaignInfoDao}
           userId={userEntry.user.id}
           onSelect={onSelect}
         />
@@ -80,13 +80,13 @@ const UserCampaigns = ({
 };
 
 export const CampaignListForEditor = ({
-  campaigns,
+  campaignDirectoryDao,
   onSelect,
 }: {
-  campaigns: CampaignDirectory;
+  campaignDirectoryDao: CampaignDirectoryDao;
   onSelect: (locator: CampaignLocator) => void;
 }) => {
-  const userEntries = Object.values(campaigns);
+  const userEntries = Object.values(campaignDirectoryDao);
   let hasShownCommunityHeading = false;
 
   return (
@@ -127,7 +127,7 @@ export const CampaignListForEditor = ({
         ></BlockyMarkdown>
       </div>
       <CampaignItem
-        campaign={{
+        campaignInfoDao={{
           created_at: releaseDateIso8601,
           name: originalCampaignName,
           version: 1,

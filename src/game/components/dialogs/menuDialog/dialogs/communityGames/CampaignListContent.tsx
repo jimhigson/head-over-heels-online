@@ -1,6 +1,6 @@
 import { Fragment } from "preact";
 
-import type { CampaignDirectory } from "../../../../../../db/getAllUsersLatestCampaigns";
+import type { CampaignDirectoryDao } from "../../../../../../db/getAllUsersLatestCampaigns";
 import type { CampaignLocator } from "../../../../../../model/modelTypes";
 import { gameStarted } from "../../../../../../store/slices/gameInPlay/gameInPlaySlice";
 import { useDispatchActionCallback } from "../../../../../../store/useDispatchActionCallback";
@@ -41,25 +41,25 @@ const CampaignMenuItem = ({
 };
 
 export const CampaignListContent = ({
-  campaigns,
+  campaignDirectoryDao,
 }: {
-  campaigns: CampaignDirectory;
+  campaignDirectoryDao: CampaignDirectoryDao;
 }) => {
   return (
     <>
       <div class="zx:text-zxCyan toppy:text-toppyCool1 resHandheld:mt-half flex flex-col gap-2">
-        {Object.values(campaigns).flatMap((userEntry) => (
+        {Object.values(campaignDirectoryDao).flatMap((userEntry) => (
           <div key={userEntry.user.id} class="flex flex-col gap-half">
             <span class="text-metallicBlue zx:text-zxYellow toppy:text-toppyWarm3 pl-4 text-double-height">
               By {userEntry.user.username}:
             </span>
-            {Object.values(userEntry.campaigns).map((campaign) => (
-              <Fragment key={campaign.name}>
+            {Object.values(userEntry.campaigns).map((campaignInfoDao) => (
+              <Fragment key={campaignInfoDao.name}>
                 <MenuItems>
                   <CampaignMenuItem
                     userId={userEntry.user.id}
-                    campaignName={campaign.name}
-                    createdAt={campaign.created_at}
+                    campaignName={campaignInfoDao.name}
+                    createdAt={campaignInfoDao.created_at}
                   />
                 </MenuItems>
               </Fragment>

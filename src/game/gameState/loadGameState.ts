@@ -193,6 +193,7 @@ const _loadGameState = <RoomId extends string>({
     }
 
     Object.assign(writeInto, {
+      campaign,
       inputStateTracker,
       ...badJsonClone(savedGame.gameState),
     });
@@ -265,6 +266,7 @@ const _loadGameState = <RoomId extends string>({
 
   // gather what we know so far:
   const gameState: GameState<RoomId> = Object.assign(writeInto, {
+    campaign,
     inputStateTracker,
     targetCameraAngle: cameraAngleBase,
     currentCharacterName: startAs,

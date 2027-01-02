@@ -1,3 +1,4 @@
+import { emptyObject } from "../utils/empty";
 import type {
   CampaignDbClient,
   DbFunctionReturns,
@@ -13,9 +14,10 @@ import { supabaseAnonKey, supabaseUrl } from "./supabaseEnvironmentVariables";
  * Not used by the editor, which needs saving, logging in, etc
  */
 export const postgrestDbClient: CampaignDbClient = {
-  async rpc(functionName, args) {
+  async rpc(functionName, args, { background = false } = emptyObject) {
     const response = await fetch(`${supabaseUrl}/rest/v1/rpc/${functionName}`, {
       method: "POST",
+      priority: background ? "low" : "auto",
       headers: {
         apikey: supabaseAnonKey,
         Authorization: `Bearer ${supabaseAnonKey}`,

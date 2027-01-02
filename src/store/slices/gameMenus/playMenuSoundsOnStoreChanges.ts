@@ -1,10 +1,13 @@
 import type { ExportedSoundId } from "../../../_generated/sfxdex/soundIds";
 import { audioCtx } from "../../../sound/audioCtx";
-import { isSoundLoaded } from "../../../sound/soundsLoader";
 import { connectWithGain } from "../../../sound/soundUtils/connectWithGain";
 import { createAudioNode } from "../../../sound/soundUtils/createAudioNode";
 import { detectDeviceType } from "../../../utils/detectEnv/detectDeviceType";
 import { startAppListening } from "../../listenerMiddleware";
+import {
+  selectIsSoundLoaded,
+  type StateWithSounds,
+} from "../sounds/soundsApiSlice";
 import { selectIsSoundMuted } from "./gameMenusSelectors";
 
 const scrollVolume = 0.07;
@@ -20,19 +23,23 @@ export const playMenuSoundsOnStoreChanges = () => {
   let lastPlayTime = 0;
   const minIntervalMs = 200;
 
-  const play = (soundId: ExportedSoundId, volume: number) => {
+  const play = (
+    state: StateWithSounds,
+    soundId: ExportedSoundId,
+    volume: number,
+  ) => {
     const now = performance.now();
     if (now - lastPlayTime < minIntervalMs) {
       return;
     }
     lastPlayTime = now;
 
-    if (!isSoundLoaded(soundId)) {
+    if (!selectIsSoundLoaded(state, soundId)) {
       // a menu sound is not worth playing late, and createAudioNode throws on
       // a sound that has not loaded yet
       return;
     }
-    const source = createAudioNode(soundId);
+    const source = createAudioNode(state, soundId);
     connectWithGain(source, { soundId, gain: volume }, audioCtx.destination);
   };
 
@@ -54,7 +61,11 @@ export const playMenuSoundsOnStoreChanges = () => {
         const isScrollOpen =
           currentMenus.length === 1 &&
           currentMenus[0].menuId.startsWith("markdown/");
-        play(isScrollOpen ? "scrollOpen" : "menuSofter", enterExitVolume);
+        play(
+          getState(),
+          isScrollOpen ? "scrollOpen" : "menuSofter",
+          enterExitVolume,
+        );
         return;
       }
 
@@ -72,7 +83,7 @@ export const playMenuSoundsOnStoreChanges = () => {
         return;
       }
 
-      play("menuSofter", scrollVolume);
+      play(getState(), "menuSofter", scrollVolume);
     },
   });
 };

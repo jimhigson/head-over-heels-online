@@ -1,5 +1,5 @@
 import type { TextureTailwindClass } from "../../sprites/spritesheet/spritesheetData/TextureTailwindClass";
-import { editorCampaignsApiSlice } from "../../store/slices/campaigns/editorCampaignsApiSlice";
+import { selectLoggedInUser } from "../../store/slices/auth/authApiSlice";
 import type { EditorRootState } from "../../store/store";
 import { MenuItemGlyphIcon } from "../../ui/menuBar/MenuItemGlyphIcon";
 import { copySelectedItemsToClipboard } from "../clipboard/copySelectedItemsToClipboard";
@@ -33,7 +33,7 @@ import {
   togglePointerTool,
   undo,
 } from "../slice/levelEditorSlice";
-import { revertPressed, savePressed } from "../slice/saveAndLoadThunks";
+import { revertPressed, savePressed } from "../slice/saveAndLoadCampaignThunks";
 import { IconWithTwoLineHoverText } from "../toolbar/buttons/ToolbarButtonContentPatterns";
 import {
   confirmClearRoomThunk,
@@ -53,13 +53,8 @@ const selectSomethingSelected = (state: EditorRootState) =>
 const selectCampaignIsNamed = (state: EditorRootState) =>
   campaignIsNamed(selectCurrentCampaignInProgress(state));
 
-const selectSupabaseUser =
-  editorCampaignsApiSlice.endpoints.getSupabaseUser.select();
-
-const selectIsLoggedIn = (state: EditorRootState) => {
-  const user = selectSupabaseUser(state).data;
-  return user !== null && user !== undefined;
-};
+const selectIsLoggedIn = (state: EditorRootState) =>
+  selectLoggedInUser(state) !== undefined;
 
 /** the editor's commands other than placing items */
 export const actionCommandDefinitions = {

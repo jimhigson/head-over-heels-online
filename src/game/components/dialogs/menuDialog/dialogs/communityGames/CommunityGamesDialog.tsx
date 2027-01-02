@@ -1,7 +1,7 @@
 import { useEffect } from "preact/hooks";
 import type { EmptyObject } from "type-fest";
 
-import { useGetAllUsersLatestCampaignsQuery } from "../../../../../../store/slices/campaigns/gameCampaignsApiSlice";
+import { useCampaignsDirectoryRequest } from "../../../../../../store/slices/campaigns/campaignsApiSlice";
 import { Dialog } from "../../../../../../ui/Dialog";
 import { DialogPortal } from "../../../../../../ui/DialogPortal";
 import { NonIdealState } from "../../../../../../ui/NonIdealState";
@@ -11,13 +11,16 @@ import { mainMenuDialogColourClasses } from "../mainMenu/mainMenuDialogColourCla
 import { CampaignListContent } from "./CampaignListContent";
 
 const CommunityGamesDialog = (_emptyProps: EmptyObject) => {
-  const { data, error, isLoading, refetch } =
-    useGetAllUsersLatestCampaignsQuery({ publishedOnly: true });
+  const { data, error, isLoading, requestAgain } = useCampaignsDirectoryRequest(
+    {
+      publishedOnly: true,
+    },
+  );
 
   useEffect(() => {
-    // Force refetch on mount to get latest campaigns
-    refetch();
-  }, [refetch]);
+    // Force a new request on mount to get latest campaigns
+    requestAgain();
+  }, [requestAgain]);
 
   return (
     <DialogPortal>
@@ -51,7 +54,7 @@ const CommunityGamesDialog = (_emptyProps: EmptyObject) => {
             <SpinnerHead loadingBorder />
           : null}
           {data !== undefined ?
-            <CampaignListContent campaigns={data} />
+            <CampaignListContent campaignDirectoryDao={data} />
           : null}
         </div>
       </Dialog>

@@ -17,9 +17,12 @@ import {
   errorCaught,
   selectHasError,
 } from "../../store/slices/errors/errorsSlice";
+import {
+  loadFontsUi,
+  selectFontsUi,
+} from "../../store/slices/fonts/fontsApiSlice";
 import type { PlanetsLiberated } from "../../store/slices/gameInPlay/gameInPlaySlice";
 import {
-  selectCurrentCampaign,
   selectInputDirectionMode,
   selectIsPaused,
   selectIsPointerOnTube,
@@ -39,6 +42,7 @@ import type {
 } from "../../store/slices/userSettings/userSettingsSlice";
 import { store } from "../../store/store";
 import { validateSceneGraph } from "../../utils/pixi/validateSceneGraph";
+import { dataOrThrow } from "../../utils/redux/api/dataOrThrow";
 import { createSerialisableErrors } from "../../utils/redux/createSerialisableErrors";
 import type { AppTicker } from "../../utils/ticker/AppTicker";
 import { appTicker } from "../../utils/ticker/appTickerInstance";
@@ -67,8 +71,7 @@ import {
 import type { RoomRendererType } from "../render/room/RoomRendererType";
 import { RoomScrollRenderer } from "../render/room/RoomScrollRenderer";
 import {
-  isUiFontLoaded,
-  loadHudFont,
+  type UiFontVariant,
   uiFontVariantAtResolution,
 } from "../render/text/uiFont";
 import { CrtEffectContainer } from "./CrtEffectContainer";
@@ -208,6 +211,9 @@ export class MainLoop<RoomId extends string> {
       this.#__e2e_announceRenderingSuspension!();
     }
   }
+
+  // the last variant found to be loaded, so it isn't looked up every tick:
+  #loadedUiFontVariant: UiFontVariant | undefined;
 
   #firstFrameMarked = false;
   #firstSmoothedFrameMarked = false;
@@ -447,12 +453,23 @@ export class MainLoop<RoomId extends string> {
       tickDrawnSmoothUpscale,
     );
     if (
-      !isUiFontLoaded(tickHudFontVariant) &&
+      tickHudFontVariant !== this.#loadedUiFontVariant &&
+      selectFontsUi(tickState, { variant: tickHudFontVariant }) !== undefined
+    ) {
+      this.#loadedUiFontVariant = tickHudFontVariant;
+    }
+    if (
+      tickHudFontVariant !== this.#loadedUiFontVariant &&
       !this.#heldLoads.has("hudFont")
     ) {
       // the hud rasterises its text synchronously from a web font, so the
       // variant for this tick's baked upscale factor must be registered first
-      this.#holdRenderingFor("hudFont", loadHudFont(tickHudFontVariant));
+      this.#holdRenderingFor(
+        "hudFont",
+        loadFontsUi(store, { variant: tickHudFontVariant }).then((fontResult) =>
+          dataOrThrow(fontResult, "could not load the hud's font"),
+        ),
+      );
     }
 
     // the rotation advances on the game-speed-scaled clock, so slow-motion
@@ -559,7 +576,7 @@ export class MainLoop<RoomId extends string> {
       // until it is, like a spritesheet variant load
       const roomSoundsPromise = ensureRoomSoundsLoaded(
         tickEndRoom,
-        selectCurrentCampaign<RoomId>(tickState),
+        this.#gameState.campaign,
       );
       if (roomSoundsPromise !== undefined) {
         this.#holdRenderingFor("roomSounds", roomSoundsPromise);

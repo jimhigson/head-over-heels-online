@@ -45,7 +45,7 @@ const findOriginCell = (
  * re-saved. Idempotent: rooms already in the new format are left untouched.
  *
  * The campaign is cloned first, since the incoming one may be frozen (eg from
- * the RTK Query cache) and we rewrite the relationship in place on the copy.
+ * the store's api slice) and we rewrite the relationship in place on the copy.
  */
 export const migrateRoomNonContiguousRelationships = (
   campaign: EditorCampaign,

@@ -23,6 +23,10 @@ interface ImportMetaEnv {
   readonly VITE_GAME_URL: string;
   readonly VITE_LOG_MOVE_ITEM?: string;
   readonly VITE_LOG_PUT_DOWN?: string;
+  /**
+   * if set, every request made through an api slice is timed in the console
+   */
+  readonly VITE_TIME_API_CALLS?: string;
   readonly VITE_SUPABASE_URL: string;
   readonly VITE_SUPABASE_ANON_KEY: string;
 }

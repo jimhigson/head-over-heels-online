@@ -2,10 +2,11 @@ import { useEffect } from "preact/hooks";
 
 import type { ExportedSoundId } from "../../_generated/sfxdex/soundIds";
 import { audioCtx } from "../../sound/audioCtx";
-import { loadSound } from "../../sound/soundsLoader";
 import { connectWithGain } from "../../sound/soundUtils/connectWithGain";
 import { createAudioNode } from "../../sound/soundUtils/createAudioNode";
+import { soundAsap } from "../../sound/soundUtils/soundAsap";
 import { stopWithFade } from "../../sound/soundUtils/stopWithFade";
+import { store } from "../../store/store";
 
 export type PlayAudioProps = {
   soundId: ExportedSoundId;
@@ -40,7 +41,7 @@ export const PlayAudio = ({
       // connectWithGain can insert the gain node that applies the volume (and,
       // for loops, fades in from zero to avoid a click); that gain node is
       // also what we fade back out on unmount
-      source = createAudioNode({ soundId, loop });
+      source = createAudioNode(store.getState(), { soundId, loop });
       gainNode = connectWithGain(
         source,
         { soundId, gain: volume },
@@ -57,13 +58,7 @@ export const PlayAudio = ({
       };
     };
 
-    const loading = loadSound(soundId);
-    if (loading === undefined) {
-      // already loaded - play synchronously, without waiting
-      play();
-    } else {
-      loading.then(play);
-    }
+    soundAsap(soundId, play);
 
     return () => {
       cancelled = true;

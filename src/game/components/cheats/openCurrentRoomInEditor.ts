@@ -22,7 +22,7 @@ export const openCurrentRoomInEditor = <RoomId extends string>(
   openExternal(
     editorRoomUrl(
       import.meta.env.VITE_EDITOR_URL,
-      gameApi.campaign.locator,
+      gameApi.gameState.campaign.locator,
       maybeRoom!.id,
     ),
   );
