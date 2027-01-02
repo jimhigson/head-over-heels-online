@@ -1,5 +1,7 @@
 import { blockSizePx } from "../../../game/physics/mechanicsConstants";
 import { unprojectScreenXyToWorldXyzOnFace } from "../../../game/render/projections";
+import { makeItemRenderBoxAtCameraAngle } from "../../../game/render/renderBox/makeItemRenderBoxAtCameraAngle";
+import { itemBehaviourKey } from "../../../model/itemInPlay/ItemInPlay";
 import { roomItemsIterable } from "../../../model/roomItemsInPlayIterators";
 import { orthoPlaneForNormal } from "../../../utils/vectors/orthoPlane";
 import type { Xy, Xyz } from "../../../utils/vectors/vectors";
@@ -122,7 +124,7 @@ export type FindPointerPointingAtOptions = {
    * between renderer swaps), so nothing has been drawn and there is nothing
    * to point at
    */
-  roomRenderer: Pick<EditorRoomRenderer, "renderBoxes"> | undefined;
+  roomRenderer: EditorRoomRenderer | undefined;
   /**
    * items that are in the room only because they are being previewed as an
    * addition - they are drawn, but can't be pointed at
@@ -143,7 +145,12 @@ export const findPointerPointingAt = ({
   if (roomRenderer === undefined) {
     return { roomId: room.id, scrXy, world: undefined };
   }
-  const { renderBoxes } = roomRenderer;
+  const {
+    renderBoxes: renderedItemBoxes,
+    renderContext: {
+      general: { spritesheetMeta },
+    },
+  } = roomRenderer;
 
   type IntersectionsArray = Array<
     [EditorUnionOfAllItemInPlayTypes, PointerItemIntersection]
@@ -155,39 +162,51 @@ export const findPointerPointingAt = ({
     (item.jsonItemId === undefined ||
       !previewOnlyJsonItemIds.has(item.jsonItemId)) &&
     toolHandler.isPointableItem(item, tool, room);
-  const intersectionOf = (item: EditorUnionOfAllItemInPlayTypes) =>
-    pointIntersectsItemAABB(scrXy, toolHandler, item, cameraAngle, renderBoxes);
 
-  // what the preview was built against is picked, not its previewed version:
+  // what the preview was built against is picked, not its previewed version, so
+  // that a preview never changes what the pointer is on:
   const overriddenItems = roomItemsIterable(room.itemsOverriddenByPreview)
     .filter(isPointable)
     .toArray();
   const overriddenJsonItemIds = new Set(
     overriddenItems.map(({ jsonItemId }) => jsonItemId),
   );
-
-  const roomIntersections = roomItemsIterable(room.items)
+  const committedItems = roomItemsIterable(room.items)
     .filter(
       (item) =>
         isPointable(item) && !overriddenJsonItemIds.has(item.jsonItemId),
     )
+    .toArray()
+    .concat(overriddenItems);
+
+  // the overridden items aren't being rendered, so have no render boxes yet:
+  const renderBoxes = new Map(renderedItemBoxes);
+  for (const item of overriddenItems) {
+    if (!item[itemBehaviourKey].isPositionless(item)) {
+      renderBoxes.set(
+        item,
+        makeItemRenderBoxAtCameraAngle(item, cameraAngle, spritesheetMeta),
+      );
+    }
+  }
+
+  const intersectionOf = (item: EditorUnionOfAllItemInPlayTypes) =>
+    pointIntersectsItemAABB(
+      scrXy,
+      toolHandler,
+      item,
+      cameraAngle,
+      renderBoxes,
+      toolHandler.pointsAtFixedFaceOnly(item, tool) ?
+        toolHandler.fixedPointerFace(item, tool)
+      : undefined,
+    );
+
+  const intersectionsArray: IntersectionsArray = committedItems
     .map((item): [typeof item, PointerItemMaybeIntersection] => [
       item,
       intersectionOf(item),
     ])
-    .toArray();
-
-  const overriddenByPreviewIntersections = overriddenItems.map(
-    (item): [typeof item, PointerItemMaybeIntersection] => [
-      item,
-      intersectionOf(item) === "non-intersecting" ? "non-intersecting" : (
-        "intersects-overridden-by-preview"
-      ),
-    ],
-  );
-
-  const intersectionsArray: IntersectionsArray = roomIntersections
-    .concat(overriddenByPreviewIntersections)
     .filter(
       // remove non-intersecting from the tuple array
       (tup): tup is [(typeof tup)[0], PointerItemIntersection] =>
@@ -200,6 +219,8 @@ export const findPointerPointingAt = ({
       intersectionsArray,
       cameraAngle,
       renderBoxes,
+      tool,
+      toolHandler,
     );
 
   const roomId = room.id;

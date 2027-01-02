@@ -12,6 +12,7 @@ import { DoorDirectionMismatchVerifier } from "./doors/DoorDirectionMismatchVeri
 import { DoorNoReturnVerifier } from "./doors/DoorNoReturnVerifier";
 import { DoorOffFloorVerifier } from "./doors/DoorOffFloorVerifier";
 import { DoorRoomMissingVerifier } from "./doors/DoorRoomMissingVerifier";
+import { DoorsTooCloseVerifier } from "./doors/DoorsTooCloseVerifier";
 import { DoorToSameRoomVerifier } from "./doors/DoorToSameRoomVerifier";
 import { DoorTwoWayLinkVerifier } from "./doors/DoorTwoWayLinkVerifier";
 import { RedundantDoorToItemIdVerifier } from "./doors/RedundantDoorToItemIdVerifier";
@@ -68,6 +69,7 @@ const allVerifierInstances: readonly CampaignVerifier<unknown, string>[] = [
   SolidItemsOverlapVerifier,
   DoorAboveRoomHeightVerifier,
   DoorOffFloorVerifier,
+  DoorsTooCloseVerifier,
   RedundantTimesVerifier,
   UnreachableRoomVerifier,
   MapGeometryVerifier,

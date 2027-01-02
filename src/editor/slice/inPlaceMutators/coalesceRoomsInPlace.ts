@@ -1,9 +1,9 @@
 import { consolidateItemsMap } from "../../../consolidateItems/consolidateItems";
 import { nextItemIdSet } from "../../../model/inPlaceMutators/nextItemId";
 import {
-  candidatePartnerDoors,
   doorLinkNeedsToItemId,
-} from "../../../model/json/candidatePartnerDoors";
+  doorsBack,
+} from "../../../model/json/doorsBack";
 import { roomGridPositions } from "../../../model/map/roomGridPositions";
 import { dropRedundantToSubRoomInPlace } from "../../../model/map/toSubRoomRedundancy";
 import {
@@ -218,7 +218,7 @@ const outwardDoorLinks = (
         if (layoutRoomIds.has(toRoom) || !(toRoom in rooms)) {
           return emptyArray;
         }
-        const candidates = candidatePartnerDoors(
+        const candidates = doorsBack(
           rooms,
           roomId,
           toRoom as EditorRoomId,

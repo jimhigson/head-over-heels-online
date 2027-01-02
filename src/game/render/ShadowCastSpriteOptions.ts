@@ -5,6 +5,21 @@ import type {
 
 export type ShadowCastSpriteOptions =
   | {
+      /**
+       * gives the texture for each block of an item with repetition, where
+       * they don't all cast the same shadow
+       */
+      subSpriteVariations: (
+        x: number,
+        y: number,
+        z: number,
+      ) => { textureId: BaseTextureIdWithPrefix<"shadow"> };
+      textureId?: undefined;
+      animationId?: undefined;
+      flipX?: boolean;
+      flipsOnOddQuarterCameraTurns?: boolean;
+    }
+  | {
       textureId: BaseTextureIdWithPrefix<"shadow">;
       animationId?: undefined;
       flipX?: boolean;

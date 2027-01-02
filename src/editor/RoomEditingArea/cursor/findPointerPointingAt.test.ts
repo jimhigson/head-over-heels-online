@@ -2,10 +2,12 @@ import { describe, expect, test } from "vitest";
 
 import { blockSizePx } from "../../../game/physics/mechanicsConstants";
 import { projectWorldXyzToScreenXy } from "../../../game/render/projections";
+import { omit } from "../../../utils/pick";
 import { quarterCameraAngles } from "../../../utils/vectors/cameraAngleVectors";
 import type { Xy, Xyz } from "../../../utils/vectors/vectors";
 import type {
   EditorRoomItemId,
+  EditorRoomState,
   EditorUnionOfAllItemInPlayTypes,
 } from "../../editorTypes";
 import type { Tool } from "../interactivity/Tool";
@@ -17,9 +19,9 @@ import {
   blockRoom,
   pointerTool,
   projectFaceCentre,
-  renderBoxesForRoom,
   visibleSideFaces,
 } from "./__test__/blockRoom";
+import { setupRenderRoom } from "./__test__/setupRenderRoom";
 import {
   inPlayItemForJsonItemId,
   rightWallsRoom,
@@ -27,6 +29,8 @@ import {
   wallHiddenAtCameraAngle,
 } from "./__test__/wallRoom";
 import { findPointerPointingAt } from "./findPointerPointingAt";
+
+const renderRoom = await setupRenderRoom();
 
 const cameraAngleBase = { x: 1, y: 0 };
 
@@ -42,10 +46,7 @@ const topFacePosition: Xyz = {
 
 describe("at the base camera angle", () => {
   const { room, block } = blockRoom();
-  // stands in for the editor's room renderer, which owns the drawn extents:
-  const roomRenderer = {
-    renderBoxes: renderBoxesForRoom(room, cameraAngleBase),
-  };
+  const roomRenderer = renderRoom(room, cameraAngleBase);
 
   test("pointing at the top face finds the block, up face, and world position", () => {
     expect(
@@ -96,7 +97,7 @@ describe("at every camera angle", () => {
           toolHandler: new PointerToolHandler(),
           gridResolution: 1,
           cameraAngle,
-          roomRenderer: { renderBoxes: renderBoxesForRoom(room, cameraAngle) },
+          roomRenderer: renderRoom(room, cameraAngle),
           previewOnlyJsonItemIds: noPreviewedItems,
         }).world,
       ).toMatchObject({
@@ -111,9 +112,7 @@ describe("at every camera angle", () => {
     "pointing at the visible side faces gives their physical faces (camera angle $cameraAngle.x,$cameraAngle.y)",
     ({ cameraAngle, apparentRight, apparentTowards }) => {
       const { room, block } = blockRoom();
-      const roomRenderer = {
-        renderBoxes: renderBoxesForRoom(room, cameraAngle),
-      };
+      const roomRenderer = renderRoom(room, cameraAngle);
 
       for (const face of [apparentRight, apparentTowards]) {
         expect(
@@ -147,7 +146,7 @@ describe("at every camera angle", () => {
           toolHandler: new PointerToolHandler(),
           gridResolution: 1,
           cameraAngle,
-          roomRenderer: { renderBoxes: renderBoxesForRoom(room, cameraAngle) },
+          roomRenderer: renderRoom(room, cameraAngle),
           previewOnlyJsonItemIds: noPreviewedItems,
         }).world,
       ).toBeUndefined();
@@ -180,64 +179,39 @@ describe("with a preview overriding a committed wall", () => {
       cameraAngle,
     );
 
-  /**
-   * a committed wall `overridden` that the preview has taken out of the room,
-   * alongside an identical wall `other` that is still in it
-   */
-  const roomWithOverriddenWall = () => {
-    const room = rightWallsRoom({ overridden: 4, other: 4 });
-    const overridden = inPlayItemForJsonItemId(room, "overridden");
-    const other = inPlayItemForJsonItemId(room, "other");
-    delete room.items[overridden.id];
-    room.itemsOverriddenByPreview[overridden.id] = overridden;
-    return { room, overridden, other };
-  };
+  test.for([
+    { name: "hidden", cameraAngle: wallHiddenAtCameraAngle },
+    { name: "drawn", cameraAngle: wallDrawnAtCameraAngle },
+  ])(
+    "which of two $name walls is pointed at isn't changed by overriding either",
+    ({ cameraAngle }) => {
+      const room = rightWallsRoom({ wallA: 4, wallB: 4 });
+      const wallA = inPlayItemForJsonItemId(room, "wallA");
+      const wallB = inPlayItemForJsonItemId(room, "wallB");
+      const pointedAtItemId = (pointedAtRoom: EditorRoomState) =>
+        findPointerPointingAt({
+          scrXy: highAboveWall(wallA, cameraAngle),
+          room: pointedAtRoom,
+          tool: doorTool,
+          toolHandler: new ItemToolHandler(),
+          gridResolution: 1,
+          cameraAngle,
+          roomRenderer: renderRoom(pointedAtRoom, cameraAngle),
+          previewOnlyJsonItemIds: noPreviewedItems,
+        }).world?.itemId;
+      const itemIdWithoutPreview = pointedAtItemId(room);
 
-  test("an overridden wall is pointed at over another undrawn wall", () => {
-    const { room, overridden } = roomWithOverriddenWall();
-
-    expect(
-      findPointerPointingAt({
-        scrXy: highAboveWall(overridden, wallHiddenAtCameraAngle),
-        room,
-        tool: doorTool,
-        toolHandler: new ItemToolHandler(),
-        gridResolution: 1,
-        cameraAngle: wallHiddenAtCameraAngle,
-        roomRenderer: {
-          renderBoxes: renderBoxesForRoom(room, wallHiddenAtCameraAngle),
-        },
-        previewOnlyJsonItemIds: noPreviewedItems,
-      }).world?.itemId,
-    ).toBe(overridden.id);
-  });
-
-  test("a drawn wall is still pointed at over an overridden one", () => {
-    const { room, other } = roomWithOverriddenWall();
-    const renderBoxes = renderBoxesForRoom(room, wallDrawnAtCameraAngle);
-    const otherRenderBox = renderBoxes.get(other);
-
-    expect(
-      findPointerPointingAt({
-        // low on the drawn plane of the wall, where its art is:
-        scrXy: projectWorldXyzToScreenXy(
-          {
-            x: other.state.box.x + (otherRenderBox?.renderAabbOffset?.x ?? 0),
-            y: other.state.box.y + other.state.box.yd / 2,
-            z: blockSizePx.z / 2,
-          },
-          wallDrawnAtCameraAngle,
-        ),
-        room,
-        tool: doorTool,
-        toolHandler: new ItemToolHandler(),
-        gridResolution: 1,
-        cameraAngle: wallDrawnAtCameraAngle,
-        roomRenderer: { renderBoxes },
-        previewOnlyJsonItemIds: noPreviewedItems,
-      }).world?.itemId,
-    ).toBe(other.id);
-  });
+      for (const overridden of [wallA, wallB]) {
+        expect(
+          pointedAtItemId({
+            ...room,
+            items: omit(room.items, overridden.id) as EditorRoomState["items"],
+            itemsOverriddenByPreview: { [overridden.id]: overridden },
+          }),
+        ).toBe(itemIdWithoutPreview);
+      }
+    },
+  );
 
   describe("where the preview lengthens the wall", () => {
     /** the wall as previewed is longer than as committed */
@@ -271,9 +245,7 @@ describe("with a preview overriding a committed wall", () => {
           toolHandler: new ItemToolHandler(),
           gridResolution: 1,
           cameraAngle: wallHiddenAtCameraAngle,
-          roomRenderer: {
-            renderBoxes: renderBoxesForRoom(room, wallHiddenAtCameraAngle),
-          },
+          roomRenderer: renderRoom(room, wallHiddenAtCameraAngle),
           previewOnlyJsonItemIds: noPreviewedItems,
         }).world,
       ).toBeDefined();
@@ -291,9 +263,7 @@ describe("with a preview overriding a committed wall", () => {
           toolHandler: new ItemToolHandler(),
           gridResolution: 1,
           cameraAngle: wallHiddenAtCameraAngle,
-          roomRenderer: {
-            renderBoxes: renderBoxesForRoom(room, wallHiddenAtCameraAngle),
-          },
+          roomRenderer: renderRoom(room, wallHiddenAtCameraAngle),
           previewOnlyJsonItemIds: noPreviewedItems,
         }).world,
       ).toBeUndefined();

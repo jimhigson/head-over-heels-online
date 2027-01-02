@@ -13,15 +13,17 @@ import {
   apparentSilhouette,
   blockRoom,
   projectFaceCentre,
-  renderBoxesForRoom,
   visibleSideFaces,
 } from "./__test__/blockRoom";
+import { setupRenderRoom } from "./__test__/setupRenderRoom";
 import {
   wallDrawnAtCameraAngle,
   wallHiddenAtCameraAngle,
   wallRoom,
 } from "./__test__/wallRoom";
 import { pointIntersectsItemAABB } from "./pointIntersectsItemAABB";
+
+const renderRoom = await setupRenderRoom();
 
 const cameraAngleBase = { x: 1, y: 0 };
 
@@ -80,7 +82,7 @@ class MockToolHandlerForBlocksOutsideRendered extends MockToolHandler {
 
 describe("at the base camera angle", () => {
   const { room, block } = blockRoom();
-  const renderBoxes = renderBoxesForRoom(room, cameraAngleBase);
+  const { renderBoxes } = renderRoom(room, cameraAngleBase);
 
   test("intersects at the centre of the top face", () => {
     expect(
@@ -163,7 +165,7 @@ describe("at every camera angle", () => {
     "intersects at the visible physical face centres (camera angle $cameraAngle.x,$cameraAngle.y)",
     ({ cameraAngle, apparentRight, apparentTowards }) => {
       const { room, block } = blockRoom();
-      const renderBoxes = renderBoxesForRoom(room, cameraAngle);
+      const { renderBoxes } = renderRoom(room, cameraAngle);
 
       for (const face of [
         { x: 0, y: 0, z: 1 },
@@ -187,7 +189,7 @@ describe("at every camera angle", () => {
     "does not intersect just outside the silhouette (camera angle $x,$y)",
     (cameraAngle) => {
       const { room, block } = blockRoom();
-      const renderBoxes = renderBoxesForRoom(room, cameraAngle);
+      const { renderBoxes } = renderRoom(room, cameraAngle);
       const { topLeft, topRight, bottomCentre, topCorner } = apparentSilhouette(
         block,
         cameraAngle,
@@ -213,6 +215,34 @@ describe("at every camera angle", () => {
   );
 });
 
+describe("given only one face to consider", () => {
+  test.for(visibleSideFaces)(
+    "intersects on that face, and not on the others (camera angle $cameraAngle.x,$cameraAngle.y)",
+    ({ cameraAngle, apparentRight, apparentTowards }) => {
+      const { room, block } = blockRoom();
+      const { renderBoxes } = renderRoom(room, cameraAngle);
+      const faces = [{ x: 0, y: 0, z: 1 }, apparentRight, apparentTowards];
+
+      for (const pointedAtFace of faces) {
+        for (const face of faces) {
+          expect(
+            pointIntersectsItemAABB(
+              projectFaceCentre(block, pointedAtFace, cameraAngle),
+              new PointerToolHandler(),
+              block,
+              cameraAngle,
+              renderBoxes,
+              face,
+            ),
+          ).toBe(
+            face === pointedAtFace ? "intersects-rendered" : "non-intersecting",
+          );
+        }
+      }
+    },
+  );
+});
+
 describe("walls, which are physically unbounded upwards", () => {
   /** high above the wall's base - inside its physical aabb, far outside its art */
   const wellAboveTheWall = (
@@ -233,7 +263,7 @@ describe("walls, which are physically unbounded upwards", () => {
         new PointerToolHandler(),
         wall,
         wallHiddenAtCameraAngle,
-        renderBoxesForRoom(room, wallHiddenAtCameraAngle),
+        renderRoom(room, wallHiddenAtCameraAngle).renderBoxes,
       ),
     ).toBe("non-intersecting");
   });
@@ -247,7 +277,7 @@ describe("walls, which are physically unbounded upwards", () => {
         new PointerToolHandler(),
         wall,
         wallDrawnAtCameraAngle,
-        renderBoxesForRoom(room, wallDrawnAtCameraAngle),
+        renderRoom(room, wallDrawnAtCameraAngle).renderBoxes,
       ),
     ).toBe("non-intersecting");
   });
@@ -261,7 +291,7 @@ describe("walls, which are physically unbounded upwards", () => {
         new MockToolHandlerForWallsOutsideRendered(),
         wall,
         wallDrawnAtCameraAngle,
-        renderBoxesForRoom(room, wallDrawnAtCameraAngle),
+        renderRoom(room, wallDrawnAtCameraAngle).renderBoxes,
       ),
     ).toBe("intersects-unrendered");
   });
@@ -275,7 +305,7 @@ describe("walls, which are physically unbounded upwards", () => {
         new MockToolHandlerForBlocksOutsideRendered(),
         wall,
         wallDrawnAtCameraAngle,
-        renderBoxesForRoom(room, wallDrawnAtCameraAngle),
+        renderRoom(room, wallDrawnAtCameraAngle).renderBoxes,
       ),
     ).toBe("non-intersecting");
   });
@@ -289,7 +319,7 @@ describe("walls, which are physically unbounded upwards", () => {
         new MockToolHandlerForWallsOutsideRendered(),
         wall,
         wallHiddenAtCameraAngle,
-        renderBoxesForRoom(room, wallHiddenAtCameraAngle),
+        renderRoom(room, wallHiddenAtCameraAngle).renderBoxes,
       ),
     ).toBe("intersects-unrendered");
   });
@@ -310,7 +340,7 @@ describe("walls, which are physically unbounded upwards", () => {
         new MockToolHandler(),
         wall,
         wallDrawnAtCameraAngle,
-        renderBoxesForRoom(room, wallDrawnAtCameraAngle),
+        renderRoom(room, wallDrawnAtCameraAngle).renderBoxes,
       ),
     ).toBe("intersects-rendered");
   });
@@ -331,7 +361,7 @@ describe("walls, which are physically unbounded upwards", () => {
         new MockToolHandlerForWallsOutsideRendered(),
         wall,
         wallDrawnAtCameraAngle,
-        renderBoxesForRoom(room, wallDrawnAtCameraAngle),
+        renderRoom(room, wallDrawnAtCameraAngle).renderBoxes,
       ),
     ).toBe("intersects-rendered");
   });

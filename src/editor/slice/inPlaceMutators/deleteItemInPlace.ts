@@ -1,5 +1,6 @@
 import { consolidateItemsMap } from "../../../consolidateItems/consolidateItems";
 import { makeToasterConsolidationPredicate } from "../../../consolidateItems/toasterConsolidationPredicate";
+import { iterateRoomJsonItemsWithIds } from "../../../model/RoomJsonItemIterators";
 import { keys } from "../../../utils/entries";
 import type { EditorRoomItemId, EditorRoomJson } from "../../editorTypes";
 import { generateWallHealingInPlaceOfDoor } from "./generateWallHealingInPlaceOfDoor";
@@ -16,6 +17,10 @@ export const deleteItemInPlace = (
       replacementWall,
     ] of generateWallHealingInPlaceOfDoor(
       item,
+      iterateRoomJsonItemsWithIds(roomJson.items, "door")
+        .filter(([id]) => id !== itemId)
+        .map(([, door]) => door)
+        .toArray(),
       roomJson.planet,
       keys(roomJson.items),
     )) {

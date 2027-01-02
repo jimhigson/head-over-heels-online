@@ -1,15 +1,13 @@
 import { getConsolidatableVector } from "../../../../consolidateItems/ConsolidatableJsonItem";
 import { generateHoleInWallsForDoor } from "../../../../model/inPlaceMutators/generateHoleInWallsForDoor";
+import { doorWidth } from "../../../../model/json/doorStacking";
 import { isRoomStructureItemType } from "../../../../model/json/isRoomStructureItemType";
 import { isDoorBesideFloor } from "../../../../model/json/verification/helpers/isDoorBesideFloor";
 import {
   isItemOverFloor,
   needsFloorUnder,
 } from "../../../../model/json/verification/helpers/isItemOverFloor";
-import {
-  doorWidth,
-  floorSquares,
-} from "../../../../model/json/verification/helpers/roomPerimeter";
+import { floorSquares } from "../../../../model/json/verification/helpers/roomPerimeter";
 import { iterateRoomJsonItemsWithIds } from "../../../../model/RoomJsonItemIterators";
 import {
   completeTimesXy,
@@ -542,10 +540,18 @@ export const moveOrResizeOutcome = (
       for (const [
         healedWallItemId,
         healedWallItem,
-      ] of generateWallHealingInPlaceOfDoor(jsonItem, room.planet, [
-        ...keys(room.items),
-        ...keys(edits),
-      ])) {
+      ] of generateWallHealingInPlaceOfDoor(
+        jsonItem,
+        iterateRoomJsonItemsWithIds(
+          jsonItemsWithEdits(room.items, edits),
+          "door",
+        )
+          .filter(([id]) => id !== jsonItemId)
+          .map(([, door]) => door)
+          .toArray(),
+        room.planet,
+        [...keys(room.items), ...keys(edits)],
+      )) {
         edits[healedWallItemId] = healedWallItem;
       }
     }

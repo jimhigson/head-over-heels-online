@@ -1,12 +1,13 @@
 import { produce } from "immer";
 
 import type { DirectionXy4 } from "../../../../utils/vectors/vectors";
+import { doorsBack } from "../../doorsBack";
 import { exitGameRoomId } from "../../ItemConfigMap";
 import type {
   CampaignVerificationIssue,
   CampaignVerifier,
 } from "../CampaignVerification";
-import { allDoors, candidatePartners } from "../helpers/doorPartner";
+import { allDoors } from "../helpers/doorPartner";
 import { itemIdMd, valueMd } from "../helpers/messageMarkdown";
 import type { VerifiableCampaign } from "../VerifiableCampaign";
 
@@ -24,7 +25,7 @@ const toItemIdIsRedundant = <RoomId extends string>(
   direction: DirectionXy4,
   toItemId: string,
 ): boolean => {
-  const candidates = candidatePartners(campaign, roomId, toRoom, direction);
+  const candidates = doorsBack(campaign.rooms, roomId, toRoom, direction);
   if (candidates.length !== 1) {
     return false;
   }

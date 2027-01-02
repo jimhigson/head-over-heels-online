@@ -12,6 +12,7 @@ import type { SpritesheetName } from "../src/sprites/spritesheet/spritesheetData
 import { defaultEmulatedResolution } from "../src/store/slices/userSettings/defaultUserSettings";
 import { allItemsTestRoom } from "./fixtures/allItemsTestRoom";
 import { skiHeadsMeetingRoom } from "./fixtures/skiHeadsMeetingRoom";
+import { stackedDoorsRoom } from "./fixtures/stackedDoorsRoom";
 import { bootPlaytestCampaign } from "./testUtils/bootPlaytestCampaign";
 import { enableSmoothUpscaledSprites } from "./testUtils/enableSmoothUpscaledSprites";
 import {
@@ -94,6 +95,7 @@ type SweepCampaign =
   | "rotate-camera-test"
   | "sequel"
   | "skiHeadsMeetingRoom"
+  | "stackedDoorsRoom"
   | "wallFloorSeamRoom";
 
 /**
@@ -144,6 +146,7 @@ type RoomsForCampaign<C extends SweepCampaign> =
   : C extends "wallFloorSeamRoom" ? "wallFloorSeamRoom"
   : C extends "quarterMaskFaultRoom" ? "quarterMaskFaultRoom"
   : C extends "skiHeadsMeetingRoom" ? "skiHeadsMeetingRoom"
+  : C extends "stackedDoorsRoom" ? "stackedDoorsRoom"
   : C extends "original" ? OriginalCampaignRoomId
   : string;
 
@@ -436,6 +439,17 @@ const scenarios: readonly SweepScenario[] = [
     emulatedResolution: "$$default",
     spritesheetNames: ["blockstack"],
     screenshotOptions: { maxDiffPixels: 1_000 },
+  }),
+  sweepScenario({
+    // doors above other doors, in line and overlapping by half (legs standing
+    // on lower doors, one-wide legs, thresholds and their shadows):
+    roomId: "stackedDoorsRoom",
+    campaign: "stackedDoorsRoom",
+    enterFrom: "$$startingRoom",
+    character: "head",
+    angles: angleRange(0, 360, 10).toArray(),
+    // the largest resolution: the highest doors fit on screen whole
+    emulatedResolution: "amigaHiResPal",
   }),
   sweepScenario({
     // both mirror orientations with adjacent items (face-on pane flipping with
@@ -739,6 +753,12 @@ const bootScenario = async (page: Page, scenario: SweepScenario) => {
     await bootPlaytestCampaign(
       page,
       { skiHeadsMeetingRoom },
+      emulatedResolutionPayload(scenario),
+    );
+  } else if (scenario.campaign === "stackedDoorsRoom") {
+    await bootPlaytestCampaign(
+      page,
+      { stackedDoorsRoom },
       emulatedResolutionPayload(scenario),
     );
   } else if (scenario.campaign === "quarterMaskFaultRoom") {

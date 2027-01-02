@@ -4,13 +4,14 @@ import type { OverridePropertiesDeep } from "type-fest";
 import { addReturnDoorInPlace } from "../../../model/inPlaceMutators/addReturnDoorInPlace";
 import { changeRoomSceneryInPlace } from "../../../model/inPlaceMutators/changeRoomSceneryInPlace";
 import { nextItemIdInItems } from "../../../model/inPlaceMutators/nextItemId";
-import { doorLinkNeedsToItemId } from "../../../model/json/candidatePartnerDoors";
+import { doorLinkNeedsToItemId } from "../../../model/json/doorsBack";
 import {
   exitGameRoomId,
   type FloorType,
 } from "../../../model/json/ItemConfigMap";
 import type { JsonItemConfig } from "../../../model/json/JsonItem";
 import { subRoomsIntersectingJsonItem } from "../../../model/map/itemIsInSubRoom";
+import { partnerDoor, type PartnerDoor } from "../../../model/map/partnerDoor";
 import { roomGridPositions } from "../../../model/map/roomGridPositions";
 import {
   isWholeRoomSubRooms,
@@ -30,6 +31,7 @@ import {
 } from "../../../model/times";
 import type { ZxSpectrumRoomColour } from "../../../originalGame";
 import type { SceneryName } from "../../../sprites/planets";
+import { emptyArray } from "../../../utils/empty";
 import { keysIter } from "../../../utils/entries";
 import { unitVectors } from "../../../utils/vectors/unitVectors";
 import {
@@ -70,6 +72,7 @@ import {
 } from "../levelEditorSelectors";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { clearContextMenuInPlace } from "./contextMenuReducers";
+import { removeNonExistingItemsFromSelection } from "./selectionsReducers";
 import {
   describeRoomJsonEdit,
   type UndoDescription,
@@ -108,6 +111,32 @@ const changeFloorTypeInPlace = (
         ...(times !== undefined && { times }),
       } as JsonItemConfig<"floor", EditorRoomId, EditorRoomItemId>;
     });
+};
+
+/**
+ * the door an item leads to, if the item is a door and that one leads back to it
+ */
+const mutualPartnerDoor = (
+  rooms: LevelEditorState["campaignInProgress"]["rooms"],
+  roomId: EditorRoomId,
+  itemId: EditorRoomItemId,
+): PartnerDoor<EditorRoomId> | undefined => {
+  const item = rooms[roomId].items[itemId];
+  const maybePartner =
+    item.type === "door" ? partnerDoor(rooms, roomId, item) : undefined;
+  if (maybePartner === undefined) {
+    return undefined;
+  }
+  const partnerItem = rooms[maybePartner.roomId].items[
+    maybePartner.doorItemId
+  ] as EditorJsonItem<"door">;
+  const maybeDoorBackTo = partnerDoor(rooms, maybePartner.roomId, partnerItem);
+  return (
+      maybeDoorBackTo?.roomId === roomId &&
+        maybeDoorBackTo.doorItemId === itemId
+    ) ?
+      maybePartner
+    : undefined;
 };
 
 type VerticalLinkTarget = { room: EditorRoomId; subRoom?: string };
@@ -650,26 +679,48 @@ export const editRoomReducers = {
     // the wrapped type. Since the normal type isn't readonly, this wrapping isn't needed anyway
     const state = _state as LevelEditorState;
 
-    const roomJson = selectCurrentCommittedRoomJsonFromLevelEditorState(state);
+    // nudges still being previewed come first in the history:
+    commitPendingNudgeInPlace(state);
 
-    const items: UndoItemEntry[] =
+    const roomId = selectCursorRoomIdFromLevelEditorState(state);
+    const roomJson = selectCurrentCommittedRoomJsonFromLevelEditorState(state);
+    const selectedIds =
       selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState(
         state,
-      ).map((jsonItemId) => [
-        { jsonItemId, whichEditorGhost: undefined },
-        roomJson.items[jsonItemId],
-      ]);
-    editCursorRoomWithUndoInPlace(
+      );
+
+    const items = selectedIds.map((jsonItemId): UndoItemEntry => [
+      { jsonItemId, whichEditorGhost: undefined },
+      roomJson.items[jsonItemId],
+    ]);
+    // found before deleting anything, while every pair is still whole:
+    const partnerDoors = selectedIds.flatMap(
+      (itemId) =>
+        mutualPartnerDoor(state.campaignInProgress.rooms, roomId, itemId) ??
+        emptyArray,
+    );
+    const editedRoomIds = [
+      ...new Set([roomId, ...partnerDoors.map((partner) => partner.roomId)]),
+    ];
+
+    editRoomsInPlace(
       state,
-      { kind: "itemAction", verb: "Delete", items },
-      timestamp,
       () => {
-        for (const id of selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState(
-          state,
-        )) {
+        for (const id of selectedIds) {
           deleteItemInPlace(roomJson, id);
         }
+        for (const { roomId: partnerRoomId, doorItemId } of partnerDoors) {
+          const partnerRoomJson = state.campaignInProgress.rooms[
+            partnerRoomId
+          ] as EditorRoomJson;
+          // a door to its own room can have been selected with its partner:
+          if (doorItemId in partnerRoomJson.items) {
+            deleteItemInPlace(partnerRoomJson, doorItemId as EditorRoomItemId);
+          }
+        }
 
+        // the deleted items can be selected in other open rooms too:
+        removeNonExistingItemsFromSelection(state);
         setSelectionOnCursorRoomInPlace(state, []);
         updateForInvalidToolSelectionInPlace(state);
         clearContextMenuInPlace(state);
@@ -677,6 +728,15 @@ export const editRoomReducers = {
         if (state.autoCoalesce) {
           consolidateCurrentRoomInPlace(state);
         }
+      },
+      {
+        roomIds: editedRoomIds,
+        description: { kind: "itemAction", verb: "Delete", items },
+        timestamp,
+        link:
+          editedRoomIds.length > 1 ?
+            { id: `undoLink-${state.nextIdNumber++}`, roomIds: editedRoomIds }
+          : undefined,
       },
     );
   },

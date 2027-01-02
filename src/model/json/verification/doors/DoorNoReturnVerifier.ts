@@ -1,12 +1,13 @@
 import { produce } from "immer";
 
 import { addReturnDoorInPlace } from "../../../inPlaceMutators/addReturnDoorInPlace";
+import { doorsBack } from "../../doorsBack";
 import { exitGameRoomId } from "../../ItemConfigMap";
 import type {
   CampaignVerificationIssue,
   CampaignVerifier,
 } from "../CampaignVerification";
-import { allDoors, doorsBackTo } from "../helpers/doorPartner";
+import { allDoors } from "../helpers/doorPartner";
 import { itemIdMd, valueMd } from "../helpers/messageMarkdown";
 import type { VerifiableCampaign } from "../VerifiableCampaign";
 
@@ -34,7 +35,7 @@ export class DoorNoReturnVerifier<
       if (toRoom === exitGameRoomId || !(toRoom in campaign.rooms)) {
         continue;
       }
-      if (doorsBackTo(campaign, roomId, toRoom).length > 0) {
+      if (doorsBack(campaign.rooms, roomId, toRoom).length > 0) {
         continue;
       }
       yield {

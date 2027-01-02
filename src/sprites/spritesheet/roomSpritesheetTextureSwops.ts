@@ -17,7 +17,6 @@ import {
   resolveSwops,
 } from "../../utils/palette/palette";
 import { octantIndexOfDirection } from "../../utils/vectors/octantIndexOfDirection.ts" with { type: "macro" };
-import type { AxisXy } from "../../utils/vectors/vectors";
 import { maybeDimPixiPalette } from "../palette/pixiPalette";
 import type { BlockstackPaletteColourName } from "../palette/spritesheetPalette";
 import {
@@ -73,7 +72,7 @@ const isDoorLegsPillarTexture = (
   textureId: TextureId,
 ): textureId is Extract<
   BaseTextureId,
-  `${string}.door.legs.pillar.${AxisXy}`
+  `${string}.door.legs.pillar.${string}`
 > => /door\.legs\.pillar/.test(textureId);
 
 const isLeftWallTexture = (

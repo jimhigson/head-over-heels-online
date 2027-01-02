@@ -55,8 +55,19 @@ type DoorLegsConfig = {
   direction: Xyz;
   /** see {@link DoorFrameConfig.onFloorEdge} */
   onFloorEdge: boolean;
-  // equal to the z of the door
+  /**
+   * in blocks, from what the legs stand on up to the door
+   */
   height: number;
+  /**
+   * which of the door's two blocks the legs are under - they are only split
+   * between the two where each stands on something at a different height
+   */
+  part: "far" | "near" | "whole";
+  /**
+   * whether the legs stand on the frame of a door below, not on the floor
+   */
+  isOnDoor?: true;
 };
 
 /**
@@ -140,6 +151,13 @@ type ItemInPlayConfigMap<
     animated: boolean;
   };
   stopAutowalk: EmptyObject;
+  blocker: {
+    /**
+     * the outward direction of the wall this fills, if it is part of a wall -
+     * as it is above a door
+     */
+    wallDirection?: Xyz;
+  };
   wall: Merge<
     JsonItemConfig<"wall", RoomId, RoomItemId, ScN>,
     {

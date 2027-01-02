@@ -1,12 +1,9 @@
 import { keys } from "../../utils/entries";
 import { oppositeDirection, type Xyz } from "../../utils/vectors/vectors";
-import {
-  candidatePartnerDoors,
-  doorLinkNeedsToItemId,
-} from "../json/candidatePartnerDoors";
+import { doorLinkNeedsToItemId, doorsBack } from "../json/doorsBack";
+import { doorWidth } from "../json/doorStacking";
 import type { JsonItem } from "../json/JsonItem";
 import { typePrefix } from "../json/typePrefix";
-import { doorWidth } from "../json/verification/helpers/roomPerimeter";
 import { findSubRoomForItem } from "../map/itemIsInSubRoom";
 import { dropRedundantToSubRoomInPlace } from "../map/toSubRoomRedundancy";
 import type { Campaign } from "../modelTypes";
@@ -98,13 +95,13 @@ export const addReturnDoorInPlace = <
   };
 
   // a pair already linking these walls, unambiguous until the new pair is added:
-  const existingReturnDoors = candidatePartnerDoors(
+  const existingReturnDoors = doorsBack(
     rooms,
     fromRoomId,
     toRoomId,
     outgoingDirection,
   );
-  const existingOutgoingDoors = candidatePartnerDoors(
+  const existingOutgoingDoors = doorsBack(
     rooms,
     toRoomId,
     fromRoomId,

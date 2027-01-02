@@ -1,22 +1,14 @@
 import type { JsonItem, JsonItemUnion } from "../../../model/json/JsonItem";
 import type { DirectionXy4 } from "../../../utils/vectors/vectors";
 
-type DirectionalLocationMap<
-  T extends "door" | "wall",
-  RoomId extends string,
-  RoomItemId extends string,
-> = Record<
+type WallLocationMap<RoomId extends string, RoomItemId extends string> = Record<
   string,
-  Partial<Record<DirectionXy4, JsonItem<T, RoomId, RoomItemId>>>
+  Partial<Record<DirectionXy4, JsonItem<"wall", RoomId, RoomItemId>>>
 >;
 
-const addDirectionalItemToLocationMap = <
-  T extends "door" | "wall",
-  RoomId extends string,
-  RoomItemId extends string,
->(
-  jsonItem: JsonItem<T, RoomId, RoomItemId>,
-  locationMap: DirectionalLocationMap<T, RoomId, RoomItemId>,
+const addWallToLocationMap = <RoomId extends string, RoomItemId extends string>(
+  jsonItem: JsonItem<"wall", RoomId, RoomItemId>,
+  locationMap: WallLocationMap<RoomId, RoomItemId>,
 ) => {
   const coordStr = `${jsonItem.position.x},${jsonItem.position.y}`;
   let directions = locationMap[coordStr];
@@ -31,8 +23,8 @@ export type RoomDirectionalIndex<
   RoomId extends string,
   RoomItemId extends string,
 > = {
-  walls: DirectionalLocationMap<"wall", RoomId, RoomItemId>;
-  doors: DirectionalLocationMap<"door", RoomId, RoomItemId>;
+  walls: WallLocationMap<RoomId, RoomItemId>;
+  doors: JsonItem<"door", RoomId, RoomItemId>[];
   floors: JsonItem<"floor", RoomId, RoomItemId>[];
 };
 
@@ -41,7 +33,7 @@ export const emptyRoomJsonDirectionalIndex: RoomDirectionalIndex<
   string
 > = {
   walls: {},
-  doors: {},
+  doors: [],
   floors: [],
 };
 
@@ -51,18 +43,18 @@ export const buildRoomJsonDirectionalIndex = <
 >(
   items: Iterable<JsonItemUnion<RoomId, RoomItemId>>,
 ): RoomDirectionalIndex<RoomId, RoomItemId> => {
-  const walls: DirectionalLocationMap<"wall", RoomId, RoomItemId> = {};
-  const doors: DirectionalLocationMap<"door", RoomId, RoomItemId> = {};
+  const walls: WallLocationMap<RoomId, RoomItemId> = {};
+  const doors: JsonItem<"door", RoomId, RoomItemId>[] = [];
   const floors: JsonItem<"floor", RoomId, RoomItemId>[] = [];
 
   for (const jsonItem of items) {
     switch (jsonItem.type) {
       case "wall":
-        addDirectionalItemToLocationMap(jsonItem, walls);
+        addWallToLocationMap(jsonItem, walls);
         break;
 
       case "door":
-        addDirectionalItemToLocationMap(jsonItem, doors);
+        doors.push(jsonItem);
         break;
 
       case "floor":

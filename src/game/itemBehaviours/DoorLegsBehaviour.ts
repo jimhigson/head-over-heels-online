@@ -10,11 +10,9 @@ import {
   blockSizePx,
   collisionOrderLeastImpactful,
 } from "../physics/mechanicsConstants";
+import { doorLegsHalf } from "../render/itemAppearances/door/doorLegsHalf";
 import { isDoorPartInHiddenWall } from "../render/renderBox/makeItemRenderBoxAtCameraAngle";
-import {
-  shadowDoorFloatingThresholdX,
-  shadowDoorFloatingThresholdY,
-} from "../render/shadows/shadowCastTextures";
+import { shadowDoorFloatingThresholds } from "../render/shadows/shadowCastTextures";
 import { ItemBehaviour } from "./ItemBehaviour";
 
 type DoorLegs<RoomId extends string, RoomItemId extends string> = ItemTypeUnion<
@@ -51,9 +49,14 @@ export class DoorLegsBehaviour extends ItemBehaviour {
     if (!isDoorPartInHiddenWall(config, cameraAngle)) {
       return undefined;
     }
-    return alongAxisOfDirectionXy(config.direction) === "x" ?
-        shadowDoorFloatingThresholdX
-      : shadowDoorFloatingThresholdY;
+    const thresholdShadows =
+      shadowDoorFloatingThresholds[alongAxisOfDirectionXy(config.direction)];
+    const firstHalf = doorLegsHalf(config, 0, cameraAngle);
+    return (
+      config.part !== "whole" ? thresholdShadows[firstHalf]
+      : firstHalf === "near" ? thresholdShadows.nearThenFar
+      : thresholdShadows.farThenNear
+    );
   }
 
   override castsShadowWhileStoodOn<

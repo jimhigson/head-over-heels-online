@@ -124,13 +124,18 @@ const backgroundFrames = <SN extends SceneryName, TDark extends ".dark" | "">(
 const floorEdgeSize = { w: 16, h: 13 };
 const floorEdgeHalfSize = { w: 8, h: 9 };
 
+/**
+ * the half of a door's legs nearer to the camera, or further from it
+ */
+export type DoorLegsHalf = "far" | "near";
+
 type DoorLegPrefix<S extends "generic" | SceneryName, Dark extends boolean> =
   Dark extends true ? `${S}.dark` : S;
 
 type DoorLegTextureId<
   S extends "generic" | SceneryName,
   Dark extends boolean,
-> = `${DoorLegPrefix<S, Dark>}.door.legs.${"base" | "pillar" | "threshold"}.${"d0" | "d2"}`;
+> = `${DoorLegPrefix<S, Dark>}.door.legs.${"base" | "pillar" | "threshold"}.${"d0" | "d2"}.${DoorLegsHalf}`;
 type SpritesheetFrameDataMaybeWithPivot = MergeDeep<
   SpritesheetFrameData,
   { frame: { pivot?: Xy } }
@@ -144,43 +149,111 @@ const doorLegsFrames = <
   centrePosition: Xy,
   isDark?: Dark,
 ): Record<DoorLegTextureId<S, Dark>, SpritesheetFrameDataMaybeWithPivot> => {
-  const w = wallTileSize.w * 2;
   const prefix = isDark ? `${scenery}.dark` : scenery;
+  // the away art's far half is above and to the right of its near half, and
+  // the left art mirrors it:
+  const awayArtX = centrePosition.x - 40;
+  const leftArtEndX = centrePosition.x + 41;
 
   function* doorLegsFramesGen(): Generator<
     [DoorLegTextureId<S, Dark>, SpritesheetFrameDataMaybeWithPivot]
   > {
-    const partW = w + 8;
-    for (const [part, yOffset, h, pivotY] of [
-      ["threshold", 0, 24, 21],
-      ["pillar", 25, 20, 17],
-      ["base", 46, 20, 17],
+    // x is from the outside edge of the near half, and y from the top of the far half:
+    for (const { part, half, yOffset, x, y, w, h, pivotX, pivotY } of [
+      // near halves are wider, since their end shows:
+      {
+        part: "threshold",
+        half: "near",
+        yOffset: 0,
+        x: 0,
+        y: 0,
+        w: 24,
+        h: 24,
+        pivotX: 8,
+        pivotY: 21,
+      },
+      {
+        part: "threshold",
+        half: "far",
+        yOffset: 0,
+        x: 24,
+        y: 0,
+        w: 16,
+        h: 24,
+        pivotX: 0,
+        pivotY: 13,
+      },
+      {
+        part: "pillar",
+        half: "near",
+        yOffset: 25,
+        x: 0,
+        y: 5,
+        w: 24,
+        h: 15,
+        pivotX: 8,
+        pivotY: 12,
+      },
+      {
+        part: "pillar",
+        half: "far",
+        yOffset: 25,
+        x: 24,
+        y: 0,
+        w: 16,
+        h: 12,
+        pivotX: 0,
+        pivotY: 9,
+      },
+      {
+        part: "base",
+        half: "near",
+        yOffset: 46,
+        x: 0,
+        y: 5,
+        w: 24,
+        h: 15,
+        pivotX: 8,
+        pivotY: 12,
+      },
+      // the far base is drawn one pixel over the near one:
+      {
+        part: "base",
+        half: "far",
+        yOffset: 46,
+        x: 23,
+        y: 0,
+        w: 17,
+        h: 10,
+        pivotX: 1,
+        pivotY: 9,
+      },
     ] as const) {
       yield [
         `${prefix}.door.legs.${part}.d${octantIndexOfDirection(
           "left",
-        )}` as DoorLegTextureId<S, Dark>,
+        )}.${half}` as DoorLegTextureId<S, Dark>,
         {
           frame: {
-            x: centrePosition.x + 1,
-            y: centrePosition.y + yOffset,
-            w: partW,
+            x: leftArtEndX - x - w,
+            y: centrePosition.y + yOffset + y,
+            w,
             h,
-            pivot: { x: w, y: pivotY },
+            pivot: { x: w - pivotX, y: pivotY },
           },
         },
       ];
       yield [
         `${prefix}.door.legs.${part}.d${octantIndexOfDirection(
           "away",
-        )}` as DoorLegTextureId<S, Dark>,
+        )}.${half}` as DoorLegTextureId<S, Dark>,
         {
           frame: {
-            x: centrePosition.x - 40,
-            y: centrePosition.y + yOffset,
-            w: partW,
+            x: awayArtX + x,
+            y: centrePosition.y + yOffset + y,
+            w,
             h,
-            pivot: { x: 8, y: pivotY },
+            pivot: { x: pivotX, y: pivotY },
           },
         },
       ];
@@ -240,15 +313,13 @@ const frames = {
   ...doorLegsFrames("moonbase", { x: 955, y: 173 }),
   ...doorLegsFrames("moonbase", { x: 955, y: 387 }, true),
 
-  [`shadowMask.door.legs.threshold.double.d${octantIndexOfDirection("away")}` as const]:
+  [`shadowMask.door.legs.threshold.d${octantIndexOfDirection("away")}.near` as const]:
     {
-      frame: {
-        x: 292,
-        y: 547,
-        w: wallTileSize.w * 2,
-        h: 21,
-        pivot: { x: 0, y: 21 },
-      },
+      frame: { x: 292, y: 547, w: 16, h: 21, pivot: { x: 0, y: 21 } },
+    },
+  [`shadowMask.door.legs.threshold.d${octantIndexOfDirection("away")}.far` as const]:
+    {
+      frame: { x: 308, y: 547, w: 16, h: 21, pivot: { x: 0, y: 13 } },
     },
   [`generic.door.floatingThreshold.d${octantIndexOfDirection("left")}` as const]:
     {
@@ -272,34 +343,25 @@ const frames = {
         pivot: { x: 8, y: 12 },
       },
     },
-  [`shadowMask.door.floatingThreshold.double.d${octantIndexOfDirection(
-    "away",
-  )}` as const]: {
-    frame: {
-      x: 321,
-      y: 594,
-      w: 42,
-      h: 21,
-      // this is a bit of a hack, and relies on knowing how thick this the door legs
-      // are loaded at when they are loaded over-wide for the door tunnels:
-      //pivot: { x: 24, y: 28 },
-      // this is more accurate to the sprite, but still slightly off because the
-      // rendering of this makes it 0.5blocks deep, whereas it is actually slightly
-      // more (like ~0.6 or similar)
-      pivot: { x: 8, y: 20 },
-    },
-  },
-  [`shadow.door.floatingThreshold.double.d${octantIndexOfDirection("away")}` as const]:
+  // the floating threshold's shadow and mask pivots are sensitive to the depth
+  // of the door legs bb. They are accurate to the sprite, but still slightly
+  // off because the rendering of this makes it 0.5 blocks deep, whereas it is
+  // actually slightly more (like ~0.6 or similar)
+  [`shadowMask.door.floatingThreshold.d${octantIndexOfDirection("away")}.near` as const]:
     {
-      frame: {
-        x: 364,
-        y: 594,
-        w: 42,
-        h: 21,
-        // the legs are as deep as the wall is, so this pivot value is sensitive to the
-        // depth of the door legs bb:
-        pivot: { x: 8, y: 20 },
-      },
+      frame: { x: 321, y: 594, w: 24, h: 21, pivot: { x: 8, y: 20 } },
+    },
+  [`shadowMask.door.floatingThreshold.d${octantIndexOfDirection("away")}.far` as const]:
+    {
+      frame: { x: 345, y: 594, w: 18, h: 21, pivot: { x: 0, y: 12 } },
+    },
+  [`shadow.door.floatingThreshold.d${octantIndexOfDirection("away")}.near` as const]:
+    {
+      frame: { x: 364, y: 594, w: 24, h: 21, pivot: { x: 8, y: 20 } },
+    },
+  [`shadow.door.floatingThreshold.d${octantIndexOfDirection("away")}.far` as const]:
+    {
+      frame: { x: 388, y: 594, w: 18, h: 21, pivot: { x: 0, y: 12 } },
     },
   ...seriesOfNumberedTextures(
     `moonbase.wall.screen.window1.d${octantIndexOfDirection("away")}`,

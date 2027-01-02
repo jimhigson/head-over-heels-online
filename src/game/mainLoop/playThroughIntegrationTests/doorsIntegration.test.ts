@@ -8,6 +8,7 @@ import {
 import { headState, heelsState } from "../../../_testUtils/characterState";
 import { resetStore } from "../../../_testUtils/initStoreForTests";
 import { playGameThrough } from "../../../_testUtils/playGameThrough";
+import { blockSizePx } from "../../../model/blockSizePx";
 import { selectCurrentRoomState } from "../../gameState/gameStateSelectors/selectCurrentRoomState";
 
 beforeEach(() => {
@@ -164,3 +165,77 @@ test("character can slide down a wall and through a door", () => {
     },
   });
 });
+
+test.for([
+  { name: "lower", z: 0 },
+  { name: "upper", z: 5 },
+])(
+  "the $name of two doors, one above the other, leads to the door it is paired with",
+  ({ z }) => {
+    const gameState = setUpBasicGame({
+      firstRoomItems: {
+        head: {
+          type: "player",
+          position: { x: 1, y: 2.5, z },
+          config: { which: "head" },
+        },
+        // somewhere to stand, level with the door:
+        ...(z > 0 && {
+          platform: {
+            type: "block",
+            position: { x: 0, y: 2, z: z - 1 },
+            config: { style: "organic", times: { x: 2, y: 2 } },
+          },
+        }),
+        lowerDoor: {
+          type: "door",
+          position: { x: 0, y: 2, z: 0 },
+          config: {
+            direction: "right",
+            toRoom: secondRoomId,
+            toItemId: "lowerReturnDoor",
+          },
+        },
+        upperDoor: {
+          type: "door",
+          position: { x: 0, y: 2, z: 5 },
+          config: {
+            direction: "right",
+            toRoom: secondRoomId,
+            toItemId: "upperReturnDoor",
+          },
+        },
+      },
+      secondRoomItems: {
+        lowerReturnDoor: {
+          type: "door",
+          position: { x: 8, y: 2, z: 0 },
+          config: {
+            direction: "left",
+            toRoom: firstRoomId,
+            toItemId: "lowerDoor",
+          },
+        },
+        upperReturnDoor: {
+          type: "door",
+          position: { x: 8, y: 2, z: 5 },
+          config: {
+            direction: "left",
+            toRoom: firstRoomId,
+            toItemId: "upperDoor",
+          },
+        },
+      },
+    });
+
+    playGameThrough(gameState, {
+      setupInitialInput(mockInputStateTracker) {
+        mockInputStateTracker.mockDirectionPressed = "right";
+      },
+      until: () => selectCurrentRoomState(gameState)?.id === secondRoomId,
+      failAfter: 3_000,
+    });
+
+    expect(headState(gameState).box.z).toBe(z * blockSizePx.z);
+  },
+);

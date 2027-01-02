@@ -1,4 +1,6 @@
+import type { DoorLegsHalf } from "../../../sprites/spritesheet/spritesheetData/scenerySpritesheetData";
 import { octantIndexOfDirection } from "../../../utils/vectors/octantIndexOfDirection.ts" with { type: "macro" };
+import type { AxisXy } from "../../../utils/vectors/vectors";
 import type { ShadowCastSpriteOptions } from "../ShadowCastSpriteOptions";
 
 export const shadowLift: ShadowCastSpriteOptions = Object.freeze({
@@ -63,27 +65,43 @@ export const shadowWallX: ShadowCastSpriteOptions = Object.freeze({
   flipsOnOddQuarterCameraTurns: true,
 });
 
+const doorFloatingThresholdShadow = (
+  axis: AxisXy,
+  /**
+   * the half of the door that each of its blocks is, from the block at its position
+   */
+  halves: readonly DoorLegsHalf[],
+): ShadowCastSpriteOptions =>
+  Object.freeze({
+    subSpriteVariations: (x: number, y: number) => ({
+      textureId: `shadow.door.floatingThreshold.d${octantIndexOfDirection(
+        "away",
+      )}.${halves[axis === "x" ? x : y]}` as const,
+    }),
+    flipX: axis === "x",
+    flipsOnOddQuarterCameraTurns: true,
+  });
+
+const doorFloatingThresholdShadowsOnAxis = (axis: AxisXy) => ({
+  near: doorFloatingThresholdShadow(axis, ["near"]),
+  far: doorFloatingThresholdShadow(axis, ["far"]),
+  nearThenFar: doorFloatingThresholdShadow(axis, ["near", "far"]),
+  farThenNear: doorFloatingThresholdShadow(axis, ["far", "near"]),
+});
+
+/**
+ * the shadows of door thresholds without legs, by the door's along-wall axis
+ * and which halves of the door the threshold is under
+ */
+export const shadowDoorFloatingThresholds = {
+  x: doorFloatingThresholdShadowsOnAxis("x"),
+  y: doorFloatingThresholdShadowsOnAxis("y"),
+};
+
 /**
  * shadow textures baked for the door's physical axis at the base angle; the
  * shadow renderer flips them when the camera rotates onto an odd quarter turn
  */
-export const shadowDoorFloatingThresholdY: ShadowCastSpriteOptions =
-  Object.freeze({
-    textureId: `shadow.door.floatingThreshold.double.d${octantIndexOfDirection(
-      "away",
-    )}`,
-    flipsOnOddQuarterCameraTurns: true,
-  });
-
-export const shadowDoorFloatingThresholdX: ShadowCastSpriteOptions =
-  Object.freeze({
-    textureId: `shadow.door.floatingThreshold.double.d${octantIndexOfDirection(
-      "away",
-    )}`,
-    flipX: true,
-    flipsOnOddQuarterCameraTurns: true,
-  });
-
 export const shadowDoorFrameTopY: ShadowCastSpriteOptions = Object.freeze({
   textureId: `shadow.doorFrame.top.d${octantIndexOfDirection("away")}`,
   flipsOnOddQuarterCameraTurns: true,

@@ -1,14 +1,10 @@
 import { expect, test } from "vitest";
 
+import type { DoorRef } from "../../doorsBack";
 import { exitGameRoomId } from "../../ItemConfigMap";
 import { addDoor, campaignOf, newRoom } from "../testUtils";
 import type { VerifiableCampaign } from "../VerifiableCampaign";
-import {
-  allDoors,
-  candidatePartners,
-  type DoorRef,
-  resolveDoorPartner,
-} from "./doorPartner";
+import { allDoors, resolveDoorPartner } from "./doorPartner";
 
 const doorRef = (
   campaign: VerifiableCampaign<string>,
@@ -20,41 +16,6 @@ const doorRef = (
     .toArray();
   return ref;
 };
-
-test("candidatePartners finds the one door coming back", () => {
-  const roomA = newRoom();
-  const roomB = newRoom();
-  addDoor(roomA, "left", { toRoom: "roomB" });
-  const backDoorId = addDoor(roomB, "right", {
-    toRoom: "roomA",
-  });
-
-  const partners = candidatePartners(
-    campaignOf({ roomA, roomB }),
-    "roomA",
-    "roomB",
-    "left",
-  );
-
-  expect(partners.map((p) => p.doorId)).toEqual([backDoorId]);
-});
-
-test("candidatePartners counts several doors coming back", () => {
-  const roomA = newRoom();
-  const roomB = newRoom();
-  addDoor(roomA, "left", { toRoom: "roomB" });
-  addDoor(roomB, "right", { toRoom: "roomA" });
-  addDoor(roomB, "right", { toRoom: "roomA" });
-
-  const partners = candidatePartners(
-    campaignOf({ roomA, roomB }),
-    "roomA",
-    "roomB",
-    "left",
-  );
-
-  expect(partners).toHaveLength(2);
-});
 
 test("resolveDoorPartner: unambiguous single opposite-direction door back", () => {
   const roomA = newRoom();

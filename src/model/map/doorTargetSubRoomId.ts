@@ -1,7 +1,6 @@
-import { exitGameRoomId } from "../json/ItemConfigMap";
 import type { JsonItem } from "../json/JsonItem";
 import type { Campaign } from "../modelTypes";
-import { partnerDoorSubRoomId } from "./partnerDoorSubRoomId";
+import { partnerDoor } from "./partnerDoor";
 
 /**
  * the sub-room of its `toRoom` a door leads into: its `toSubRoom` if it has
@@ -14,14 +13,9 @@ export const doorTargetSubRoomId = <RoomId extends string>(
   roomId: RoomId,
   door: JsonItem<"door", RoomId, string>,
 ): string => {
-  const {
-    config: { toRoom },
-  } = door;
   return (
     door.config.meta?.toSubRoom ??
-    (toRoom === exitGameRoomId || !(toRoom in rooms) ?
-      undefined
-    : partnerDoorSubRoomId(rooms, roomId, door, toRoom)) ??
+    partnerDoor(rooms, roomId, door)?.subRoom ??
     "*"
   );
 };

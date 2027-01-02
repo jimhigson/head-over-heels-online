@@ -10,6 +10,7 @@ import {
   boxWithSize,
   originXyz,
   type Xy,
+  type Xyz,
   type XyzBox,
 } from "../../../utils/vectors/vectors";
 import type { EditorUnionOfAllItemInPlayTypes } from "../../editorTypes";
@@ -108,23 +109,26 @@ const pointIntersectsAABB = (
   return true;
 };
 
-export type PointerItemIntersection =
-  | "intersects-rendered"
+/**
+ * one face of a box, as a box with no depth
+ */
+const boxOfFace = (
+  box: Readonly<XyzBox>,
   /**
-   * A committed item the current preview overrides by changing or removing it.
-   * Has no drawn extent according to the RoomRenderer, since it is not on
-   * the .items property on the room given to the room renderer. This item is
-   * only kept on .itemsOverriddenByPreview which is editor specific so the
-   * RoomRenderer cannot consider the item.
-   *
-   * Despite not being rendered, an item may be chosen as the target for pointer
-   * interactions, for the sake of stability where the pointer needs to travel
-   * over items it is also changing, for example selecting a wall with the door
-   * tool while the selection is also causing the wall to be cut into to show
-   * the door preview.
+   * the normal of the face
    */
-  | "intersects-overridden-by-preview"
-  | "intersects-unrendered";
+  { x, y, z }: Xyz,
+): XyzBox => ({
+  x: box.x + (x > 0 ? box.xd : 0),
+  y: box.y + (y > 0 ? box.yd : 0),
+  z: box.z + (z > 0 ? box.zd : 0),
+  xd: x === 0 ? box.xd : 0,
+  yd: y === 0 ? box.yd : 0,
+  zd: z === 0 ? box.zd : 0,
+});
+
+export type PointerItemIntersection =
+  "intersects-rendered" | "intersects-unrendered";
 export type PointerItemMaybeIntersection =
   "non-intersecting" | PointerItemIntersection;
 
@@ -142,7 +146,27 @@ export const pointIntersectsItemAABB = (
   cameraAngle: Xy,
   /** the drawn extents, from the editor's room renderer */
   renderBoxes: RenderBoxes<EditorUnionOfAllItemInPlayTypes>,
+  /**
+   * the normal of the only face of the item to consider, drawn there or not.
+   * Omit to consider all of the item
+   */
+  face?: Xyz,
 ): PointerItemMaybeIntersection => {
+  if (face !== undefined) {
+    return (
+      (
+        !pointIntersectsAABB(
+          pointerXy,
+          boxOfFace(item.state.box, face),
+          cameraAngle,
+        )
+      ) ?
+        "non-intersecting"
+      : toolHandler.isFixedFaceInView(item, cameraAngle) ? "intersects-rendered"
+      : "intersects-unrendered"
+    );
+  }
+
   const drawnBox = itemDrawnBox(item, cameraAngle, renderBoxes);
 
   if (

@@ -22,6 +22,7 @@ import { getBehaviourForItemTypeAndConfig } from "../../itemBehaviours/attachBeh
 import { blockSizePx, veryHighZ } from "../../physics/mechanicsConstants";
 import { blockXyzToFineXyz } from "../../render/projections";
 import type { RoomDirectionalIndex } from "./buildRoomJsonDirectionalIndex";
+import { doorBlocks, doorLegsSections } from "./doorSupports";
 import { floorZAtPosition } from "./floorZAtPosition";
 import { isDoorOnFloorEdge } from "./isDoorOnFloorEdge";
 import { defaultBaseState } from "./itemDefaultState";
@@ -64,7 +65,6 @@ export function* loadDoor<RoomId extends string, RoomItemId extends string>(
 
   const onFloorEdge = isDoorOnFloorEdge(jsonDoor, directionalIndex);
   const floorZ = floorZAtPosition(position, directionalIndex) ?? 0;
-  const legHeight = position.z - floorZ;
 
   /**
    * the (world-space) sign of the door's out-of-room direction along
@@ -214,39 +214,54 @@ export function* loadDoor<RoomId extends string, RoomItemId extends string>(
     },
   };
 
-  // wall above the door, up to the ceiling:
-  const blockerAboveConfig =
-    unitTimesConfig satisfies ItemInPlayConfig<"blocker">;
-  yield {
-    ...jsonDoor,
-    ...{
-      type: "blocker",
-      hash: 0,
-      id: `${jsonItemId}/blockerAbove` as RoomItemId,
-      jsonItemId,
-      config: blockerAboveConfig,
-      [itemBehaviourKey]: getBehaviourForItemTypeAndConfig(
-        "blocker",
-        blockerAboveConfig,
-      ),
-      renders: false,
-      state: {
-        ...defaultBaseState(),
-        box: boxWithSize(
-          addXyz(framePartsOrigin, {
-            z: doorPostHeightPx,
-          }),
-          addXyz(
-            blockXyzToFineXyz({
-              [alongWallAxis]: 2,
-              [throughDoorAxis]: doorTunnelLengthBlocks,
-            }),
-            { [throughDoorAxis]: doorPostWidthInThroughDoorAxis, z: veryHighZ },
-          ),
+  const blocksOfDoor = doorBlocks(jsonDoor, directionalIndex.doors);
+
+  // wall above the door, up to the ceiling. Blocks with another door above
+  // are left to that door's legs:
+  const blocksToCeiling = blocksOfDoor.filter(
+    ({ isUnderDoor }) => !isUnderDoor,
+  );
+  if (blocksToCeiling.length > 0) {
+    const blockerAboveConfig: ItemInPlayConfig<"blocker"> = {
+      ...unitTimesConfig,
+      wallDirection: unitVectors[direction],
+    };
+    yield {
+      ...jsonDoor,
+      ...{
+        type: "blocker",
+        hash: 0,
+        id: `${jsonItemId}/blockerAbove` as RoomItemId,
+        jsonItemId,
+        config: blockerAboveConfig,
+        [itemBehaviourKey]: getBehaviourForItemTypeAndConfig(
+          "blocker",
+          blockerAboveConfig,
         ),
+        renders: false,
+        state: {
+          ...defaultBaseState(),
+          box: boxWithSize(
+            addXyz(framePartsOrigin, {
+              [alongWallAxis]:
+                blocksToCeiling[0].alongWall * blockSizePx[alongWallAxis],
+              z: doorPostHeightPx,
+            }),
+            addXyz(
+              blockXyzToFineXyz({
+                [alongWallAxis]: blocksToCeiling.length,
+                [throughDoorAxis]: doorTunnelLengthBlocks,
+              }),
+              {
+                [throughDoorAxis]: doorPostWidthInThroughDoorAxis,
+                z: veryHighZ,
+              },
+            ),
+          ),
+        },
       },
-    },
-  };
+    };
+  }
 
   // door portal:
   const portalConfig: ItemInPlayConfig<"portal", RoomId, RoomItemId> = {
@@ -304,23 +319,32 @@ export function* loadDoor<RoomId extends string, RoomItemId extends string>(
     },
   };
 
-  // door legs
-  if (legHeight !== 0) {
-    const legsConfig = {
+  for (const {
+    part,
+    startAlongWall,
+    blockCount,
+    standsOnZ,
+    isOnDoor,
+  } of doorLegsSections(blocksOfDoor, floorZ)) {
+    const legHeight = position.z - standsOnZ;
+    if (legHeight === 0) {
+      continue;
+    }
+    const legsConfig: ItemInPlayConfig<"doorLegs", RoomId, RoomItemId> = {
       ...jsonDoor.config,
       direction: unitVectors[direction],
       onFloorEdge,
-      style: "none",
-      side: "away", // TODO: look at typings - this isn't needed for hidden walls
       height: legHeight,
-      times: unitXyz,
+      part,
+      times: { ...unitXyz, [alongWallAxis]: blockCount },
+      ...(isOnDoor && { isOnDoor }),
     };
     yield {
       ...jsonDoor,
       ...{
         type: "doorLegs",
         hash: 0,
-        id: `${jsonItemId}/legs` as RoomItemId,
+        id: `${jsonItemId}/legs${part === "whole" ? "" : `/${part}`}` as RoomItemId,
         jsonItemId,
         config: legsConfig,
         [itemBehaviourKey]: getBehaviourForItemTypeAndConfig(
@@ -333,11 +357,14 @@ export function* loadDoor<RoomId extends string, RoomItemId extends string>(
           box: boxWithSize(
             {
               ...framePartsOrigin,
-              z: floorZ * blockSizePx.z,
+              [alongWallAxis]:
+                framePartsOrigin[alongWallAxis] +
+                startAlongWall * blockSizePx[alongWallAxis],
+              z: standsOnZ * blockSizePx.z,
             },
             addXyz(
               blockXyzToFineXyz({
-                [alongWallAxis]: 2,
+                [alongWallAxis]: blockCount,
                 [throughDoorAxis]: 0.5,
                 z: legHeight,
               }),

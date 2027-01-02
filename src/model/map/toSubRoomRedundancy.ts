@@ -3,7 +3,7 @@ import { exitGameRoomId } from "../json/ItemConfigMap";
 import type { JsonItem } from "../json/JsonItem";
 import type { Campaign } from "../modelTypes";
 import { isWholeRoomSubRooms } from "../RoomJson";
-import { partnerDoorSubRoomId } from "./partnerDoorSubRoomId";
+import { partnerDoor } from "./partnerDoor";
 
 /**
  * a door's `meta.toSubRoom` that has no effect, and why: its `toRoom` is
@@ -42,7 +42,7 @@ export const toSubRoomRedundancy = <RoomId extends string>(
   if (subRooms === undefined || isWholeRoomSubRooms(subRooms)) {
     return { type: "undivided", toSubRoom };
   }
-  return partnerDoorSubRoomId(rooms, roomId, door, toRoom) === toSubRoom ?
+  return partnerDoor(rooms, roomId, door)?.subRoom === toSubRoom ?
       { type: "inferable", toSubRoom }
     : undefined;
 };
