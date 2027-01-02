@@ -1,9 +1,9 @@
 import { campaignFormatVersion } from "../../model/modelTypes";
 import { Border } from "../../ui/Border";
-import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
 import { DialogHeader } from "../../ui/DialogHeader";
 import { DialogPortal } from "../../ui/DialogPortal";
+import { OkOrCancel } from "../../ui/OkOrCancel";
 
 export type MigrateCampaignDialogProps = {
   /**
@@ -46,24 +46,14 @@ export const MigrateCampaignDialog = ({
           <span class="text-multi-line text-lightGrey pt-1">
             The migration will be made permanent the next time you save.
           </span>
-          <div class="flex gap-1 justify-end text-white mt-1">
-            {onCancel !== undefined && (
-              <Button
-                class="px-1 py-half"
-                onClick={onCancel}
-                aria-label="Cancel"
-              >
-                Cancel
-              </Button>
-            )}
-            <Button
-              class="px-1 py-half bg-moss"
-              onClick={onMigrate}
-              aria-label="Migrate the campaign to the current format"
-            >
-              Migrate
-            </Button>
-          </div>
+          <OkOrCancel
+            class="mt-1"
+            okText="Migrate"
+            okAriaLabel="Migrate the campaign to the current format"
+            okClass="bg-moss"
+            onOk={onMigrate}
+            onCancel={onCancel}
+          />
         </Dialog>
       </div>
     </DialogPortal>

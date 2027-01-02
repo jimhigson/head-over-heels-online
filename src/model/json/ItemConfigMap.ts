@@ -20,7 +20,7 @@ export type ScrollConfig =
   | {
       gives: "scroll";
       source: "inline";
-      markdown: string | WritableNonEmptyTuple<string>;
+      markdown: string;
     }
   | {
       gives: "scroll";

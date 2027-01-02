@@ -11,12 +11,12 @@ import {
 import type { WakesOn } from "../../json/utilityJsonConfigTypes";
 import type { CampaignToMigrate } from "../CampaignToMigrate";
 import { isLegacyMonsterKind } from "../legacyMonsterKinds";
-import type { RoomToMigrate } from "../RoomToMigrate";
+import type { ItemToMigrate, RoomToMigrate } from "../RoomToMigrate";
 
 /**
  * an item's json in format 4, as far as the migration to format 5 reads it
  */
-type ItemInFormat4 = UnknownRecord & { type: string; config: UnknownRecord };
+type ItemInFormat4 = ItemToMigrate;
 
 /**
  * a room's json in format 4, as far as the migration to format 5 reads it

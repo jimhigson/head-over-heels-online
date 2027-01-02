@@ -32,7 +32,7 @@ test("flags a heading missing its space in a later paragraph", () => {
     config: {
       gives: "scroll",
       source: "inline",
-      markdown: ["## Fine", "text", "###Not fine"],
+      markdown: "## Fine\n\ntext\n\n###Not fine",
     },
   });
 
@@ -53,7 +53,7 @@ test("accepts headings with their space", () => {
     config: {
       gives: "scroll",
       source: "inline",
-      markdown: ["## Fine", "### Also\tfine", "a #hash mid-line"],
+      markdown: "## Fine\n\n### Also\tfine\n\na #hash mid-line",
     },
   });
 
@@ -129,7 +129,7 @@ test("fixing a heading adds its space, keeping the rest of the scroll", () => {
     config: {
       gives: "scroll",
       source: "inline",
-      markdown: ["##Emperors\nThe Emperor\n###Guards", "## Fine", "##Emperors"],
+      markdown: "##Emperors\nThe Emperor\n###Guards\n\n## Fine\n\n##Emperors",
     },
   });
   const campaign = campaignOf({ roomA });
@@ -145,11 +145,7 @@ test("fixing a heading adds its space, keeping the rest of the scroll", () => {
     config: {
       gives: "scroll",
       source: "inline",
-      markdown: [
-        "## Emperors\nThe Emperor\n###Guards",
-        "## Fine",
-        "## Emperors",
-      ],
+      markdown: "## Emperors\nThe Emperor\n###Guards\n\n## Fine\n\n## Emperors",
     },
   });
 });
@@ -221,11 +217,13 @@ test("flags each problem in a scroll once", () => {
     config: {
       gives: "scroll",
       source: "inline",
-      markdown: [
-        "##Please\n![](texture-cyberman_towards)one",
-        "##Please\n![](texture-cyberman_towards?float-right)two",
-        "![](texture-heels_standing_towards)three",
-      ],
+      markdown: `##Please
+![](texture-cyberman_towards)one
+
+##Please
+![](texture-cyberman_towards?float-right)two
+
+![](texture-heels_standing_towards)three`,
     },
   });
 
@@ -251,13 +249,15 @@ test("accepts images of textures and animations, with or without other classes",
     config: {
       gives: "scroll",
       source: "inline",
-      markdown: [
-        "![](texture-doughnuts)one",
-        "![](texture-crown_bookworld?float-right)two",
-        "![](texture-animated-dalek?float-right&clear-right)three",
-        "![](texture-animated-reversed-dalek)four",
-        "![](texture-sticks ?float-left&clear-left)five",
-      ],
+      markdown: `![](texture-doughnuts)one
+
+![](texture-crown_bookworld?float-right)two
+
+![](texture-animated-dalek?float-right&clear-right)three
+
+![](texture-animated-reversed-dalek)four
+
+![](texture-sticks ?float-left&clear-left)five`,
     },
   });
 
@@ -272,10 +272,8 @@ test("fixing an image changes every image of its texture, keeping their other cl
     config: {
       gives: "scroll",
       source: "inline",
-      markdown: [
-        "![](texture-blacktooth_wall_shield_away?bg-pureBlack&float-right)one",
-        "![](texture-blacktooth_wall_shield_away)two![](texture-doughnuts)",
-      ],
+      markdown:
+        "![](texture-blacktooth_wall_shield_away?bg-pureBlack&float-right)one\n\n![](texture-blacktooth_wall_shield_away)two![](texture-doughnuts)",
     },
   });
   const campaign = campaignOf({ roomA });
@@ -291,10 +289,8 @@ test("fixing an image changes every image of its texture, keeping their other cl
     config: {
       gives: "scroll",
       source: "inline",
-      markdown: [
-        "![](texture-blacktooth_wall_shield_d2?bg-pureBlack&float-right)one",
-        "![](texture-blacktooth_wall_shield_d2)two![](texture-doughnuts)",
-      ],
+      markdown:
+        "![](texture-blacktooth_wall_shield_d2?bg-pureBlack&float-right)one\n\n![](texture-blacktooth_wall_shield_d2)two![](texture-doughnuts)",
     },
   });
 });
@@ -307,10 +303,11 @@ test("applying every fix in turn leaves no problems", () => {
     config: {
       gives: "scroll",
       source: "inline",
-      markdown: [
-        "##Please\n![](texture-cyberman_towards)one",
-        "###Again\n![](texture-heels_walking_towards_2)two",
-      ],
+      markdown: `##Please
+![](texture-cyberman_towards)one
+
+###Again
+![](texture-heels_walking_towards_2)two`,
     },
   });
   const campaign = campaignOf({ roomA });
@@ -334,10 +331,8 @@ test("applying every fix in turn leaves no problems when an image fix changes a 
     config: {
       gives: "scroll",
       source: "inline",
-      markdown: [
-        "![](texture-cyberman_towards)a",
-        "##Cyberman ![](texture-cyberman_towards)",
-      ],
+      markdown:
+        "![](texture-cyberman_towards)a\n\n##Cyberman ![](texture-cyberman_towards)",
     },
   });
   const campaign = campaignOf({ roomA });

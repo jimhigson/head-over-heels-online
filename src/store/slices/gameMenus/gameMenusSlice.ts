@@ -621,12 +621,7 @@ export const gameMenusSlice = createSlice({
               lingerMs: 0,
               closingAt: undefined,
               openedAt,
-              menuParam: {
-                markdown:
-                  Array.isArray(scrollConfig.markdown) ?
-                    scrollConfig.markdown.join("\n\n")
-                  : scrollConfig.markdown,
-              },
+              menuParam: { markdown: scrollConfig.markdown },
             },
           ],
       );

@@ -660,7 +660,7 @@
                                       "$ref": "#/definitions/emits_movingPlatform_c3d1ce"
                                     },
                                     {
-                                      "$ref": "#/definitions/emits_pickup_14c56f"
+                                      "$ref": "#/definitions/emits_pickup_223d36"
                                     },
                                     {
                                       "$ref": "#/definitions/emits_portableBlock_67d198"
@@ -753,7 +753,7 @@
                             "$ref": "#/definitions/emits_movingPlatform_c3d1ce"
                           },
                           {
-                            "$ref": "#/definitions/emits_pickup_14c56f"
+                            "$ref": "#/definitions/emits_pickup_223d36"
                           },
                           {
                             "$ref": "#/definitions/emits_portableBlock_67d198"
@@ -862,7 +862,7 @@
                                           "$ref": "#/definitions/emits_movingPlatform_c3d1ce"
                                         },
                                         {
-                                          "$ref": "#/definitions/emits_pickup_14c56f"
+                                          "$ref": "#/definitions/emits_pickup_223d36"
                                         },
                                         {
                                           "$ref": "#/definitions/emits_portableBlock_67d198"
@@ -1513,7 +1513,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "config": {
-                    "$ref": "#/definitions/pickup_config_dc02ee"
+                    "$ref": "#/definitions/pickup_config_c9b984"
                   },
                   "position": {
                     "$ref": "#/definitions/position_89ff45"
@@ -3774,11 +3774,11 @@
       "required": ["type", "config"],
       "type": "object"
     },
-    "emits_pickup_14c56f": {
+    "emits_pickup_223d36": {
       "additionalProperties": false,
       "properties": {
         "config": {
-          "$ref": "#/definitions/pickup_config_dc02ee"
+          "$ref": "#/definitions/pickup_config_c9b984"
         },
         "type": {
           "const": "pickup",
@@ -4614,6 +4614,24 @@
       "required": ["gives", "planet"],
       "type": "object"
     },
+    "pickup_config_968267": {
+      "additionalProperties": false,
+      "properties": {
+        "gives": {
+          "const": "scroll",
+          "type": "string"
+        },
+        "markdown": {
+          "type": "string"
+        },
+        "source": {
+          "const": "inline",
+          "type": "string"
+        }
+      },
+      "required": ["gives", "source", "markdown"],
+      "type": "object"
+    },
     "pickup_config_c929fe": {
       "additionalProperties": false,
       "properties": {
@@ -4632,31 +4650,13 @@
       "required": ["gives", "source", "page"],
       "type": "object"
     },
-    "pickup_config_d6103c": {
-      "additionalProperties": false,
-      "properties": {
-        "gives": {
-          "const": "scroll",
-          "type": "string"
-        },
-        "markdown": {
-          "$ref": "#/definitions/pickup_markdown_33c0f7"
-        },
-        "source": {
-          "const": "inline",
-          "type": "string"
-        }
-      },
-      "required": ["gives", "source", "markdown"],
-      "type": "object"
-    },
-    "pickup_config_dc02ee": {
+    "pickup_config_c9b984": {
       "anyOf": [
         {
           "$ref": "#/definitions/pickup_config_32188a"
         },
         {
-          "$ref": "#/definitions/pickup_config_d6103c"
+          "$ref": "#/definitions/pickup_config_968267"
         },
         {
           "$ref": "#/definitions/pickup_config_c929fe"
@@ -4678,23 +4678,6 @@
         "shield"
       ],
       "type": "string"
-    },
-    "pickup_markdown_33c0f7": {
-      "anyOf": [
-        {
-          "$ref": "#/definitions/pickup_markdown_a51f75"
-        },
-        {
-          "type": "string"
-        }
-      ]
-    },
-    "pickup_markdown_a51f75": {
-      "items": {
-        "type": "string"
-      },
-      "minItems": 1,
-      "type": "array"
     },
     "pickup_page_aa9e0b": {
       "enum": [

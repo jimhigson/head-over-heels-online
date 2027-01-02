@@ -1,8 +1,7 @@
 import { useEditorAppSelector } from "../../store/store";
-import { MenuHeader } from "../../ui/menuBar/MenuHeader";
 import { MenuItem } from "../../ui/menuBar/MenuItem";
 import { ItemActionMenuItems } from "../RoomEditingArea/contextMenu/ItemActionMenuItems";
-import { useSelectionLabel } from "../RoomEditingArea/contextMenu/useSelectionLabel";
+import { SelectionMenuHeader } from "../RoomEditingArea/contextMenu/SelectionMenuHeader";
 import {
   selectActiveOpenRoomId,
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections,
@@ -15,13 +14,11 @@ export const ItemMenuItems = () => {
       selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelections(state)
         .length > 0,
   );
-  const selectionLabel = useSelectionLabel(
-    useEditorAppSelector(selectActiveOpenRoomId),
-  );
+  const activeOpenRoomId = useEditorAppSelector(selectActiveOpenRoomId);
 
   return somethingSelected ?
       <>
-        {selectionLabel !== undefined && <MenuHeader label={selectionLabel} />}
+        <SelectionMenuHeader openRoomId={activeOpenRoomId} />
         <ItemActionMenuItems />
       </>
     : <MenuItem label="No items selected" disabled onSelect={() => {}} />;

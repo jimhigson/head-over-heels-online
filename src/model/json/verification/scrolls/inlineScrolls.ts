@@ -7,10 +7,7 @@ import type { VerifiableCampaign } from "../VerifiableCampaign";
 export type InlineScroll<RoomId extends string> = {
   roomId: RoomId;
   itemId: string;
-  /**
-   * the scroll's markdown - one string per paragraph when written as an array
-   */
-  markdowns: readonly string[];
+  markdown: string;
 };
 
 /**
@@ -29,20 +26,15 @@ export function* inlineScrolls<RoomId extends string>(
         pickup.config.gives === "scroll" &&
         pickup.config.source === "inline"
       ) {
-        const { markdown } = pickup.config;
-        yield {
-          roomId,
-          itemId,
-          markdowns: typeof markdown === "string" ? [markdown] : markdown,
-        };
+        yield { roomId, itemId, markdown: pickup.config.markdown };
       }
     }
   }
 }
 
 /**
- * the campaign with one inline scroll's markdown changed, paragraph by
- * paragraph. Throws if the item is not an inline scroll, or nothing changed
+ * the campaign with one inline scroll's markdown changed. Throws if the item is
+ * not an inline scroll, or nothing changed
  */
 export const withInlineScrollMarkdownMapped = <RoomId extends string>(
   campaign: VerifiableCampaign<RoomId>,
@@ -63,14 +55,7 @@ export const withInlineScrollMarkdownMapped = <RoomId extends string>(
           `item ‘${itemId}’ in ‘${roomId}’ is not a scroll with inline markdown`,
         );
       }
-      const { config } = item;
-      if (typeof config.markdown === "string") {
-        config.markdown = mapMarkdown(config.markdown);
-      } else {
-        for (const [index, markdown] of config.markdown.entries()) {
-          config.markdown[index] = mapMarkdown(markdown);
-        }
-      }
+      item.config.markdown = mapMarkdown(item.config.markdown);
     },
   );
   if (mappedCampaign === campaign) {

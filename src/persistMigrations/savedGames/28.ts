@@ -61,6 +61,10 @@ import {
   migrateFacingToDirectionInPlace,
   migrateRoomControlsFacingInPlace,
 } from "../../model/migrations/7/7";
+import {
+  migrateScrollInPlace,
+  migrateScrollsInPlace,
+} from "../../model/migrations/9/9";
 import type { CharacterName } from "../../model/modelTypes";
 import { roomItemsIterable } from "../../model/roomItemsInPlayIterators";
 import type { Progression, RoomStateItems } from "../../model/RoomState";
@@ -434,6 +438,8 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
     migrateVerticalLinkDirectionsInPlace(room.roomJson);
     // Needed for saves from v27 (released August 2026) and earlier.
     migrateRoomControlsFacingInPlace(room.roomJson);
+    // Needed for saves from v27 (released August 2026) and earlier.
+    migrateScrollsInPlace(room.roomJson);
 
     // saves from before change-tracking was a progression count omit these:
     //
@@ -469,6 +475,8 @@ export const migrateSavedCharacterRoomsInPlace = <RoomId extends string>(
       migrateItemJsonRenamedFieldsInPlace(item);
       migrateItemJsonLocomotionAndWakesOnInPlace(item);
       migrateItemJsonDisappearingInPlace(item);
+      // Needed for saves from v27 (released August 2026) and earlier.
+      migrateScrollInPlace(item);
       // monsters, moving platforms, charles and the players:
       //
       // Needed for saves from v27 (released August 2026) and earlier.

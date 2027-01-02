@@ -3,7 +3,6 @@ import { useCallback } from "preact/hooks";
 import { useAppDispatch } from "../../../store/hooks";
 import { useEditorAppSelector } from "../../../store/store";
 import { ContextMenu } from "../../../ui/command/ContextMenu";
-import { MenuHeader } from "../../../ui/menuBar/MenuHeader";
 import type { Xy } from "../../../utils/vectors/vectors";
 import {
   closeItemContextMenu,
@@ -12,8 +11,8 @@ import {
 import { useOpenRoomPane } from "../useOpenRoomPane";
 import { useEditorViewport } from "../viewport/EditorViewportProvider";
 import { ItemActionMenuItems } from "./ItemActionMenuItems";
+import { SelectionMenuHeader } from "./SelectionMenuHeader";
 import { TargetsToolMenuItems } from "./TargetsToolMenuItems";
-import { useSelectionLabel } from "./useSelectionLabel";
 
 export type ItemContextMenuProps = {
   /** the element the room is rendered into, used to anchor the menu to the cursor */
@@ -32,7 +31,6 @@ export const ItemContextMenu = ({ renderArea }: ItemContextMenuProps) => {
     selectOpenRoomContextMenu(state, openRoomId),
   );
   const viewport = useEditorViewport();
-  const selectionLabel = useSelectionLabel(openRoomId);
 
   const close = useCallback(() => dispatch(closeItemContextMenu()), [dispatch]);
 
@@ -55,7 +53,7 @@ export const ItemContextMenu = ({ renderArea }: ItemContextMenuProps) => {
 
   return (
     <ContextMenu open={open} onClose={close} anchor={anchor}>
-      {selectionLabel !== undefined && <MenuHeader label={selectionLabel} />}
+      <SelectionMenuHeader openRoomId={openRoomId} />
       {/* Each action component decides to render or not (no conditionality here) */}
       <ItemActionMenuItems />
       <TargetsToolMenuItems jsonItemId={contextMenu?.jsonItemId} />

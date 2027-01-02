@@ -8,6 +8,7 @@ import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
 import { DialogHeader } from "../../ui/DialogHeader";
 import { DialogPortal } from "../../ui/DialogPortal";
+import { OkOrCancel } from "../../ui/OkOrCancel";
 import { SpinnerHeels } from "../../ui/Spinner";
 import { Tab } from "../../ui/tabs/Tab";
 import { TabBar } from "../../ui/tabs/TabBar";
@@ -230,7 +231,12 @@ export const ChooseTeleporterDestinationDialog = ({
               `lands in room ‘${toRoom}’ on teleporter ‘${landingItemId}’ (by default)`
             : `lands in room ‘${toRoom}’ on item ‘${landingItemId}’`}
           </span>
-          <div class="flex flex-wrap gap-1 text-white items-center">
+          <OkOrCancel
+            onOk={ok}
+            okDisabled={!canOk}
+            okShortcutKeys={okShortcutKeys}
+            onCancel={onCancel}
+          >
             <Button
               aria-label="Clear item"
               onClick={() =>
@@ -241,23 +247,7 @@ export const ChooseTeleporterDestinationDialog = ({
             >
               <span class="text-single-line">Clear item</span>
             </Button>
-            <Button
-              aria-label="Cancel"
-              onClick={onCancel}
-              class="px-1 py-half self-stretch ml-auto"
-            >
-              <span class="text-single-line">Cancel</span>
-            </Button>
-            <Button
-              aria-label="OK"
-              onClick={ok}
-              disabled={!canOk}
-              shortcutKeys={okShortcutKeys}
-              class="bg-midRed px-1 py-half"
-            >
-              <span class="text-single-line">OK</span>
-            </Button>
-          </div>
+          </OkOrCancel>
         </Dialog>
       </div>
     </DialogPortal>

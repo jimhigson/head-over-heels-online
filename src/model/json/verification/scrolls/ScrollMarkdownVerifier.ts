@@ -67,11 +67,9 @@ const fixOrderOfProblemType = {
  * each problem in a scroll's markdown once, however many times it is
  * repeated, in an order they can all be fixed in turn
  */
-const distinctProblems = (markdowns: readonly string[]): MarkdownProblem[] =>
+const distinctProblems = (markdown: string): MarkdownProblem[] =>
   new Map(
-    markdowns
-      .values()
-      .flatMap(markdownValid)
+    markdownValid(markdown)
       // problems are plain, flat objects, so equal ones stringify the same
       .map((problem): [string, MarkdownProblem] => [
         JSON.stringify(problem),
@@ -157,8 +155,8 @@ export class ScrollMarkdownVerifier<
   ): Generator<
     CampaignVerificationIssue<ScrollMarkdownProblem<RoomId>, RoomId>
   > {
-    for (const { roomId, itemId, markdowns } of inlineScrolls(campaign)) {
-      for (const problem of distinctProblems(markdowns)) {
+    for (const { roomId, itemId, markdown } of inlineScrolls(campaign)) {
+      for (const problem of distinctProblems(markdown)) {
         const issueData = { roomId, itemId, problem };
         yield {
           severity: "warning",

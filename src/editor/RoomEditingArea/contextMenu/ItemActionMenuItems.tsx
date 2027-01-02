@@ -14,6 +14,7 @@ import { FlipSwitchMenuItem } from "./FlipSwitchMenuItem";
 import { FloorMenuItems } from "./FloorMenuItems";
 import { MakeHoleMenuItem } from "./MakeHoleMenuItem";
 import { MirrorOrientationMenuItems } from "./MirrorOrientationMenuItems";
+import { ScrollMenuItem } from "./ScrollMenuItem";
 import { SelectAllOfTypeMenuItems } from "./SelectAllOfTypeMenuItems";
 import { SnapToGridMenuItems } from "./SnapToGridMenuItems";
 import { TargetedByMenuItems } from "./TargetedByMenuItems";
@@ -47,6 +48,7 @@ export const ItemActionMenuItems = () => {
       <ConfigFieldMenuItems field="disappearing" />
       <ConfigFieldMenuItems field="locomotion" />
       <TeleporterDestinationMenuItem />
+      <ScrollMenuItem />
       <EditTargetsMenuItem />
       <FlipSwitchMenuItem />
       <DoorGameEndMenuItem />

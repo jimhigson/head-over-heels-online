@@ -50,4 +50,4 @@ Only include images if they are relevant and the scroll is long enough to warran
 
 ## Output
 
-Write the scroll content as markdown. After the user approves the content, suggest they use `/md-to-json-string` to convert it for embedding in room JSON.
+Write the scroll content as markdown, in a `markdown` code block. In room json, a scroll's `markdown` is the whole text as one string.

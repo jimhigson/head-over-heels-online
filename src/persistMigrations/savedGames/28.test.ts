@@ -398,3 +398,40 @@ test("a saved mirror that last flipped clockwise last rotated clockwise", () => 
   expect(mirror).toMatchObject({ state: { rotates: "clockwise" } });
   expect(mirror!.state).not.toHaveProperty("flipDirection");
 });
+
+test("a saved scroll has the parts of its markdown joined, in its room's json and in play", () => {
+  const scroll = () => ({
+    type: "pickup",
+    id: "scroll",
+    config: {
+      gives: "scroll",
+      source: "inline",
+      markdown: ["## Notice", "To all minions"],
+    },
+  });
+  const savedCharacterRooms = {
+    head: {
+      roomJson: {
+        id: "room",
+        planet: "blacktooth",
+        color: { hue: "cyan", shade: "basic" },
+        items: { scroll: scroll() },
+      },
+      roomTime: 0,
+      progression: 0,
+      items: {
+        scroll: {
+          ...scroll(),
+          state: { box: { x: 0, y: 0, z: 0, xd: 0, yd: 0, zd: 0 } },
+        },
+      },
+    },
+  } as unknown as SavedCharacterRooms<string>;
+
+  migrateSavedCharacterRoomsInPlace(savedCharacterRooms);
+
+  const migratedConfig = { markdown: "## Notice\n\nTo all minions" };
+  const { roomJson, items } = savedCharacterRooms.head!;
+  expect(roomJson.items["scroll"]!.config).toMatchObject(migratedConfig);
+  expect(items["scroll"]!.config).toMatchObject(migratedConfig);
+});

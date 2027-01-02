@@ -11,7 +11,9 @@ export type ItemTypeIconsProps = {
  * one icon per type of item, eg a switch and a button
  */
 export const ItemTypeIcons = ({ jsonItems, scenery }: ItemTypeIconsProps) => (
-  <span class="inline-flex items-center">
+  // max-h-1 keeps tall sprites such as doors from stretching menu items
+  // and the item tools buttons too tall
+  <span class="inline-flex items-center max-h-1">
     {Map.groupBy<EditorJsonItemUnion["type"], EditorJsonItemUnion>(
       jsonItems,
       ({ type }) => type,
