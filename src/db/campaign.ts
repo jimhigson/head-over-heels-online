@@ -84,13 +84,15 @@ export const saveCampaignToDb = async (
    */
   db: CampaignDbClient,
   /**
-   * the new version's row, less what the db decides: its owner and version
+   * the new version's row, less the version, which the db decides. The db
+   * refuses it unless its owner is the logged-in user
    */
   {
+    created_by: userId,
     name,
     data,
     published,
-  }: Pick<CampaignDbRowDao, "data" | "name" | "published">,
+  }: Pick<CampaignDbRowDao, "created_by" | "data" | "name" | "published">,
   {
     baseVersion,
     force = false,
@@ -102,6 +104,7 @@ export const saveCampaignToDb = async (
   },
 ): Promise<number> => {
   const res = await db.rpc("save_campaign_version", {
+    p_created_by: userId,
     p_name: name,
     p_data: data,
     p_published: published,

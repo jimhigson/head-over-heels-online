@@ -93,7 +93,7 @@ jobs:
           - suite: gameLifecycle
             pattern: "persistOnReload reincarnationStack gameComplete quitGameFlow offlineCampaignCache"
           - suite: remoteData
-            pattern: "campaignLoadFailure dbCampaignRestart loadingBorder"
+            pattern: "campaignLoadFailure dbCampaignRestart loadingBorder mapPageMessages"
           # specs that own their db data, in the e2e db (*.localDb.spec.ts)
           - suite: localDb
             pattern: "communityGamesList"
