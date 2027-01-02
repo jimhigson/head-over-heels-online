@@ -1,7 +1,7 @@
 import { startEditorListening } from "../../store/listenerMiddleware";
 import { entries } from "../../utils/entries";
 import type { EditorRoomJson } from "../editorTypes";
-import { forgetRoomPreviewsImage } from "./roomPreviewsApiSlice";
+import { forgetRoomPreviewsImage } from "./roomPreviewsApi";
 
 /**
  * forgets the preview of every room that leaves the campaign, however it left -
@@ -12,20 +12,17 @@ export const registerForgetRemovedRoomPreviewsListener = () =>
     predicate: (_action, currentState, originalState) =>
       currentState.levelEditor.campaignInProgress.rooms !==
       originalState.levelEditor.campaignInProgress.rooms,
-    effect(_action, { getState, getOriginalState, dispatch }) {
+    effect(_action, { getState, getOriginalState }) {
       const { rooms } = getState().levelEditor.campaignInProgress;
       const { rooms: previousRooms } =
         getOriginalState().levelEditor.campaignInProgress;
 
       for (const [roomId, room] of entries(previousRooms)) {
         if (!(roomId in rooms)) {
-          forgetRoomPreviewsImage(
-            { dispatch },
-            {
-              roomId,
-              room: room as EditorRoomJson,
-            },
-          );
+          forgetRoomPreviewsImage({
+            roomId,
+            room: room as EditorRoomJson,
+          });
         }
       }
     },

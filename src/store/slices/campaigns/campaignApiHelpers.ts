@@ -6,7 +6,7 @@ import type {
 } from "../../../utils/redux/api/createRequestThunks";
 import { createSerialisableErrors } from "../../../utils/redux/createSerialisableErrors";
 import { store } from "../../store";
-import { loadCampaignsByLocator } from "./campaignsApiSlice";
+import { loadCampaignsByLocator } from "./campaignsApi";
 import { selectMaybeCampaignPromise } from "./selectMaybeCampaignPromise";
 
 /**
@@ -19,7 +19,6 @@ export const loadCampaignFromApi = async <RoomId extends string>(
   requestOptions: RequestOptions = emptyObject,
 ): Promise<ApiResult<Campaign<RoomId>>> => {
   const requestResult = await loadCampaignsByLocator(
-    store,
     campaignLocator,
     requestOptions,
   );

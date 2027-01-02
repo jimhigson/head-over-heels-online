@@ -281,10 +281,6 @@ export const {
   useCampaignsLatestVersionNumberRequest,
   useCampaignsUsernameRequest,
   useCampaignsVersionsRequest,
-  loadCampaignsDirectory,
-  postCampaignsByLocator,
-  loadCampaignsByLocator,
-  loadCampaignsLatestVersionNumber,
   selectCampaignsByLocator,
 } = campaignsApi;
 

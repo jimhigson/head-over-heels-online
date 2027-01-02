@@ -11,7 +11,7 @@ import {
   type DbCampaignLocator,
   latestCampaignVersion,
 } from "../../model/modelTypes";
-import { loadCampaignsDirectory } from "../../store/slices/campaigns/campaignsApiSlice";
+import { loadCampaignsDirectory } from "../../store/slices/campaigns/campaignsApi";
 import { type EditorRootState, editorStore } from "../../store/store";
 import { emptyObject } from "../../utils/empty";
 import { objectEntriesIter, valuesIter } from "../../utils/entries";
@@ -163,7 +163,6 @@ const playtestUrlForInput = async ({
  */
 const userIdsForUsername = async (username: string): Promise<string[]> => {
   const campaignDirectoryResult = await loadCampaignsDirectory(
-    editorStore,
     { publishedOnly: false },
     { forceNewRequest: true },
   );

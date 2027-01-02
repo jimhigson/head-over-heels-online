@@ -1,8 +1,8 @@
 import type { Promisable } from "type-fest";
 
 import type { ExportedSoundId } from "../../_generated/sfxdex/soundIds";
+import { loadSoundsById } from "../../store/slices/sounds/soundsApi";
 import {
-  loadSoundsById,
   selectIsSoundLoaded,
   selectLoadedSound,
 } from "../../store/slices/sounds/soundsApiSlice";
@@ -16,7 +16,7 @@ const loadAndPlay = async (
   play: (buffer: AudioBuffer) => void,
 ): Promise<AudioBuffer> => {
   const buffer = dataOrThrow(
-    await loadSoundsById(store, { soundId }),
+    await loadSoundsById({ soundId }),
     `could not load sound ${soundId}`,
   );
   play(buffer);

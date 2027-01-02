@@ -10,14 +10,14 @@ import {
 } from "../model/modelTypes";
 import { Spritesheets } from "../sprites/spritesheet/Spritesheets";
 import { loadCampaignFromApi } from "../store/slices/campaigns/campaignApiHelpers";
-import { loadFontsUi } from "../store/slices/fonts/fontsApiSlice";
+import { loadFontsUi } from "../store/slices/fonts/fontsApi";
 import {
   gameRestoreFromSave,
   roomExplored,
 } from "../store/slices/gameInPlay/gameInPlaySlice";
 import { selectSaveForCampaign } from "../store/slices/savedGames/savedGamesSlice";
 import { selectSpritesheetSmoothUpscale } from "../store/slices/smoothing/selectSpritesheetSmoothUpscale";
-import { loadSoundCategory } from "../store/slices/sounds/soundsApiSlice";
+import { loadSoundCategory } from "../store/slices/sounds/soundsApi";
 import { store } from "../store/store";
 import { trackTextures } from "../textureInspector/trackTextures";
 import { stopAppAutoRendering } from "../utils/pixi/stopAppAutoRendering";
@@ -63,12 +63,12 @@ export const gameMain = async <RoomId extends string>(
     loadCampaignFromApi<RoomId>(campaignLocator),
     // make sure the game waits on the fonts being loaded so it doesn't fall back
     // to a default browser font
-    loadFontsUi(store, {
+    loadFontsUi({
       variant: uiFontVariantAtResolution(
         selectSpritesheetSmoothUpscale(store.getState()),
       ),
     }),
-    loadSoundCategory(store, "requiredForGameplay"),
+    loadSoundCategory("requiredForGameplay"),
     app.init({
       background: "#000000",
       // run on the shared ticker to keep in sync with the input state tracker

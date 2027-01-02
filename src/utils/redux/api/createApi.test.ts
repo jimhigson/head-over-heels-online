@@ -20,7 +20,7 @@ const createStoreWith = <ApiSlice extends Slice>(apiSlice: ApiSlice) =>
 test("requests of the same thing while one is in flight share it", async () => {
   let requestCount = 0;
   let finishRequest = () => {};
-  const { slice, loadUsersUsername } = createApi({
+  const { slice, bindToStore } = createApi({
     name: "users",
     endpoints: {
       username: {
@@ -35,9 +35,10 @@ test("requests of the same thing while one is in flight share it", async () => {
     },
   });
   const store = createStoreWith(slice);
+  const { loadUsersUsername } = bindToStore(store);
 
-  const firstRequest = loadUsersUsername(store, { userId: "user1" });
-  const secondRequest = loadUsersUsername(store, { userId: "user1" });
+  const firstRequest = loadUsersUsername({ userId: "user1" });
+  const secondRequest = loadUsersUsername({ userId: "user1" });
   finishRequest();
 
   expect<[Array<ApiResult<string>>, number]>([
@@ -54,7 +55,7 @@ test("requests of the same thing while one is in flight share it", async () => {
 
 test("something requested this session is requested again only if forced", async () => {
   let requestCount = 0;
-  const { slice, loadUsersUsername } = createApi({
+  const { slice, bindToStore } = createApi({
     name: "users",
     endpoints: {
       username: {
@@ -63,15 +64,12 @@ test("something requested this session is requested again only if forced", async
     },
   });
   const store = createStoreWith(slice);
+  const { loadUsersUsername } = bindToStore(store);
 
   expect<Array<ApiResult<string>>>([
-    await loadUsersUsername(store, { userId: "user1" }),
-    await loadUsersUsername(store, { userId: "user1" }),
-    await loadUsersUsername(
-      store,
-      { userId: "user1" },
-      { forceNewRequest: true },
-    ),
+    await loadUsersUsername({ userId: "user1" }),
+    await loadUsersUsername({ userId: "user1" }),
+    await loadUsersUsername({ userId: "user1" }, { forceNewRequest: true }),
   ]).toEqual([
     { status: "fulfilled", value: "head1" },
     { status: "fulfilled", value: "head1" },
@@ -81,7 +79,7 @@ test("something requested this session is requested again only if forced", async
 
 test("a failed request is tried again on the next request", async () => {
   let requestCount = 0;
-  const { slice, loadUsersUsername } = createApi({
+  const { slice, bindToStore } = createApi({
     name: "users",
     endpoints: {
       username: {
@@ -96,10 +94,11 @@ test("a failed request is tried again on the next request", async () => {
     },
   });
   const store = createStoreWith(slice);
+  const { loadUsersUsername } = bindToStore(store);
 
   expect<Array<ApiResult<string>>>([
-    await loadUsersUsername(store, { userId: "user1" }),
-    await loadUsersUsername(store, { userId: "user1" }),
+    await loadUsersUsername({ userId: "user1" }),
+    await loadUsersUsername({ userId: "user1" }),
   ]).toEqual([
     { status: "rejected", reason: expect.any(Array) },
     { status: "fulfilled", value: "heels" },
@@ -107,7 +106,7 @@ test("a failed request is tried again on the next request", async () => {
 });
 
 test("different args are requested and kept separately", async () => {
-  const { slice, selectApiData, loadUsersUsername } = createApi({
+  const { slice, selectApiData, bindToStore } = createApi({
     name: "users",
     endpoints: {
       username: {
@@ -116,9 +115,10 @@ test("different args are requested and kept separately", async () => {
     },
   });
   const store = createStoreWith(slice);
+  const { loadUsersUsername } = bindToStore(store);
 
-  await loadUsersUsername(store, { userId: "user1" });
-  await loadUsersUsername(store, { userId: "user2" });
+  await loadUsersUsername({ userId: "user1" });
+  await loadUsersUsername({ userId: "user2" });
 
   expect([
     selectApiData(store.getState(), {
@@ -147,15 +147,16 @@ test("addToCache and lookupInCache give what was asked for under other args", as
       writeToCache(this, { round: score.round }, score);
     },
   };
-  const { slice, selectApiData, loadScoresScore } = createApi({
+  const { slice, selectApiData, bindToStore } = createApi({
     name: "scores",
     endpoints: {
       score,
     },
   });
   const store = createStoreWith(slice);
+  const { loadScoresScore } = bindToStore(store);
 
-  const latestResult = await loadScoresScore(store, { round: "latest" });
+  const latestResult = await loadScoresScore({ round: "latest" });
 
   expect([
     latestResult,
@@ -180,19 +181,20 @@ test("addToCache and lookupInCache give what was asked for under other args", as
 });
 
 test("an answer of null is given as null", async () => {
-  const { slice, selectAuthUser, loadAuthUser } = createApi({
+  const { slice, selectAuthUser, bindToStore } = createApi({
     name: "auth",
     endpoints: { user: { load: async (): Promise<null | string> => null } },
   });
   const store = createStoreWith(slice);
+  const { loadAuthUser } = bindToStore(store);
 
-  await loadAuthUser(store);
+  await loadAuthUser();
 
   expect(selectAuthUser(store.getState())).toBeNull();
 });
 
 test("an endpoint's selector gives its answer to the args, or undefined if it has none", async () => {
-  const { slice, selectUsersUsername, loadUsersUsername } = createApi({
+  const { slice, selectUsersUsername, bindToStore } = createApi({
     name: "users",
     endpoints: {
       username: {
@@ -201,8 +203,9 @@ test("an endpoint's selector gives its answer to the args, or undefined if it ha
     },
   });
   const store = createStoreWith(slice);
+  const { loadUsersUsername } = bindToStore(store);
 
-  await loadUsersUsername(store, { userId: "user1" });
+  await loadUsersUsername({ userId: "user1" });
 
   expect([
     selectUsersUsername(store.getState(), { userId: "user1" }),
@@ -213,7 +216,7 @@ test("an endpoint's selector gives its answer to the args, or undefined if it ha
 test("a background request can be ignored as in progress, until something else asks for it", async () => {
   const loadedWith: Array<LoadOptions> = [];
   let finishRequest = () => {};
-  const { slice, loadUsersUsername } = createApi({
+  const { slice, bindToStore } = createApi({
     name: "users",
     endpoints: {
       username: {
@@ -228,9 +231,9 @@ test("a background request can be ignored as in progress, until something else a
     },
   });
   const store = createStoreWith(slice);
+  const { loadUsersUsername } = bindToStore(store);
 
   const backgroundRequest = loadUsersUsername(
-    store,
     { userId: "user1" },
     { background: true },
   );
@@ -241,7 +244,7 @@ test("a background request can be ignored as in progress, until something else a
     store.getState(),
     { ignoreBackground: true },
   );
-  const awaitedRequest = loadUsersUsername(store, { userId: "user1" });
+  const awaitedRequest = loadUsersUsername({ userId: "user1" });
   const inProgressOnceAskedFor = selectIsAnyApiRequestInProgress(
     store.getState(),
     { ignoreBackground: true },
@@ -270,7 +273,7 @@ test("data kept outside the store is given by the thunk, but only its status is 
   // a function, since a store can't hold one:
   const play = () => {};
   let loadCount = 0;
-  const { slice, selectApiData, loadSoundsSound } = createApi({
+  const { slice, selectApiData, bindToStore } = createApi({
     name: "sounds",
     endpoints: {
       sound: {
@@ -283,12 +286,13 @@ test("data kept outside the store is given by the thunk, but only its status is 
     },
   });
   const store = createStoreWith(slice);
+  const { loadSoundsSound } = bindToStore(store);
 
   const joinedResults = await Promise.all([
-    loadSoundsSound(store, { soundId: "jump" }),
-    loadSoundsSound(store, { soundId: "jump" }),
+    loadSoundsSound({ soundId: "jump" }),
+    loadSoundsSound({ soundId: "jump" }),
   ]);
-  const laterResult = await loadSoundsSound(store, { soundId: "jump" });
+  const laterResult = await loadSoundsSound({ soundId: "jump" });
 
   expect({
     results: [...joinedResults, laterResult],
@@ -338,9 +342,11 @@ test("two apis in one store keep their answers apart", async () => {
   const store = configureStore({
     reducer: combineSlices(usersApi.slice, scoresApi.slice),
   });
+  const { loadUsersUsername } = usersApi.bindToStore(store);
+  const { loadScoresUsername } = scoresApi.bindToStore(store);
 
-  await usersApi.loadUsersUsername(store, { userId: "user1" });
-  await scoresApi.loadScoresUsername(store, { userId: "user1" });
+  await loadUsersUsername({ userId: "user1" });
+  await loadScoresUsername({ userId: "user1" });
 
   const address = { endpoint: "username", args: { userId: "user1" } } as const;
   expect([
@@ -364,7 +370,7 @@ test.for<{
 ])(
   "with fallbackToPreviousOnFailure: $fallbackToPreviousOnFailure, a failed request with a previous result is $expected.type",
   async ({ fallbackToPreviousOnFailure, expected }) => {
-    const { slice, loadUsersUsername } = createApi({
+    const { slice, bindToStore } = createApi({
       name: "users",
       endpoints: {
         username: {
@@ -376,6 +382,7 @@ test.for<{
       },
     });
     const store = createStoreWith(slice);
+    const { loadUsersUsername } = bindToStore(store);
     store.dispatch(
       slice.actions.dataLoaded({
         endpoint: "username",
@@ -385,8 +392,8 @@ test.for<{
     );
 
     expect([
-      await loadUsersUsername(store, { userId: "user1" }),
-      await loadUsersUsername(store, { userId: "user2" }),
+      await loadUsersUsername({ userId: "user1" }),
+      await loadUsersUsername({ userId: "user2" }),
     ]).toEqual([expected, { status: "rejected", reason: expect.any(Array) }]);
   },
 );
@@ -413,7 +420,7 @@ test("a post is kept as if it was loaded, unless it fails", async () => {
       writeToCache(lastPlayer, undefined, userId);
     },
   };
-  const { slice, selectApiData, postScoresScore } = createApi({
+  const { slice, selectApiData, bindToStore } = createApi({
     name: "scores",
     endpoints: {
       score,
@@ -421,17 +428,10 @@ test("a post is kept as if it was loaded, unless it fails", async () => {
     },
   });
   const store = createStoreWith(slice);
+  const { postScoresScore } = bindToStore(store);
 
-  const accepted = await postScoresScore(
-    store,
-    { userId: "user1" },
-    { points: 5 },
-  );
-  const refused = await postScoresScore(
-    store,
-    { userId: "user2" },
-    { points: 0 },
-  );
+  const accepted = await postScoresScore({ userId: "user1" }, { points: 5 });
+  const refused = await postScoresScore({ userId: "user2" }, { points: 0 });
 
   expect([
     accepted,
@@ -459,7 +459,7 @@ test("a post is kept as if it was loaded, unless it fails", async () => {
 
 test("a failed load gives the endpoint's own error, and keeps it in the store", async () => {
   type UsernameError = { offline: boolean };
-  const { slice, selectRequestStatus, loadUsersUsername } = createApi({
+  const { slice, selectRequestStatus, bindToStore } = createApi({
     name: "users",
     endpoints: {
       username: {
@@ -473,8 +473,9 @@ test("a failed load gives the endpoint's own error, and keeps it in the store", 
     },
   });
   const store = createStoreWith(slice);
+  const { loadUsersUsername } = bindToStore(store);
 
-  const result = await loadUsersUsername(store, { userId: "user1" });
+  const result = await loadUsersUsername({ userId: "user1" });
   const requestStatus = selectRequestStatus(store.getState(), {
     endpoint: "username",
     args: { userId: "user1" },
@@ -495,7 +496,7 @@ test("a failed load gives the endpoint's own error, and keeps it in the store", 
 test("extra state is changed by extraReducers, and kept when the answers are cleared", async () => {
   const loggedOut = createAction("loggedOut");
   const cleared = createAction("cleared");
-  const { slice, selectAuthUser, loadAuthUser } = createApi({
+  const { slice, selectAuthUser, bindToStore } = createApi({
     name: "auth",
     endpoints: { user: { load: async () => "heels" } },
     initialExtraState: { isLoggedOut: false },
@@ -506,8 +507,9 @@ test("extra state is changed by extraReducers, and kept when the answers are cle
     },
   });
   const store = createStoreWith(slice);
+  const { loadAuthUser } = bindToStore(store);
 
-  await loadAuthUser(store);
+  await loadAuthUser();
   const state1Loaded = store.getState();
   store.dispatch(loggedOut());
   const state2LoggedOut = store.getState();
@@ -541,9 +543,10 @@ test("a request to any api in the store counts as in progress, whatever other ap
   const store = configureStore({
     reducer: combineSlices(roomsApi.slice, scoresApi.slice),
   });
+  const { loadScoresBest } = scoresApi.bindToStore(store);
 
   const isInProgressBefore = selectIsAnyApiRequestInProgress(store.getState());
-  scoresApi.loadScoresBest(store);
+  loadScoresBest();
   const isInProgressAfter = selectIsAnyApiRequestInProgress(store.getState());
 
   expect([isInProgressBefore, isInProgressAfter]).toEqual([false, true]);
@@ -572,19 +575,20 @@ const createPicturesApi = () => {
 };
 
 test("with a cacheKey, changing another arg loads again, giving the earlier answer until then", async () => {
-  const { slice, drawings, loadPicturesPicture, selectPicturesPicture } =
+  const { slice, drawings, selectPicturesPicture, bindToStore } =
     createPicturesApi();
   const store = createStoreWith(slice);
+  const { loadPicturesPicture } = bindToStore(store);
   const args = { id: "picture1", subject: { colour: "red" } };
   const argsAfterEdit = { id: "picture1", subject: { colour: "blue" } };
 
-  const firstLoad = loadPicturesPicture(store, args);
+  const firstLoad = loadPicturesPicture(args);
   drawings[0].resolve("red picture");
   await firstLoad;
   // equal args, in a new object:
-  await loadPicturesPicture(store, { ...args });
+  await loadPicturesPicture({ ...args });
   const drawnBeforeEdit = drawings.length;
-  const secondLoad = loadPicturesPicture(store, argsAfterEdit);
+  const secondLoad = loadPicturesPicture(argsAfterEdit);
   const givenWhileLoading = selectPicturesPicture(
     store.getState(),
     argsAfterEdit,
@@ -604,14 +608,15 @@ test("with a cacheKey, changing another arg loads again, giving the earlier answ
 });
 
 test("with a cacheKey, an answer that arrives after newer args were asked with isn't kept", async () => {
-  const { slice, drawings, loadPicturesPicture } = createPicturesApi();
+  const { slice, drawings, bindToStore } = createPicturesApi();
   const store = createStoreWith(slice);
+  const { loadPicturesPicture } = bindToStore(store);
 
-  const olderLoad = loadPicturesPicture(store, {
+  const olderLoad = loadPicturesPicture({
     id: "picture1",
     subject: { colour: "red" },
   });
-  const newerLoad = loadPicturesPicture(store, {
+  const newerLoad = loadPicturesPicture({
     id: "picture1",
     subject: { colour: "blue" },
   });
@@ -629,22 +634,18 @@ test("with a cacheKey, an answer that arrives after newer args were asked with i
 });
 
 test("something forgotten is loaded again when next asked for", async () => {
-  const {
-    slice,
-    drawings,
-    forgetPicturesPicture,
-    loadPicturesPicture,
-    selectPicturesPicture,
-  } = createPicturesApi();
+  const { slice, drawings, selectPicturesPicture, bindToStore } =
+    createPicturesApi();
   const store = createStoreWith(slice);
+  const { forgetPicturesPicture, loadPicturesPicture } = bindToStore(store);
   const args = { id: "picture1", subject: { colour: "red" } };
-  const firstLoad = loadPicturesPicture(store, args);
+  const firstLoad = loadPicturesPicture(args);
   drawings[0].resolve("first");
   await firstLoad;
 
-  forgetPicturesPicture(store, args);
+  forgetPicturesPicture(args);
   const afterForgetting = selectPicturesPicture(store.getState(), args);
-  const secondLoad = loadPicturesPicture(store, args);
+  const secondLoad = loadPicturesPicture(args);
   drawings[1].resolve("second");
 
   expect([afterForgetting, await secondLoad]).toEqual([
@@ -654,13 +655,13 @@ test("something forgotten is loaded again when next asked for", async () => {
 });
 
 test("with a cacheKey, something forgotten while it loads isn't kept", async () => {
-  const { slice, drawings, forgetPicturesPicture, loadPicturesPicture } =
-    createPicturesApi();
+  const { slice, drawings, bindToStore } = createPicturesApi();
   const store = createStoreWith(slice);
+  const { forgetPicturesPicture, loadPicturesPicture } = bindToStore(store);
   const args = { id: "picture1", subject: { colour: "red" } };
 
-  const load = loadPicturesPicture(store, args);
-  forgetPicturesPicture(store, args);
+  const load = loadPicturesPicture(args);
+  forgetPicturesPicture(args);
   drawings[0].resolve("red picture");
   await load;
 
@@ -672,33 +673,33 @@ test("with a cacheKey, something forgotten while it loads isn't kept", async () 
 
 test("data kept outside the store can be forgotten, even while it loads", async () => {
   const downloads: Array<PromiseWithResolvers<string>> = [];
-  const { slice, forgetSoundsSound, loadSoundsSound, selectSoundsSound } =
-    createApi({
-      name: "sounds",
-      endpoints: {
-        sound: {
-          load(_args: { soundId: string }) {
-            const download = Promise.withResolvers<string>();
-            downloads.push(download);
-            return download.promise;
-          },
-          externalCache: true,
+  const { slice, selectSoundsSound, bindToStore } = createApi({
+    name: "sounds",
+    endpoints: {
+      sound: {
+        load(_args: { soundId: string }) {
+          const download = Promise.withResolvers<string>();
+          downloads.push(download);
+          return download.promise;
         },
+        externalCache: true,
       },
-    });
+    },
+  });
   const store = createStoreWith(slice);
+  const { forgetSoundsSound, loadSoundsSound } = bindToStore(store);
   const args = { soundId: "jump" };
 
-  const loadBeforeForgetting = loadSoundsSound(store, args);
-  forgetSoundsSound(store, args);
-  const loadAfterForgetting = loadSoundsSound(store, args);
+  const loadBeforeForgetting = loadSoundsSound(args);
+  forgetSoundsSound(args);
+  const loadAfterForgetting = loadSoundsSound(args);
   downloads[0].resolve("first download");
   await loadBeforeForgetting;
   const keptFromFirst = selectSoundsSound(store.getState(), args);
   downloads[1].resolve("second download");
   await loadAfterForgetting;
   const keptFromSecond = selectSoundsSound(store.getState(), args);
-  forgetSoundsSound(store, args);
+  forgetSoundsSound(args);
 
   expect({
     keptFromFirst,
@@ -712,7 +713,7 @@ test("data kept outside the store can be forgotten, even while it loads", async 
 });
 
 test("with a cacheKey, data kept outside the store is replaced when another arg changes", async () => {
-  const { slice, loadSoundsSound, selectSoundsSound } = createApi({
+  const { slice, selectSoundsSound, bindToStore } = createApi({
     name: "sounds",
     endpoints: {
       sound: {
@@ -724,9 +725,10 @@ test("with a cacheKey, data kept outside the store is replaced when another arg 
     },
   });
   const store = createStoreWith(slice);
+  const { loadSoundsSound } = bindToStore(store);
 
-  await loadSoundsSound(store, { soundId: "jump", url: "url1" });
-  await loadSoundsSound(store, { soundId: "jump", url: "url2" });
+  await loadSoundsSound({ soundId: "jump", url: "url1" });
+  await loadSoundsSound({ soundId: "jump", url: "url2" });
 
   expect(
     selectSoundsSound(store.getState(), { soundId: "jump", url: "url2" }),

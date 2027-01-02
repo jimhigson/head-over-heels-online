@@ -2,17 +2,14 @@ import { useEffect, useReducer } from "preact/hooks";
 import type { EmptyObject } from "type-fest";
 
 import type { MarkdownPageName } from "../../../../manual/pages";
-import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { useAppSelector } from "../../../../store/hooks";
 import type { OpenMenu } from "../../../../store/slices/gameMenus/gameMenusSlice";
 import {
   msUntilDrawnMenuChanges,
   selectMenuToDraw,
 } from "../../../../store/slices/gameMenus/selectDrawnMenu";
-import {
-  loadSoundCategory,
-  selectIsSoundCategoryLoaded,
-} from "../../../../store/slices/sounds/soundsApiSlice";
-import type { AppDispatch } from "../../../../store/store";
+import { loadSoundCategory } from "../../../../store/slices/sounds/soundsApi";
+import { selectIsSoundCategoryLoaded } from "../../../../store/slices/sounds/soundsApiSlice";
 import { Dialog } from "../../../../ui/Dialog";
 import { dataOrThrow } from "../../../../utils/redux/api/dataOrThrow";
 import { appTicker } from "../../../../utils/ticker/appTickerInstance";
@@ -75,23 +72,22 @@ const useDrawnMenu = (): OpenMenu | undefined => {
 
 const menuSoundsCategory = "loadForMenus";
 
-const loadMenuSounds = async (dispatch: AppDispatch) => {
+const loadMenuSounds = async () => {
   dataOrThrow(
-    await loadSoundCategory({ dispatch }, menuSoundsCategory),
+    await loadSoundCategory(menuSoundsCategory),
     "could not load the menus' sounds",
   );
 };
 
 export const Dialogs = (_emptyProps: EmptyObject) => {
   const topOpenMenu = useDrawnMenu();
-  const dispatch = useAppDispatch();
   const areSoundsLoaded = useAppSelector((state) =>
     selectIsSoundCategoryLoaded(state, menuSoundsCategory),
   );
 
   useEffect(() => {
-    loadMenuSounds(dispatch);
-  }, [dispatch]);
+    loadMenuSounds();
+  }, []);
 
   if (topOpenMenu === undefined) {
     // no dialog to load

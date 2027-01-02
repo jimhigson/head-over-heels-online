@@ -19,10 +19,8 @@ import { audioCtx } from "../../sound/audioCtx";
 import { createSoundRenderer } from "../../sound/createSoundRenderer";
 import type { ItemSoundRenderer } from "../../sound/ItemSoundRenderer";
 import { soundsFadeDurationSec } from "../../sound/soundUtils/stopWithFade";
-import {
-  loadSoundsById,
-  selectLoadedSound,
-} from "../../store/slices/sounds/soundsApiSlice";
+import { loadSoundsById } from "../../store/slices/sounds/soundsApi";
+import { selectLoadedSound } from "../../store/slices/sounds/soundsApiSlice";
 import { store } from "../../store/store";
 import { keys } from "../../utils/entries";
 import { dataOrThrow } from "../../utils/redux/api/dataOrThrow";
@@ -51,7 +49,7 @@ export const loadSoundsForTest = async () => {
   vi.stubGlobal("fetch", async () => new Response(new ArrayBuffer(8)));
   for (const soundId of keys(exportedSfxUrls)) {
     dataOrThrow(
-      await loadSoundsById(store, { soundId }),
+      await loadSoundsById({ soundId }),
       `could not load sound ${soundId}`,
     );
   }
