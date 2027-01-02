@@ -314,7 +314,11 @@ test("data kept outside the store is given by the thunk, but only its status is 
     state: {
       cache: {},
       requests: {
-        sound: { '{"soundId":"jump"}': { get: { type: "fulfilled" } } },
+        sound: {
+          '{"soundId":"jump"}': {
+            get: { type: "fulfilled", args: { soundId: "jump" } },
+          },
+        },
       },
     },
   });
@@ -484,6 +488,7 @@ test("a failed load gives the endpoint's own error, and keeps it in the store", 
   expect(requestStatus).toEqual({
     type: "rejected",
     error: { offline: true },
+    args: { userId: "user1" },
   });
 });
 
@@ -542,4 +547,188 @@ test("a request to any api in the store counts as in progress, whatever other ap
   const isInProgressAfter = selectIsAnyApiRequestInProgress(store.getState());
 
   expect([isInProgressBefore, isInProgressAfter]).toEqual([false, true]);
+});
+
+/**
+ * an api of pictures, each kept under its id. Nothing is drawn until the test
+ * says so
+ */
+const createPicturesApi = () => {
+  const drawings: Array<PromiseWithResolvers<string>> = [];
+  const api = createApi({
+    name: "pictures",
+    endpoints: {
+      picture: {
+        load(_args: { id: string; subject: object }) {
+          const drawing = Promise.withResolvers<string>();
+          drawings.push(drawing);
+          return drawing.promise;
+        },
+        cacheKey: ({ id }: { id: string; subject: object }) => id,
+      },
+    },
+  });
+  return { ...api, drawings };
+};
+
+test("with a cacheKey, changing another arg loads again, giving the earlier answer until then", async () => {
+  const { slice, drawings, loadPicturesPicture, selectPicturesPicture } =
+    createPicturesApi();
+  const store = createStoreWith(slice);
+  const args = { id: "picture1", subject: { colour: "red" } };
+  const argsAfterEdit = { id: "picture1", subject: { colour: "blue" } };
+
+  const firstLoad = loadPicturesPicture(store, args);
+  drawings[0].resolve("red picture");
+  await firstLoad;
+  // equal args, in a new object:
+  await loadPicturesPicture(store, { ...args });
+  const drawnBeforeEdit = drawings.length;
+  const secondLoad = loadPicturesPicture(store, argsAfterEdit);
+  const givenWhileLoading = selectPicturesPicture(
+    store.getState(),
+    argsAfterEdit,
+  );
+  drawings[1].resolve("blue picture");
+  await secondLoad;
+
+  expect({
+    drawnBeforeEdit,
+    givenWhileLoading,
+    cache: store.getState().pictures.cache,
+  }).toEqual({
+    drawnBeforeEdit: 1,
+    givenWhileLoading: "red picture",
+    cache: { picture: { picture1: "blue picture" } },
+  });
+});
+
+test("with a cacheKey, an answer that arrives after newer args were asked with isn't kept", async () => {
+  const { slice, drawings, loadPicturesPicture } = createPicturesApi();
+  const store = createStoreWith(slice);
+
+  const olderLoad = loadPicturesPicture(store, {
+    id: "picture1",
+    subject: { colour: "red" },
+  });
+  const newerLoad = loadPicturesPicture(store, {
+    id: "picture1",
+    subject: { colour: "blue" },
+  });
+  drawings[1].resolve("blue picture");
+  await newerLoad;
+  drawings[0].resolve("red picture");
+
+  expect<ApiResult<string>>(await olderLoad).toEqual({
+    status: "fulfilled",
+    value: "red picture",
+  });
+  expect(store.getState().pictures.cache).toEqual({
+    picture: { picture1: "blue picture" },
+  });
+});
+
+test("something forgotten is loaded again when next asked for", async () => {
+  const {
+    slice,
+    drawings,
+    forgetPicturesPicture,
+    loadPicturesPicture,
+    selectPicturesPicture,
+  } = createPicturesApi();
+  const store = createStoreWith(slice);
+  const args = { id: "picture1", subject: { colour: "red" } };
+  const firstLoad = loadPicturesPicture(store, args);
+  drawings[0].resolve("first");
+  await firstLoad;
+
+  forgetPicturesPicture(store, args);
+  const afterForgetting = selectPicturesPicture(store.getState(), args);
+  const secondLoad = loadPicturesPicture(store, args);
+  drawings[1].resolve("second");
+
+  expect([afterForgetting, await secondLoad]).toEqual([
+    undefined,
+    { status: "fulfilled", value: "second" },
+  ]);
+});
+
+test("with a cacheKey, something forgotten while it loads isn't kept", async () => {
+  const { slice, drawings, forgetPicturesPicture, loadPicturesPicture } =
+    createPicturesApi();
+  const store = createStoreWith(slice);
+  const args = { id: "picture1", subject: { colour: "red" } };
+
+  const load = loadPicturesPicture(store, args);
+  forgetPicturesPicture(store, args);
+  drawings[0].resolve("red picture");
+  await load;
+
+  expect(store.getState().pictures).toEqual({
+    cache: {},
+    requests: { picture: {} },
+  });
+});
+
+test("data kept outside the store can be forgotten, even while it loads", async () => {
+  const downloads: Array<PromiseWithResolvers<string>> = [];
+  const { slice, forgetSoundsSound, loadSoundsSound, selectSoundsSound } =
+    createApi({
+      name: "sounds",
+      endpoints: {
+        sound: {
+          load(_args: { soundId: string }) {
+            const download = Promise.withResolvers<string>();
+            downloads.push(download);
+            return download.promise;
+          },
+          externalCache: true,
+        },
+      },
+    });
+  const store = createStoreWith(slice);
+  const args = { soundId: "jump" };
+
+  const loadBeforeForgetting = loadSoundsSound(store, args);
+  forgetSoundsSound(store, args);
+  const loadAfterForgetting = loadSoundsSound(store, args);
+  downloads[0].resolve("first download");
+  await loadBeforeForgetting;
+  const keptFromFirst = selectSoundsSound(store.getState(), args);
+  downloads[1].resolve("second download");
+  await loadAfterForgetting;
+  const keptFromSecond = selectSoundsSound(store.getState(), args);
+  forgetSoundsSound(store, args);
+
+  expect({
+    keptFromFirst,
+    keptFromSecond,
+    keptAfterForgettingAgain: selectSoundsSound(store.getState(), args),
+  }).toEqual({
+    keptFromFirst: undefined,
+    keptFromSecond: "second download",
+    keptAfterForgettingAgain: undefined,
+  });
+});
+
+test("with a cacheKey, data kept outside the store is replaced when another arg changes", async () => {
+  const { slice, loadSoundsSound, selectSoundsSound } = createApi({
+    name: "sounds",
+    endpoints: {
+      sound: {
+        load: async ({ url }: { soundId: string; url: string }) =>
+          `sound from ${url}`,
+        cacheKey: ({ soundId }: { soundId: string; url: string }) => soundId,
+        externalCache: true,
+      },
+    },
+  });
+  const store = createStoreWith(slice);
+
+  await loadSoundsSound(store, { soundId: "jump", url: "url1" });
+  await loadSoundsSound(store, { soundId: "jump", url: "url2" });
+
+  expect(
+    selectSoundsSound(store.getState(), { soundId: "jump", url: "url2" }),
+  ).toBe("sound from url2");
 });

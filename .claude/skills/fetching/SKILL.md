@@ -1,6 +1,6 @@
 ---
 name: fetching
-description: How the game and editor load and save remote data (db campaigns and the campaign directory, the original campaign, the logged-in user, auth providers, usernames, the latest GitHub release) and assets (sounds and fonts) through the `campaigns`, `auth`, `github`, `sounds` and `fonts` api slices - `createApi`, endpoint definitions, the generated `useXRequest` hooks and `loadX` and `postX` functions, `dataLoaded`, request statuses and offline persistence. Use when adding or changing anything loaded from or saved to an api, reading loading state, or touching how campaigns are loaded.
+description: How the game and editor load and save remote data (db campaigns and the campaign directory, the original campaign, the logged-in user, auth providers, usernames, the latest GitHub release) and assets (sounds and fonts), and draw the editor's room previews, through the `campaigns`, `auth`, `github`, `sounds`, `fonts` and `roomPreviews` api slices - `createApi`, endpoint definitions, the generated `useXRequest` hooks and `loadX`, `postX` and `forgetX` functions, `dataLoaded`, request statuses and offline persistence. Use when adding or changing anything loaded from or saved to an api, reading loading state, or touching how campaigns are loaded.
 ---
 
 ## The model
@@ -21,6 +21,7 @@ as `{ cache, requests }`:
 | 3 | `githubApi` | `latestRelease` | game and editor |
 | 4 | `soundsApi` | `byId` | game and editor |
 | 5 | `fontsApi` | `ui` | game and editor |
+| 6 | `roomPreviewsApi` (in `src/editor/roomPreview/`) | `image` | editor only |
 
 How it works:
 
@@ -75,6 +76,12 @@ How it works:
   what was thrown, and its causes
 * **`lookupInCache`** on an endpoint finds data asked for by one set of args and
   kept under another (eg asked for as 'the latest', kept by version)
+* **`cacheKey`** on an endpoint chooses the key, for args too big to be one, or if
+  only one answer should be kept however some of them change. Eg a room's preview is
+  asked for with the room's id and its json, and kept under the id. If any arg has
+  changed (by `===`) since it was last asked for, it is loaded again. Until then the
+  hook and selector give the earlier answer. A load that has been replaced by a newer
+  one isn't kept
 * **`externalCache`** on an endpoint, for data that can't be serialised: its
   requests' statuses are in the store as usual, but the data is kept beside it.
   Hooks, `load` functions and selectors give it like any other, so callers needn't
@@ -203,6 +210,14 @@ towards loading) under the `post` method, and returns an `ApiResult` of what
 been loaded. It throws if what was sent is refused, so nothing is kept. A saved
 campaign is kept at `byLocator`, and its version at `latestVersionNumber`. A failed
 save gives a `SaveFailure`, saying if it was a conflict, not logged in, or the network.
+
+## Forgetting: `forgetX`
+
+`forgetRoomPreviewsImage({ dispatch }, args)` removes what is kept for some args and
+the status of its requests, so it is loaded again when next asked for - straight away,
+if a component is showing it. If it is being loaded at the time, what that gives isn't
+kept. To forget everything an api has in the store, add `clearAllReducer` to its
+`extraReducers`.
 
 ## Background requests
 

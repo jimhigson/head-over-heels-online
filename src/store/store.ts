@@ -17,9 +17,9 @@ import {
 } from "redux-persist";
 
 import {
-  editorRoomPreviewSlice,
-  type RoomPreviewSliceState,
-} from "../editor/roomPreview/editorRoomPreviewSlice";
+  roomPreviewsApi,
+  type StateWithRoomPreviews,
+} from "../editor/roomPreview/roomPreviewsApiSlice";
 import {
   editorSaveSlice,
   type EditorSaveSliceAction,
@@ -94,7 +94,7 @@ const appReducer = combineSlices({
       levelEditor: levelEditorPersistedReducer,
       [authApi.slice.reducerPath]: authApi.slice.reducer,
       [editorSaveSlice.reducerPath]: editorSaveSlice.reducer,
-      [editorRoomPreviewSlice.reducerPath]: editorRoomPreviewSlice.reducer,
+      [roomPreviewsApi.slice.reducerPath]: roomPreviewsApi.slice.reducer,
     }
   : {
       // game-specific, not loaded into the editors:
@@ -157,15 +157,15 @@ export type AppStore = typeof store;
 /** game (not editor) state */
 export type GameRootState = Omit<
   ReturnType<typeof store.getState>,
-  "_persist" | "auth" | "editorRoomPreview" | "editorSave" | "levelEditor"
+  "_persist" | "auth" | "editorSave" | "levelEditor" | "roomPreviews"
 >;
 
 /** editor state */
 export type EditorRootState = GameRootState & {
   auth: StateWithAuth["auth"];
   levelEditor: LevelEditorState;
-  editorRoomPreview: RoomPreviewSliceState;
   editorSave: EditorSaveState;
+  roomPreviews: StateWithRoomPreviews["roomPreviews"];
 };
 
 export type AppDispatch = typeof store.dispatch;

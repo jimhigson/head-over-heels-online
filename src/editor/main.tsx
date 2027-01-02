@@ -15,7 +15,9 @@ import { store } from "../store/store";
 import { syncSupabaseUserToStore } from "./auth/syncSupabaseUserToStore";
 import { LevelEditorLoader } from "./LevelEditorLoader";
 import { registerLoadedRoomCachesListener } from "./loadedRoomCache/loadedRoomCaches";
-import { registerRoomPreviewSnapshotListeners } from "./roomPreview/roomPreviewListeners";
+import { registerForgetRemovedRoomPreviewsListener } from "./roomPreview/registerForgetRemovedRoomPreviewsListener";
+import { renderRoomPreviewImage } from "./roomPreview/renderRoomPreviewImage";
+import { registerDrawRoomPreview } from "./roomPreview/roomPreviewsApiSlice";
 import { registerNudgeCommitListeners } from "./slice/registerNudgeCommitListeners";
 import { registerOpenRoomFromUrlListener } from "./slice/registerOpenRoomFromUrlListener";
 import { registerOpenRoomsRestoredListener } from "./slice/registerOpenRoomsRestoredListener";
@@ -34,7 +36,8 @@ installAppTickerAsPixiShared();
 // before any pixi texture is created, including room previews' filter textures:
 TextureStyle.defaultOptions.scaleMode = "nearest";
 
-registerRoomPreviewSnapshotListeners();
+registerDrawRoomPreview(renderRoomPreviewImage);
+registerForgetRemovedRoomPreviewsListener();
 registerNudgeCommitListeners();
 registerOpenRoomsRestoredListener();
 registerPinEditedRoomsTabsListener();

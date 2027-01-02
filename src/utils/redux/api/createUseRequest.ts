@@ -84,12 +84,6 @@ export const createUseRequest = <
     const dispatch = useApiDispatch();
     const args = useStableValue(latestArgs);
 
-    useEffect(() => {
-      if (!skip) {
-        dispatch(makeRequestThunk(endpoint, args, { background }));
-      }
-    }, [dispatch, args, background, skip]);
-
     const data = useApiSelector((state) =>
       skip ? undefined : selectApiData(state, { endpoint, args }),
     );
@@ -98,6 +92,22 @@ export const createUseRequest = <
         selectRequestStatus(state, getRequest<Endpoints, E>(endpoint, args))
       ),
     );
+
+    const makeRequest = useCallback(() => {
+      if (!skip) {
+        dispatch(makeRequestThunk(endpoint, args, { background }));
+      }
+    }, [dispatch, args, background, skip]);
+
+    useEffect(makeRequest, [makeRequest]);
+
+    const isRequested = requestStatus !== undefined;
+    useEffect(() => {
+      // what was requested could be forgotten while this is mounted:
+      if (!isRequested) {
+        makeRequest();
+      }
+    }, [makeRequest, isRequested]);
 
     const requestAgain = useCallback(() => {
       if (!skip) {

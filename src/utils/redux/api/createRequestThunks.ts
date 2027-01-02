@@ -6,16 +6,18 @@ import {
   createSerialisableErrors,
   type SerialisableError,
 } from "../createSerialisableErrors";
-import {
-  type ApiActionsFor,
-  argsKey,
-  type KeepInExternalCacheFor,
-  type SelectApiDataFor,
-  type SelectRequestStatusFor,
+import type {
+  ApiActionsFor,
+  KeepInExternalCacheFor,
+  KeyOfFor,
+  RemoveFromExternalCacheFor,
+  SelectApiDataFor,
+  SelectRequestStatusFor,
 } from "./createApiSlice";
 import { logRequestTiming } from "./logRequestTiming";
 import { makeRequestButFallbackToCache } from "./makeRequestButFallbackToCache";
 import type {
+  ApiAddressFor,
   ApiArgs,
   ApiDataFor,
   ApiEndpointsDefinition,
@@ -62,7 +64,7 @@ export const getRequest = <
   ({ endpoint, args, method: "get" }) as unknown as ApiRequestFor<Endpoints>;
 
 /**
- * what a request gave, and what to keep in the store
+ * what a request gave, and what to keep of it
  */
 type RequestOutcome<Endpoints extends ApiEndpointsDefinition, Result> = {
   result: Result;
@@ -70,11 +72,19 @@ type RequestOutcome<Endpoints extends ApiEndpointsDefinition, Result> = {
 };
 
 /**
- * the results of requests that haven't settled yet
+ * a request that hasn't settled yet
  */
-type InFlightResults<Endpoints extends ApiEndpointsDefinition> = {
+type InFlightRequest<Data, Failure> = {
+  result: Promise<ApiResult<Data, Failure>>;
+  /**
+   * what it is loading has been forgotten since it started, so mustn't be kept
+   */
+  isForgotten: boolean;
+};
+
+type InFlightRequests<Endpoints extends ApiEndpointsDefinition> = {
   [E in EndpointName<Endpoints>]?: EntriesByArgs<
-    Promise<ApiResult<Endpoints[E]["data"], Endpoints[E]["error"]>>
+    InFlightRequest<Endpoints[E]["data"], Endpoints[E]["error"]>
   >;
 };
 
@@ -90,10 +100,13 @@ export const createRequestThunks = <
     requestStarted,
     requestFulfilled,
     requestRejected,
+    dataForgotten,
   }: ApiActionsFor<Endpoints, Name>,
+  keyOf: KeyOfFor<Endpoints, Name>,
   selectRequestStatus: SelectRequestStatusFor<Endpoints, Name>,
   selectApiData: SelectApiDataFor<Endpoints, Name>,
   keepInExternalCache: KeepInExternalCacheFor<Endpoints, Name>,
+  removeFromExternalCache: RemoveFromExternalCacheFor<Endpoints, Name>,
   endpointDefinitions: EndpointDefinitionsFor<Endpoints>,
 ) => {
   const withTimingLogged = <Result>(
@@ -102,7 +115,7 @@ export const createRequestThunks = <
   ): Promise<Result> =>
     import.meta.env.VITE_TIME_API_CALLS ?
       logRequestTiming(
-        `${method} ${name}.${endpoint} ${argsKey(args)}`,
+        `${method} ${name}.${endpoint} ${keyOf(endpoint, args)}`,
         makeRequest,
       )
     : makeRequest();
@@ -118,8 +131,7 @@ export const createRequestThunks = <
   };
 
   /**
-   * everything to keep of an endpoint's data. Any for external caches is put
-   * there, and the rest is for the store
+   * everything to keep of an endpoint's data
    */
   const answersToKeep = <E extends EndpointName<Endpoints>>(
     endpointAsked: E,
@@ -132,11 +144,7 @@ export const createRequestThunks = <
       args: Endpoints[WrittenTo]["args"],
       data: Endpoints[WrittenTo]["data"],
     ) => {
-      if (endpointDefinitions[endpoint].externalCache) {
-        keepInExternalCache(endpoint, args, data);
-      } else {
-        written.push({ endpoint, args, data } as ApiDataFor<Endpoints>);
-      }
+      written.push({ endpoint, args, data } as ApiDataFor<Endpoints>);
     };
     const definitionAsked = endpointDefinitions[endpointAsked];
     if (definitionAsked.addToCache === undefined) {
@@ -152,11 +160,38 @@ export const createRequestThunks = <
     return written;
   };
 
-  const inFlightResults: InFlightResults<Endpoints> = {};
+  /**
+   * puts any data for external caches there, and gives the rest, which is for
+   * the store
+   */
+  const keepExternalData = (
+    written: Array<ApiDataFor<Endpoints>>,
+  ): Array<ApiDataFor<Endpoints>> =>
+    written.filter(({ endpoint, args, data }) => {
+      const { externalCache = false } = endpointDefinitions[endpoint];
+      if (externalCache) {
+        keepInExternalCache(endpoint, args, data);
+      }
+      return !externalCache;
+    });
+
+  const inFlightRequests: InFlightRequests<Endpoints> = {};
+
+  /**
+   * is the store no longer waiting for this request, since the same key was
+   * asked for with other args, or cleared
+   */
+  const isRequestSuperseded = (
+    state: StateWithApiFor<Endpoints, Name>,
+    request: ApiRequestFor<Endpoints>,
+  ): boolean =>
+    endpointDefinitions[request.endpoint].cacheKey !== undefined &&
+    selectRequestStatus(state, request)?.type !== "pending";
 
   /**
    * makes a request, keeping its status in the store while it runs and after
-   * it settles. Never throws: a failure is returned as a rejected result
+   * it settles. Never throws: a failure is returned as a rejected result. If
+   * superseded or forgotten meanwhile, its result is returned but not kept
    */
   const apiRequestThunk =
     <Result, Failure>(
@@ -171,12 +206,23 @@ export const createRequestThunks = <
        */
       toError: ((thrown: unknown) => Failure) | undefined,
       { background = false }: Partial<LoadOptions> = emptyObject,
+      /**
+       * has what is being requested been forgotten since the request started
+       */
+      isForgotten: () => boolean = () => false,
     ): ApiThunkFor<Endpoints, Name, Promise<ApiResult<Result, Failure>>> =>
-    async (dispatch) => {
+    async (dispatch, getState) => {
       dispatch(requestStarted({ ...request, background }));
       try {
         const { result, written } = await makeRequest();
-        dispatch(requestFulfilled({ ...request, written }));
+        if (!isForgotten() && !isRequestSuperseded(getState(), request)) {
+          dispatch(
+            requestFulfilled({
+              ...request,
+              written: keepExternalData(written),
+            }),
+          );
+        }
         return { status: "fulfilled", value: result };
       } catch (e) {
         const error =
@@ -188,7 +234,9 @@ export const createRequestThunks = <
               }),
             ) as Failure)
           : toError(e);
-        dispatch(requestRejected({ request, error }));
+        if (!isForgotten() && !isRequestSuperseded(getState(), request)) {
+          dispatch(requestRejected({ request, error }));
+        }
         return { status: "rejected", reason: error };
       }
     };
@@ -230,7 +278,7 @@ export const createRequestThunks = <
     > =>
     async (dispatch, getState) => {
       const request = getRequest<Endpoints, E>(endpoint, args);
-      const key = argsKey(args);
+      const key = keyOf(endpoint, args);
       const requestStatus = selectRequestStatus(getState(), request);
 
       if (requestStatus?.type === "pending") {
@@ -238,13 +286,13 @@ export const createRequestThunks = <
           // somebody is waiting for it now:
           dispatch(requestStarted(request));
         }
-        const maybeInFlightResult = inFlightResults[endpoint]?.[key];
-        if (import.meta.env.DEV && maybeInFlightResult === undefined) {
+        const maybeInFlightRequest = inFlightRequests[endpoint]?.[key];
+        if (import.meta.env.DEV && maybeInFlightRequest === undefined) {
           throw new Error(
             `request to ${endpoint} is pending but not in flight`,
           );
         }
-        return maybeInFlightResult!;
+        return maybeInFlightRequest!.result;
       }
       if (requestStatus?.type === "fulfilled" && !forceNewRequest) {
         return keptResult(getState(), endpoint, args);
@@ -255,38 +303,45 @@ export const createRequestThunks = <
         definition.fallbackToPreviousOnFailure ?
           selectApiData(getState(), { endpoint, args })
         : undefined;
-      const resultPromise = dispatch(
-        apiRequestThunk(
-          request,
-          () =>
-            makeRequestButFallbackToCache(
-              async (): Promise<
-                RequestOutcome<Endpoints, Endpoints[E]["data"]>
-              > => {
-                const data = await withTimingLogged(request, () =>
-                  definition.load(args, { background }),
-                );
-                return {
-                  result: data,
-                  written: answersToKeep(endpoint, args, data),
-                };
-              },
-              maybePrevious === undefined ? undefined : (
-                { result: maybePrevious, written: [] }
+      const inFlightRequest: InFlightRequest<
+        Endpoints[E]["data"],
+        Endpoints[E]["error"]
+      > = {
+        isForgotten: false,
+        result: dispatch(
+          apiRequestThunk(
+            request,
+            () =>
+              makeRequestButFallbackToCache(
+                async (): Promise<
+                  RequestOutcome<Endpoints, Endpoints[E]["data"]>
+                > => {
+                  const data = await withTimingLogged(request, () =>
+                    definition.load(args, { background }),
+                  );
+                  return {
+                    result: data,
+                    written: answersToKeep(endpoint, args, data),
+                  };
+                },
+                maybePrevious === undefined ? undefined : (
+                  { result: maybePrevious, written: [] }
+                ),
               ),
-            ),
-          definition.loadError,
-          { background },
+            definition.loadError,
+            { background },
+            () => inFlightRequest.isForgotten,
+          ),
         ),
-      );
-      const inFlightResultsByArgs: EntriesByArgs<
-        Promise<ApiResult<Endpoints[E]["data"], Endpoints[E]["error"]>>
-      > = (inFlightResults[endpoint] ??= {});
-      inFlightResultsByArgs[key] = resultPromise;
-      const result = await resultPromise;
+      };
+      const inFlightRequestsByArgs: EntriesByArgs<
+        InFlightRequest<Endpoints[E]["data"], Endpoints[E]["error"]>
+      > = (inFlightRequests[endpoint] ??= {});
+      inFlightRequestsByArgs[key] = inFlightRequest;
+      const result = await inFlightRequest.result;
       // the same request could have been made again as soon as this one settled:
-      if (inFlightResultsByArgs[key] === resultPromise) {
-        delete inFlightResultsByArgs[key];
+      if (inFlightRequestsByArgs[key] === inFlightRequest) {
+        delete inFlightRequestsByArgs[key];
       }
       return result;
     };
@@ -323,7 +378,32 @@ export const createRequestThunks = <
     );
   };
 
-  return { makePostThunk, makeRequestThunk };
+  /**
+   * removes what an endpoint answered to these args, and the status of its
+   * requests, so it is loaded again when next asked for. If it is being loaded
+   * now, what that gives isn't kept
+   */
+  const forgetThunk =
+    <E extends EndpointName<Endpoints>>(
+      endpoint: E,
+      args: Endpoints[E]["args"],
+    ): ApiThunkFor<Endpoints, Name> =>
+    (dispatch) => {
+      const maybeInFlightRequest =
+        inFlightRequests[endpoint]?.[keyOf(endpoint, args)];
+      if (maybeInFlightRequest !== undefined) {
+        maybeInFlightRequest.isForgotten = true;
+      }
+      removeFromExternalCache(endpoint, args);
+      dispatch(
+        dataForgotten({
+          endpoint,
+          args,
+        } as unknown as ApiAddressFor<Endpoints>),
+      );
+    };
+
+  return { forgetThunk, makePostThunk, makeRequestThunk };
 };
 
 export type MakeRequestThunkFor<
