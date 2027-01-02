@@ -404,10 +404,9 @@ Give anyone the link to your game
     type: "action",
     label: "Fit room in view",
     synonyms: ["zoom to fit", "reset view"],
-    icon: <span class="text-single-line">Fit</span>,
     shortcutKeys: ["0"],
     tooltipContent: `## fit\n\nzoom and pan the room to exactly fit the pane`,
-    toolbarClass: "bg-moss px-2",
+    toolbarClass: "bg-shadow w-auto px-1",
     action: () => (dispatch, getState) =>
       dispatch(fitOpenRoomInViewThunk(selectActiveOpenRoomId(getState()))),
   },
