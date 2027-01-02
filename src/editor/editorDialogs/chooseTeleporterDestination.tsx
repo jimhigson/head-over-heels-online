@@ -1,10 +1,13 @@
+import { Suspense } from "preact/compat";
+
+import { SpinnerHeels } from "../../ui/Spinner";
 import type {
   EditorCampaign,
   EditorRoomId,
   EditorRoomItemId,
 } from "../editorTypes";
 import { showDialog } from "../toolbar/showDialog";
-import { ChooseTeleporterDestinationDialog } from "./ChooseTeleporterDestinationDialog";
+import { LazyChooseTeleporterDestinationDialog } from "./ChooseTeleporterDestinationDialog.lazy";
 
 export type TeleporterDestination = {
   toRoom: EditorRoomId;
@@ -33,9 +36,11 @@ export const chooseTeleporterDestination = (
   options: ChooseTeleporterDestinationOptions,
 ): Promise<TeleporterDestination | undefined> =>
   showDialog<TeleporterDestination | undefined>((settle) => (
-    <ChooseTeleporterDestinationDialog
-      {...options}
-      onChoose={settle}
-      onCancel={() => settle(undefined)}
-    />
+    <Suspense fallback={<SpinnerHeels loadingBorder />}>
+      <LazyChooseTeleporterDestinationDialog
+        {...options}
+        onChoose={settle}
+        onCancel={() => settle(undefined)}
+      />
+    </Suspense>
   ));
