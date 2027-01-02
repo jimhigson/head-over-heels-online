@@ -183,7 +183,9 @@ export type LevelEditorState = {
    * the campaign the user is currently editing. Always in the current format,
    * as its type says, with one exception: on loading with an older format persisted
    * this can be wrong until the user hits the migrate button, and until they do
-   * the whole app is held up
+   * the whole app is held up.
+   *
+   * Reducers have to change its rooms through `editRoomsInPlace`, or undo breaks
    */
   campaignInProgress: EditorCampaign;
   /**

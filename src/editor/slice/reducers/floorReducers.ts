@@ -30,10 +30,11 @@ export const floorReducers = {
         const {
           config: { times },
         } = item;
+        const timesConfig = times !== undefined && { times };
         item.config =
           floorType === "standable" ?
-            { floorType, scenery: planet, times }
-          : { floorType, times };
+            { floorType, scenery: planet, ...timesConfig }
+          : { floorType, ...timesConfig };
       },
     );
     clearContextMenuInPlace(state);

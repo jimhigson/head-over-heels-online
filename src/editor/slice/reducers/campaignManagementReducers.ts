@@ -3,6 +3,7 @@ import type { PayloadAction, SliceCaseReducers } from "@reduxjs/toolkit";
 import { pick } from "../../../utils/pick";
 import type { EditorCampaign } from "../../editorTypes";
 import { initialLevelEditorSliceState } from "../initialLevelEditorSliceState";
+import { editRoomsInPlace } from "../inPlaceMutators/editRoomsInPlace";
 import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { levelEditorSliceCampaignTransientFields } from "../levelEditorSliceTransientFields";
@@ -24,7 +25,9 @@ export const campaignManagementReducers = {
     // assigned to the wrapped type. Since the normal type isn't readonly, this wrapping isn't needed
     // anyway
     const state = _state as LevelEditorState;
-    state.campaignInProgress = campaign;
+    editRoomsInPlace(state, () => {
+      state.campaignInProgress = campaign;
+    });
     closeRoomsNotInCampaignInPlace(state);
     updateForInvalidToolSelectionInPlace(state);
   },

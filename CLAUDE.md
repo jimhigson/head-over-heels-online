@@ -173,6 +173,15 @@ and we trust that to pre-load in the service worker for us, so the actual game e
  *	A level editor supports door placement which removes or splits walls where the door appears.
  * editor-authored campaigns can be loaded directly using a URL such as http://localhost:5200/?campaignType=db&campaignName=(campaignName)&campaignAuthorUserId=(userid) - or downloaded using the `/fetch-campaign` skill. One userid to consider is referenced in the codebase as `jimAtBlockstackingUserId`
 
+### Undo history
+* undo and redo steps are json patches, not copies of rooms. A patch only fits the exact room it was made from
+* so change rooms already in the campaign only in a callback given to:
+  * `editRoomWithUndoInPlace` or `editCursorRoomWithUndoInPlace`, for an edit that is an undo step
+  * `editRoomsInPlace`, for a change that isn't (eg updating other rooms' links as a room is deleted)
+* a change made any other way breaks that room's history: a later undo throws, or gives the wrong room. Nothing checks for this
+* nothing in the callback can add an undo step of its own, so commit pending nudges before or after it, never in it
+* test new reducers that edit rooms in `undoReducers.test.ts`
+
 ### Schema
  * the editor's json editor is monaco and there is a json schema generated from typescript types by running `pnpm gen:roomSchema`
  * the purpose of the schema is to provide auto-complete and correctness constraints in the editor

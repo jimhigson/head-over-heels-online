@@ -4,20 +4,15 @@ import {
   type SliceCaseReducers,
   type SliceSelectors,
 } from "@reduxjs/toolkit";
+import { applyPatch, compare, type Operation } from "fast-json-patch";
 
 import { emptyObject } from "../../../utils/empty";
 import type { EditorRoomId, EditorRoomJson } from "../../editorTypes";
 import { changeRoomIdInPlace } from "../inPlaceMutators/changeRoomIdInPlace";
 import { commitPendingNudgeInPlace } from "../inPlaceMutators/commitPendingNudgeInPlace";
-import {
-  pushUndoEntryInPlace,
-  roomHistory,
-} from "../inPlaceMutators/pushUndoEntryInPlace";
+import { roomHistory } from "../inPlaceMutators/editRoomsInPlace";
 import { updateForInvalidToolSelectionInPlace } from "../inPlaceMutators/updateForInvalidToolSelectionInPlace";
-import {
-  selectCurrentCommittedRoomJsonFromLevelEditorState,
-  selectCursorRoomIdFromLevelEditorState,
-} from "../levelEditorSelectors";
+import { selectCursorRoomIdFromLevelEditorState } from "../levelEditorSelectors";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { removeNonExistingItemsFromSelection } from "./selectionsReducers";
 import type { UndoDescription } from "./undoDescription";
@@ -39,8 +34,15 @@ export type UndoLink = {
   roomIds: EditorRoomId[];
 };
 
+/**
+ * a step in a room's undo (or redo) history
+ */
 export type UndoEntry = {
-  room: EditorRoomJson;
+  /**
+   * changes the room into the one this entry steps to. It only applies to the
+   * room as every newer entry in the stack leaves it
+   */
+  patch: Operation[];
   description: UndoDescription;
   timestamp: number;
   link: undefined | UndoLink;
@@ -54,8 +56,8 @@ const oppositeDirection = {
 } as const satisfies Record<HistoryDirection, HistoryDirection>;
 
 /**
- * undo or redo a room's newest step, keeping the room as it is now to go back
- * to. Returns the entry stepped back or forward through
+ * undo or redo a room's newest step, keeping the way back to the room as it is
+ * now. Returns the entry stepped back or forward through
  */
 const stepRoomHistoryInPlace = (
   state: LevelEditorState,
@@ -64,11 +66,13 @@ const stepRoomHistoryInPlace = (
 ): UndoEntry => {
   const history = roomHistory(state, roomId);
   const entry = history[direction].pop()!;
+  const roomJson = state.campaignInProgress.rooms[roomId] as EditorRoomJson;
+  const roomJsonBeforeStep = current(roomJson);
+  applyPatch(roomJson, entry.patch);
   history[oppositeDirection[direction]].push({
     ...entry,
-    room: state.campaignInProgress.rooms[roomId] as EditorRoomJson,
+    patch: compare(current(roomJson), roomJsonBeforeStep),
   });
-  state.campaignInProgress.rooms[roomId] = entry.room;
   return entry;
 };
 
@@ -115,38 +119,6 @@ export type UndoRedoPayload = {
   steps?: number;
 };
 
-export const snapshotRoomForUndo = (state: LevelEditorState): EditorRoomJson =>
-  structuredClone(
-    current(selectCurrentCommittedRoomJsonFromLevelEditorState(state)),
-  );
-
-/**
- * push an undo entry for any room, not necessarily the current one (eg moving
- * items to another room pushes onto both rooms' histories) - after committing
- * any nudges still being previewed, which come first
- */
-export const pushUndoForRoomInPlace = (
-  state: LevelEditorState,
-  roomId: EditorRoomId,
-  description: UndoDescription,
-  timestamp: number,
-) => {
-  commitPendingNudgeInPlace(state);
-  pushUndoEntryInPlace(state, roomId, description, timestamp, undefined);
-};
-
-export const pushUndoToCursorRoomInPlace = (
-  state: LevelEditorState,
-  description: UndoDescription,
-  timestamp: number,
-) =>
-  pushUndoForRoomInPlace(
-    state,
-    selectCursorRoomIdFromLevelEditorState(state),
-    description,
-    timestamp,
-  );
-
 export const undoReducers = {
   undoHovered(state, { payload: index }: PayloadAction<number>) {
     const { undo, redo } = roomHistory(state);
@@ -185,7 +157,7 @@ export const undoReducers = {
         break;
       }
 
-      // the room as it is now is kept, in case we want to redo later:
+      // the way back to the room as it is now is kept, in case we want to redo later:
       const entry = stepRoomHistoryInPlace(
         state,
         currentlyEditingRoomId,

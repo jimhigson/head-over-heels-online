@@ -4,7 +4,7 @@ import { applyPreviewedEditsInPlace } from "../applyPreviewedEditsInPlace";
 import type { LevelEditorState, NudgeKind } from "../levelEditorSlice";
 import type { UndoLink } from "../reducers/undoReducers";
 import { consolidateCurrentRoomInPlace } from "./consolidateCurrentRoomInPlace";
-import { pushUndoEntryInPlace } from "./pushUndoEntryInPlace";
+import { editRoomsInPlace } from "./editRoomsInPlace";
 
 /**
  * commit the pending edits, whatever made them, as one edit
@@ -23,26 +23,30 @@ export const commitPendingEditsInPlace = (state: LevelEditorState) => {
     editedRoomIds.length > 1 ?
       { id: `undoLink-${state.nextIdNumber++}`, roomIds: editedRoomIds }
     : undefined;
-  // undo is per room, so each room touched gets its own entry for the edit:
-  for (const [roomId, roomEdits] of entries(pendingEdits.edits)) {
-    if (roomEdits === undefined) {
-      continue;
-    }
-    pushUndoEntryInPlace(
-      state,
-      roomId,
-      pendingEdits.description,
-      pendingEdits.timestamp,
+  editRoomsInPlace(
+    state,
+    () => {
+      for (const [roomId, roomEdits] of entries(pendingEdits.edits)) {
+        if (roomEdits === undefined) {
+          continue;
+        }
+        applyPreviewedEditsInPlace(
+          state.campaignInProgress.rooms[roomId] as EditorRoomJson,
+          roomEdits,
+        );
+      }
+      if (state.autoCoalesce) {
+        consolidateCurrentRoomInPlace(state);
+      }
+    },
+    {
+      // undo is per room, so each room touched gets its own entry for the edit:
+      roomIds: editedRoomIds,
+      description: pendingEdits.description,
+      timestamp: pendingEdits.timestamp,
       link,
-    );
-    applyPreviewedEditsInPlace(
-      state.campaignInProgress.rooms[roomId] as EditorRoomJson,
-      roomEdits,
-    );
-  }
-  if (state.autoCoalesce) {
-    consolidateCurrentRoomInPlace(state);
-  }
+    },
+  );
 };
 
 /**

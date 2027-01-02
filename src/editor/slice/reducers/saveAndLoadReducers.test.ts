@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 
 import { campaignFormatVersion } from "../../../model/modelTypes";
 import {
+  changeRoomColour,
   localCampaignMigrated,
   selectCampaignHasUnsavedChanges,
 } from "../levelEditorSlice";
@@ -28,6 +29,20 @@ test("migrating the locally kept campaign brings it to the current format", () =
   expect(state1AfterMigrating.campaignInProgress.formatVersion).toBe(
     campaignFormatVersion,
   );
+});
+
+test("migrating the locally kept campaign empties the undo history, as it changes every room", () => {
+  const state0WithHistory = reduceLevelEditorActions(
+    editorStateWithOneRoomWithNoItems,
+    changeRoomColour({ colour: { hue: "white" }, timestamp: 0 }),
+  );
+
+  const state1AfterMigrating = reduceLevelEditorActions(
+    state0WithHistory,
+    localCampaignMigrated(),
+  );
+
+  expect(state1AfterMigrating.history).toEqual({});
 });
 
 test("migrating the locally kept campaign migrates its rooms", () => {

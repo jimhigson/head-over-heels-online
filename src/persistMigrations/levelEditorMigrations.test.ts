@@ -32,6 +32,33 @@ test("v28 records both campaigns the editor kept as being from before formats we
   });
 });
 
+test("v28 empties the undo history, which v27 kept as whole rooms", async () => {
+  const v28State = await levelEditorMigrations(
+    {
+      ...persistedByV27,
+      campaignInProgress: {
+        locator: { userId: "user", campaignName: "my campaign", version: 2 },
+        rooms: { room: { id: "room", items: {} } },
+      },
+      history: {
+        room: {
+          undo: [
+            {
+              room: { id: "room", items: {} },
+              description: { kind: "clearRoom" },
+              timestamp: 0,
+            },
+          ],
+          redo: [],
+        },
+      },
+    } as Parameters<typeof levelEditorMigrations>[0],
+    28,
+  );
+
+  expect(v28State).toHaveProperty("history", {});
+});
+
 test("v28 goes back to the pointer from the item tool, which v27 kept with one item", async () => {
   const v28State = await levelEditorMigrations(
     {

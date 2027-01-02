@@ -33,6 +33,7 @@ const roomBelowOf = <RoomId extends string>(room: {
 import { selectCursorRoomIdFromLevelEditorState } from "../levelEditorSelectors";
 import {
   applyItemTool,
+  changeRoomColour,
   deleteSelected,
   type LevelEditorState,
   makeHoleInSelectedFloor,
@@ -42,6 +43,7 @@ import {
   setRoomAboveOrBelow,
   setSelectedItemsInRoom,
   setTool,
+  undo,
 } from "../levelEditorSlice";
 import { existingLayoutNode } from "../PaneLayout";
 import {
@@ -281,37 +283,14 @@ describe("changing the id of the current room updates all references to that roo
   });
 
   test("undo history migrates from old room id to new room id", () => {
-    const state1WithHistory: LevelEditorState = produce(
+    const state1WithHistory = reduceLevelEditorActions(
       state0WithTwoRooms,
-      (draft) => {
-        draft.history[testRoomId] = {
-          undo: [
-            {
-              room: {
-                planet: "blacktooth",
-                color: { hue: "cyan", shade: "basic" },
-                items: {},
-              },
-              description: { kind: "changeColour" },
-              timestamp: 0,
-              link: undefined,
-            },
-          ],
-          redo: [
-            {
-              room: {
-                planet: "blacktooth",
-                color: { hue: "magenta", shade: "basic" },
-                items: {},
-              },
-              description: { kind: "changeColour" },
-              timestamp: 0,
-              link: undefined,
-            },
-          ],
-        };
-      },
+      changeRoomColour({ colour: { hue: "white" }, timestamp: 0 }),
+      changeRoomColour({ colour: { hue: "magenta" }, timestamp: 0 }),
+      undo(),
     );
+    expect(state1WithHistory.history[testRoomId].undo).toHaveLength(1);
+    expect(state1WithHistory.history[testRoomId].redo).toHaveLength(1);
 
     const state2 = reduceLevelEditorActions(
       state1WithHistory,

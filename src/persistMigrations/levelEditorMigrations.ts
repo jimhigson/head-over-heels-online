@@ -1,6 +1,7 @@
 import { createMigrate } from "redux-persist";
 
 import type { Tool } from "../editor/RoomEditingArea/interactivity/Tool";
+import type { LevelEditorState } from "../editor/slice/levelEditorSlice";
 import type { UnsavedCampaignLocator } from "../model/modelTypes";
 import {
   addTypeToCampaignLocatorInPlace,
@@ -22,6 +23,8 @@ type StoredEditorCampaign = {
  */
 export const levelEditorMigrations = createMigrate({
   // v28: campaigns record their format, and their locators gained a type. The
+  // undo history is emptied, since v27 kept whole rooms in it, not patches -
+  // and undo can't step back across migrating the campaign's format anyway. The
   // tool goes back to the pointer, since v27 kept the item tool's item another way.
   //
   // Needed for campaigns kept by v27 (released August 2026) and earlier.
@@ -32,8 +35,10 @@ export const levelEditorMigrations = createMigrate({
     const editorState = state as unknown as {
       campaignInProgress: StoredEditorCampaign;
       remoteCampaign?: StoredEditorCampaign;
+      history: LevelEditorState["history"];
       tool: Tool;
     };
+    editorState.history = {};
     editorState.tool = { type: "pointer" };
     const { campaignInProgress, remoteCampaign } = editorState;
     for (const campaign of [campaignInProgress, remoteCampaign]) {

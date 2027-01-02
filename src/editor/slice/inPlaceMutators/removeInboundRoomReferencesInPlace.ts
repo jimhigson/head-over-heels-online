@@ -9,6 +9,10 @@ import type {
 import type { LevelEditorState } from "../levelEditorSlice";
 import { deleteItemInPlace } from "./deleteItemInPlace";
 
+/**
+ * remove every room's doors and links to a deleted room. Call this only in an
+ * `editRoomsInPlace` callback, to keep undo working in the rooms it changes
+ */
 export const removeInboundRoomReferencesInPlace = (
   state: LevelEditorState,
   deletedRoomId: EditorRoomId,

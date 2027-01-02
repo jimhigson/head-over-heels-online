@@ -3,6 +3,7 @@ import type { PayloadAction, SliceCaseReducers } from "@reduxjs/toolkit";
 import { explodeItem } from "../../../consolidateItems/reconsolidateItems";
 import { keys } from "../../../utils/entries";
 import type { EditorRoomItemId } from "../../editorTypes";
+import { editCursorRoomWithUndoInPlace } from "../inPlaceMutators/editRoomWithUndoInPlace";
 import { setSelectionOnCursorRoomInPlace } from "../inPlaceMutators/setSelectionOnCursorRoomInPlace";
 import {
   selectCurrentCommittedRoomJsonFromLevelEditorState,
@@ -11,7 +12,6 @@ import {
 import type { LevelEditorState } from "../levelEditorSlice";
 import { clearContextMenuInPlace } from "./contextMenuReducers";
 import type { UndoItemEntry } from "./undoDescription";
-import { pushUndoToCursorRoomInPlace } from "./undoReducers";
 
 export const explodeItemsReducers = {
   /**
@@ -37,28 +37,29 @@ export const explodeItemsReducers = {
         { jsonItemId, whichEditorGhost: undefined },
         roomJson.items[jsonItemId],
       ]);
-    pushUndoToCursorRoomInPlace(
+    const explodedSelection: EditorRoomItemId[] = [];
+    editCursorRoomWithUndoInPlace(
       state,
       { kind: "itemAction", verb: "Explode", items },
       timestamp,
+      () => {
+        const reserved = new Set<EditorRoomItemId>(keys(roomJson.items));
+        for (const id of selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState(
+          state,
+        )) {
+          const item = roomJson.items[id];
+          if (item === undefined) {
+            continue;
+          }
+          delete roomJson.items[id];
+          // free this id so the first fragment can reuse it:
+          reserved.delete(id);
+          const fragments = explodeItem(id, item, reserved);
+          Object.assign(roomJson.items, fragments);
+          explodedSelection.push(...keys(fragments));
+        }
+      },
     );
-
-    const reserved = new Set<EditorRoomItemId>(keys(roomJson.items));
-    const explodedSelection: EditorRoomItemId[] = [];
-    for (const id of selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState(
-      state,
-    )) {
-      const item = roomJson.items[id];
-      if (item === undefined) {
-        continue;
-      }
-      delete roomJson.items[id];
-      // free this id so the first fragment can reuse it:
-      reserved.delete(id);
-      const fragments = explodeItem(id, item, reserved);
-      Object.assign(roomJson.items, fragments);
-      explodedSelection.push(...keys(fragments));
-    }
 
     setSelectionOnCursorRoomInPlace(
       state,

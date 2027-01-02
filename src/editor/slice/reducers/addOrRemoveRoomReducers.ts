@@ -9,6 +9,7 @@ import type { EditorRoomId } from "../../editorTypes";
 import { addNewRoomInPlace } from "../inPlaceMutators/addNewRoomInPlace";
 import { changeCurrentRoomInPlace } from "../inPlaceMutators/changeCurrentRoomInPlace";
 import { deleteRoomsInPlace } from "../inPlaceMutators/deleteRoomsInPlace";
+import { editRoomsInPlace } from "../inPlaceMutators/editRoomsInPlace";
 import { insertRoomInPlace } from "../inPlaceMutators/insertRoomInPlace";
 import { insertRoomsBesideSelectionInPlace } from "../inPlaceMutators/insertRoomsBesideSelectionInPlace";
 import { removeInboundRoomReferencesInPlace } from "../inPlaceMutators/removeInboundRoomReferencesInPlace";
@@ -99,8 +100,10 @@ export const addOrRemoveRoomReducers = {
     }
 
     deleteRoomsInPlace(state, roomIdsToDelete);
-    for (const deletedRoomId of roomIdsToDelete) {
-      removeInboundRoomReferencesInPlace(state, deletedRoomId);
-    }
+    editRoomsInPlace(state, () => {
+      for (const deletedRoomId of roomIdsToDelete) {
+        removeInboundRoomReferencesInPlace(state, deletedRoomId);
+      }
+    });
   },
 } satisfies SliceCaseReducers<LevelEditorState>;

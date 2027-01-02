@@ -5,6 +5,7 @@ import type { BlockStyle } from "../../../model/json/utilityJsonConfigTypes";
 import { canBlockBeTower } from "../../canBlockBeTower";
 import type { EditorJsonItem } from "../../editorTypes";
 import type { ItemTypeAndSubtype } from "../../itemTypeAndSubtype";
+import { editCursorRoomWithUndoInPlace } from "../inPlaceMutators/editRoomWithUndoInPlace";
 import {
   selectCurrentCommittedRoomJsonFromLevelEditorState,
   selectCursorRoomSelectionJsonItemIdsWithoutEditorGhostSelectionsFromLevelEditorState,
@@ -13,7 +14,6 @@ import type { LevelEditorState } from "../levelEditorSlice";
 import { clearContextMenuInPlace } from "./contextMenuReducers";
 import { mutateSelectedItemsInPlace } from "./mutateSelectedItemsInPlace";
 import type { UndoItemEntry } from "./undoDescription";
-import { pushUndoToCursorRoomInPlace } from "./undoReducers";
 
 type BlockConfig = EditorJsonItem<"block">["config"];
 
@@ -105,7 +105,7 @@ export const blockDeadlinessAndStyleReducers = {
       { jsonItemId, whichEditorGhost: undefined },
       roomJson.items[jsonItemId],
     ]);
-    pushUndoToCursorRoomInPlace(
+    editCursorRoomWithUndoInPlace(
       state,
       {
         kind: "itemAction",
@@ -113,16 +113,17 @@ export const blockDeadlinessAndStyleReducers = {
         items,
       },
       timestamp,
+      () => {
+        for (const id of selectedJsonItemIds) {
+          const item = roomJson.items[id];
+          if (makeDeadly && item?.type === "block") {
+            roomJson.items[id] = deadlyBlockFromBlock(item);
+          } else if (!makeDeadly && item?.type === "deadlyBlock") {
+            roomJson.items[id] = blockFromDeadlyBlock(item);
+          }
+        }
+      },
     );
-
-    for (const id of selectedJsonItemIds) {
-      const item = roomJson.items[id];
-      if (makeDeadly && item?.type === "block") {
-        roomJson.items[id] = deadlyBlockFromBlock(item);
-      } else if (!makeDeadly && item?.type === "deadlyBlock") {
-        roomJson.items[id] = blockFromDeadlyBlock(item);
-      }
-    }
     clearContextMenuInPlace(state);
   },
   /**

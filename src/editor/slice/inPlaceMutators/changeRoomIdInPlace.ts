@@ -5,6 +5,7 @@ import { valuesIter } from "../../../utils/entries";
 import type { EditorJsonItem, EditorRoomId } from "../../editorTypes";
 import type { LevelEditorState } from "../levelEditorSlice";
 import { layoutNodesOfType } from "../PaneLayout";
+import { editRoomsInPlace, type UndoStep } from "./editRoomsInPlace";
 
 /**
  * give a room another id, following it everywhere it is referred to: other
@@ -19,6 +20,10 @@ export const changeRoomIdInPlace = (
    * no room is ever overwritten
    */
   wantedRoomId: EditorRoomId,
+  /**
+   * the step to undo the change by, in the room under its old id
+   */
+  undoStep?: UndoStep,
 ) => {
   if (wantedRoomId === prevRoomId) {
     return;
@@ -29,38 +34,44 @@ export const changeRoomIdInPlace = (
     isWantedRoomIdTaken ? firstUntakenRoomId(rooms) : wantedRoomId;
   const prevRoom = rooms[prevRoomId];
 
-  for (const room of valuesIter(state.campaignInProgress.rooms)) {
-    // update any doors and teleporters that reference the old room id
-    roomJsonItemsIterable(room)
-      .filter(
-        (
-          item,
-        ): item is
-          | EditorJsonItem<"door">
-          | EditorJsonItem<"portableTeleporter">
-          | EditorJsonItem<"teleporter"> =>
-          item.type === "door" ||
-          item.type === "teleporter" ||
-          item.type === "portableTeleporter",
-      )
-      .filter((item) => item.config.toRoom === prevRoomId)
-      .forEach((item) => {
-        item.config.toRoom = newRoomId;
-      });
+  editRoomsInPlace(
+    state,
+    () => {
+      for (const room of valuesIter(rooms)) {
+        // update any doors and teleporters that reference the old room id
+        roomJsonItemsIterable(room)
+          .filter(
+            (
+              item,
+            ): item is
+              | EditorJsonItem<"door">
+              | EditorJsonItem<"portableTeleporter">
+              | EditorJsonItem<"teleporter"> =>
+              item.type === "door" ||
+              item.type === "teleporter" ||
+              item.type === "portableTeleporter",
+          )
+          .filter((item) => item.config.toRoom === prevRoomId)
+          .forEach((item) => {
+            item.config.toRoom = newRoomId;
+          });
 
-    // update up/down and non-contiguous-relationship room references
-    for (const holder of roomVerticalLinkHolders(room)) {
-      if (holder.up?.room === prevRoomId) {
-        holder.up.room = newRoomId;
+        // update up/down and non-contiguous-relationship room references
+        for (const holder of roomVerticalLinkHolders(room)) {
+          if (holder.up?.room === prevRoomId) {
+            holder.up.room = newRoomId;
+          }
+          if (holder.down?.room === prevRoomId) {
+            holder.down.room = newRoomId;
+          }
+          if (holder.nonContiguousRelationship?.with.room === prevRoomId) {
+            holder.nonContiguousRelationship.with.room = newRoomId;
+          }
+        }
       }
-      if (holder.down?.room === prevRoomId) {
-        holder.down.room = newRoomId;
-      }
-      if (holder.nonContiguousRelationship?.with.room === prevRoomId) {
-        holder.nonContiguousRelationship.with.room = newRoomId;
-      }
-    }
-  }
+    },
+    undoStep,
+  );
 
   state.campaignInProgress.rooms[newRoomId] = prevRoom;
   delete state.campaignInProgress.rooms[prevRoomId];

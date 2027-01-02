@@ -8,7 +8,6 @@ import {
 import { levelEditorSliceCampaignTransientFields } from "../../editor/slice/levelEditorSliceTransientFields";
 import { importLevelEditorMigrations } from "../../persistMigrations/levelEditorMigrations.import";
 import { lazyMigrate } from "./lazyMigrate";
-import { levelEditorHistoryTransform } from "./levelEditorHistoryTransform";
 import { persistVersion } from "./persist";
 import storage from "./storage";
 
@@ -19,7 +18,6 @@ const levelEditorPersistConfig: PersistConfig<LevelEditorState> = {
   version: persistVersion,
   storage,
   blacklist: levelEditorSliceCampaignTransientFields,
-  transforms: [levelEditorHistoryTransform],
   migrate: lazyMigrate(importLevelEditorMigrations),
 };
 
